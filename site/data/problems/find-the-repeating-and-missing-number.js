@@ -59,7 +59,6 @@ export default {
       L('M100 34H132M100 76H132M132 34V76M132 55H148') +
       box(148, 38, 56, 34, 'clay') +
       label(176, 59, 'R, M') +
-      travel('M100 34H132V55H148', 'blue', '3.0s') +
       label(110, 114, 'two equations, two unknowns'),
     // Shows: one sum equation R - M = -1 with multiple pairs that fit, asking what extra clue is needed
     guess:

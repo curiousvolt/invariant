@@ -29,7 +29,6 @@ export default {
       box(90, 20, 114, 20) + box(182, 20, 22, 20, 'sage') + label(134, 34, 'n') +
       box(90, 48, 92, 20) + box(160, 48, 22, 20, 'sage') + label(124, 62, 'n - 1') +
       box(90, 76, 70, 20) + box(138, 76, 22, 20, 'sage') + label(114, 90, 'n - 2') +
-      travel('M114 30V86', 'clay') +
       label(146, 116, 'shrink by 1'),
     // Shows: a countdown loop from n to 1 paired with a matching stack of tail-recursive calls
     story:
@@ -40,7 +39,6 @@ export default {
       box(114, 18, 90, 20, 'sage') + label(159, 32, 'bubble(n)') +
       box(122, 46, 82, 20, 'sand') + label(163, 60, 'bubble(n-1)') +
       box(130, 74, 74, 20, 'clay') + label(167, 88, 'bubble(n-2)') +
-      travel('M159 28V84', 'clay') +
       label(110, 118, 'same steps, stacked calls'),
     // Shows: reversed bars feeding a growing tower of call stack frames with a ? depth bracket
     guess:
@@ -52,7 +50,6 @@ export default {
       label(147, 74, '· · ·') +
       box(114, 82, 66, 18, 'sage') + label(147, 94, 'bubble(1)') +
       L('M186 20H194V98H186') +
-      travel('M194 20V98', 'clay') +
       label(205, 62, '?')
   },
   cppTest: [

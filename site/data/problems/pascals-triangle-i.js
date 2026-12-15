@@ -44,7 +44,6 @@ export default {
       label(126, 100, '3') +
       label(158, 100, '1') +
       L('M78 80L94 86M110 80L94 86') +
-      travel('M78 80L94 86', 'clay', '2.4s') +
       label(110, 122, '1 + 2 = 3 below'),
     // Shows: branching left/right paths down a pegboard where counts at each peg match Pascal's triangle
     story:
@@ -59,7 +58,6 @@ export default {
       dot(130, 90, 'sage', 4) +
       dot(170, 90, 'sage', 4) +
       L('M110 18L90 42L70 66L50 90M110 18L130 42L150 66L170 90M90 42L110 66L90 90M130 42L110 66L130 90', 'stroke-dasharray="2 2"') +
-      travel('M110 18L90 42L110 66L130 90', 'clay', '3.0s') +
       label(110, 114, 'paths to each peg'),
     // Shows: rows 0..3 with their row sums (1, 2, 4, 8) leading to a ? for row 10
     guess:

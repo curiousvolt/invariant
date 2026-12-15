@@ -137,13 +137,15 @@ Optional extra fields:
 
 ## 4. Art rule (`art: { why, story, guess }`)
 
-- For **each** card (`why`, `story`, `guess`):
-  1. Read the card's text first.
-  2. Pick the **one idea** the picture should communicate so a reader can guess the card's point from the drawing alone.
-  3. Write a one-line comment `// Shows: ...` directly above the drawing.
-  4. Build the SVG inner markup (viewBox `0 0 220 130`) using helpers imported from `../../js/art.js`: `L`, `box`, `circ`, `dot`, `travel`, `label`, `big`, `bars`.
-- **Never reveal the correct answer** in the `guess` drawing.
-- Keep the calm thin-line style, use theme tones (`'sage'`, `'clay'`, `'sand'`, `'blue'`), gentle `travel(...)` motion (automatically hidden under `prefers-reduced-motion`), and short labels where helpful.
+A drawing is optional. Add one only when it makes the card's point clearer than the words; leave the key out and the text takes the full width. Never add a drawing just to fill space.
+
+When you do draw:
+
+1. Read the card's text first and pick the **one idea** a reader should be able to guess from the drawing alone.
+2. Write `// Shows: ...` directly above it.
+3. Build the SVG inner markup (viewBox `0 0 220 130`) with the helpers in `site/js/art.js`: `L`, `box`, `circ`, `dot`, `travel`, `label`, `big`, `bars`. Tones: `'sage'`, `'clay'`, `'sand'`, `'blue'`.
+4. **A moving dot needs a visible line under it**: pass `travel()` exactly the same path string as an `L()` in the same drawing, and keep that line clear of labels. `node tools/verify.mjs` fails otherwise.
+5. Never reveal the answer in the `guess` drawing.
 
 ## 5. Curiosity & writing rules
 
@@ -162,6 +164,14 @@ Optional extra fields:
 3. `makeInput()`, `expected(input)`, and `cppTest` are implemented and non-trivial.
 4. Every branch of `generateSteps(input)` sets `result` on the last step.
 5. All `pseudoLine`, `cppLine`, and ladder `added` indices are in bounds.
-6. All 3 `art` drawings have `// Shows: ...` comments, match their card text, and the `guess` drawing does not spoil the answer.
+6. Every drawing that exists has a `// Shows: ...` comment, matches its card text, and the `guess` drawing does not spoil the answer.
 7. No mention of interviews or placements; KaTeX `$...$` used for math.
-8. Run `node tools/verify.mjs` and confirm `ALL PASS`.
+8. Run `node tools/verify.mjs` and confirm `ALL PASS`, then open the page and step the animation to the end.
+
+## 7. Block builder (automatic, but shapes your code)
+
+"Build it with blocks" is generated from `pseudo` and `cpp`; there is nothing extra to write. Each line becomes one block, and indentation decides what snaps inside what. So:
+
+- Indent consistently (4 spaces in C++, 2 in pseudocode).
+- One statement or header per line; put `else` on its own `} else {` line.
+- Do not split one statement across lines.

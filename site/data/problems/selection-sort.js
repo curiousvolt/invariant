@@ -64,8 +64,7 @@ export default {
       label(174, 74, '...') +
       L('M46 80L110 98M110 80V98M174 80L110 98') +
       box(66, 98, 88, 24, 'sand') +
-      label(110, 114, '? swaps') +
-      travel('M46 80L110 98', 'clay')
+      label(110, 114, '? swaps')
   },
   cppTest: [
     '#include <algorithm>',

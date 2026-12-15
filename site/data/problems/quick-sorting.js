@@ -56,7 +56,6 @@ export default {
       box(126, 58, 60, 14, 'clay') + box(190, 58, 12, 14, 'sand', 3) +
       L('M156 72L146 88') +
       box(126, 88, 44, 14, 'clay') +
-      travel('M164 42L152 58L146 88', 'clay') +
       label(164, 120, 'which input?')
   },
   cppTest: [

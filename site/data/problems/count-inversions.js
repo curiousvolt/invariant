@@ -38,7 +38,6 @@ export default {
       label(169, 43, '6') +
       label(199, 43, '9') +
       L('M139 54C139 80 59 80 59 54M139 54C139 80 89 80 89 54') +
-      travel('M139 54C139 80 59 80 59 54', 'clay', '2.8s') +
       label(110, 102, '3 < 5 => beats 5 and 7 at once') +
       label(110, 118, '+ (mid - left + 1) inversions'),
     // Shows: two rankings of 4 items with crossing lines between positions (Kendall tau distance)

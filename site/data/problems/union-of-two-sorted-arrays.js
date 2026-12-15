@@ -32,8 +32,6 @@ export default {
       box(128, 18, 28, 22, 'clay') +
       box(162, 18, 28, 22, 'clay') +
       L('M66 40C66 64 102 64 102 82M158 40C158 64 118 64 118 82') +
-      travel('M66 40C66 64 102 64 102 82', 'blue', '3.0s') +
-      travel('M158 40C158 64 118 64 118 82', 'clay', '3.4s') +
       box(34, 82, 152, 24, 'sage') +
       label(110, 98, 'sorted, no duplicates') +
       label(110, 122, 'zip two sorted streams'),
@@ -46,7 +44,6 @@ export default {
       L('M94 33H126M94 71H126M126 33V71M126 52H144') +
       box(144, 38, 60, 28, 'sage') +
       label(174, 56, 'A OR B') +
-      travel('M94 33H126V52H144', 'sage', '2.8s') +
       label(110, 112, 'search index OR merge'),
     // Shows: an output list with a magnifying dot checking only the very last slot
     guess:

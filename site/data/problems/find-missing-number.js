@@ -58,7 +58,6 @@ export default {
       box(164, 39, 36, 24, 'sage') +
       label(182, 55, 'miss') +
       L('M142 51H164', 'stroke-dasharray="3 3"') +
-      travel('M54 34H84V51H112', 'blue', '3.0s') +
       label(110, 108, 'a XOR a = 0 leaves the lone value'),
     // Shows: two identical pairs entering an XOR gate and one unpaired number entering beside them
     guess:

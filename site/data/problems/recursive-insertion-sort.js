@@ -36,7 +36,6 @@ export default {
       box(88, 52, 54, 30, 'sage') + label(115, 71, 'n - 1') +
       L('M142 60Q154 34 162 36') +
       box(162, 26, 46, 30, 'clay') + label(185, 45, '+1 -> n') +
-      travel('M39 76Q78 52 115 52T185 26', 'clay') +
       label(110, 122, 'induction step'),
     // Shows: an already-sorted list still plunging down into nested insert(n) calls with ? depth
     guess:
@@ -48,7 +47,6 @@ export default {
       label(149, 72, '· · ·') +
       box(116, 80, 66, 18, 'sage') + label(149, 92, 'insert(1)') +
       L('M188 18H196V96H188') +
-      travel('M196 18V96', 'clay') +
       label(149, 116, '? stack frames')
   },
   cppTest: [

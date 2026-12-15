@@ -1,0 +1,7 @@
+{
+  "name": "invariant",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./site" },
+  "workers_dev": false,
+  "routes": [{ "pattern": "invariant.curiousvolt.com", "custom_domain": true }]
+}

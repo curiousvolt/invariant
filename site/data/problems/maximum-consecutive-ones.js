@@ -37,14 +37,12 @@ export default {
     story:
       L('M18 82H46V42H78V82H100V42H160V82H202') +
       dot(130, 42, 'sage') +
-      travel('M100 42H160', 'sage', '2.8s') +
       label(130, 28, 'streak') +
       label(110, 108, 'long runs appear naturally'),
     // Shows: a 1,000-flip strip with a magnified window showing a ? streak of 1s
     guess:
       box(18, 48, 184, 30, 'sand') +
       box(96, 48, 44, 30, 'sage') +
-      travel('M24 36H196', 'blue', '3.4s') +
       label(118, 67, '1 1 ? 1') +
       label(110, 106, '1,000 fair coin flips')
   },

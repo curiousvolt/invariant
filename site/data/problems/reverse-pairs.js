@@ -40,7 +40,6 @@ export default {
       label(172, 43, '2') +
       label(204, 43, '5') +
       L('M62 56C62 80 140 80 140 56M62 56C62 84 172 84 172 56') +
-      travel('M140 64H172', 'blue', '2.6s') +
       label(110, 102, '6 > 2*1 and 6 > 2*2') +
       label(110, 118, 'right pointer only moves forward'),
     // Shows: two separate passes over sorted halves — first count pairs, then merge into sorted order

@@ -26,7 +26,6 @@ export default {
     why:
       bars([54, 68, 22, 16, 36, 14], ['', 'sage', '', '', 'sage', 'sage'], { x0: 26, baseY: 102, w: 20, gap: 8 }) +
       L('M64 34H206M148 66H206M176 88H206', 'stroke-dasharray="3 3"') +
-      travel('M64 34H206', 'sage', '3.0s') +
       label(110, 120, 'clear view to the right'),
     // Shows: a right-to-left scan arrow raising a running maxRight line over shorter buildings
     story:

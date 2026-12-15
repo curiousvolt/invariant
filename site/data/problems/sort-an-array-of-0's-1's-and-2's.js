@@ -59,7 +59,6 @@ export default {
       label(97, 36, 'mid') +
       label(173, 36, 'high') +
       L('M97 82Q135 104 173 82', 'stroke-dasharray="3 3"') +
-      travel('M173 82Q135 104 97 82', 'clay', '2.6s') +
       label(110, 118, 'after swap: advance mid or stay?')
   },
   cppTest: [

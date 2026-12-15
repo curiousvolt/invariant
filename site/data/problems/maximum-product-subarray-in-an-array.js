@@ -51,7 +51,6 @@ export default {
       label(153, 53, '-2') +
       label(187, 53, '-4') +
       L('M20 26H80M140 26H200') +
-      travel('M140 26H200', 'sage', '2.6s') +
       label(110, 92, 'zeros split the array into islands') +
       label(110, 112, 'best slice is a prefix or suffix'),
     // Shows: [-2, -3, -4] with a question mark asking why dropping the negative running product fails

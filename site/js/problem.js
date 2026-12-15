@@ -2,10 +2,8 @@ import { icon } from './icons.js';
 import { art } from './art.js';
 import { esc, renderMath } from './math.js';
 import { isSolved, toggleSolved, getLast, setLast } from './store.js';
-import { createWriter } from './write.js';
-import { oneRoadArt, wastefulArt } from './cardart.js';
 import { createPlayer } from './player.js';
-import { createPuzzle } from './puzzle.js';
+import { createBlocks } from './blocks.js';
 import { createBreakIt } from './breakit.js';
 
 function toLineSet(lineSpec) {
@@ -204,8 +202,7 @@ export function renderProblemPage(root, problem, topic, { resume = false } = {})
                 )
                 .join('')}
             </div>
-            <div class="info-card wasteful-card has-art" hidden>
-              <span class="art-slot" data-wasteful-art></span>
+            <div class="info-card wasteful-card" hidden>
               <div class="card-head">
                 <span class="card-icon">${icon('lightbulb')}</span>
                 <h3 class="card-title">Why we can do better</h3>
@@ -215,8 +212,7 @@ export function renderProblemPage(root, problem, topic, { resume = false } = {})
           `
               : problem.onlyOneNote
                 ? `
-            <div class="info-card has-art">
-              ${oneRoadArt(problem)}
+            <div class="info-card">
               <div class="card-head">
                 <span class="card-icon">${icon('info')}</span>
                 <h3 class="card-title">One core approach</h3>
@@ -274,8 +270,7 @@ export function renderProblemPage(root, problem, topic, { resume = false } = {})
 
       <section class="section" id="sec-puzzle">
         <h2>${icon('puzzle')}<span>Your turn</span></h2>
-        <div class="puzzle-box"></div>
-        <div class="write-box"></div>
+        <div class="blocks-box"></div>
         <div class="breakit-box" hidden></div>
       </section>
 
@@ -350,12 +345,10 @@ export function renderProblemPage(root, problem, topic, { resume = false } = {})
   const copyBtn = root.querySelector('[data-action="copy-cpp"]');
   const ladderEl = root.querySelector('.ladder');
   const ladderToggleBtn = root.querySelector('[data-action="toggle-all"]');
-  const puzzleBox = root.querySelector('.puzzle-box');
+  const blocksBox = root.querySelector('.blocks-box');
   const breakItBox = root.querySelector('.breakit-box');
   const solvedBtn = root.querySelector('[data-action="toggle-solved"]');
   const peekEl = root.querySelector('.code-peek');
-  const writeBox = root.querySelector('.write-box');
-  const wastefulArtEl = root.querySelector('[data-wasteful-art]');
   const tabBtns = Array.from(root.querySelectorAll('[data-approach]'));
 
   // Guess first interaction
@@ -514,7 +507,6 @@ export function renderProblemPage(root, problem, topic, { resume = false } = {})
     if (wastefulCard && wastefulBody) {
       if (approach.wasteful) {
         wastefulBody.innerHTML = renderMath(approach.wasteful);
-        wastefulArtEl.innerHTML = wastefulArt(approach.wasteful);
         wastefulCard.hidden = false;
       } else {
         wastefulBody.innerHTML = '';
@@ -530,9 +522,8 @@ export function renderProblemPage(root, problem, topic, { resume = false } = {})
     renderLadder(approach);
     renderCodeBlocks(approach);
     syncCodeTab();
-    createPuzzle(puzzleBox, approach.pseudo || []);
+    createBlocks(blocksBox, approach);
     createBreakIt(breakItBox, problem, approach);
-    createWriter(writeBox, problem, approach);
     place.approach = idx;
     place.approachName = approaches.length > 1 ? approach.name : '';
 

@@ -28,9 +28,6 @@ export default {
       box(112, 18, 86, 20, 'sage') +
       box(112, 52, 86, 20, 'sage') +
       box(112, 86, 86, 20, 'sage') +
-      travel('M62 28H196', 'sage', '3.2s') +
-      travel('M62 62H196', 'sage', '3.2s') +
-      travel('M62 96H196', 'sage', '3.2s') +
       label(155, 122, 'same steady speed'),
     // Shows: small sorted disk chunks flowing sequentially into one long merged tape
     story:
@@ -40,8 +37,6 @@ export default {
       L('M60 27C88 27 88 61 110 61M60 61H110M60 95C88 95 88 61 110 61') +
       box(110, 47, 96, 28, 'sage') +
       L('M134 47V75M158 47V75M182 47V75') +
-      travel('M60 27C88 27 88 61 110 61H202', 'sage') +
-      travel('M60 95C88 95 88 61 110 61H202', 'clay') +
       label(158, 92, '1 merged stream'),
     // Shows: a bar of 1,024 halving again and again down to pieces of size 1, with ? cuts
     guess:
@@ -54,7 +49,6 @@ export default {
       box(128, 100, 14, 14, 'clay', 3) + box(150, 100, 14, 14, 'clay', 3) +
       label(90, 111, 'size 1') +
       L('M174 16H182V112H174') +
-      travel('M182 16V112', 'clay', '3.4s') +
       label(198, 68, '? cuts')
   },
   cppTest: [

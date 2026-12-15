@@ -38,7 +38,6 @@ export default {
       L('M136 63H156') +
       L('M150 58L156 63L150 68') +
       box(160, 44, 42, 38, 'sage') +
-      travel('M28 63H124', 'blue', '3.0s') +
       label(75, 67, '1,000 items') +
       label(181, 67, '?') +
       label(181, 100, 'updates')

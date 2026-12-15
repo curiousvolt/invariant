@@ -52,8 +52,6 @@ export default {
       label(166, 65, '1') +
       label(200, 65, '2') +
       L('M64 36H110M200 36H154') +
-      travel('M64 36H110', 'sage', '2.6s') +
-      travel('M200 36H154', 'clay', '2.6s') +
       label(30, 34, 'i') +
       label(110, 108, 'fix i, squeeze left & right'),
     // Shows: duplicate neighbors being hopped over by curved skip arcs so each triplet is emitted once

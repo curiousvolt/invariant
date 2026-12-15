@@ -51,8 +51,6 @@ export default {
       box(86, 20, 28, 76, 'sage', 4) +
       box(86, 46, 28, 22, 'clay', 4) +
       label(100, 61, '0') +
-      travel('M100 57H170', 'clay', '2.4s') +
-      travel('M100 57V94', 'clay', '2.4s') +
       label(110, 116, 'one 0 clears its row & col'),
     // Shows: the first row and first column highlighted as built-in sticky-note markers plus a separate col0 badge
     story:

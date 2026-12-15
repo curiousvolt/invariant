@@ -28,7 +28,6 @@ export default {
       box(95, 10, 32, 46, 'clay') + label(111, 37, '9') +
       L('M111 58V94', 'stroke-dasharray="3 3"') +
       L('M106 88L111 94L116 88') +
-      travel('M111 56V94', 'clay') +
       label(111, 122, 'slide into hand'),
     // Shows: a large array split into small chunks where Insertion Sort finishes each chunk
     story:
@@ -38,8 +37,6 @@ export default {
       box(82, 68, 56, 26, 'sage') +
       box(150, 68, 56, 26, 'sage') +
       L('M32 68V94M52 68V94M100 68V94M120 68V94M168 68V94M188 68V94') +
-      travel('M60 36L42 66', 'sage') +
-      travel('M160 36L178 66', 'sage') +
       label(110, 114, 'finish small chunks'),
     // Shows: 999 sorted items followed by one small clay item at the far right about to slide left
     guess:

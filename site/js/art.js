@@ -27,8 +27,19 @@ export const bars = (heights, tones = [], { x0 = 24, baseY = 108, w = 20, gap = 
     .map((h, i) => box(x0 + i * (w + gap), baseY - h, w, h, tones[i] || '', 4))
     .join('') + L(`M${x0 - 8} ${baseY + 4}H${x0 + heights.length * (w + gap) - gap + 8}`);
 
+// A moving dot is only drawn when a visible line runs under its whole path;
+// dots that drift through empty space or across labels read as mistakes.
+const DOT = /<circle class="ad [^"]*at" r="4"><animateMotion[^>]*path="([^"]+)"\/><\/circle>/g;
+const squash = (d) => d.replace(/[\s,]+/g, '');
+
+export function strayDots(inner) {
+  const drawn = [...inner.matchAll(/<path class="al" d="([^"]+)"/g)].map((m) => squash(m[1]));
+  return [...inner.matchAll(DOT)].filter((m) => !drawn.includes(squash(m[1]))).map((m) => m[0]);
+}
+
 export function wrapArt(inner) {
   if (!inner) return '';
+  for (const dot of strayDots(inner)) inner = inner.replace(dot, '');
   return `<svg class="card-art" viewBox="0 0 220 130" aria-hidden="true">${inner}</svg>`;
 }
 

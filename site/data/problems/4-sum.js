@@ -56,8 +56,6 @@ export default {
       label(28, 36, 'i') +
       label(62, 36, 'j') +
       L('M96 36H134M198 36H160') +
-      travel('M96 36H134', 'sage', '2.5s') +
-      travel('M198 36H160', 'clay', '2.5s') +
       label(110, 108, 'fix i & j, squeeze L & R'),
     // Shows: a ladder of reductions 4-Sum -> 3-Sum -> 2-Sum (two pointers)
     story:
@@ -67,7 +65,6 @@ export default {
       label(110, 63, '3-Sum: fix j') +
       box(62, 78, 96, 22, 'clay') +
       label(110, 93, '2-Sum: L & R') +
-      travel('M110 40V78', 'clay', '2.6s') +
       label(110, 118, 'peel one anchor per layer'),
     // Shows: array [2, 2, 2, 2] with i at 0 and j at 1, asking why j > i + 1 differs from j > 0
     guess:

@@ -53,7 +53,6 @@ export default {
       dot(63, 47, 'sage', 3.5) +
       dot(95, 47, 'sage', 3.5) +
       dot(159, 47, 'sage', 3.5) +
-      travel('M63 38V56', 'sage', '2.6s') +
       label(110, 108, 'pair matching values 1-to-1'),
     // Shows: two search posting lists intersecting into an AND result
     story:
@@ -64,7 +63,6 @@ export default {
       L('M90 33H124M90 71H124M124 33V71M124 52H142') +
       box(142, 38, 62, 28, 'sage') +
       label(173, 56, 'A AND B') +
-      travel('M90 71H124V52H142', 'clay', '2.8s') +
       label(110, 112, 'search index AND merge'),
     // Shows: two pointers i and j pointing at unequal values (2 vs 5) with a question on which pointer moves
     guess:

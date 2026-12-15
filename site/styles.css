@@ -1511,108 +1511,22 @@ h2.card-title {
    Problem Page — Puzzle ("Your turn")
    ========================================================================== */
 
-.puzzle-box {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 24px;
-}
 
-.puzzle-intro {
-  font-size: 15px;
-  color: var(--mute);
-}
 
-.puzzle-list {
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin: 16px 0;
-}
 
-.puzzle-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 10px 14px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--bg);
-  cursor: pointer;
-  transition: border-color 200ms ease, background-color 200ms ease;
-}
 
-.puzzle-item:hover {
-  border-color: var(--mute);
-}
 
-.puzzle-item.is-selected {
-  border-color: var(--blue);
-  background: color-mix(in srgb, var(--blue) 16%, var(--bg));
-}
 
-.puzzle-item.is-correct {
-  border-color: var(--sage);
-  background: color-mix(in srgb, var(--sage) 18%, var(--bg));
-}
 
-.puzzle-item.is-wrong {
-  border-color: var(--clay);
-  background: color-mix(in srgb, var(--clay) 18%, var(--bg));
-}
 
-.puzzle-item.is-hinted {
-  border-color: var(--sand);
-  background: color-mix(in srgb, var(--sand) 20%, var(--bg));
-}
 
-.puzzle-text {
-  font: 400 13px/1.6 'JetBrains Mono', monospace;
-  color: var(--ink);
-  white-space: pre-wrap;
-  word-break: break-word;
-  flex: 1;
-}
 
-.puzzle-moves {
-  display: flex;
-  gap: 4px;
-  flex: none;
-}
 
-.puzzle-move-btn {
-  padding: 4px 8px;
-  border-radius: 8px;
-  font-size: 13px;
-}
 
-.puzzle-actions {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  align-items: center;
-}
 
-.puzzle-feedback {
-  margin-top: 12px;
-  min-height: 24px;
-  font-size: 14px;
-  font-weight: 500;
-}
 
-.puzzle-feedback.is-ok {
-  color: var(--sage);
-}
 
-.puzzle-feedback.is-err {
-  color: var(--clay);
-}
 
-.puzzle-feedback.is-hint {
-  color: var(--ink);
-}
 
 /* ==========================================================================
    Problem Page — Slips, Cost, Actions, Prev/Next
@@ -1712,9 +1626,6 @@ h2.card-title {
 
   .box,
   .player-box,
-  .puzzle-box {
-    padding: 18px 16px;
-  }
 }
 
 @media (max-width: 640px) {
@@ -2196,13 +2107,8 @@ kbd { font: 500 11px 'JetBrains Mono', monospace; color: var(--mute); border: 1p
 .continue-title { font: 600 17px 'Space Grotesk', sans-serif; }
 
 /* drawings in cards */
-.art-slot { display: contents; }
-.art-slot > .card-art { grid-column: 2; grid-row: 1 / span 3; align-self: center; width: 220px; height: 130px; overflow: visible; }
-.has-art[hidden] { display: none; }
-.has-art > .card-art { grid-row: 1 / span 3; }
 .breakit-card.has-art > .card-art { grid-row: 1 / span 6; align-self: start; }
 .order-bar { transition: transform .45s ease, fill .2s ease; }
-@media (max-width: 720px) { .art-slot { display: none; } }
 @media (prefers-reduced-motion: reduce) { .order-bar { transition: none; } }
 
 /* current line under the animation, only when code is not beside it */
@@ -2212,20 +2118,6 @@ kbd { font: 500 11px 'JetBrains Mono', monospace; color: var(--mute); border: 1p
   .code-peek.is-empty { visibility: hidden; }
 }
 
-/* write it yourself */
-.write-box { margin-top: 16px; min-width: 0; }
-.write-tabs, .write-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
-.write-code { margin: 0; padding: 12px; overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); font: 400 13px/2 'JetBrains Mono', monospace; font-variant-ligatures: none; }
-.write-line { display: block; white-space: pre; }
-.gap { font: inherit; color: var(--ink); background: var(--card); border: 0; border-bottom: 2px solid var(--blue); border-radius: 4px 4px 0 0; padding: 0 4px; max-width: 100%; }
-.gap.is-right { border-color: var(--sage); background: color-mix(in srgb, var(--sage) 22%, var(--card)); }
-.gap.is-off { border-color: var(--clay); background: color-mix(in srgb, var(--clay) 18%, var(--card)); }
-.write-area { width: 100%; box-sizing: border-box; resize: vertical; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--ink); font: 400 13px/1.7 'JetBrains Mono', monospace; font-variant-ligatures: none; white-space: pre; }
-.write-verdict { margin: 0 0 12px; font-size: 13px; color: var(--mute); }
-.write-verdict:empty { display: none; }
-.write-line.is-found { background: color-mix(in srgb, var(--sage) 22%, transparent); }
-.write-line.is-missing { background: color-mix(in srgb, var(--clay) 16%, transparent); }
-
 @media (max-width: 999px) {
   /* a grid row would stop the strip from sticking */
   .watch-workbench { display: flex; flex-direction: column; align-items: stretch; }
@@ -2233,3 +2125,49 @@ kbd { font: 500 11px 'JetBrains Mono', monospace; color: var(--mute); border: 1p
 
 /* answer choices are prose with code in it, so they must flow as text */
 .guess-choice { display: block; text-align: left; border-radius: 14px; }
+
+/* build it with blocks */
+.blocks-box { min-width: 0; }
+.blocks-tabs, .blocks-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+.blocks-bench { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+@media (min-width: 900px) {
+  .blocks-bench { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); align-items: start; }
+  .blocks-side:first-child { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; }
+}
+.blocks-label { margin: 0 0 8px; font-size: 12px; color: var(--mute); }
+.blocks-tray, .blocks-program { border: 1px dashed var(--line); border-radius: 12px; background: var(--bg); padding: 12px; min-height: 96px; }
+.blocks-tray { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.blocks-tray.is-target { border-color: var(--clay); }
+.blocks-program { padding-bottom: 56px; overflow-x: auto; }
+.blocks-program.is-selected { border-color: var(--sage); }
+.blocks-empty { margin: 0; font-size: 13px; color: var(--mute); }
+.blocks-verdict { margin: 0; font-size: 13px; color: var(--mute); }
+.blocks-verdict:empty { display: none; }
+
+.blk { --tone: var(--blue); width: fit-content; max-width: 100%; min-width: 168px; }
+.blk.kind-loop { --tone: var(--sage); }
+.blk.kind-cond { --tone: var(--sand); }
+.blk.kind-out { --tone: var(--clay); }
+.blk.kind-head { --tone: var(--mute); }
+.blk + .blk, .snap-line + .blk { margin-top: 1px; }
+.blk-head, .blk-foot { background: color-mix(in srgb, var(--tone) 34%, var(--card)); border: 1px solid var(--tone); }
+.blk-head { position: relative; display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 6px 10px; border-radius: 7px; cursor: grab; user-select: none; }
+/* the notch on top and the tab below are what make blocks look snapped */
+.blk-head::before { content: ''; position: absolute; left: 14px; top: -1px; width: 20px; height: 5px; border-radius: 0 0 6px 6px; background: var(--bg); border: 1px solid var(--tone); border-top: 0; }
+.blk:not(.is-c) > .blk-head::after, .blk.is-c > .blk-foot::after { content: ''; position: absolute; left: 14px; bottom: -6px; width: 20px; height: 5px; border-radius: 0 0 6px 6px; background: color-mix(in srgb, var(--tone) 34%, var(--card)); border: 1px solid var(--tone); border-top: 0; z-index: 2; }
+.blk code { flex: 1; min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; background: none; border: 0; padding: 0; font: 500 13px/1.5 'JetBrains Mono', monospace; font-variant-ligatures: none; }
+.blk-grip { flex: none; width: 10px; height: 16px; opacity: .55; touch-action: none; background: radial-gradient(circle, var(--ink) 1.2px, transparent 1.5px) 0 0 / 5px 5px; }
+button.blk-remove { flex: none; padding: 0; width: 22px; height: 22px; font-size: 15px; line-height: 1; background: transparent; border-color: transparent; }
+.blk.is-c > .blk-head { border-radius: 7px 7px 7px 0; border-bottom: 0; }
+.blk-mouth { min-height: 34px; margin-left: 0; padding: 6px 0 8px 8px; border-left: 14px solid color-mix(in srgb, var(--tone) 34%, var(--card)); box-shadow: inset 1px 0 0 var(--tone); }
+.blk-mouth.is-closed { min-height: 16px; padding: 0; }
+.blk-mouth.is-selected { background: color-mix(in srgb, var(--tone) 12%, transparent); outline: 1px dashed var(--tone); outline-offset: -3px; }
+.blk-foot { position: relative; height: 12px; width: 96px; border-radius: 0 7px 7px 7px; border-top: 0; }
+.blk.is-right > .blk-head { box-shadow: 0 0 0 2px var(--sage); }
+.blk.is-off > .blk-head { box-shadow: 0 0 0 2px var(--clay); background: color-mix(in srgb, var(--clay) 45%, var(--card)); }
+.blk.is-dragging { opacity: .35; }
+.blk-ghost { position: fixed; z-index: 50; pointer-events: none; opacity: .92; filter: drop-shadow(0 8px 14px rgb(0 0 0 / .25)); }
+.snap-line { height: 6px; width: 168px; margin: 3px 0; border-radius: 4px; background: var(--sage); }
+
+.site-foot { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 12px; color: var(--mute); }
+.site-foot a { color: inherit; }

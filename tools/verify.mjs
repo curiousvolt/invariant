@@ -10,6 +10,21 @@ const dir = path.resolve(import.meta.dirname, '../site/data/problems');
 const writtenPath = path.resolve(import.meta.dirname, '../site/data/written.js');
 const { WRITTEN } = await import(pathToFileURL(writtenPath).href);
 
+const { buildTree, grade } = await import(pathToFileURL(path.resolve(import.meta.dirname, '../site/js/blocks-core.js')).href);
+
+// The block builder must accept its own solution and reject a shuffled one.
+function checkBlocks(id, lines) {
+  const tree = buildTree(lines);
+  let n = 0;
+  const place = (node) => ({ ...node, id: `n${n++}`, children: node.children.map(place) });
+  if (!tree.length) return fails.push(`${id}: no blocks`);
+  const built = tree.map(place);
+  if (!grade(tree, built).solved) fails.push(`${id}: blocks reject their own solution`);
+  if (grade(tree, built.slice(0, -1)).solved) fails.push(`${id}: blocks accept a missing piece`);
+}
+
+const { strayDots } = await import(pathToFileURL(path.resolve(import.meta.dirname, '../site/js/art.js')).href);
+
 const out = mkdtempSync(path.join(tmpdir(), 'dsa-'));
 const fails = [];
 
@@ -59,6 +74,11 @@ for (const file of files) {
     }
   }
 
+  for (const [card, drawing] of Object.entries(p.art || {})) {
+    const stray = strayDots(drawing);
+    if (stray.length) fails.push(`${p.slug}: ${card} drawing has ${stray.length} moving dot(s) with no line under them`);
+  }
+
   for (const a of p.approaches || []) {
     const id = `${p.slug}/${a.id}`;
     for (const inp of inputs) {
@@ -91,6 +111,9 @@ for (const file of files) {
       }
     }
 
+    checkBlocks(`${id} pseudo`, a.pseudo);
+    checkBlocks(`${id} cpp`, a.cpp);
+
     if ((a.ladder || []).length !== 6) fails.push(`${id}: ladder has ${(a.ladder || []).length} rungs, needs 6`);
     for (const r of a.ladder || []) {
       if ((r.added || []).some((i) => i < 0 || i >= r.code.length)) {
@@ -112,6 +135,10 @@ for (const file of files) {
     }
   }
   console.log('checked', p.slug, (p.approaches || []).length, 'approach(es)');
+}
+
+for (const slug of WRITTEN) {
+  if (!files.includes(`${slug}.js`)) fails.push(`${slug}: listed in written.js but has no data file`);
 }
 
 console.log(fails.length ? fails.join('\n') : 'ALL PASS');

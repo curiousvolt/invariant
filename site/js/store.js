@@ -79,7 +79,6 @@ export function setBreakItBest(key, score) {
 }
 
 const LAST_KEY = 'dsa:last';
-const DRAFT_PREFIX = 'dsa:draft:';
 
 export function getLast() {
   try {
@@ -92,12 +91,4 @@ export function getLast() {
 
 export function setLast(place) {
   write(LAST_KEY, JSON.stringify(place));
-}
-
-export function getDraft(key) {
-  return read(DRAFT_PREFIX + key);
-}
-
-export function setDraft(key, value) {
-  write(DRAFT_PREFIX + key, value);
 }

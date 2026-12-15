@@ -45,14 +45,11 @@ export default {
       L('M162 24V52M162 80V108') +
       dot(162, 24, 'sage') + dot(162, 52, 'sage') +
       dot(162, 80, 'clay') + dot(162, 108, 'clay') +
-      travel('M20 24H200', 'sage', '3.2s') +
-      travel('M20 80H200', 'clay', '3.2s') +
       label(110, 124, 'parallel pairs'),
     // Shows: an already-sorted staircase of bars with a scanner sweeping pairs toward a ? checks gate
     guess:
       bars([18, 28, 38, 48, 58, 68], ['sage', 'sage', 'sage', 'sage', 'sage', 'sage'], { x0: 18, baseY: 96, w: 18, gap: 6 }) +
       L('M27 72L51 62L75 52L99 42L123 32L147 22', 'stroke-dasharray="3 3"') +
-      travel('M27 72L147 22', 'blue', '3.4s') +
       box(160, 44, 48, 30, 'sand') +
       label(184, 63, '? checks') +
       label(84, 116, 'already sorted')

@@ -63,8 +63,6 @@ export default {
       label(110, 39, 'B') +
       label(176, 39, 'C') +
       L('M44 48C44 74 110 74 110 84M110 48V84M176 48C176 74 110 74 110 84') +
-      travel('M44 48C44 74 110 74 110 84', 'sage', '2.8s') +
-      travel('M176 48C176 74 110 74 110 84', 'clay', '2.8s') +
       dot(110, 84, 'clay', 4.5) +
       label(110, 108, '3 distinct values cancel out'),
     // Shows: two surviving candidate boxes after pass 1 with a question mark asking if they must be valid
