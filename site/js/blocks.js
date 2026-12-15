@@ -26,6 +26,7 @@ export function createBlocks(container, approach) {
       <div class="card-head">
         <span class="card-icon">${icon('puzzle')}</span>
         <h3 class="card-title">Build it with blocks</h3>
+        <button type="button" class="blocks-expand" data-act="full">${icon('expand')}<span>Full screen</span></button>
       </div>
       <p class="card-body">Snap the whole algorithm together. Drag a block, or tap it to drop it into the highlighted slot.</p>
       <div class="blocks-tabs" role="tablist" aria-label="Block language">
@@ -49,6 +50,7 @@ export function createBlocks(container, approach) {
       </div>
       <p class="blocks-verdict" data-verdict aria-live="polite"></p>
     </div>
+    <dialog class="blocks-full" aria-label="Block builder, full screen"></dialog>
   `;
 
   const card = container.querySelector('.blocks-card');
@@ -56,6 +58,30 @@ export function createBlocks(container, approach) {
   const trayEl = card.querySelector('[data-tray]');
   const programEl = card.querySelector('.blocks-program');
   const verdict = card.querySelector('[data-verdict]');
+  const full = container.querySelector('.blocks-full');
+  const expand = card.querySelector('.blocks-expand');
+
+  // A modal dialog sits above the whole page, so the card moves into it and back.
+  function toggleFull() {
+    if (full.open) {
+      full.close();
+      return;
+    }
+    container.style.minHeight = `${container.offsetHeight}px`; // the page must not jump
+    full.appendChild(card);
+    full.showModal();
+    label(true);
+  }
+
+  function label(isFull) {
+    expand.innerHTML = `${icon(isFull ? 'shrink' : 'expand')}<span>${isFull ? 'Exit full screen' : 'Full screen'}</span>`;
+  }
+
+  full.addEventListener('close', () => {
+    container.insertBefore(card, full);
+    container.style.minHeight = '';
+    label(false);
+  });
 
   function reset(solution = false) {
     expected = buildTree(sources[level]);
@@ -329,6 +355,9 @@ export function createBlocks(container, approach) {
       return;
     }
     switch (button?.dataset.act) {
+      case 'full':
+        toggleFull();
+        return;
       case 'reset':
         reset();
         return;
