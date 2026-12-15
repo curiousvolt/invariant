@@ -80,7 +80,7 @@ export default {
       label(109, 83, '9') +
       box(142, 36, 62, 38, 'sand') +
       label(173, 59, 'move ?') +
-      L('M52 35H142M52 79H142', 'stroke-dasharray="3 3"') +
+      L('M124 35H134V46H142M124 79H134V64H142', 'stroke-dasharray="3 3"') +
       label(110, 118, '2 < 5: which pointer advances?')
   },
   cppTest: [

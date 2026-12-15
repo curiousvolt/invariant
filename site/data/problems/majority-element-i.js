@@ -54,7 +54,8 @@ export default {
       L('M184 48V82') +
       dot(184, 82, 'sage') +
       travel('M184 48V82', 'sage', '2.8s') +
-      label(110, 108, 'unequal pairs cancel; majority survives'),
+      label(110, 102, 'unequal pairs cancel,') +
+      label(110, 116, 'the majority survives'),
     // Shows: a stream of votes passing through one tiny counter box (candidate + count)
     story:
       box(16, 40, 22, 22, 'sage') +

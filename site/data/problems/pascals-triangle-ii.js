@@ -63,7 +63,8 @@ export default {
       L('M42 36H168') +
       L('M162 32L168 36L162 40') +
       dot(86, 36, 'clay') +
-      label(110, 108, 'left-to-right overwrites left neighbor')
+      label(110, 102, 'left-to-right overwrites') +
+      label(110, 116, 'the left neighbor')
   },
   cppTest: [
     '#include <cstdlib>',

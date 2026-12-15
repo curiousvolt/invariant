@@ -49,7 +49,7 @@ export default {
       box(128, 100, 14, 14, 'clay', 3) + box(150, 100, 14, 14, 'clay', 3) +
       label(90, 111, 'size 1') +
       L('M174 16H182V112H174') +
-      label(198, 68, '? cuts')
+      label(202, 68, '? cuts')
   },
   cppTest: [
     '#include <algorithm>',

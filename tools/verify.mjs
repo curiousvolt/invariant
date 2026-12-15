@@ -25,6 +25,8 @@ function checkBlocks(id, lines) {
 
 const { strayDots } = await import(pathToFileURL(path.resolve(import.meta.dirname, '../site/js/art.js')).href);
 
+const { checkArt } = await import(pathToFileURL(path.resolve(import.meta.dirname, 'art-check.mjs')).href);
+
 const out = mkdtempSync(path.join(tmpdir(), 'dsa-'));
 const fails = [];
 
@@ -77,6 +79,7 @@ for (const file of files) {
   for (const [card, drawing] of Object.entries(p.art || {})) {
     const stray = strayDots(drawing);
     if (stray.length) fails.push(`${p.slug}: ${card} drawing has ${stray.length} moving dot(s) with no line under them`);
+    for (const problem of checkArt(drawing)) fails.push(`${p.slug}: ${card} drawing: ${problem}`);
   }
 
   for (const a of p.approaches || []) {

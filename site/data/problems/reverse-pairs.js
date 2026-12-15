@@ -51,7 +51,7 @@ export default {
       L('M98 34H122') +
       L('M116 29L122 34L116 39') +
       travel('M98 34H122', 'sage', '2.4s') +
-      box(44, 68, 132, 26, 'blue') +
+      box(22, 68, 176, 26, 'blue') +
       label(110, 85, 'both halves stay linear O(n)') +
       label(110, 114, 'decouple counting from merging'),
     // Shows: two equal negative numbers [-5, -5] with a question mark asking if they form a reverse pair

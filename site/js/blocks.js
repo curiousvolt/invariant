@@ -52,6 +52,7 @@ export function createBlocks(container, approach) {
   `;
 
   const card = container.querySelector('.blocks-card');
+  const bench = card.querySelector('.blocks-bench');
   const trayEl = card.querySelector('[data-tray]');
   const programEl = card.querySelector('.blocks-program');
   const verdict = card.querySelector('[data-verdict]');
@@ -90,7 +91,29 @@ export function createBlocks(container, approach) {
     selected = 'root';
     marks = null;
     verdict.textContent = '';
+    size();
     render();
+    trayEl.scrollTop = 0;
+    programEl.scrollTop = 0;
+  }
+
+  /**
+   * Both panes get one height, worked out before any block moves, so neither
+   * grows or shrinks while blocks travel between them.
+   */
+  function size() {
+    const probe = (list, placed) => list.map((n) => blockHtml(n, placed)).join('');
+    let n = 0;
+    const built = (src) => ({ ...src, id: `p${n++}`, children: src.children.map(built) });
+    bench.style.removeProperty('--pane');
+    programEl.style.height = trayEl.style.height = 'auto';
+    programEl.innerHTML = probe(expected.map(built), true);
+    const solved = programEl.scrollHeight;
+    programEl.innerHTML = '';
+    trayEl.innerHTML = probe(tray, false);
+    const loose = trayEl.scrollHeight;
+    programEl.style.height = trayEl.style.height = '';
+    bench.style.setProperty('--pane', `${Math.max(420, solved + 48, loose + 12)}px`);
   }
 
   const listOf = (slot) => (slot === 'root' ? program : nodes.get(slot).children);
@@ -139,6 +162,12 @@ export function createBlocks(container, approach) {
     marks = null;
     verdict.textContent = '';
     render();
+    // show where the block landed, scrolling only the pane, never the page
+    const open = programEl.querySelector('.slot.is-selected');
+    if (open) {
+      const below = open.getBoundingClientRect().bottom - programEl.getBoundingClientRect().bottom;
+      if (below > 0) programEl.scrollTop += below + 8;
+    }
   }
 
   function blockHtml(node, placed) {
@@ -226,6 +255,12 @@ export function createBlocks(container, approach) {
     drag.ghost.style.top = `${e.clientY - 14}px`;
 
     // keep the far end of a long program reachable
+    for (const pane of [trayEl, programEl]) {
+      const r = pane.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right) continue;
+      if (e.clientY < r.top + 40) pane.scrollTop -= 10;
+      else if (e.clientY > r.bottom - 40) pane.scrollTop += 10;
+    }
     if (e.clientY < 70) window.scrollBy({ top: -12, behavior: 'instant' });
     else if (e.clientY > window.innerHeight - 70) window.scrollBy({ top: 12, behavior: 'instant' });
 

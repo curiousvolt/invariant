@@ -49,7 +49,7 @@ export default {
       L('M38 54Q86 38 134 54', 'stroke-dasharray="3 3"') +
       L('M182 40C182 14 38 14 38 48') +
       travel('M182 40C182 14 38 14 38 48', 'clay') +
-      label(86, 34, 'read tags') +
+      label(86, 14, 'read tags') +
       label(110, 122, 'heavy move'),
     // Shows: 1,000 items passing through repeated passes into a ? swaps counter
     guess:

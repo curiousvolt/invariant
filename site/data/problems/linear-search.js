@@ -57,7 +57,7 @@ export default {
     guess:
       box(20, 46, 180, 32, 'sand') +
       L('M65 46V78M110 46V78M155 46V78', 'stroke-dasharray="3 3"') +
-      label(110, 66, '?') +
+      label(87, 66, '?') +
       label(110, 106, '1,000 shuffled items')
   },
   cppTest: [

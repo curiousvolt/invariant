@@ -33,7 +33,7 @@ export default {
       box(82, 72, 24, 18, 'clay') +
       box(114, 72, 24, 18, '') +
       box(146, 72, 24, 18, '') +
-      label(94, 85, 'C(r,c)') +
+      label(94, 85, 'r,c') +
       label(110, 114, 'just one cell at (r, c)'),
     // Shows: two symmetric slots in a row linked by an arc showing C(r, c) == C(r, r - c)
     story:

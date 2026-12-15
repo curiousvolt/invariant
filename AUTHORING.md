@@ -146,6 +146,7 @@ When you do draw:
 3. Build the SVG inner markup (viewBox `0 0 220 130`) with the helpers in `site/js/art.js`: `L`, `box`, `circ`, `dot`, `travel`, `label`, `big`, `bars`. Tones: `'sage'`, `'clay'`, `'sand'`, `'blue'`.
 4. **A moving dot needs a visible line under it**: pass `travel()` exactly the same path string as an `L()` in the same drawing, and keep that line clear of labels. `node tools/verify.mjs` fails otherwise.
 5. Never reveal the answer in the `guess` drawing.
+6. Keep it tidy. The checker rejects text that overlaps other text, has a line through it, crosses the edge of a box, or anything outside the 220 x 130 view (`tools/art-check.mjs`).
 
 ## 5. Curiosity & writing rules
 
