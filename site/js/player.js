@@ -1,3 +1,4 @@
+import { createGraphView } from './graph-view.js';
 import { icon } from './icons.js';
 import { renderMath } from './math.js';
 
@@ -174,6 +175,7 @@ export function createPlayer(container, options) {
       <div class="stage-split" aria-hidden="true" style="opacity:0"></div>
     </div>
     <div class="stage-indices" aria-hidden="true"></div>
+    <div class="stage-graph" hidden aria-label="Linked list, tree or graph"></div>
     <div class="stage-grid" hidden aria-label="Matrix or triangle grid"></div>
     <div class="stage-trays" hidden aria-label="Additional arrays"></div>
     <div class="player-note" hidden></div>
@@ -213,6 +215,7 @@ export function createPlayer(container, options) {
   const splitEl = container.querySelector('.stage-split');
   const indicesEl = container.querySelector('.stage-indices');
   const gridEl = container.querySelector('.stage-grid');
+  const graphView = createGraphView(container.querySelector('.stage-graph'));
   const traysEl = container.querySelector('.stage-trays');
   const noteEl = container.querySelector('.player-note');
   const sayEl = container.querySelector('.player-say');
@@ -706,7 +709,7 @@ export function createPlayer(container, options) {
     const items = Array.isArray(step.items) ? step.items : [];
     const n = items.length;
     const hasGrid = Boolean(step.grid && Array.isArray(step.grid.rows));
-    const showStage = n > 0 || !hasGrid;
+    const showStage = n > 0 || (!hasGrid && !step.graph);
     stageWrap.hidden = !showStage;
     indicesEl.hidden = !showStage;
     if (n === 0) return;
@@ -847,6 +850,9 @@ export function createPlayer(container, options) {
     if (destroyed || steps.length === 0) return;
     const step = steps[stepIdx];
     positionStage(step);
+    graphView.update(step.graph);
+    // "Be the computer" asks about items in a row, so it needs a row
+    btcToggleBtn.closest('.btc-bar').hidden = !(step.items && step.items.length);
     updateGrid(step);
     updateTrays(step);
     updateNote(step.note);
@@ -883,6 +889,7 @@ export function createPlayer(container, options) {
     } else {
       rebuildTiles([]);
     }
+    graphView.clear();
     gridEl.innerHTML = '';
     gridCellMap.clear();
     traysEl.innerHTML = '';

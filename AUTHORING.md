@@ -121,6 +121,33 @@ Optional extra fields:
 - `trays: [{ label, items: [{ id, val }], active: [] }]`: extra labelled rows rendered below the main stage (for a second array, a set/map, or an answer list). Keep stable `id` per item for smooth transitions.
 - `grid: { rows: [[{ id, val }]], active: [[r, c]], done: [[r, c]] }`: 2D grid rendered for matrices and triangles (rows are centered, so jagged rows form a triangle). When `grid` is provided and `items` is empty, the 1D stage is hidden automatically.
 
+### Linked lists, trees, graphs: the `graph` field
+
+Set `items: []` and give each step a `graph` (drawn by `site/js/graph-view.js`):
+
+```js
+graph: {
+  layout: 'list',            // 'list' | 'tree' | 'free'
+  nodes: [{ id: 'a', val: 3, tag: 'head' }],   // keep ids stable so nodes glide
+  edges: [{ from: 'a', to: 'b' }],             // optional: side 'L'|'R', label, tone 'sage'|'clay'|'faded'
+  directed: true,            // arrows; on by default for 'list'
+  pointers: { curr: 'a' },   // names written above a node
+  active: ['a'], done: [], found: []
+}
+```
+
+| Topic | How to show it |
+| --- | --- |
+| Linked list | `layout: 'list'`; nodes stay in place, edges are rewired step by step |
+| Binary tree, BST | `layout: 'tree'` with `side` on every edge |
+| Heap | `layout: 'tree'` for the shape, `items` for the underlying array |
+| Trie | `layout: 'tree'` without `side`; `val` is the letter, `tag` marks a word end |
+| Graph | `layout: 'free'`; give every node `x`, `y` from 0 to 100, well apart, `label` for weights |
+| Stack, queue | a `trays` row; no graph needed |
+| Dynamic programming | `grid` for the table; `graph` only if the recursion tree is the point |
+
+Keep inputs to about 7 nodes. Define the node `struct` at the top of `cpp`; the block builder leaves plain data structs out by itself. The checker rejects overlapping nodes and edges or pointers that name a missing node.
+
 ## 2. Brute / Better / Best rule
 
 - Include **only real, distinct approaches** that teach a genuine improvement (e.g., Plain Bubble Sort -> Early-exit Bubble Sort, or Brute $O(n^2)$ -> Hash Map $O(n)$).

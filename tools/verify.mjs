@@ -27,6 +27,22 @@ const { strayDots } = await import(pathToFileURL(path.resolve(import.meta.dirnam
 
 const { checkArt } = await import(pathToFileURL(path.resolve(import.meta.dirname, 'art-check.mjs')).href);
 
+const { layoutGraph } = await import(pathToFileURL(path.resolve(import.meta.dirname, '../site/js/graph-view.js')).href);
+
+// Returns what is wrong with a step's linked list, tree or graph, or null.
+function graphProblem(graph) {
+  const ids = new Set((graph.nodes || []).map((n) => n.id));
+  if (ids.size !== (graph.nodes || []).length) return 'two nodes share an id';
+  if ((graph.edges || []).some((e) => !ids.has(e.from) || !ids.has(e.to))) return 'an edge points at a missing node';
+  if (Object.values(graph.pointers || {}).some((id) => id !== null && id !== undefined && !ids.has(id)))
+    return 'a pointer points at a missing node';
+  const spots = [...layoutGraph(graph).values()];
+  if (spots.length !== ids.size) return 'a node has no position';
+  if (spots.some((a, i) => spots.slice(i + 1).some((b) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 38)))
+    return 'two nodes sit on top of each other';
+  return null;
+}
+
 const out = mkdtempSync(path.join(tmpdir(), 'dsa-'));
 const fails = [];
 
@@ -99,6 +115,11 @@ for (const file of files) {
         const want = p.expected(structuredClone(inp));
         if (JSON.stringify(last.result) !== JSON.stringify(want)) {
           fails.push(`${id}: got ${JSON.stringify(last.result)}, expected ${JSON.stringify(want)} for input ${JSON.stringify(inp)}`);
+          break;
+        }
+        const wrong = steps.map((s) => s.graph && graphProblem(s.graph)).find(Boolean);
+        if (wrong) {
+          fails.push(`${id}: ${wrong}`);
           break;
         }
         const bad = steps.find(

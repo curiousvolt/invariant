@@ -41,7 +41,9 @@ export function buildTree(lines) {
     if (container) stack.push({ indent: line.indent, children: node.children });
   });
 
-  return root;
+  // a plain data definition such as `struct Node { ... }` is not part of the algorithm
+  const logic = (node) => node.kind === 'loop' || node.kind === 'cond' || node.children.some(logic);
+  return root.filter((node) => !(/^struct\b/.test(node.text) && !logic(node)));
 }
 
 // Neighbouring "name = constant" lines may be written in any order.

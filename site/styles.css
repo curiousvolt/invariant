@@ -2191,3 +2191,23 @@ html:has(dialog.blocks-full[open]) { overflow: hidden; }
 @media (min-width: 900px) {
   .blocks-full .blocks-bench { grid-template-rows: minmax(0, 1fr); align-items: stretch; }
 }
+
+/* linked lists, trees, graphs */
+.stage-graph { padding: 8px 0; text-align: center; }
+.gv-svg { display: block; width: 100%; height: auto; margin: 0 auto; overflow: visible; }
+.gv-node { transition: transform .45s ease; }
+.gv-node circle { fill: var(--card); stroke: var(--mute); stroke-width: 1.4; transition: fill .25s ease, stroke .25s ease; }
+.gv-node.is-active circle { fill: color-mix(in srgb, var(--sand) 45%, var(--card)); stroke: var(--sand); }
+.gv-node.is-done circle { fill: color-mix(in srgb, var(--sage) 40%, var(--card)); stroke: var(--sage); }
+.gv-node.is-found circle { fill: color-mix(in srgb, var(--clay) 45%, var(--card)); stroke: var(--clay); }
+.gv-node text, .gv-edge text { text-anchor: middle; font: 500 13px 'JetBrains Mono', monospace; fill: var(--ink); }
+.gv-node .gv-tag, .gv-edge text { font-size: 10px; fill: var(--mute); }
+.gv-node .gv-ptr { font-size: 11px; fill: var(--clay); }
+.gv-edge path { fill: none; stroke: var(--mute); stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+.gv-edge.sage path { stroke: var(--sage); stroke-width: 2.4; }
+.gv-edge.clay path { stroke: var(--clay); stroke-width: 2.4; }
+.gv-edge.faded path { opacity: .25; stroke-dasharray: 3 3; }
+@media (prefers-reduced-motion: reduce) { .gv-node { transition: none; } }
+
+/* footer credit */
+.site-foot .made-by { display: block; margin-top: 4px; }

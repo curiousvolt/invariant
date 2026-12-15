@@ -40,7 +40,9 @@ export const WRITTEN = new Set([
   'count-inversions',
   'reverse-pairs',
   'maximum-product-subarray-in-an-array',
-  'merge-two-sorted-arrays-without-extra-space'
+  'merge-two-sorted-arrays-without-extra-space',
+  'reverse-a-ll',
+  'inorder-traversal'
 ]);
 
 export function isWritten(slug) {
