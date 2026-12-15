@@ -1,0 +1,118 @@
+// Runs every problem's animation against expected(input) and compiles cpp + cppTest.
+// Usage: node tools/verify.mjs
+import { readdirSync, writeFileSync, mkdtempSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+const dir = path.resolve(import.meta.dirname, '../site/data/problems');
+const writtenPath = path.resolve(import.meta.dirname, '../site/data/written.js');
+const { WRITTEN } = await import(pathToFileURL(writtenPath).href);
+
+const out = mkdtempSync(path.join(tmpdir(), 'dsa-'));
+const fails = [];
+
+function linesInRange(spec, len) {
+  if (typeof spec === 'number') return spec >= -1 && spec < len;
+  if (Array.isArray(spec)) return spec.every((n) => typeof n === 'number' && n >= -1 && n < len);
+  return false;
+}
+
+const files = readdirSync(dir).filter((f) => f.endsWith('.js')).sort();
+
+for (const file of files) {
+  const p = (await import(pathToFileURL(path.join(dir, file)).href)).default;
+  if (!p || !p.slug) {
+    fails.push(`${file}: missing default export or slug`);
+    continue;
+  }
+  if (!WRITTEN.has(p.slug)) {
+    fails.push(`${p.slug}: missing from site/data/written.js`);
+  }
+  if (typeof p.makeInput !== 'function') {
+    fails.push(`${p.slug}: missing makeInput()`);
+    continue;
+  }
+  if (typeof p.expected !== 'function') {
+    fails.push(`${p.slug}: missing expected(input)`);
+    continue;
+  }
+  const cppTestStr = Array.isArray(p.cppTest)
+    ? p.cppTest.join('\n')
+    : typeof p.cppTest === 'string'
+      ? p.cppTest
+      : '';
+  if (!cppTestStr.trim()) {
+    fails.push(`${p.slug}: missing cppTest`);
+  }
+
+  const inputs = [];
+  if (p.defaultInput !== undefined) inputs.push(p.defaultInput);
+  else if (p.defaultNumbers !== undefined) inputs.push(p.defaultNumbers);
+  for (let t = 0; t < 30; t++) {
+    try {
+      inputs.push(p.makeInput());
+    } catch (e) {
+      fails.push(`${p.slug}: makeInput() threw ${e.message}`);
+      break;
+    }
+  }
+
+  for (const a of p.approaches || []) {
+    const id = `${p.slug}/${a.id}`;
+    for (const inp of inputs) {
+      try {
+        const steps = a.generateSteps(structuredClone(inp));
+        if (!Array.isArray(steps) || steps.length === 0) {
+          fails.push(`${id}: generateSteps returned empty steps`);
+          break;
+        }
+        const last = steps.at(-1);
+        if (!('result' in last)) {
+          fails.push(`${id}: last step is missing "result"`);
+          break;
+        }
+        const want = p.expected(structuredClone(inp));
+        if (JSON.stringify(last.result) !== JSON.stringify(want)) {
+          fails.push(`${id}: got ${JSON.stringify(last.result)}, expected ${JSON.stringify(want)} for input ${JSON.stringify(inp)}`);
+          break;
+        }
+        const bad = steps.find(
+          (s) => !linesInRange(s.pseudoLine, a.pseudo.length) || !linesInRange(s.cppLine, a.cpp.length)
+        );
+        if (bad) {
+          fails.push(`${id}: line out of range (${JSON.stringify(bad.pseudoLine)} / ${JSON.stringify(bad.cppLine)})`);
+          break;
+        }
+      } catch (e) {
+        fails.push(`${id}: animation threw ${e.message}`);
+        break;
+      }
+    }
+
+    if ((a.ladder || []).length !== 6) fails.push(`${id}: ladder has ${(a.ladder || []).length} rungs, needs 6`);
+    for (const r of a.ladder || []) {
+      if ((r.added || []).some((i) => i < 0 || i >= r.code.length)) {
+        fails.push(`${id}: ladder "${r.label}" highlights an out-of-range line`);
+      }
+    }
+
+    if (cppTestStr.trim()) {
+      const safeName = `${p.slug}-${a.id}`.replace(/[^a-zA-Z0-9_-]/g, '_');
+      const src = path.join(out, `${safeName}.cpp`);
+      const exe = src + '.exe';
+      writeFileSync(src, a.cpp.join('\n') + '\n' + cppTestStr + '\n');
+      try {
+        execFileSync('g++', ['-std=c++17', src, '-o', exe], { stdio: 'pipe' });
+        execFileSync(exe, { stdio: 'pipe', timeout: 20000 });
+      } catch (e) {
+        fails.push(`${id} C++: ${String(e.stderr || e.stdout || e.message).slice(0, 300)}`);
+      }
+    }
+  }
+  console.log('checked', p.slug, (p.approaches || []).length, 'approach(es)');
+}
+
+console.log(fails.length ? fails.join('\n') : 'ALL PASS');
+process.exit(fails.length ? 1 : 0);

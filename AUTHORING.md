@@ -1,0 +1,167 @@
+# Authoring Guide — Adding a Problem
+
+Each problem lives in a single ES module at `site/data/problems/<slug>.js` and is registered in `site/data/written.js`. Do not edit `site/data/sheet.js`.
+
+## Annotated examples to copy from
+
+- Single-approach example: `site/data/problems/selection-sort.js`
+- Multi-approach example: `site/data/problems/bubble-sort.js`
+- Recursion + call stack example: `site/data/problems/merge-sorting.js`
+
+## 1. Data file contract
+
+Export a default object with these fields:
+
+```js
+import { L, box, circ, dot, travel, label, big, bars } from '../../js/art.js';
+
+export default {
+  slug: 'exact-slug-from-sheet-js',
+  topic: 'topic-id-from-sheet-js',
+  title: 'Problem Title',
+  summary: 'One plain-English sentence describing what the problem asks and does.',
+  defaultInput: /* sample input shown on first load (or defaultNumbers for numeric arrays) */,
+  makeInput() {
+    // Returns a fresh random valid input (small enough to animate cleanly: 5–8 items).
+  },
+  expected(input) {
+    // Pure JS reference solver returning the exact expected answer for `input`.
+  },
+  art: {
+    // Shows: <one-line description of what the drawing shows>
+    why: '...',
+    // Shows: <one-line description of what the drawing shows>
+    story: '...',
+    // Shows: <one-line description of what the drawing shows>
+    guess: '...'
+  },
+  cppTest: [
+    // C++ lines defining `int main()` that tests the solution function(s) against a
+    // simple reference on fixed edge cases + random tests. Return 0 on pass, non-zero on failure.
+  ],
+  whyCare: {
+    hook: 'One short sentence on why this idea matters.',
+    uses: [
+      { title: 'Real use 1', detail: 'Plain-English explanation.' },
+      { title: 'Real use 2', detail: 'Plain-English explanation.' }
+    ]
+  },
+  story: {
+    title: 'Where this idea lives',
+    text: 'Short curiosity note (see Curiosity rules below).'
+  },
+  guessFirst: {
+    question: 'A surprising question the reader can guess before watching.',
+    choices: ['Choice A', 'Choice B', 'Choice C'],
+    correctIndex: 0,
+    explanation: 'Clear explanation of why that answer is right.'
+  },
+  onlyOneNote: null, // Required explanation string if approaches.length === 1; null otherwise.
+  approaches: [
+    {
+      id: 'brute', // short kebab-case id
+      name: 'Brute force', // tab label
+      wasteful: null, // on better/best approaches, 1 sentence explaining what the previous approach wasted
+      idea: 'One or two plain-English sentences explaining this approach.',
+      hasCallStack: false, // true if step.callStack is populated
+      pseudo: [/* array of pseudocode lines */],
+      cpp: [/* array of C++ lines (no main()) */],
+      ladder: [
+        {
+          label: '1. Say it in plain words',
+          question: 'Question the reader thinks about before opening?',
+          answer: 'Short answer in plain English.',
+          code: [/* growing pseudocode lines */],
+          added: [0] // 0-based line indices newly added or changed in this rung
+        }
+      ],
+      generateSteps(input) {
+        // Returns an array of step objects.
+        // The LAST step MUST include `result` matching `expected(input)`.
+      }
+    }
+  ],
+  slips: ['Common mistake 1.', 'Common mistake 2.'],
+  cost: {
+    time: '$O(...)$',
+    timeExplain: 'Plain-English explanation of the time bound.',
+    space: '$O(...)$',
+    spaceExplain: 'Plain-English explanation of extra space.'
+  },
+  links: {
+    practice: 'https://takeuforward.org/practice/dsa/<slug>',
+    blog: null // or 'https://takeuforward.org<blog-from-sheet.js>'
+  }
+};
+```
+
+### Step object fields
+
+Every step returned by `generateSteps(input)` supports:
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `items` | `Array<{ id, val }>` | Items shown on the stage. Keep stable `id` per item so tiles glide smoothly when moved. |
+| `say` | `string` | Plain-English narration for this step (supports inline KaTeX `$...$`). |
+| `vars` | `object` | Key/value pairs displayed as variable chips (e.g. `{ n, i, low, high }`). |
+| `pseudoLine` | `number \| number[]` | 0-based line index(es) highlighted in `pseudo` (`-1` for none). |
+| `cppLine` | `number \| number[]` | 0-based line index(es) highlighted in `cpp` (`-1` for none). |
+| `active` | `number[]` | Indices currently being focused on. |
+| `compare` | `number[]` | Indices being compared in this step (used for comparison counts and "Break it"). |
+| `swapping` | `number[]` | Pair `[a, b]` swapped in this step (triggers "Be the computer" swap prompts). |
+| `sorted` | `number[]` | Indices locked in their final state. |
+| `special` | `Record<number, string>` | Short tag under specific tiles (e.g. `{ [minIdx]: 'min' }`). |
+| `pointers` | `Record<string, number>` | Named pointers shown above tiles (e.g. `{ left: 0, right: 5 }`). |
+| `found` | `number[]` | Indices highlighted as found/matched answers. |
+| `note` | `string` | Optional short formula or status banner above the narration. |
+| `result` | `any` | **Required on the last step**: final computed answer checked against `expected(input)`. |
+
+Optional extra fields:
+- `range: [low, high]`, `split: midIndex`, `lifted: [indices]`, `pivot: index`, `callStack: ['fn(...)']`.
+- `trays: [{ label, items: [{ id, val }], active: [] }]`: extra labelled rows rendered below the main stage (for a second array, a set/map, or an answer list). Keep stable `id` per item for smooth transitions.
+- `grid: { rows: [[{ id, val }]], active: [[r, c]], done: [[r, c]] }`: 2D grid rendered for matrices and triangles (rows are centered, so jagged rows form a triangle). When `grid` is provided and `items` is empty, the 1D stage is hidden automatically.
+
+## 2. Brute / Better / Best rule
+
+- Include **only real, distinct approaches** that teach a genuine improvement (e.g., Plain Bubble Sort -> Early-exit Bubble Sort, or Brute $O(n^2)$ -> Hash Map $O(n)$).
+- Never pad with fake or trivial variations.
+- If a problem has only one core approach, provide that single approach and explain why in `onlyOneNote`.
+- On every approach after the first, fill `wasteful` with one sentence stating what the earlier approach wastes.
+
+## 3. Ladder rules
+
+- **Exactly six rungs in EVERY approach** (the checker fails otherwise): 1 say it in plain words; 2 what repeats; 3 what happens inside one repeat; 4 what must be remembered and why; 5 the decision; 6 the edges (start, stop, off by one, empty input). This ladder is the point of the whole site: never shorten it.
+- **Question first**: each rung's `question` invites the reader to think before expanding the rung.
+- **Code grows step by step**: start with 1–2 lines of plain English and refine it rung by rung until the final rung matches `pseudo`.
+- **Highlight only what changed**: `added` must contain only valid 0-based indices into that rung's `code` array.
+
+## 4. Art rule (`art: { why, story, guess }`)
+
+- For **each** card (`why`, `story`, `guess`):
+  1. Read the card's text first.
+  2. Pick the **one idea** the picture should communicate so a reader can guess the card's point from the drawing alone.
+  3. Write a one-line comment `// Shows: ...` directly above the drawing.
+  4. Build the SVG inner markup (viewBox `0 0 220 130`) using helpers imported from `../../js/art.js`: `L`, `box`, `circ`, `dot`, `travel`, `label`, `big`, `bars`.
+- **Never reveal the correct answer** in the `guess` drawing.
+- Keep the calm thin-line style, use theme tones (`'sage'`, `'clay'`, `'sand'`, `'blue'`), gentle `travel(...)` motion (automatically hidden under `prefers-reduced-motion`), and short labels where helpful.
+
+## 5. Curiosity & writing rules
+
+- **Plain English**: short sentences, concrete words, no jargon without explanation.
+- **Math**: wrap all formulas and variables in inline KaTeX `$...$` (remember to double-escape backslashes in JS strings, e.g. `'\\log_2 n'`).
+- **Curiosity (`whyCare`, `story`, `guessFirst`)**:
+  - Ask a genuinely surprising question in `guessFirst`.
+  - Include **only facts you are certain of** — never guess or fabricate historical details.
+  - Focus mostly on **ideas and mechanisms** rather than names and dates.
+- **Never mention interviews or placements** anywhere in the file.
+
+## 6. Checklist before finishing
+
+1. File is saved at `site/data/problems/<slug>.js` matching the exact slug in `site/data/sheet.js`.
+2. Slug is added to `WRITTEN` in `site/data/written.js`.
+3. `makeInput()`, `expected(input)`, and `cppTest` are implemented and non-trivial.
+4. Every branch of `generateSteps(input)` sets `result` on the last step.
+5. All `pseudoLine`, `cppLine`, and ladder `added` indices are in bounds.
+6. All 3 `art` drawings have `// Shows: ...` comments, match their card text, and the `guess` drawing does not spoil the answer.
+7. No mention of interviews or placements; KaTeX `$...$` used for math.
+8. Run `node tools/verify.mjs` and confirm `ALL PASS`.

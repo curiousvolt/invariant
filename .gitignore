@@ -1,0 +1,7 @@
+# local and generated
+node_modules/
+.wrangler/
+*.log
+*.exe
+.dev.vars
+.env
