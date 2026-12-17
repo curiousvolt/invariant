@@ -1,107 +1,191 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 320" width="840" height="320">
-  <defs>
-    <pattern id="dots-light" width="16" height="16" patternUnits="userSpaceOnUse">
-      <circle cx="2" cy="2" r="1" fill="#d5cbbd" opacity="0.8"/>
-    </pattern>
-  </defs>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 460" width="880" height="460">
+  <!-- App Surface: exact :root light tokens from site/css/base.css -->
+  <rect x="0.5" y="0.5" width="879" height="459" rx="12" fill="#F4EFE6" stroke="#D9D0BE"/>
 
-  <!-- Outer Primary Parchment Card -->
-  <rect x="0.5" y="0.5" width="839" height="319" rx="6" fill="#f7f2e7" stroke="#ddd3c5"/>
-  <rect x="1" y="37" width="838" height="282" rx="5" fill="url(#dots-light)"/>
+  <!-- Topbar -->
+  <line x1="28" y1="58" x2="852" y2="58" stroke="#D9D0BE"/>
 
-  <!-- Window Header Bar -->
-  <path d="M 1 6 Q 1 1 6 1 L 834 1 Q 839 1 839 6 L 839 36 L 1 36 Z" fill="#efe8da"/>
-  <line x1="1" y1="36" x2="839" y2="36" stroke="#ddd3c5"/>
-  <circle cx="18" cy="18.5" r="5" fill="#cf5c55"/>
-  <circle cx="36" cy="18.5" r="5" fill="#d4a024"/>
-  <circle cx="54" cy="18.5" r="5" fill="#5a8f69"/>
-  <text x="420" y="22" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#6e6259">invariant — selection-sort · invariant.curiousvolt.com</text>
-  <rect x="732" y="9" width="94" height="19" rx="4" fill="#e3efe6" stroke="#5a8f69" stroke-opacity="0.55"/>
-  <text x="779" y="22" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="600" fill="#2f6640">41 / 412 READY</text>
+  <!-- Brand: exact site/favicon.svg logo + Space Grotesk wordmark -->
+  <g transform="translate(28, 19) scale(0.75)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M27 16v4a7 7 0 0 1-7 7h-8a7 7 0 0 1-7-7v-8a7 7 0 0 1 7-7h8" stroke="#3E6141" stroke-width="2.8"/>
+    <path d="m18 1.8 4.2 3.2-4.2 3.2" stroke="#3E6141" stroke-width="2.8"/>
+    <path d="m16 10.5 5.5 5.5-5.5 5.5-5.5-5.5z" fill="#C48B79"/>
+  </g>
+  <text x="60" y="36" font-family="'Space Grotesk', 'Inter', system-ui, sans-serif" font-size="15.5" font-weight="600" letter-spacing="-0.02em" fill="#2A2621">Invariant</text>
 
-  <!-- Left Pane: Animated Stage -->
-  <rect x="20" y="54" width="392" height="246" rx="6" fill="#fcf9f2" stroke="#ddd3c5"/>
-  <text x="36" y="75" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="700" letter-spacing="0.06em" fill="#6e6259">WATCH · ANIMATED STAGE</text>
-  <line x1="20" y1="86" x2="412" y2="86" stroke="#e8dfd1"/>
+  <!-- Breadcrumb -->
+  <text x="148" y="36" font-family="'Inter', system-ui, sans-serif" font-size="13" fill="#675F53">Journey  <tspan opacity="0.6">/</tspan>  Sorting  <tspan opacity="0.6">/</tspan>  <tspan fill="#2A2621" font-weight="500">Selection Sort</tspan></text>
 
-  <!-- Settled Invariant Wash -->
-  <rect x="45" y="100" width="138" height="82" rx="5" fill="#e3efe6" fill-opacity="0.7" stroke="#5a8f69" stroke-opacity="0.55" stroke-dasharray="3 3"/>
-  <text x="114" y="113" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9" font-weight="600" letter-spacing="0.08em" fill="#2f6640">SETTLED</text>
+  <!-- Search Button -->
+  <rect x="668" y="18" width="96" height="28" rx="6" fill="none" stroke="#BDB29B"/>
+  <g transform="translate(678, 25) scale(0.58)" fill="none" stroke="#2A2621" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="11" cy="11" r="7"/>
+    <path d="m20 20-3.5-3.5"/>
+  </g>
+  <text x="696" y="36" font-family="'Inter', system-ui, sans-serif" font-size="12.5" font-weight="500" fill="#2A2621">Search</text>
+  <rect x="742" y="24" width="16" height="16" rx="4" fill="none" stroke="#BDB29B"/>
+  <text x="750" y="36" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="10.5" fill="#675F53">/</text>
 
-  <!-- Pointer Tags -->
-  <text x="216" y="113" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="600" fill="#2e5e82">i</text>
-  <text x="284" y="113" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="600" fill="#9c6f0c">j, min</text>
+  <!-- Theme Toggle Button -->
+  <rect x="772" y="18" width="80" height="28" rx="6" fill="none" stroke="#BDB29B"/>
+  <g transform="translate(783, 25) scale(0.58)" fill="none" stroke="#2A2621" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/>
+  </g>
+  <text x="804" y="36" font-family="'Inter', system-ui, sans-serif" font-size="12.5" font-weight="500" fill="#2A2621">Dark</text>
 
-  <!-- Array Tiles -->
-  <rect x="53" y="120" width="54" height="52" rx="5" fill="#e3efe6" stroke="#5a8f69" stroke-width="1.4"/>
-  <text x="80" y="152" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18" font-weight="600" fill="#2b2623">3</text>
+  <!-- Problem Header -->
+  <text x="28" y="95" font-family="'Space Grotesk', 'Inter', system-ui, sans-serif" font-size="26" font-weight="500" letter-spacing="-0.02em" fill="#2A2621">Selection Sort</text>
+  <text x="28" y="117" font-family="'Inter', system-ui, sans-serif" font-size="13.5" fill="#675F53">Find the smallest unsorted value on each pass and swap it into the next settled slot.</text>
 
-  <rect x="121" y="120" width="54" height="52" rx="5" fill="#e3efe6" stroke="#5a8f69" stroke-width="1.4"/>
-  <text x="148" y="152" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18" font-weight="600" fill="#2b2623">7</text>
+  <!-- Slim Chapter Bar -->
+  <line x1="28" y1="166" x2="852" y2="166" stroke="#D9D0BE"/>
+  <text x="28" y="153" font-family="'Inter', system-ui, sans-serif" font-size="13.5" font-weight="500" fill="#675F53">Idea</text>
+  <path d="M 68 145 L 72 149 L 68 153" fill="none" stroke="#BDB29B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
 
-  <rect x="189" y="120" width="54" height="52" rx="5" fill="#edf4fa" stroke="#4e7fa3" stroke-width="1.4"/>
-  <text x="216" y="152" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18" font-weight="600" fill="#2b2623">24</text>
+  <text x="86" y="153" font-family="'Inter', system-ui, sans-serif" font-size="13.5" font-weight="600" fill="#2A2621">Watch</text>
+  <rect x="86" y="164" width="43" height="2" fill="#2A2621"/>
+  <path d="M 142 145 L 146 149 L 142 153" fill="none" stroke="#BDB29B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
 
-  <rect x="257" y="120" width="54" height="52" rx="5" fill="#fbf4e2" stroke="#d4a024" stroke-width="1.4"/>
-  <text x="284" y="152" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18" font-weight="600" fill="#2b2623">12</text>
+  <text x="159" y="153" font-family="'Inter', system-ui, sans-serif" font-size="13.5" font-weight="500" fill="#675F53">Steps</text>
+  <path d="M 208 145 L 212 149 L 208 153" fill="none" stroke="#BDB29B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
 
-  <rect x="325" y="120" width="54" height="52" rx="5" fill="#ffffff" stroke="#ddd3c5" stroke-width="1.4"/>
-  <text x="352" y="152" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18" font-weight="600" fill="#423a35">19</text>
+  <text x="225" y="153" font-family="'Inter', system-ui, sans-serif" font-size="13.5" font-weight="500" fill="#675F53">Build</text>
+  <path d="M 270 145 L 274 149 L 270 153" fill="none" stroke="#BDB29B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
 
-  <!-- Indices -->
-  <text x="80" y="196" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#8a7d72">0</text>
-  <text x="148" y="196" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#8a7d72">1</text>
-  <text x="216" y="196" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#8a7d72">2</text>
-  <text x="284" y="196" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#8a7d72">3</text>
-  <text x="352" y="196" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#8a7d72">4</text>
+  <text x="287" y="153" font-family="'Inter', system-ui, sans-serif" font-size="13.5" font-weight="500" fill="#675F53">Wrap up</text>
 
-  <!-- Narration Line -->
-  <text x="36" y="224" font-family="Georgia, 'Times New Roman', serif" font-size="12.5" fill="#3b342f">Compare a[3] (12) with current min a[2] (24).</text>
-  <text x="36" y="242" font-family="Georgia, 'Times New Roman', serif" font-size="12.5" fill="#9c6f0c">12 is smaller — update minIdx to 3.</text>
+  <!-- Focus Button -->
+  <rect x="782" y="135" width="70" height="26" rx="6" fill="none" stroke="#BDB29B"/>
+  <g transform="translate(792, 141) scale(0.55)" fill="none" stroke="#2A2621" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/>
+  </g>
+  <text x="810" y="152" font-family="'Inter', system-ui, sans-serif" font-size="12" font-weight="500" fill="#2A2621">Focus</text>
 
-  <!-- Variable Chips -->
-  <rect x="36" y="258" width="62" height="24" rx="4" fill="#ffffff" stroke="#ddd3c5"/>
-  <text x="67" y="274" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#423a35">i = 2</text>
+  <!-- Left Column: Player Stage Card (.stage-card) -->
+  <rect x="28" y="182" width="490" height="196" rx="10" fill="#FBF8F2" stroke="#D9D0BE"/>
 
-  <rect x="106" y="258" width="62" height="24" rx="4" fill="#ffffff" stroke="#ddd3c5"/>
-  <text x="137" y="274" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#423a35">j = 3</text>
+  <!-- Stage Topline: Variable Chips -->
+  <line x1="46" y1="218" x2="500" y2="218" stroke="#D9D0BE"/>
 
-  <rect x="176" y="258" width="96" height="24" rx="4" fill="#fbf4e2" stroke="#d4a024" stroke-opacity="0.6"/>
-  <text x="224" y="274" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#8a6108">minIdx = 3</text>
+  <rect x="46" y="191" width="54" height="20" rx="5" fill="#F4EFE6" stroke="#D9D0BE"/>
+  <text x="73" y="205" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="11" fill="#675F53">i = <tspan fill="#2A2621" font-weight="600">2</tspan></text>
 
-  <text x="394" y="274" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#6e6259">14 / 38</text>
+  <rect x="106" y="191" width="54" height="20" rx="5" fill="#F4EFE6" stroke="#D9D0BE"/>
+  <text x="133" y="205" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="11" fill="#675F53">j = <tspan fill="#2A2621" font-weight="600">3</tspan></text>
 
-  <!-- Right Pane: Synced Code & Chapters -->
-  <rect x="428" y="54" width="392" height="246" rx="6" fill="#ffffff" stroke="#ddd3c5"/>
-  <text x="444" y="75" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="700" letter-spacing="0.06em" fill="#9c6f0c">SYNCED CODE · PSEUDOCODE / C++</text>
-  <line x1="428" y1="86" x2="820" y2="86" stroke="#e8dfd1"/>
+  <rect x="166" y="191" width="90" height="20" rx="5" fill="#F4EFE6" stroke="#D9D0BE"/>
+  <text x="211" y="205" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="11" fill="#675F53">minIdx = <tspan fill="#2A2621" font-weight="600">3</tspan></text>
 
-  <!-- Code Block -->
-  <rect x="444" y="102" width="360" height="136" rx="4" fill="#f7f2e7" stroke="#ddd3c5"/>
-  <text x="458" y="124" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" fill="#6e6259">for i from 0 to n - 2:</text>
-  <text x="458" y="148" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" fill="#6e6259">  minIdx = i</text>
-  <text x="458" y="172" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" fill="#423a35">  for j from i + 1 to n - 1:</text>
+  <rect x="262" y="191" width="84" height="20" rx="5" fill="#F4EFE6" stroke="#D9D0BE"/>
+  <text x="304" y="205" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="11" fill="#675F53">swaps = <tspan fill="#2A2621" font-weight="600">2</tspan></text>
 
-  <!-- Active Code Line Highlight -->
-  <rect x="445" y="180" width="358" height="24" fill="#fbf4e2"/>
-  <rect x="445" y="180" width="3" height="24" fill="#d4a024"/>
-  <text x="458" y="196" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" font-weight="600" fill="#2b2623">    if a[j] &lt; a[minIdx]: minIdx = j</text>
+  <!-- Signature Sage Wash (.stage-wash) -->
+  <rect x="50" y="230" width="150" height="84" rx="9" fill="#DBE0D1" stroke="#B3BBA5"/>
+  <text x="59" y="243" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="9.5" font-weight="600" letter-spacing="0.08em" fill="#3E6141">SETTLED</text>
 
-  <text x="458" y="220" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" fill="#6e6259">  swap a[i] and a[minIdx]</text>
+  <!-- Pointer Pills (.tile-ptr) -->
+  <rect x="224" y="229" width="24" height="17" rx="8.5" fill="#E4E6E7" stroke="#829099"/>
+  <text x="236" y="241" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="10" font-weight="600" fill="#3C5A7B">i</text>
 
-  <!-- Five-Chapter Navigation Bar -->
-  <rect x="444" y="256" width="58" height="26" rx="4" fill="#fcf9f2" stroke="#ddd3c5"/>
-  <text x="473" y="273" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#6e6259">Idea</text>
+  <rect x="298" y="229" width="24" height="17" rx="8.5" fill="#E4E6E7" stroke="#829099"/>
+  <text x="310" y="241" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="10" font-weight="600" fill="#3C5A7B">j</text>
 
-  <rect x="510" y="256" width="68" height="26" rx="4" fill="#fbf4e2" stroke="#d4a024" stroke-opacity="0.75"/>
-  <text x="544" y="273" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="600" fill="#8a6108">Watch</text>
+  <!-- Array Tiles (6 tiles, 62x54, gap 12) -->
+  <rect x="57" y="252" width="62" height="54" rx="8" fill="#E7E9E0" stroke="#8BA58B" stroke-width="1.5"/>
+  <text x="88" y="285" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="18" font-weight="600" fill="#2A2621">3</text>
 
-  <rect x="586" y="256" width="64" height="26" rx="4" fill="#fcf9f2" stroke="#ddd3c5"/>
-  <text x="618" y="273" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#6e6259">Steps</text>
+  <rect x="131" y="252" width="62" height="54" rx="8" fill="#E7E9E0" stroke="#8BA58B" stroke-width="1.5"/>
+  <text x="162" y="285" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="18" font-weight="600" fill="#2A2621">7</text>
 
-  <rect x="658" y="256" width="64" height="26" rx="4" fill="#edf4fa" stroke="#4e7fa3" stroke-opacity="0.55"/>
-  <text x="690" y="273" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#2e5e82">Build</text>
+  <rect x="205" y="252" width="62" height="54" rx="8" fill="#DDE2E4" stroke="#3C5A7B" stroke-width="1.5"/>
+  <text x="236" y="285" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="18" font-weight="600" fill="#2A2621">24</text>
 
-  <rect x="730" y="256" width="74" height="26" rx="4" fill="#fcf9f2" stroke="#ddd3c5"/>
-  <text x="767" y="273" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#6e6259">Wrap up</text>
+  <rect x="279" y="252" width="62" height="54" rx="8" fill="#EEE5D2" stroke="#75602F" stroke-width="1.5"/>
+  <text x="310" y="280" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="18" font-weight="600" fill="#2A2621">12</text>
+  <text x="310" y="297" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="9.5" font-weight="600" fill="#75602F">min</text>
+
+  <rect x="353" y="252" width="62" height="54" rx="8" fill="#FBF8F2" stroke="#BDB29B" stroke-width="1.5"/>
+  <text x="384" y="285" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="18" font-weight="600" fill="#2A2621">19</text>
+
+  <rect x="427" y="252" width="62" height="54" rx="8" fill="#FBF8F2" stroke="#BDB29B" stroke-width="1.5"/>
+  <text x="458" y="285" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="18" font-weight="600" fill="#2A2621">31</text>
+
+  <!-- Stage Indices -->
+  <text x="88" y="324" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="11" fill="#675F53">0</text>
+  <text x="162" y="324" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="11" fill="#675F53">1</text>
+  <text x="236" y="324" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="11" fill="#675F53">2</text>
+  <text x="310" y="324" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="11" fill="#675F53">3</text>
+  <text x="384" y="324" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="11" fill="#675F53">4</text>
+  <text x="458" y="324" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="11" fill="#675F53">5</text>
+
+  <!-- Narration Line (.player-say) -->
+  <line x1="46" y1="336" x2="500" y2="336" stroke="#D9D0BE"/>
+  <text x="46" y="361" font-family="'Inter', system-ui, sans-serif" font-size="13" fill="#2A2621">12 at index 3 beats current minimum 24, so minIdx becomes 3.</text>
+
+  <!-- Player Controls Bar -->
+  <circle cx="44" cy="406" r="15.5" fill="none" stroke="#BDB29B"/>
+  <path d="M 46 401 L 41 406 L 46 411" fill="none" stroke="#2A2621" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <circle cx="84" cy="406" r="16" fill="#2A2621"/>
+  <path d="M 81 400 L 90 406 L 81 412 Z" fill="#F4EFE6"/>
+
+  <circle cx="124" cy="406" r="15.5" fill="none" stroke="#BDB29B"/>
+  <path d="M 122 401 L 127 406 L 122 411" fill="none" stroke="#2A2621" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <text x="150" y="410" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="12" font-weight="500" fill="#675F53">14 / 38</text>
+
+  <rect x="256" y="392" width="36" height="28" rx="6" fill="none" stroke="#BDB29B"/>
+  <text x="274" y="410" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="12" fill="#2A2621">1x</text>
+
+  <rect x="299" y="392" width="84" height="28" rx="6" fill="none" stroke="#BDB29B"/>
+  <text x="341" y="410" text-anchor="middle" font-family="'Inter', system-ui, sans-serif" font-size="12" font-weight="500" fill="#2A2621">New input</text>
+
+  <rect x="390" y="392" width="128" height="28" rx="6" fill="none" stroke="#BDB29B"/>
+  <text x="454" y="410" text-anchor="middle" font-family="'Inter', system-ui, sans-serif" font-size="12" font-weight="500" fill="#2A2621">Be the computer</text>
+
+  <!-- Progress Rail -->
+  <rect x="28" y="432" width="490" height="4" rx="2" fill="#D9D0BE"/>
+  <rect x="28" y="432" width="181" height="4" rx="2" fill="#3E6141"/>
+
+  <!-- Right Column: Synced Code Panel (.code-panel) -->
+  <rect x="540" y="182" width="312" height="254" rx="10" fill="#FBF8F2" stroke="#D9D0BE"/>
+  <rect x="541" y="227" width="310" height="208" rx="9" fill="#F9F5EC"/>
+  <rect x="541" y="227" width="310" height="12" fill="#F9F5EC"/>
+  <line x1="540" y1="226" x2="852" y2="226" stroke="#D9D0BE"/>
+
+  <!-- Code Panel Header Tabs & Copy -->
+  <rect x="552" y="191" width="90" height="26" rx="6" fill="#DBE0D1" stroke="#3E6141"/>
+  <text x="597" y="208" text-anchor="middle" font-family="'Inter', system-ui, sans-serif" font-size="12" font-weight="500" fill="#2A2621">Pseudocode</text>
+
+  <rect x="648" y="191" width="44" height="26" rx="6" fill="none" stroke="#BDB29B"/>
+  <text x="670" y="208" text-anchor="middle" font-family="'Inter', system-ui, sans-serif" font-size="12" font-weight="500" fill="#2A2621">C++</text>
+
+  <rect x="766" y="191" width="74" height="26" rx="6" fill="none" stroke="#BDB29B"/>
+  <text x="803" y="208" text-anchor="middle" font-family="'Inter', system-ui, sans-serif" font-size="12" font-weight="500" fill="#2A2621">Copy C++</text>
+
+  <!-- Active Code Line Highlight (only element with a left accent bar) -->
+  <rect x="541" y="314" width="310" height="52" fill="#EFE5CC"/>
+  <rect x="541" y="314" width="3" height="52" fill="#75602F"/>
+
+  <!-- Numbered Pseudocode Lines -->
+  <text x="568" y="253" text-anchor="end" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="11.5" fill="#675F53" opacity="0.72">1</text>
+  <text x="580" y="253" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="11.5" fill="#2A2621">for i from 0 to n - 2:</text>
+
+  <text x="568" y="279" text-anchor="end" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="11.5" fill="#675F53" opacity="0.72">2</text>
+  <text x="580" y="279" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="11.5" fill="#2A2621">  minIdx = i</text>
+
+  <text x="568" y="305" text-anchor="end" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="11.5" fill="#675F53" opacity="0.72">3</text>
+  <text x="580" y="305" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="11.5" fill="#2A2621">  for j from i + 1 to n - 1:</text>
+
+  <text x="568" y="331" text-anchor="end" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="11.5" fill="#75602F">4</text>
+  <text x="580" y="331" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="11.5" font-weight="500" fill="#2A2621">    if a[j] &lt; a[minIdx]:</text>
+
+  <text x="568" y="357" text-anchor="end" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="11.5" fill="#75602F">5</text>
+  <text x="580" y="357" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="11.5" font-weight="500" fill="#2A2621">      minIdx = j</text>
+
+  <text x="568" y="383" text-anchor="end" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="11.5" fill="#675F53" opacity="0.72">6</text>
+  <text x="580" y="383" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="11.5" fill="#2A2621">  if minIdx != i:</text>
+
+  <text x="568" y="409" text-anchor="end" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="11.5" fill="#675F53" opacity="0.72">7</text>
+  <text x="580" y="409" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="11.5" fill="#2A2621">    swap a[i] and a[minIdx]</text>
 </svg>

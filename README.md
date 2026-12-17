@@ -1,19 +1,19 @@
 <div align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./assets/wordmark-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="./assets/wordmark-light.svg" />
-    <img alt="Invariant" src="./assets/wordmark-light.svg" width="360" />
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/logo-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="./assets/logo-light.svg" />
+    <img alt="Invariant" src="./assets/logo-light.svg" width="340" />
   </picture>
 
   <p>
-    <strong>Algorithms you can see, then build — from paper intuition to pseudocode and C++.</strong>
+    <strong>Algorithms you can see, then build: from paper intuition to pseudocode and C++.</strong>
   </p>
 
   <p>
-    <a href="https://invariant.curiousvolt.com"><img src="https://img.shields.io/badge/website-live-d4a024?style=flat&labelColor=2b2623" alt="Website" /></a>
-    <a href="#curriculum-progress"><img src="https://img.shields.io/badge/lessons-41%2F412-5a8f69?style=flat&labelColor=2b2623" alt="Lessons Ready" /></a>
-    <a href="./AUTHORING.md"><img src="https://img.shields.io/badge/authoring-guide-4e7fa3?style=flat&labelColor=2b2623" alt="Authoring Guide" /></a>
-    <a href="https://github.com/curiousvolt/invariant/issues"><img src="https://img.shields.io/badge/issues-open-cf5c55?style=flat&labelColor=2b2623" alt="GitHub Issues" /></a>
+    <a href="https://invariant.curiousvolt.com"><img src="https://img.shields.io/badge/website-live-8BA58B?style=flat&labelColor=2B2723" alt="Website" /></a>
+    <a href="#curriculum-progress"><img src="https://img.shields.io/badge/lessons-41%2F412-3E6141?style=flat&labelColor=2B2723" alt="Lessons Ready" /></a>
+    <a href="./AUTHORING.md"><img src="https://img.shields.io/badge/authoring-guide-88A0BA?style=flat&labelColor=2B2723" alt="Authoring Guide" /></a>
+    <a href="https://github.com/curiousvolt/invariant/issues"><img src="https://img.shields.io/badge/issues-open-C48B79?style=flat&labelColor=2B2723" alt="GitHub Issues" /></a>
   </p>
 </div>
 
@@ -23,7 +23,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./assets/preview-dark.svg" />
     <source media="(prefers-color-scheme: light)" srcset="./assets/preview-light.svg" />
-    <img alt="Invariant animated algorithm stage and synced code preview" src="./assets/preview-light.svg" width="100%" />
+    <img alt="Invariant app interface showing Selection Sort animation beside synced pseudocode" src="./assets/preview-light.svg" width="100%" />
   </picture>
 </div>
 
@@ -32,10 +32,10 @@
 <!-- CORE SECTION -->
 ## Overview
 
-Invariant is a zero-dependency, static web platform teaching data structures and algorithms from Sorting onward (412 problems across 19 topics). Designed for curious learners who understand an algorithm on paper and want to turn that intuition into working pseudocode and C++, every lesson is answer-first, interactive, and verified against compiled C++ tests.
+Invariant is a zero-dependency, static web platform teaching data structures and algorithms from Sorting onward (412 problems across 19 topics). Built like a calm working notebook for curious learners who understand an algorithm on paper and want to turn that intuition into working pseudocode and C++, every lesson is answer-first, interactive, and verified against compiled C++ tests.
 
-* **Five-chapter lessons** — Every written problem flows through *Idea*, *Watch*, *Steps*, *Build*, and *Wrap up* with answer-first questions before revealing explanations.
-* **Live synced animations** — Step through arrays, matrices, extra trays, call stacks, linked lists, and trees alongside live-highlighted pseudocode and C++, plus an interactive *Be the computer* mode.
+* **Five-chapter lessons** — Every written problem flows through *Idea*, *Watch*, *Steps*, *Build*, and *Wrap up*, asking choices before revealing answers.
+* **The invariant made visible** — Settled regions sit on a calm sage wash alongside live-highlighted pseudocode and C++, covering arrays, matrices, trays, call stacks, linked lists, and trees.
 * **Scratch-style block builder** — Snap reusable command blocks together with fillable blanks, take standalone quick tests, and try *Break it* worst-case challenges.
 * **Verified end-to-end** — Every lesson's JavaScript step generator is tested on randomized inputs, its SVG art is geometry-checked, and its C++17 solution is compiled and run with `g++`.
 
@@ -92,13 +92,13 @@ Read AGENTS.md and docs/SCALING.md, then check the last section as the reviewer.
   'look': 'classic',
   'theme': 'base',
   'themeVariables': {
-    'fontFamily': 'Georgia, Times New Roman, serif',
-    'primaryColor': '#2b2623',
-    'primaryTextColor': '#f7f2e7',
-    'primaryBorderColor': '#d4a024',
-    'lineColor': '#9e8f82',
-    'secondaryColor': '#1f1b18',
-    'tertiaryColor': '#14110f'
+    'fontFamily': 'Space Grotesk, Inter, system-ui, sans-serif',
+    'primaryColor': '#2B2723',
+    'primaryTextColor': '#ECE5D8',
+    'primaryBorderColor': '#86A286',
+    'lineColor': '#A39B8D',
+    'secondaryColor': '#282420',
+    'tertiaryColor': '#1F1C19'
   }
 }}%%
 flowchart LR
@@ -107,15 +107,15 @@ flowchart LR
     C --> D[[Player & Block Engine]]
     D --> E@{ shape: cloud, label: "Static Web App" }
 
-    classDef gold fill:#2b2623,stroke:#d4a024,stroke-width:1.5px,color:#f7f2e7
-    classDef blue fill:#2b2623,stroke:#4e7fa3,stroke-width:1.5px,color:#f7f2e7
-    classDef sage fill:#2b2623,stroke:#5a8f69,stroke-width:1.5px,color:#f7f2e7
-    classDef red fill:#2b2623,stroke:#cf5c55,stroke-width:1.5px,color:#f7f2e7
+    classDef sage fill:#2B2723,stroke:#86A286,stroke-width:1.5px,color:#ECE5D8
+    classDef blue fill:#2B2723,stroke:#8CA3BC,stroke-width:1.5px,color:#ECE5D8
+    classDef sand fill:#2B2723,stroke:#CBB78B,stroke-width:1.5px,color:#ECE5D8
+    classDef clay fill:#2B2723,stroke:#C28F7E,stroke-width:1.5px,color:#ECE5D8
 
-    class A,E gold
+    class A,E sage
     class B blue
-    class C sage
-    class D red
+    class C sand
+    class D clay
 ```
 
 ---
@@ -211,7 +211,7 @@ node tools/serve.mjs                # Preview animations and blocks at 127.0.0.1
           <summary><strong>Project Structure</strong></summary>
           <br />
           <pre><code>.
-├── assets/            # Theme-aware wordmark, tip icons, and preview SVGs
+├── assets/            # Theme-aware logo lockups, tip icons, and exact app UI preview SVGs
 ├── docs/
 │   ├── DESIGN.md      # Settled layout, typography, and interaction rules
 │   └── SCALING.md     # Two-role Builder / Reviewer workflow for new sections
@@ -223,6 +223,7 @@ node tools/serve.mjs                # Preview animations and blocks at 127.0.0.1
 │   │   ├── topics.js  # Topic metadata, descriptions, and helpers
 │   │   └── written.js # Active set of interactive lesson slugs
 │   ├── js/            # Router, player, graph-view, blocks, choices, focus, race, search
+│   ├── favicon.svg    # Invariant loop-and-diamond brand mark
 │   └── index.html     # Static entry point with pinned KaTeX CDN
 ├── tools/             # Local server, full verifier, review printer, art geometry checker
 ├── AGENTS.md          # Single source of instructions for coding agents
@@ -255,43 +256,43 @@ node tools/serve.mjs                # Preview animations and blocks at 127.0.0.1
       <td><strong>Sorting</strong></td>
       <td align="center"><code>7 / 7</code></td>
       <td>All iterative &amp; recursive sorts, plus Sorting Race &amp; The Wall</td>
-      <td align="center"><img src="https://img.shields.io/badge/complete-5a8f69?style=flat" alt="Complete" /></td>
+      <td align="center"><img src="https://img.shields.io/badge/complete-3E6141?style=flat" alt="Complete" /></td>
     </tr>
     <tr>
       <td><strong>Arrays</strong></td>
       <td align="center"><code>32 / 32</code></td>
       <td>Fundamentals, logic building, matrices, and hard FAQs</td>
-      <td align="center"><img src="https://img.shields.io/badge/complete-5a8f69?style=flat" alt="Complete" /></td>
+      <td align="center"><img src="https://img.shields.io/badge/complete-3E6141?style=flat" alt="Complete" /></td>
     </tr>
     <tr>
       <td><strong>Linked List</strong></td>
       <td align="center"><code>1 / 49</code></td>
       <td>Reference node-and-edge lesson (<code>reverse-a-ll</code>)</td>
-      <td align="center"><img src="https://img.shields.io/badge/in_progress-d4a024?style=flat" alt="In Progress" /></td>
+      <td align="center"><img src="https://img.shields.io/badge/in_progress-C48B79?style=flat" alt="In Progress" /></td>
     </tr>
     <tr>
       <td><strong>Binary Trees</strong></td>
       <td align="center"><code>1 / 32</code></td>
       <td>Reference tree layout lesson (<code>inorder-traversal</code>)</td>
-      <td align="center"><img src="https://img.shields.io/badge/in_progress-d4a024?style=flat" alt="In Progress" /></td>
+      <td align="center"><img src="https://img.shields.io/badge/in_progress-C48B79?style=flat" alt="In Progress" /></td>
     </tr>
     <tr>
       <td><strong>Hashing</strong></td>
       <td align="center"><code>0 / 6</code></td>
       <td>Next section queued in <code>tools/todo.mjs</code></td>
-      <td align="center"><img src="https://img.shields.io/badge/next-4e7fa3?style=flat" alt="Next" /></td>
+      <td align="center"><img src="https://img.shields.io/badge/next-88A0BA?style=flat" alt="Next" /></td>
     </tr>
     <tr>
       <td><strong>Binary Search</strong></td>
       <td align="center"><code>0 / 32</code></td>
       <td>Fundamentals, logic building, search on answers, and 2D arrays</td>
-      <td align="center"><img src="https://img.shields.io/badge/planned-9e8f82?style=flat" alt="Planned" /></td>
+      <td align="center"><img src="https://img.shields.io/badge/planned-675F53?style=flat" alt="Planned" /></td>
     </tr>
     <tr>
       <td><strong>13 Remaining Topics</strong></td>
       <td align="center"><code>0 / 254</code></td>
       <td>Strings, Recursion, Bit Manipulation, Greedy, Sliding Window, Stacks &amp; Queues, BST, Heaps, Graphs, DP, Tries, Advanced Strings, Maths</td>
-      <td align="center"><img src="https://img.shields.io/badge/planned-9e8f82?style=flat" alt="Planned" /></td>
+      <td align="center"><img src="https://img.shields.io/badge/planned-675F53?style=flat" alt="Planned" /></td>
     </tr>
   </tbody>
 </table>
@@ -329,9 +330,9 @@ node tools/serve.mjs                # Preview animations and blocks at 127.0.0.1
   </p>
 
   <p>
-    <a href="#curriculum-progress"><img src="https://img.shields.io/badge/lessons-41%2F412-5a8f69?style=flat&labelColor=2b2623" alt="Lessons" /></a>
-    <a href="#curriculum-progress"><img src="https://img.shields.io/badge/topics-19-4e7fa3?style=flat&labelColor=2b2623" alt="Topics" /></a>
-    <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-d4a024?style=flat&labelColor=2b2623" alt="MIT License" /></a>
-    <a href="./site/index.html"><img src="https://img.shields.io/badge/deps-zero-cf5c55?style=flat&labelColor=2b2623" alt="Zero Dependencies" /></a>
+    <a href="#curriculum-progress"><img src="https://img.shields.io/badge/lessons-41%2F412-3E6141?style=flat&labelColor=2B2723" alt="Lessons" /></a>
+    <a href="#curriculum-progress"><img src="https://img.shields.io/badge/topics-19-88A0BA?style=flat&labelColor=2B2723" alt="Topics" /></a>
+    <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-D6C193?style=flat&labelColor=2B2723" alt="MIT License" /></a>
+    <a href="./site/index.html"><img src="https://img.shields.io/badge/deps-zero-C48B79?style=flat&labelColor=2B2723" alt="Zero Dependencies" /></a>
   </p>
 </div>
