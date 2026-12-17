@@ -4,7 +4,7 @@ export default {
   slug: 'recursive-insertion-sort',
   topic: 'sorting',
   title: 'Recursive Insertion Sort',
-  summary: 'Recursively sort the first $n - 1$ items, then slide the $n$-th item left into its sorted spot.',
+  summary: 'Sort all items but the last by calling the same function, then slide the last one left into place.',
   defaultNumbers: [29, 12, 35, 18, 12, 24],
   makeInput() {
     const nums = Array.from({ length: 6 }, () => 2 + Math.floor(Math.random() * 48));
@@ -65,39 +65,39 @@ export default {
     '}'
   ],
   whyCare: {
-    hook: 'This shows the classic recursive pattern: trust recursion to solve the smaller prefix, then do one clean step to include the last item.',
+    hook: 'This is a clear example of the recursive way of thinking: trust the call to sort the smaller part, then do one small step to add the last item.',
     uses: [
       {
         title: 'Practising "trust the recursion"',
-        detail: 'Instead of thinking about all passes at once, you assume the recursive call already sorted the first $n - 1$ items and focus only on placing $a[n - 1]$.'
+        detail: 'You do not follow every call in your head. You take it that the first $n - 1$ items come back sorted, and only place the last one. ($n$ is how many items there are.)'
       },
       {
-        title: 'Nearly sorted small lists',
-        detail: 'When items are already close to their final spots, each slide stops after just one or two comparisons.'
+        title: 'Nearly sorted lists',
+        detail: 'When items are already close to their places, each slide ends after a step or two.'
       }
     ]
   },
   story: {
     title: 'Where this idea lives',
-    text: 'Recursive Insertion Sort mirrors mathematical induction step for step: assume a list of size $n - 1$ is already sorted, then show how to place the $n$-th item to get a sorted list of size $n$. That exact pattern — solve the prefix, then extend by one — is the heart of many recursive and dynamic-programming algorithms.'
+    text: 'This sort works like a proof by induction in maths. Show it is right for one item. Then show that if it is right for $n - 1$ items, one more step makes it right for $n$. Those two facts cover every size.'
   },
   guessFirst: {
-    question: 'Even if a list of $100$ numbers is already sorted, how deep does the call stack get in Recursive Insertion Sort?',
+    question: 'You give it $100$ numbers that are already in order. It could look lazy and lucky. How deep does the pile of unfinished calls get?',
     choices: [
-      '$1$ call (it stops immediately)',
+      '$1$ call, then it stops',
       '$50$ calls',
       '$100$ calls'
     ],
     correctIndex: 2,
-    explanation: 'Because insert($n$) recurses on insert($n - 1$) before checking any elements, it always climbs down to insert($1$) — putting $100$ frames on the stack ($O(n)$ space). Only on the way back up does each frame finish in a single comparison.'
+    explanation: 'insert($n$) calls insert($n - 1$) before looking at any item, so it always goes all the way down to insert($1$). That is $100$ calls. On the way back each call needs only one comparison.'
   },
-  onlyOneNote: 'Recursive Insertion Sort has one core pattern: recurse to sort the prefix of size $n - 1$, then slide item $n - 1$ left until it is in order.',
+  onlyOneNote: 'There is one basic pattern: sort the first $n - 1$ items by calling yourself, then slide the last one left into place.',
   approaches: [
     {
       id: 'standard',
       name: 'Standard',
       wasteful: null,
-      idea: 'First sort the prefix of size $n - 1$ so indices $0..n - 2$ are in order. Then start at $j = n - 1$ and swap the item left while its left neighbour is larger.',
+      idea: 'First sort the first $n - 1$ items, so positions $0$ to $n - 2$ are in order. Then start at $j = n - 1$ and swap that item left while its left neighbour is bigger.',
       hasCallStack: true,
       vizMode: 'standard',
       pseudo: [
@@ -131,8 +131,13 @@ export default {
       ladder: [
         {
           label: '1. Say it in plain words',
-          question: 'How does Recursive Insertion Sort think about sorting $n$ items?',
-          answer: 'Sort the first $n - 1$ items first, then slide the last item left until it sits in the right place.',
+          question: 'A helper can sort any list shorter than yours, perfectly. You have $n$ cards. What is the least work left for you?',
+          answer: 'Let the helper sort the first $n - 1$, then slide the last card left into place.',
+          choices: [
+            { text: 'Slide the last card in first, then call the helper', why: 'Sliding only works when the cards to the left are in order.' },
+            { text: 'Give the helper two halves and leave them as they are', why: 'Two sorted halves side by side are not one sorted list.' },
+            { text: 'Have the helper sort all but the last, then slide it in', why: 'One card into a sorted row is a small job.', right: true }
+          ],
           code: [
             'first sort everything before the last item',
             'then slide the last item left until it sits in order'
@@ -141,8 +146,13 @@ export default {
         },
         {
           label: '2. What repeats (outer recursion)',
-          question: 'Which call happens first inside insert(a, n)?',
-          answer: 'Call insert on $n - 1$ before doing the slide, so the prefix $0..n - 2$ is already sorted when we insert item $n - 1$.',
+          question: 'Inside insert(a, n), what should happen first? ($a$ is the list.)',
+          answer: 'Call insert(a, n - 1), so that positions $0$ to $n - 2$ are in order.',
+          choices: [
+            { text: 'Call insert on $n - 1$ items', why: 'The slide needs a sorted part to slide into.', right: true },
+            { text: 'Slide the last item left', why: 'The part on its left is not sorted yet.' },
+            { text: 'Call insert(a, n) again', why: 'The same size again never gets smaller, so it never ends.' }
+          ],
           code: [
             'procedure insert(a, n)',
             '  insert(a, n - 1)',
@@ -152,8 +162,13 @@ export default {
         },
         {
           label: '3. What repeats inside (work per call)',
-          question: 'How do we slide the item into place?',
-          answer: 'Keep swapping it one step left while its left neighbour is larger than it.',
+          question: 'The sorted part is $12, 29, 35$ and the next card is $18$. How does it get to its place?',
+          answer: 'Swap it one step left while its left neighbour is bigger.',
+          choices: [
+            { text: 'Swap left while the left neighbour is bigger', why: 'It passes $35$ and $29$ and stops after $12$.', right: true },
+            { text: 'Swap it straight with the first card', why: 'That gives $18, 29, 35, 12$, which is not in order.' },
+            { text: 'Swap left until it reaches the front', why: 'It would pass the $12$, which is smaller.' }
+          ],
           code: [
             'procedure insert(a, n)',
             '  insert(a, n - 1)',
@@ -164,8 +179,13 @@ export default {
         },
         {
           label: '4. What must be remembered (variables)',
-          question: 'What index tracks the item as it slides left?',
-          answer: 'Start $j$ at $n - 1$. Each time we swap $a[j - 1]$ and $a[j]$, move $j$ left by $1$.',
+          question: 'The card is moving left. What do you need to keep track of?',
+          answer: 'Its position $j$. It starts at $n - 1$ and goes down by one after each swap.',
+          choices: [
+            { text: 'Its current position, $j$', why: 'Its left neighbour is then always at $j - 1$.', right: true },
+            { text: 'The position it started from', why: 'It has moved since, so that no longer points at it.' },
+            { text: 'The number of calls so far', why: 'That says nothing about where the card is.' }
+          ],
           code: [
             'procedure insert(a, n)',
             '  insert(a, n - 1)',
@@ -178,8 +198,13 @@ export default {
         },
         {
           label: '5. The decision (condition)',
-          question: 'What exact condition keeps the while-loop going?',
-          answer: 'Keep sliding while $j > 0$ (so $j - 1$ exists) and $a[j - 1] > a[j]$. Stop on ties so equal items keep their order.',
+          question: 'The card has value $12$ and its left neighbour is also $12$. When should the sliding go on?',
+          answer: 'While $j > 0$ and $a[j - 1] > a[j]$. It stops on a tie.',
+          choices: [
+            { text: 'While $j > 0$ and $a[j - 1] \\ge a[j]$', why: 'It would pass an equal card for no reason.' },
+            { text: 'While $j > 0$ and $a[j - 1] > a[j]$', why: 'It stays inside the list and keeps equal cards in order.', right: true },
+            { text: 'While $j \\ge 0$ and $a[j - 1] > a[j]$', why: 'At $j = 0$ this reads $a[-1]$, outside the list.' }
+          ],
           code: [
             'procedure insert(a, n)',
             '  insert(a, n - 1)',
@@ -192,8 +217,13 @@ export default {
         },
         {
           label: '6. The edges (base case, start, stop)',
-          question: 'When does recursion bottom out?',
-          answer: 'When $n \\le 1$, a prefix of $0$ or $1$ item is already sorted, so return immediately.',
+          question: 'Which calls should return at once, without calling further?',
+          answer: 'Those with $n \\le 1$, since no item or one item is already sorted.',
+          choices: [
+            { text: 'Calls with $n \\le 1$', why: 'There is nothing to sort, and this stops the chain.', right: true },
+            { text: 'Calls where the last item is already in place', why: 'The items before it may still be mixed up.' },
+            { text: 'Calls with $n = 2$', why: 'Two items can still be the wrong way round.' }
+          ],
           code: [
             'procedure insert(a, n)',
             '  if n <= 1: return',
@@ -212,6 +242,7 @@ export default {
         const steps = [];
         const stack = [];
         let sortedPrefix = 0;
+        let asks = 0;
 
         const prefixList = () => {
           const out = [];
@@ -259,7 +290,7 @@ export default {
           if (n <= 1) {
             sortedPrefix = 1;
             pushStep({
-              say: `Base case: prefix [0..0] (${arr[0].val}) has 1 item, so it is sorted.`,
+              say: `Base case: position 0 (${arr[0].val}) on its own is one item, so it is sorted.`,
               vars: { n, i: 0 },
               pseudoLine: 1,
               cppLine: 5,
@@ -271,7 +302,7 @@ export default {
           }
 
           pushStep({
-            say: `To sort prefix [0..${i}], first recurse on insert(${n - 1}).`,
+            say: `To sort positions 0 to ${i}, first call insert(${n - 1}).`,
             vars: { n, i },
             pseudoLine: 2,
             cppLine: 6,
@@ -282,7 +313,7 @@ export default {
 
           let j = i;
           pushStep({
-            say: `Prefix [0..${i - 1}] is sorted. Lift a[${j}] = ${arr[j].val} to slide it into place.`,
+            say: `Positions 0 to ${i - 1} are sorted. Now slide a[${j}] = ${arr[j].val} into place.`,
             vars: { n, i, j },
             pseudoLine: 3,
             cppLine: 7,
@@ -292,8 +323,21 @@ export default {
           });
 
           while (j > 0) {
+            const asked = asks++ < 3;
+            const left = arr[j - 1].val;
+            const cur = arr[j].val;
             pushStep({
-              say: `Compare left neighbour a[${j - 1}] = ${arr[j - 1].val} with lifted a[${j}] = ${arr[j].val}.`,
+              say: `Compare left neighbour a[${j - 1}] = ${left} with a[${j}] = ${cur}.`,
+              ...(asked && {
+                ask: {
+                  q: `You are sliding ${cur} left. Its left neighbour is ${left}. What now?`,
+                  choices: [
+                    { text: 'Swap, so it moves one step left', why: left > cur ? `${left} is bigger than ${cur}.` : `${left} is not bigger than ${cur}.`, right: left > cur },
+                    { text: 'Stop sliding, it stays here', why: left > cur ? `${left} is bigger and would be left in front of ${cur}.` : `${left} is not bigger, so the order is fine.`, right: !(left > cur) },
+                    { text: 'Call insert again from here', why: 'The smaller part is already sorted. Only the slide is left.' }
+                  ]
+                }
+              }),
               vars: { n, i, j },
               pseudoLine: 4,
               cppLine: 8,
@@ -308,7 +352,7 @@ export default {
               arr[j] = temp;
 
               pushStep({
-                say: `${arr[j].val} > ${arr[j - 1].val}, so slide ${arr[j - 1].val} one step left to index ${j - 1}.`,
+                say: `${arr[j].val} > ${arr[j - 1].val}, so ${arr[j - 1].val} moves one step left to position ${j - 1}.`,
                 vars: { n, i, j: j - 1 },
                 pseudoLine: 5,
                 cppLine: 9,
@@ -319,7 +363,7 @@ export default {
               j--;
             } else {
               pushStep({
-                say: `${arr[j - 1].val} <= ${arr[j].val}, so ${arr[j].val} stops at index ${j}.`,
+                say: `${arr[j - 1].val} <= ${arr[j].val}, so ${arr[j].val} stops at position ${j}.`,
                 vars: { n, i, j },
                 pseudoLine: 4,
                 cppLine: 8,
@@ -332,7 +376,7 @@ export default {
 
           sortedPrefix = n;
           pushStep({
-            say: `Prefix [0..${i}] is now sorted.`,
+            say: `Positions 0 to ${i} are now sorted.`,
             vars: { n, i, j },
             pseudoLine: 0,
             cppLine: 12,
@@ -347,7 +391,7 @@ export default {
 
         sortedPrefix = total;
         pushStep({
-          say: 'All items have been inserted into place. The entire list is sorted!',
+          say: 'Every item has been slid into place. The list is sorted.',
           vars: { n: total },
           pseudoLine: 0,
           cppLine: 15,
@@ -361,16 +405,42 @@ export default {
     }
   ],
   slips: [
-    'Checking $a[j - 1] > a[j]$ before checking $j > 0$ reads index $-1$ out of bounds when the item reaches the front.',
-    'Putting the recursive call insert($a, n - 1$) after the while-loop inserts into an unsorted prefix and leaves the array broken.',
-    'Using $\\ge$ instead of $>$ slides past equal numbers and breaks stability.',
-    'Like Recursive Bubble Sort, recursion adds $O(n)$ stack frames, so very large arrays can hit a stack limit.'
+    'Testing $a[j - 1] > a[j]$ before $j > 0$. When the item reaches the front, that reads position $-1$, outside the list.',
+    'Putting the call insert($a, n - 1$) after the loop. The item then slides into a part that is not sorted, and the result is wrong.',
+    'Using $\\ge$ instead of $>$. The item passes equal numbers and their original order changes.',
+    'Forgetting that there are $n$ waiting calls. A very long list can overflow the call stack.'
+  ],
+  quiz: [
+    {
+      q: 'You call insert on $4$ items. Which call is the first to finish its work?',
+      choices: [
+        { text: 'insert($1$)', why: 'It is the first that returns without calling further.', right: true },
+        { text: 'insert($4$)', why: 'It waits for all the smaller calls before it slides anything.' },
+        { text: 'insert($2$)', why: 'It waits for insert($1$) to return.' }
+      ]
+    },
+    {
+      q: 'insert($4$) on $3, 5, 1, 2$ has its first three items back as $1, 3, 5$. How many swaps does the $2$ need?',
+      choices: [
+        { text: '$1$', why: 'After passing $5$, the $3$ is still bigger than $2$.' },
+        { text: '$2$', why: 'It passes $5$ and $3$, then stops at $1$.', right: true },
+        { text: '$3$', why: 'It does not pass the $1$.' }
+      ]
+    },
+    {
+      q: 'You call insert on an empty list, so $n = 0$. What happens?',
+      choices: [
+        { text: 'It returns at once', why: 'The check $n \\le 1$ covers zero items.', right: true },
+        { text: 'It calls insert with $-1$, and so on', why: 'The check comes before the recursive call.' },
+        { text: 'It reads $a[-1]$', why: 'It never reaches the loop.' }
+      ]
+    }
   ],
   cost: {
-    time: '$O(n^2)$ worst/avg, $O(n)$ best',
-    timeExplain: 'In the worst case (reverse order), each item slides all the way to the front; on an already-sorted list, each call does $1$ comparison.',
+    time: '$O(n^2)$ worst and average, $O(n)$ best',
+    timeExplain: 'In reverse order every item slides all the way to the front. In a sorted list each call makes one comparison.',
     space: '$O(n)$',
-    spaceExplain: 'Swaps happen in place, but $n$ recursive calls stay on the call stack until the base case returns.'
+    spaceExplain: 'Swaps need no extra room, but $n$ calls stay on the call stack until the smallest one returns.'
   },
   links: {
     practice: 'https://takeuforward.org/practice/dsa/recursive-insertion-sort',

@@ -198,8 +198,37 @@ When you do draw:
 
 ## 7. Block builder (automatic, but shapes your code)
 
-"Build it with blocks" is generated from `pseudo` and `cpp`; there is nothing extra to write. Each line becomes one block, and indentation decides what snaps inside what. So:
+"Build it with blocks" is generated automatically from `pseudo` and `cpp`; there is nothing extra to write. Each line is parsed into a reusable Scratch-style command block (`for`, `while`, `if`, `set`, `swap`, `append`, `return`, function calls and definitions, and similar) with blanks the learner fills in from a chip picker. Indentation decides what snaps inside what, and multi-statement lines (`a = 1; b = 2` or `a = 0, b = 0`) are split into separate blocks. So:
 
 - Indent consistently (4 spaces in C++, 2 in pseudocode).
-- One statement or header per line; put `else` on its own `} else {` line.
-- Do not split one statement across lines.
+- Prefer clear statement forms (`for i from 0 to n - 1:`, `while ...`, `if ...`, `x = ...`, `swap a and b`, `append x to list`, `return ...`) so lines map to real command blocks instead of the generic fallback.
+- Put `else` on its own `} else {` line in C++, and do not split one statement across multiple lines.
+- Confirm with `node tools/verify.mjs` that every line round-trips cleanly and check the generic fallback count.
+
+## 8. Answer first (questions the reader must answer)
+
+The reader answers before being told. `site/data/problems/linear-search.js` is the model to copy.
+
+A list of choices always has the same shape, with exactly one `right: true`. Every choice needs a `why`: for a wrong one it names the mistake, for the right one it gives the reason. Do not start `why` with "Yes" or "No"; the page adds that.
+
+```js
+choices: [
+  { text: 'Return $i$ at once', why: 'The task asks for the first position.', right: true },
+  { text: 'Return the target', why: 'You already know the target.' }
+]
+```
+
+| Where | Field | How many |
+| --- | --- | --- |
+| Steps | `choices` on each ladder rung | all six rungs, three choices each |
+| Watch | `ask: { q, choices }` on a step from `generateSteps` | on the steps where a decision is made |
+| Build (opens over the page) | `quiz: [{ q, choices }]` on the lesson | three short questions, including an edge case |
+
+- Vary which position holds the right choice.
+- A step with `ask` must not give the answer away in its own `say`; the next step may.
+- Ask only what follows from what is on screen.
+- Test understanding, not recall. Put the reader in a situation ("you are at position 3 and want 29") and make them decide. Wrong choices should be mistakes people really make.
+- The quick test shows one card at a time, so each question must stand alone.
+- `history` (a string on the lesson) appears in the Idea chapter. Include it only for facts you are certain of; if nobody is known to have invented the idea, say so or leave the field out.
+- Write in everyday words and short sentences. Say what a symbol stands for the first time it appears.
+- These fields are optional to the engine: a lesson without them still works.

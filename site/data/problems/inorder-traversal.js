@@ -34,7 +34,7 @@ export default {
   slug: 'inorder-traversal',
   topic: 'binary-trees',
   title: 'Inorder Traversal',
-  summary: 'Visit every node of a binary tree in Left-Root-Right order and collect their values into an output list.',
+  summary: 'List the values of a binary tree in the order: left side, then the node, then right side.',
   defaultInput: [1, 2, 3, 4, 5, null, 6],
   makeInput() {
     const target = 4 + Math.floor(Math.random() * 4);
@@ -161,31 +161,31 @@ export default {
     '}'
   ],
   whyCare: {
-    hook: 'Inorder traversal reads a tree from left to right, turning a branching structure into a clean sequence.',
+    hook: 'Inorder traversal reads a tree from left to right, turning something that branches into one simple list.',
     uses: [
       {
         title: 'Sorted order from a binary search tree',
-        detail: 'In a binary search tree, every left descendant is smaller and every right descendant is larger, so an inorder walk outputs all keys in sorted order automatically.'
+        detail: 'In a binary search tree, smaller values are on the left of a node and bigger ones on the right. So an inorder walk lists them from smallest to biggest.'
       },
       {
-        title: 'Printing arithmetic expressions',
-        detail: 'An expression tree puts operators at internal nodes and numbers at leaves; an inorder walk recovers the familiar infix notation like `(3 + 4) * 5`.'
+        title: 'Reading maths trees',
+        detail: 'A sum can be drawn as a tree with signs above numbers. An inorder walk reads it in the usual order, though you must add the brackets yourself.'
       }
     ]
   },
   story: {
     title: 'Where this idea lives',
-    text: 'If you draw a binary tree on paper and drop every node straight down onto a horizontal line without letting edges cross, the left-to-right order along that line is the inorder traversal. That geometric projection is why inorder traversal is the natural way to flatten a binary search tree into sorted order.'
+    text: 'Draw a tree so that everything on a node\'s left side stays left of it, and everything on its right side stays right. Now let every node drop straight down onto one line. Read the line from left to right: that is the inorder order.'
   },
   guessFirst: {
-    question: 'In a binary tree with root $1$, left child $2$ (whose children are $4$ and $5$), and right child $3$ (whose right child is $6$), which node is recorded **first** during an inorder traversal?',
+    question: 'A tree has $1$ at the top. Under it are $2$ on the left and $3$ on the right. $2$ has children $4$ and $5$, and $3$ has a right child $6$. You read it "left side, node, right side". Which number do you say first?',
     choices: [
-      '$4$ — the leftmost node in the tree',
-      '$1$ — the root node',
-      '$6$ — the deepest node on the right'
+      '$4$',
+      '$1$',
+      '$6$'
     ],
     correctIndex: 0,
-    explanation: 'Inorder always follows `Left -> Root -> Right`. Starting at $1$, it dives left to $2$ and left again to $4$. Only when $4$ has no left child does it record $4$ first.'
+    explanation: 'Before saying $1$ you must finish its left side, so go to $2$. Before $2$, go to $4$. $4$ has no left child, so it is said first.'
   },
   onlyOneNote: null,
   approaches: [
@@ -193,7 +193,7 @@ export default {
       id: 'recursive',
       name: 'Recursive DFS',
       wasteful: null,
-      idea: 'At each node, finish the entire left subtree first, record the node\'s own value, and then finish the entire right subtree.',
+      idea: 'At each node, finish the whole left side first, write down the node\'s value, then finish the whole right side.',
       hasCallStack: true,
       pseudo: [
         'procedure inorder(node, out):',
@@ -232,8 +232,13 @@ export default {
       ladder: [
         {
           label: '1. Say it in plain words',
-          question: 'In what order does an inorder walk handle a node and its two subtrees?',
-          answer: 'Left subtree first, then the node itself, then the right subtree.',
+          question: 'A node has a left branch and a right branch. In an inorder walk, when do you write down the node itself?',
+          answer: 'After everything in its left branch and before anything in its right branch.',
+          choices: [
+            { text: 'Before both branches', why: 'That order is called preorder.' },
+            { text: 'After both branches', why: 'That order is called postorder.' },
+            { text: 'Between the left branch and the right branch', why: 'Left side, then the node, then right side.', right: true }
+          ],
           code: [
             'visit left subtree, record this node, visit right subtree'
           ],
@@ -241,8 +246,13 @@ export default {
         },
         {
           label: '2. What repeats (recursive calls)',
-          question: 'Why does the same rule work for every subtree inside the tree?',
-          answer: 'Every left and right child is itself the root of a smaller binary tree, so the procedure simply calls itself on `node.left` and `node.right`.',
+          question: 'You have a rule for one node. How do you handle the whole tree with it?',
+          answer: 'Each child is the top of a smaller tree, so use the same rule on node.left and node.right.',
+          choices: [
+            { text: 'Use the same rule again on each child', why: 'Every branch is itself a tree.', right: true },
+            { text: 'Write a separate rule for every level', why: 'You do not know how deep the tree is.' },
+            { text: 'Use the rule on the top node only', why: 'The nodes further down would never be visited.' }
+          ],
           code: [
             'procedure inorder(node):',
             '  inorder(node.left)',
@@ -253,8 +263,13 @@ export default {
         },
         {
           label: '3. What happens inside one repeat',
-          question: 'Where does the current node\'s value go when we record it?',
-          answer: 'Append `node.val` to the shared output list right between the left recursive call and the right recursive call.',
+          question: 'Many calls are running for different nodes. Where should the values go so their order is kept?',
+          answer: 'Into one shared output list, added between the two calls. val is the number in a node.',
+          choices: [
+            { text: 'One shared list, added to between the two calls', why: 'The order of adding is the order of visiting.', right: true },
+            { text: 'A new list in every call, then thrown away', why: 'The values would be lost.' },
+            { text: 'One shared list, added to before both calls', why: 'That gives preorder.' }
+          ],
           code: [
             'procedure inorder(node, out):',
             '  inorder(node.left, out)',
@@ -265,8 +280,13 @@ export default {
         },
         {
           label: '4. What must be remembered (call stack & output)',
-          question: 'What remembers which ancestor nodes are still waiting for us to return from their left subtree?',
-          answer: 'The call stack remembers every waiting `inorder(node)` frame automatically, while `out` collects the visited values in order.',
+          question: 'You are deep in the left branch. What remembers which nodes above are still waiting?',
+          answer: 'The call stack, the computer\'s pile of unfinished calls. The list out holds the answer so far.',
+          choices: [
+            { text: 'Each node keeps a note of its parent', why: 'These nodes have no link to a parent.' },
+            { text: 'The pile of unfinished calls', why: 'Each waiting call knows its own node and where to carry on.', right: true },
+            { text: 'The output list', why: 'It only holds nodes already written down.' }
+          ],
           code: [
             'procedure inorder(node, out):',
             '  stop if node is missing',
@@ -278,8 +298,13 @@ export default {
         },
         {
           label: '5. The decision (base case)',
-          question: 'When should a recursive call stop immediately instead of diving deeper?',
-          answer: 'When `node == null` — there is no subtree under a missing child, so return right away.',
+          question: 'A call is given a missing child (null). What should it do?',
+          answer: 'Return at once. There is nothing under a missing child.',
+          choices: [
+            { text: 'Return at once', why: 'There is no value to write and no child to visit.', right: true },
+            { text: 'Write down $0$', why: 'That adds a number the tree does not have.' },
+            { text: 'Stop the whole walk', why: 'Other parts of the tree still need visiting.' }
+          ],
           code: [
             'procedure inorder(node, out):',
             '  if node == null:',
@@ -292,8 +317,13 @@ export default {
         },
         {
           label: '6. The edges (empty tree & single leaf)',
-          question: 'Does this base case also handle an empty tree or a leaf with no children?',
-          answer: 'Yes: on an empty tree `inorder(null, out)` returns immediately leaving `out` empty; on a leaf, both child calls return at once and only the leaf\'s value is appended.',
+          question: 'A leaf is a node with no children. What happens when the walk reaches one?',
+          answer: 'Both child calls return at once, so only the leaf\'s value is added. An empty tree gives an empty list.',
+          choices: [
+            { text: 'Its value is added once', why: 'The two empty calls add nothing.', right: true },
+            { text: 'Nothing is added, since it has no children', why: 'The leaf itself still has a value.' },
+            { text: 'Its value is added twice, once for each side', why: 'The value is added at one place only, between the two calls.' }
+          ],
           code: [
             'procedure inorder(node, out):',
             '  if node == null:',
@@ -338,40 +368,68 @@ export default {
           trays: outputTray(),
           callStack: [],
           say: root
-            ? `Start inorder traversal at root (${root.val}). Rule: Left, then Root, then Right.`
+            ? `Start at the top node, ${root.val}. The rule: left side, then the node, then the right side.`
             : 'The tree is empty, so return an empty list.',
           vars: { node: root ? root.val : 'null', visited: 0 },
           pseudoLine: 0,
           cppLine: [20, 21]
         });
 
+        let asks = 0;
+
         function dfs(node) {
           if (!node) return;
           callStack.push(`inorder(${node.val})`);
+          const asked = asks < 2;
+          if (asked) asks++;
 
           steps.push({
             items: [],
             graph: makeGraph({ active: [node.id], pointer: node.id }),
             trays: outputTray(),
             callStack: [...callStack],
-            say: node.left
-              ? `At ${node.val}: dive into its left child (${node.left.val}) before recording ${node.val}.`
-              : `At ${node.val}: left child is null, so the left subtree is already done.`,
+            say: asked
+              ? `You have just arrived at ${node.val}.`
+              : node.left
+                ? `At ${node.val}: go to its left child (${node.left.val}) before writing down ${node.val}.`
+                : `At ${node.val}: there is no left child, so the left side is already done.`,
+            ...(asked && {
+              ask: {
+                q: `You have just arrived at ${node.val}. What happens first?`,
+                choices: [
+                  { text: 'Write this node down now', why: node.left ? 'Its left side has to be done first.' : 'There is no left side, so it is the node\'s turn.', right: !node.left },
+                  { text: 'Go down to the left child', why: node.left ? 'The left side always comes before the node.' : 'This node has no left child.', right: Boolean(node.left) },
+                  { text: 'Go down to the right child', why: 'The right side comes after the node.' }
+                ]
+              }
+            }),
             vars: { node: node.val, left: node.left ? node.left.val : 'null', visited: output.length },
-            pseudoLine: node.left ? 3 : [1, 2],
-            cppLine: node.left ? 14 : [11, 12]
+            pseudoLine: asked ? 0 : node.left ? 3 : [1, 2],
+            cppLine: asked ? 10 : node.left ? 14 : [11, 12]
           });
 
           if (node.left) dfs(node.left);
 
           output.push({ id: `out-${node.id}`, val: node.val });
           done.add(node.id);
+          const askAfter = asks < 4;
+          if (askAfter) asks++;
           steps.push({
             items: [],
             graph: makeGraph({ active: [node.id], pointer: node.id }),
             trays: outputTray([output.length - 1]),
             callStack: [...callStack],
-            say: `Left subtree of ${node.val} is done. Record ${node.val} in the output.`,
+            say: `The left side of ${node.val} is done. Write ${node.val} in the output.`,
+            ...(askAfter && {
+              ask: {
+                q: `${node.val} is now written down. What next?`,
+                choices: [
+                  { text: 'Go into its right side', why: node.right ? 'The right side comes after the node.' : `${node.val} has no right child.`, right: Boolean(node.right) },
+                  { text: 'This call is done, so go back', why: node.right ? 'Its right side has not been visited yet.' : 'Left side, node and right side are all finished.', right: !node.right },
+                  { text: 'Go down its left side once more', why: 'The left side is already finished.' }
+                ]
+              }
+            }),
             vars: { node: node.val, recorded: node.val, visited: output.length },
             pseudoLine: 4,
             cppLine: 15
@@ -383,7 +441,7 @@ export default {
               graph: makeGraph({ active: [node.id], pointer: node.id }),
               trays: outputTray(),
               callStack: [...callStack],
-              say: `Now dive into the right child of ${node.val} (${node.right.val}).`,
+              say: `Now go to the right child of ${node.val}, which is ${node.right.val}.`,
               vars: { node: node.val, right: node.right.val, visited: output.length },
               pseudoLine: 5,
               cppLine: 16
@@ -402,7 +460,7 @@ export default {
           graph: makeGraph({ found: nodes.map((n) => n.id) }),
           trays: outputTray(),
           callStack: [],
-          say: `Inorder traversal complete: [${result.join(', ')}].`,
+          say: `The walk is complete: [${result.join(', ')}].`,
           vars: { visited: result.length },
           pseudoLine: 0,
           cppLine: 22,
@@ -415,8 +473,8 @@ export default {
     {
       id: 'iterative',
       name: 'Iterative stack',
-      wasteful: 'Recursion hides pending ancestor nodes on the system call stack, which can overflow on a very deep, skewed tree.',
-      idea: 'Keep an explicit stack of ancestors. Walk left as far as possible pushing each node, pop the top node to record its value, and then switch to its right child.',
+      wasteful: 'Recursion keeps the waiting nodes on the computer\'s call stack, which can run out of room on a very deep tree.',
+      idea: 'Keep your own stack of waiting nodes. Go left as far as you can, pushing each node. Pop the top one, write it down, then move to its right child.',
       hasCallStack: false,
       pseudo: [
         'stack = [], out = []',
@@ -462,8 +520,13 @@ export default {
       ladder: [
         {
           label: '1. Say it in plain words',
-          question: 'How can we simulate recursive inorder traversal with a loop?',
-          answer: 'Keep our own stack of waiting nodes: slide left pushing every node onto the stack, then pop one to record it and step into its right subtree.',
+          question: 'You must do the same walk without a function calling itself. What can stand in for the waiting calls?',
+          answer: 'A stack of our own: push nodes while going left, pop one to write it down, then go right.',
+          choices: [
+            { text: 'A queue of nodes still waiting', why: 'A queue hands back the oldest first, which is the wrong one.' },
+            { text: 'One variable for the parent', why: 'Many nodes can be waiting at once.' },
+            { text: 'A stack of nodes still waiting', why: 'The last one set aside is the first one needed again.', right: true }
+          ],
           code: [
             'slide left pushing nodes on a stack, pop and record, then move right'
           ],
@@ -471,8 +534,13 @@ export default {
         },
         {
           label: '2. What repeats (outer loop)',
-          question: 'How long do we keep repeating the slide-left, pop, move-right cycle?',
-          answer: 'As long as either `curr` points to a node we have not explored yet or the stack still holds waiting ancestors.',
+          question: 'When is there still work to do?',
+          answer: 'While curr, the node you are about to explore, exists, or the stack still holds waiting nodes.',
+          choices: [
+            { text: 'While there is a node to explore or one waiting', why: 'Either kind means something is not written yet.', right: true },
+            { text: 'While the stack holds something', why: 'The stack is empty at the very start.' },
+            { text: 'While curr is not null', why: 'Waiting nodes would be forgotten.' }
+          ],
           code: [
             'while curr != null or stack is not empty:',
             '  slide left pushing nodes',
@@ -482,8 +550,13 @@ export default {
         },
         {
           label: '3. What happens inside one repeat',
-          question: 'How does the inner loop reach the leftmost unvisited node?',
-          answer: 'While `curr != null`, push `curr` onto the stack and move `curr = curr.left`. When `curr` hits `null`, pop the top node, append its value, and move `curr = curr.right`.',
+          question: 'curr points at a node with a left child. What do you do?',
+          answer: 'Push curr and move to its left child, until there is none. Then pop one, add its value, and move to its right child.',
+          choices: [
+            { text: 'Push curr, then go left', why: 'It waits on the stack until its left side is done.', right: true },
+            { text: 'Write down curr, then go left', why: 'Its left branch must come first.' },
+            { text: 'Go left without saving curr', why: 'You could not get back to it.' }
+          ],
           code: [
             'while curr != null or stack is not empty:',
             '  while curr != null:',
@@ -497,8 +570,13 @@ export default {
         },
         {
           label: '4. What must be remembered (variables)',
-          question: 'What variables do we initialize before the loop begins?',
-          answer: 'An empty `stack`, an empty `out` list, and a cursor `curr` starting at `root`.',
+          question: 'What do you set up before the loop?',
+          answer: 'An empty stack, an empty output list, and curr at the root (the top node).',
+          choices: [
+            { text: 'curr at the leftmost node', why: 'Finding it is the job of the loop, and the path to it must be saved.' },
+            { text: 'Empty stack, empty list, curr at the root', why: 'The walk builds up everything else itself.', right: true },
+            { text: 'A stack already holding every node', why: 'Then the order would be fixed before you begin.' }
+          ],
           code: [
             'stack = [], out = []',
             'curr = root',
@@ -514,8 +592,13 @@ export default {
         },
         {
           label: '5. The decision (why "or" in the outer while)',
-          question: 'Why does the outer loop check `curr != null or stack is not empty` instead of `and`?',
-          answer: 'Right after moving to a missing right child, `curr` is `null` while ancestors still wait on the stack; right after popping the root, the stack is empty while `curr` points to the right subtree.',
+          question: 'The loop test is "curr exists or the stack is not empty". Why "or" and not "and"?',
+          answer: 'Often only one of the two is true: the stack is empty at the start, and curr is null when a branch ends.',
+          choices: [
+            { text: 'Often only one of the two is true', why: 'With "and", the loop would not even start.', right: true },
+            { text: 'Because both are always true together', why: 'At the start the stack is empty.' },
+            { text: 'It makes no difference', why: 'With "and" nothing at all is visited.' }
+          ],
           code: [
             'stack = [], out = []',
             'curr = root',
@@ -531,8 +614,13 @@ export default {
         },
         {
           label: '6. The edges (empty tree & return)',
-          question: 'What happens if `root` is `null`, and what do we return at the end?',
-          answer: 'If `root` is `null`, both `curr == null` and `stack` is empty, so the loop skips and `return out` gives an empty list.',
+          question: 'The tree is empty, so root is null. What happens?',
+          answer: 'The loop never runs and an empty list comes back.',
+          choices: [
+            { text: 'It returns an empty list', why: 'curr is null and the stack is empty.', right: true },
+            { text: 'It crashes popping an empty stack', why: 'The loop is never entered, so nothing is popped.' },
+            { text: 'It returns a list holding null', why: 'Nothing is ever added.' }
+          ],
           code: [
             'stack = [], out = []',
             'curr = root',
@@ -581,6 +669,25 @@ export default {
         ];
 
         let curr = root;
+        let asks = 0;
+        let lastKind = '';
+        // Ask what happens next, but only when the answer differs from the last one asked.
+        const nextAsk = () => {
+          const kind = curr ? 'push' : stack.length ? 'pop' : 'stop';
+          if (asks >= 4 || kind === lastKind) return {};
+          asks++;
+          lastKind = kind;
+          return {
+            ask: {
+              q: `curr is ${curr ? curr.val : 'null'} and the stack holds ${stack.length} waiting. What is the next move?`,
+              choices: [
+                { text: 'Push curr and go to its left', why: curr ? 'curr is a node, so save it and keep going left.' : 'curr is null, so there is nothing to push.', right: kind === 'push' },
+                { text: 'Pop the top node and write it down', why: curr ? 'First follow curr as far left as it goes.' : stack.length ? 'There is nothing further left, so take the nearest waiting node.' : 'The stack is empty.', right: kind === 'pop' },
+                { text: 'Stop, the walk is over', why: kind === 'stop' ? 'Nothing to explore and nothing waiting.' : curr ? 'There is still a node to explore.' : 'Some nodes are still waiting.', right: kind === 'stop' }
+              ]
+            }
+          };
+        };
         steps.push({
           items: [],
           graph: makeGraph({ currId: curr ? curr.id : null }),
@@ -602,9 +709,10 @@ export default {
               items: [],
               graph: makeGraph({ active: [pushed.id], currId: curr ? curr.id : pushed.id }),
               trays: makeTrays({ stackActive: [stack.length - 1] }),
+              ...nextAsk(),
               say: curr
                 ? `Push ${pushed.val} onto the stack and step left to ${curr.val}.`
-                : `Push ${pushed.val} onto the stack; its left child is null.`,
+                : `Push ${pushed.val} onto the stack. It has no left child.`,
               vars: { curr: curr ? curr.val : 'null', stackSize: stack.length },
               pseudoLine: [4, 5],
               cppLine: [17, 18]
@@ -620,9 +728,10 @@ export default {
             items: [],
             graph: makeGraph({ active: [visited.id], currId: curr ? curr.id : visited.id }),
             trays: makeTrays({ outActive: [output.length - 1] }),
+            ...nextAsk(),
             say: curr
-              ? `Pop ${visited.val}, append it to output, and move curr to its right child (${curr.val}).`
-              : `Pop ${visited.val}, append it to output; its right child is null.`,
+              ? `Pop ${visited.val}, add it to the output, and move curr to its right child, ${curr.val}.`
+              : `Pop ${visited.val} and add it to the output. It has no right child.`,
             vars: { popped: visited.val, curr: curr ? curr.val : 'null', stackSize: stack.length },
             pseudoLine: [6, 7, 8],
             cppLine: [20, 21, 22, 23]
@@ -634,7 +743,7 @@ export default {
           items: [],
           graph: makeGraph({ found: nodes.map((n) => n.id) }),
           trays: makeTrays(),
-          say: `Stack is empty and curr is null. Return [${result.join(', ')}].`,
+          say: `The stack is empty and curr is null. Return [${result.join(', ')}].`,
           vars: { visited: result.length },
           pseudoLine: 9,
           cppLine: 25,
@@ -646,15 +755,41 @@ export default {
     }
   ],
   slips: [
-    'Recording `node.val` before calling `inorder(node.left)` — that produces a preorder traversal instead of inorder.',
-    'Writing `while (curr != nullptr && !st.empty())` in the iterative version, which stops on the very first step because the stack starts empty.',
-    'Forgetting the `node == nullptr` base case in recursion, which dereferences a null pointer at the first missing child.'
+    'Adding `node.val` before calling `inorder(node.left)`. That gives preorder, not inorder.',
+    'Writing `while (curr != nullptr && !st.empty())` in the loop version. It stops before the first step, because the stack starts empty.',
+    'Forgetting the `node == nullptr` check. The code then reads through a missing node and crashes.'
+  ],
+  quiz: [
+    {
+      q: 'The top node is $5$, with $3$ on its left and $8$ on its right. What is the inorder list?',
+      choices: [
+        { text: '$3, 5, 8$', why: 'Left side, node, right side.', right: true },
+        { text: '$5, 3, 8$', why: 'That writes the top node before its left side.' },
+        { text: '$3, 8, 5$', why: 'That writes the top node last.' }
+      ]
+    },
+    {
+      q: 'A tree is a single chain going left: $1$ on top, then $2$, then $3$ at the bottom. What is the inorder list?',
+      choices: [
+        { text: '$3$ only', why: 'The waiting nodes are written on the way back.' },
+        { text: '$3, 2, 1$', why: 'The deepest left node comes first.', right: true },
+        { text: '$1, 2, 3$', why: 'Each node must wait for its left side first.' }
+      ]
+    },
+    {
+      q: 'You have just written down a node that has no right child. Where does the walk go next?',
+      choices: [
+        { text: 'Back to the nearest node still waiting', why: 'That is the node whose left side you were inside.', right: true },
+        { text: 'Back to the top of the tree every time', why: 'Closer nodes can still be waiting.' },
+        { text: 'It ends', why: 'It ends only if nothing is waiting.' }
+      ]
+    }
   ],
   cost: {
     time: '$O(n)$',
-    timeExplain: 'Every node is pushed, visited, and popped once, doing $O(1)$ work per node.',
+    timeExplain: 'Each of the $n$ nodes is reached and written down once.',
     space: '$O(h)$',
-    spaceExplain: 'At most $h$ ancestor nodes sit on the call stack (or explicit stack) at once, where $h$ is the tree height ($O(\\log n)$ balanced, $O(n)$ skewed).'
+    spaceExplain: '$h$ is the height of the tree, the number of levels. At most about $h$ nodes wait at once: few in a bushy tree, all of them in a single chain.'
   },
   links: {
     practice: 'https://takeuforward.org/practice/dsa/inorder-traversal',

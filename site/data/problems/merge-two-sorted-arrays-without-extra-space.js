@@ -4,7 +4,7 @@ export default {
   slug: 'merge-two-sorted-arrays-without-extra-space',
   topic: 'arrays',
   title: 'Merge two sorted arrays without extra space',
-  summary: 'Merge two sorted arrays `a` (length $m$) and `b` (length $n$) in-place so that `a` holds the $m$ smallest elements in sorted order and `b` holds the $n$ largest elements in sorted order.',
+  summary: 'Two lists, `a` with $m$ items and `b` with $n$ items, are each sorted; rearrange them so `a` holds the $m$ smallest and `b` the $n$ largest, both still sorted.',
   defaultInput: { a: [1, 4, 8, 10], b: [2, 3, 9] },
   makeInput() {
     const makeSorted = (len) => {
@@ -114,39 +114,45 @@ export default {
     '}'
   ],
   whyCare: {
-    hook: 'Rebalancing two sorted arrays in $O(1)$ extra memory shows two powerful patterns: separating the two halves before sorting, and shrinking-gap swaps across a virtual array.',
+    hook: 'Sorting across two lists without a spare one makes you think about which side each value belongs on.',
     uses: [
       {
-        title: 'Memory-constrained in-place merging',
-        detail: 'Embedded systems and fixed-size buffers often need to rebalance two sorted blocks without allocating a third buffer.'
+        title: 'Tight memory',
+        detail: 'On a small device there may be no room for a third list.'
       },
       {
-        title: 'Shell-sort gap mechanics',
-        detail: 'Comparing elements at halving gaps `ceil(gap / 2)` moves far-out-of-place items rapidly across array boundaries in $O(1)$ memory.'
+        title: 'Comparing across a gap',
+        detail: 'Comparing items far apart moves badly placed values a long way in one swap.'
       }
     ]
   },
   story: {
-    title: 'Where this idea lives',
-    text: 'When you are allowed extra memory, a standard two-pointer merge finishes in $O(m + n)$ time. Removing that buffer forces a different question: how do you ensure the $m$ smallest elements land in `a` and the $n$ largest land in `b`? One answer compares `a`\'s largest against `b`\'s smallest, swaps out-of-place pairs, and sorts each half. A second answer borrows the gap schedule from Shell sort — comparing pairs separated by `ceil(gap / 2)` across `a` and `b` treated as one continuous array.'
+    title: 'Two ways without a spare list',
+    text: 'With a spare list this is easy: merge and copy back. Without it, one way is to trade values across the middle until each list holds the right ones, then sort each list. Another way treats the two lists as one long one and compares items a set distance apart, shrinking the distance each round, much like Shell sort.'
   },
   guessFirst: {
-    question: 'In the swap-and-sort approach, `left` starts at `m - 1` (end of `a`) and `right` starts at `0` (start of `b`). The moment you see `a[left] <= b[right]`, why can you stop immediately?',
+    question: 'Two shelves of books are each sorted by height. All the short books should end up on the first shelf. You trade the tallest book there for the shortest on the second, then the next tallest for the next shortest. At some point the pair you hold is already the right way round. What now?',
     choices: [
-      'Because `a` and `b` are sorted: every remaining item in `a` is $\\le a[\\text{left}] \\le b[\\text{right}] \\le$ every remaining item in `b`',
-      'Because `left` and `right` have met at the middle',
-      'You cannot stop — you still need to check the rest of `a` and `b`'
+      'Stop trading: all remaining pairs are fine',
+      [
+        'Carry on to the end to be safe',
+        'Every later pair is even more clearly in order.'
+      ],
+      [
+        'Start again from the first pair',
+        'The books already traded are on the correct shelves.'
+      ]
     ],
     correctIndex: 0,
-    explanation: 'Since `a` is sorted ascending, everything to the left of `left` is even smaller than `a[left]`. Since `b` is sorted ascending, everything to the right of `right` is even larger than `b[right]`. So no remaining pair can violate `a[i] <= b[j]`.'
+    explanation: 'The books left on the first shelf are no taller than the one you hold, and those left on the second are no shorter. So none of them needs to move across.'
   },
   onlyOneNote: null,
   approaches: [
     {
       id: 'extra-buffer',
-      name: 'Merge with buffer',
+      name: 'Merge with a spare list',
       wasteful: null,
-      idea: 'Use a standard two-pointer merge into a temporary array `temp` of size $m + n$, then copy the first $m$ items back into `a` and the last $n$ items back into `b`.',
+      idea: 'Merge the two lists into a spare list `temp`, always taking the smaller front item. Then copy the first $m$ items back into `a` and the rest into `b`.',
       hasCallStack: false,
       pseudo: [
         'i = 0, j = 0, temp = []',
@@ -180,8 +186,13 @@ export default {
       ladder: [
         {
           label: '1. Say it in plain words',
-          question: 'If extra memory were allowed, how would we merge `a` and `b` in linear time?',
-          answer: 'Zip `a` and `b` into a temporary sorted array with two pointers, then deal the first $m$ items back to `a` and the rest to `b`.',
+          question: 'Two piles of exam papers are each sorted by mark, and you have an empty table. How do you make one sorted pile?',
+          answer: 'Keep taking the lower of the two top papers, then split the pile back.',
+          choices: [
+            { text: 'Keep taking the lower of the two top papers', why: 'Each paper is handled once.', right: true },
+            { text: 'Throw both on the table and sort from scratch', why: 'That wastes the order the piles already have.' },
+            { text: 'Put one whole pile on top of the other', why: 'The marks would not be in order where the piles meet.' }
+          ],
           code: [
             'merge a and b into temp with two pointers, then copy back into a and b'
           ],
@@ -189,8 +200,13 @@ export default {
         },
         {
           label: '2. What repeats (two-pointer loop)',
-          question: 'How long does the main merge loop run?',
-          answer: 'While both `i < m` and `j < n`, picking the smaller of `a[i]` and `b[j]` on each step.',
+          question: 'How long does the main merging go on?',
+          answer: 'While both lists still have items. After that, copy what is left.',
+          choices: [
+            { text: 'While both lists still have items', why: 'Once one runs out, there is nothing to compare.', right: true },
+            { text: 'Until both lists are used up', why: 'You cannot compare with an empty list.' },
+            { text: 'Exactly $m$ times', why: 'The merge may use more or fewer items from `a`.' }
+          ],
           code: [
             'while i < m and j < n:',
             '  append the smaller of a[i], b[j] to temp and advance its pointer',
@@ -200,8 +216,13 @@ export default {
         },
         {
           label: '3. What happens inside one repeat',
-          question: 'Which pointer advances when `a[i] <= b[j]` vs `a[i] > b[j]`?',
-          answer: 'If `a[i] <= b[j]`, append `a[i]` and increment `i`; otherwise append `b[j]` and increment `j`.',
+          question: 'The front of `a` is $4$ and the front of `b` is $3$. What happens?',
+          answer: 'Take the $3$ from `b` and move `b`\'s finger $j$ on. On a tie, take from `a`.',
+          choices: [
+            { text: 'Take both values', why: 'The $4$ may not be the next smallest.' },
+            { text: 'Take the $3$ and move $j$', why: 'Only the finger you took from moves.', right: true },
+            { text: 'Take the $4$ and move $i$', why: 'The smaller value must go first.' }
+          ],
           code: [
             'while i < m and j < n:',
             '  if a[i] <= b[j]: append a[i] to temp; i = i + 1',
@@ -212,8 +233,13 @@ export default {
         },
         {
           label: '4. What must be remembered (variables)',
-          question: 'What pointers and buffer do we initialize before the loop?',
-          answer: 'Start `i = 0`, `j = 0`, and an empty buffer `temp = []`.',
+          question: 'What do you keep while merging?',
+          answer: 'A finger $i$ on `a`, a finger $j$ on `b`, and the spare list `temp`.',
+          choices: [
+            { text: 'Two fingers and the spare list', why: 'That tells you what is used and holds the result.', right: true },
+            { text: 'One finger for both lists', why: 'The two lists are used up at different speeds.' },
+            { text: 'Only the spare list', why: 'You would not know which items you already took.' }
+          ],
           code: [
             'i = 0, j = 0, temp = []',
             'while i < m and j < n:',
@@ -225,8 +251,13 @@ export default {
         },
         {
           label: '5. The decision (splitting temp back)',
-          question: 'Which slice of `temp` belongs in `a` and which belongs in `b`?',
-          answer: '`temp[0..m-1]` goes back into `a`, and `temp[m..m+n-1]` goes back into `b`.',
+          question: '`temp` is full and $m$ is $3$. Which part goes back to `a`?',
+          answer: 'The first $m$ items. The other $n$ go into `b`.',
+          choices: [
+            { text: 'The first three', why: 'They are the three smallest.', right: true },
+            { text: 'The last three', why: 'Those are the largest.' },
+            { text: 'Every other item', why: 'Both lists must end up as solid sorted blocks.' }
+          ],
           code: [
             'i = 0, j = 0, temp = []',
             'while i < m and j < n:',
@@ -240,8 +271,13 @@ export default {
         },
         {
           label: '6. The edges (either array empty)',
-          question: 'What happens if `a` or `b` is empty?',
-          answer: 'The main `while` loop runs 0 times, the leftover loops copy the non-empty array into `temp`, and copying back leaves both arrays unchanged and sorted.',
+          question: '`b` is empty. What happens?',
+          answer: 'The main loop never runs, `a` is copied to `temp` and back, and nothing changes.',
+          choices: [
+            { text: '`a` is emptied', why: 'Its items are copied out and back again.' },
+            { text: 'Nothing changes', why: 'One sorted list is already the answer.', right: true },
+            { text: 'The loop never ends', why: 'The loop needs both lists to have items, so it does not start.' }
+          ],
           code: [
             'i = 0, j = 0, temp = []',
             'while i < m and j < n:',
@@ -270,7 +306,7 @@ export default {
         steps.push({
           items: snap(),
           trays: [{ label: 'temp', items: [], active: [] }],
-          say: `Start with a (size ${m}) on the left and b (size ${n}) on the right.`,
+          say: `a has ${m} items (left) and b has ${n} items (right).`,
           vars: { m, n, i: 0, j: 0 },
           pseudoLine: 0,
           cppLine: 8,
@@ -284,14 +320,33 @@ export default {
 
         let i = 0;
         let j = 0;
+        let asked = 0;
         while (i < m && j < n) {
-          const takeA = arr[i].val <= arr[m + j].val;
+          const x = arr[i].val;
+          const y = arr[m + j].val;
+          const takeA = x <= y;
+          const look = asked < 3 ? (asked++, {
+            say: `The front of a is ${x} and the front of b is ${y}.`,
+            ask: {
+              q: `a offers ${x} and b offers ${y}. What goes into temp next?`,
+              choices: [
+                { text: `${y} from b`, why: takeA ? (x === y ? 'On a tie the code takes from a.' : `${x} is smaller and must go first.`) : 'It is the smaller of the two.', right: !takeA },
+                { text: 'Both of them, a first', why: 'The bigger one may not be the next smallest.' },
+                { text: `${x} from a`, why: takeA ? (x === y ? 'On a tie the code takes from a.' : 'It is the smaller of the two.') : `${y} is smaller and must go first.`, right: takeA }
+              ]
+            },
+            trays: [{ label: 'temp', items: snapTemp(), active: [] }],
+            vars: { i, j },
+            active: [],
+            pseudoLine: 1,
+            cppLine: 9
+          }) : null;
           if (takeA) {
             temp.push(arr[i]);
             steps.push({
               items: snap(),
               trays: [{ label: 'temp', items: snapTemp(), active: [temp.length - 1] }],
-              say: `a[${i}] (${arr[i].val}) <= b[${j}] (${arr[m + j].val}) -> append ${arr[i].val} to temp.`,
+              say: `${arr[i].val} from a is not bigger than ${arr[m + j].val}. Put it into temp.`,
               vars: { i, j },
               pseudoLine: 2,
               cppLine: 10,
@@ -303,13 +358,14 @@ export default {
               pointers: { i, j: m + j },
               ...(split !== undefined ? { split } : {})
             });
+            if (look) Object.assign(steps[steps.length - 1], look);
             i++;
           } else {
             temp.push(arr[m + j]);
             steps.push({
               items: snap(),
               trays: [{ label: 'temp', items: snapTemp(), active: [temp.length - 1] }],
-              say: `b[${j}] (${arr[m + j].val}) < a[${i}] (${arr[i].val}) -> append ${arr[m + j].val} to temp.`,
+              say: `${arr[m + j].val} from b is smaller than ${arr[i].val}. Put it into temp.`,
               vars: { i, j },
               pseudoLine: 3,
               cppLine: 11,
@@ -321,6 +377,7 @@ export default {
               pointers: { i, j: m + j },
               ...(split !== undefined ? { split } : {})
             });
+            if (look) Object.assign(steps[steps.length - 1], look);
             j++;
           }
         }
@@ -335,7 +392,7 @@ export default {
         steps.push({
           items: snap(),
           trays: [{ label: 'temp', items: snapTemp(), active: [] }],
-          say: `Copied temp back: a = [${resA.join(', ')}], b = [${resB.join(', ')}].`,
+          say: `The rest goes into temp, and temp is copied back: a = [${resA.join(', ')}], b = [${resB.join(', ')}].`,
           vars: { m, n },
           pseudoLine: [5, 6],
           cppLine: [15, 16],
@@ -353,9 +410,9 @@ export default {
     },
     {
       id: 'swap-and-sort',
-      name: 'Swap across & sort',
-      wasteful: 'The merge buffer uses $O(m + n)$ extra space, violating the in-place requirement.',
-      idea: 'Walk `left` backward from the end of `a` and `right` forward from the start of `b`. Swap whenever `a[left] > b[right]`, stopping as soon as `a[left] <= b[right]`. Then sort `a` and `b` individually.',
+      name: 'Trade across, then sort',
+      wasteful: 'The spare list takes room for all $m + n$ items.',
+      idea: 'Point `left` at the end of `a` and `right` at the start of `b`. While `a[left]` is bigger than `b[right]`, swap them and move inwards. Then sort each list.',
       hasCallStack: false,
       pseudo: [
         'left = m - 1, right = 0',
@@ -393,8 +450,13 @@ export default {
       ladder: [
         {
           label: '1. Say it in plain words',
-          question: 'How can we guarantee `a` holds the $m$ smallest elements and `b` holds the $n$ largest without extra space?',
-          answer: 'Repeatedly swap the largest remaining item of `a` with the smallest remaining item of `b` while `a`\'s item is bigger, then sort both arrays.',
+          question: 'Without a spare list, how can the small values all get into `a`?',
+          answer: 'Keep trading the largest of `a` for the smallest of `b` while that helps, then sort both.',
+          choices: [
+            { text: 'Trade big ones out of `a`, then sort', why: 'First the right values, then the right order.', right: true },
+            { text: 'Sort `a` and `b` again', why: 'They are already sorted, and nothing crosses over.' },
+            { text: 'Swap the first items of both', why: 'The first of `a` is its smallest, which should stay.' }
+          ],
           code: [
             'swap biggest of a with smallest of b until a <= b, then sort a and b'
           ],
@@ -402,8 +464,13 @@ export default {
         },
         {
           label: '2. What repeats (inward two-pointer loop)',
-          question: 'How do the two pointers move across `a` and `b`?',
-          answer: '`left` walks backward from the end of `a`, while `right` walks forward from the start of `b`.',
+          question: 'How do the two positions move?',
+          answer: '`left` walks backwards through `a` and `right` walks forwards through `b`.',
+          choices: [
+            { text: 'Both walk backwards', why: 'That would start with the largest of `b`.' },
+            { text: 'From the largest of `a`, the smallest of `b`', why: 'Those are the values most likely to be on the wrong side.', right: true },
+            { text: 'Both walk forwards', why: 'That would start with the smallest of `a`.' }
+          ],
           code: [
             'while left >= 0 and right < n:',
             '  compare a[left] and b[right]; swap or stop',
@@ -413,8 +480,13 @@ export default {
         },
         {
           label: '3. What happens inside one repeat',
-          question: 'What happens when `a[left] > b[right]`?',
-          answer: 'Swap `a[left]` and `b[right]` so the smaller item enters `a` and the larger enters `b`, then step `left = left - 1` and `right = right + 1`.',
+          question: '`a[left]` is $8$ and `b[right]` is $3$. What happens?',
+          answer: 'Swap them, then move `left` back and `right` on.',
+          choices: [
+            { text: 'Swap them and move both inwards', why: 'Each value goes to the correct side.', right: true },
+            { text: 'Move `left` back without swapping', why: '$8$ would stay on the small side.' },
+            { text: 'Swap them and stay put', why: 'The new values there have already been dealt with.' }
+          ],
           code: [
             'while left >= 0 and right < n:',
             '  if a[left] > b[right]:',
@@ -428,7 +500,12 @@ export default {
         {
           label: '4. What must be remembered (variables)',
           question: 'Where do `left` and `right` start?',
-          answer: '`left = m - 1` (the largest element of `a`) and `right = 0` (the smallest element of `b`).',
+          answer: '`left = m - 1`, the last item of `a`. `right = 0`, the first item of `b`.',
+          choices: [
+            { text: '$m - 1$ and $0$', why: 'The largest of `a` and the smallest of `b`.', right: true },
+            { text: '$0$ and $0$', why: '`a[0]` is the smallest of `a`.' },
+            { text: '$m$ and $n$', why: 'Both are one past the end.' }
+          ],
           code: [
             'left = m - 1, right = 0',
             'while left >= 0 and right < n:',
@@ -442,8 +519,13 @@ export default {
         },
         {
           label: '5. The decision (early break)',
-          question: 'Why can we `break` the instant `a[left] <= b[right]`?',
-          answer: 'Because both arrays started sorted, every earlier element in `a` is $\\le a[\\text{left}]$ and every later element in `b` is $\\ge b[\\text{right}]$, so no further swaps are needed.',
+          question: '`a[left]` is $4$ and `b[right]` is $9$. Why can you stop at once?',
+          answer: 'Earlier items of `a` are no bigger than $4$, and later items of `b` are no smaller than $9$.',
+          choices: [
+            { text: 'No later pair can be out of order', why: 'Sorted lists guarantee it.', right: true },
+            { text: 'The two positions have met', why: 'They are in different lists and need not meet.' },
+            { text: 'Only one swap is ever needed', why: 'There may have been many swaps already.' }
+          ],
           code: [
             'left = m - 1, right = 0',
             'while left >= 0 and right < n:',
@@ -459,8 +541,13 @@ export default {
         },
         {
           label: '6. The edges (empty arrays & already partitioned)',
-          question: 'What if `a` or `b` is empty, or all of `a` is already $\\le$ all of `b`?',
-          answer: 'If `m == 0` (`left = -1`) or `n == 0`, the loop runs 0 times; if already partitioned, it breaks on the very first check. Sorting then keeps both arrays in order.',
+          question: '`b` is empty. What does the method do?',
+          answer: 'The loop never runs, and sorting leaves `a` as it was.',
+          choices: [
+            { text: 'It moves `a` into `b`', why: 'Lengths never change.' },
+            { text: 'It trades nothing', why: 'There is nothing to trade with.', right: true },
+            { text: 'It reads `b[0]` and fails', why: 'The test `right < n` stops that.' }
+          ],
           code: [
             'left = m - 1, right = 0',
             'while left >= 0 and right < n:',
@@ -491,7 +578,7 @@ export default {
 
         steps.push({
           items: snap(),
-          say: `Start left = ${left} (end of a) and right = 0 (start of b).`,
+          say: `left = ${left} is the end of a. right = 0 is the start of b.`,
           vars: { m, n, left, right },
           pseudoLine: 0,
           cppLine: [5, 6],
@@ -503,15 +590,43 @@ export default {
           ...(split !== undefined ? { split } : {})
         });
 
+        let asked = 0;
         while (left >= 0 && right < n) {
           const rIdx = m + right;
+          if (asked < 3) {
+            asked++;
+            const x = arr[left].val;
+            const y = arr[rIdx].val;
+            steps.push({
+              items: snap(),
+              say: `In a you are at ${x}. In b you are at ${y}.`,
+              ask: {
+                q: `a holds ${x} here and b holds ${y}. What now?`,
+                choices: [
+                  { text: 'Stop trading', why: x <= y ? 'This pair is in order, so all the others are too.' : `${x} is bigger than ${y}, so they are on the wrong sides.`, right: x <= y },
+                  { text: `Swap ${x} and ${y}`, why: x > y ? 'The smaller value belongs in a.' : 'They are already on the correct sides.', right: x > y },
+                  { text: 'Skip this a item and try the one before', why: x > y ? 'The bigger value would stay in a.' : 'Items before it are no bigger, so there is nothing to find.' }
+                ]
+              },
+              vars: { left, right },
+              pseudoLine: 2,
+              cppLine: 9,
+              active: [left, rIdx],
+              compare: [],
+              swapping: [],
+              sorted: [],
+              special: {},
+              pointers: { left, right: rIdx },
+              ...(split !== undefined ? { split } : {})
+            });
+          }
           if (arr[left].val > arr[rIdx].val) {
             const tmp = arr[left];
             arr[left] = arr[rIdx];
             arr[rIdx] = tmp;
             steps.push({
               items: snap(),
-              say: `a[${left}] (${arr[rIdx].val}) > b[${right}] (${arr[left].val}) -> swap across the boundary!`,
+              say: `${arr[rIdx].val} is bigger than ${arr[left].val}, so swap them across.`,
               vars: { left, right },
               pseudoLine: [2, 3, 4],
               cppLine: [9, 10, 11, 12],
@@ -528,7 +643,7 @@ export default {
           } else {
             steps.push({
               items: snap(),
-              say: `a[${left}] (${arr[left].val}) <= b[${right}] (${arr[rIdx].val}) -> partition complete, break!`,
+              say: `${arr[left].val} is not bigger than ${arr[rIdx].val}. Each list now has the right values, so stop.`,
               vars: { left, right },
               pseudoLine: [5, 6],
               cppLine: [13, 14],
@@ -556,7 +671,7 @@ export default {
               arr[minIdx] = tmp;
               steps.push({
                 items: snap(),
-                say: `Sort ${name}: place ${arr[i].val} into position.`,
+                say: `Sorting ${name}: move ${arr[i].val} into its place.`,
                 vars: { m, n },
                 pseudoLine: pLine,
                 cppLine: cLine,
@@ -578,7 +693,7 @@ export default {
         const resB = arr.slice(m).map((it) => it.val);
         steps.push({
           items: snap(),
-          say: `Done in O(1) space! a = [${resA.join(', ')}], b = [${resB.join(', ')}].`,
+          say: `Done without a spare list: a = [${resA.join(', ')}], b = [${resB.join(', ')}].`,
           vars: { m, n },
           pseudoLine: [7, 8],
           cppLine: [17, 18],
@@ -597,8 +712,8 @@ export default {
     {
       id: 'gap-method',
       name: 'Gap method',
-      wasteful: 'Sorting `a` and `b` afterward re-sorts elements that were already mostly ordered; the gap method restores order directly across the combined virtual array.',
-      idea: 'Treat `a` followed by `b` as one virtual array of length $L = m + n$. Starting at `gap = ceil(L / 2)`, compare and swap pairs `(left, left + gap)` across the virtual array, halving `gap = ceil(gap / 2)` until `gap == 1` finishes.',
+      wasteful: 'Sorting each list afterwards ignores most of the order the lists started with.',
+      idea: 'Treat `a` followed by `b` as one long list. Compare items `gap` places apart and swap the wrong ones, then halve the gap (rounding up) until a round with gap $1$ is done.',
       hasCallStack: false,
       pseudo: [
         'len = m + n',
@@ -643,8 +758,13 @@ export default {
       ladder: [
         {
           label: '1. Say it in plain words',
-          question: 'How can we sort the combined sequence `a + b` in-place without calling an external sort?',
-          answer: 'Compare pairs a fixed `gap` apart across `a` and `b` treated as one array, swapping out-of-order pairs, and shrink `gap` by half each pass down to `1`.',
+          question: 'Picture `a` and `b` side by side as one long list. How can you fix it with swaps only?',
+          answer: 'Compare items a set distance apart, then shrink the distance until it is $1$.',
+          choices: [
+            { text: 'Compare items a shrinking distance apart', why: 'Far-off values jump first, then the small errors are fixed.', right: true },
+            { text: 'Compare the two ends only', why: 'The middle would never be checked.' },
+            { text: 'One round of neighbour swaps', why: 'One round cannot move a value far enough to the left.' }
+          ],
           code: [
             'compare & swap pairs at gap = ceil(len / 2) across a + b, halving gap down to 1'
           ],
@@ -652,8 +772,13 @@ export default {
         },
         {
           label: '2. What repeats (gap passes & pair sweep)',
-          question: 'What are the two nested loops in the gap method?',
-          answer: 'The outer loop shrinks `gap` from `ceil(len / 2)` down to `1`; the inner loop slides `(left, right)` with `right = left + gap` across the combined length `len`.',
+          question: 'What are the two loops?',
+          answer: 'The outer one shrinks `gap`. The inner one slides the pair `left` and `right = left + gap` along the whole length.',
+          choices: [
+            { text: 'One shrinks the gap, one slides the pair', why: 'Each gap gets one full sweep.', right: true },
+            { text: 'One over `a` and one over `b`', why: 'The two are treated as one list.' },
+            { text: 'One repeats until nothing swaps, at the first gap', why: 'The gap has to shrink to finish the job.' }
+          ],
           code: [
             'while gap > 0:',
             '  left = 0, right = gap',
@@ -666,8 +791,13 @@ export default {
         },
         {
           label: '3. What happens inside one repeat',
-          question: 'How does virtual index `idx` map onto `a` or `b`?',
-          answer: 'If `idx < m`, it refers to `a[idx]`; otherwise it refers to `b[idx - m]`. Swap whenever `get(left) > get(right)`.',
+          question: '`m` is $4$. Position $5$ of the long list is where?',
+          answer: 'Positions below $m$ are in `a`. Position $5$ is `b[5 - 4]`, which is `b[1]`.',
+          choices: [
+            { text: '`b[5]`', why: 'Take away the length of `a` first.' },
+            { text: '`b[1]`', why: '$5 - 4 = 1$.', right: true },
+            { text: '`a[5]`', why: '`a` only has positions $0$ to $3$.' }
+          ],
           code: [
             'while gap > 0:',
             '  left = 0, right = gap',
@@ -680,8 +810,13 @@ export default {
         },
         {
           label: '4. What must be remembered (variables)',
-          question: 'How do we compute `ceil(len / 2)` using integer division?',
-          answer: '`len = m + n` and `gap = (len + 1) / 2` (which equals `ceil(len / 2)` for every positive integer).',
+          question: 'The long list has $7$ items. What is the first gap?',
+          answer: 'Half of $7$ rounded up, `(7 + 1) / 2 = 4`.',
+          choices: [
+            { text: '$4$', why: 'Half of $7$, rounded up.', right: true },
+            { text: '$3$', why: 'That rounds down.' },
+            { text: '$7$', why: 'There are not two items that far apart.' }
+          ],
           code: [
             'len = m + n',
             'gap = ceil(len / 2)',
@@ -696,8 +831,13 @@ export default {
         },
         {
           label: '5. The decision (stopping after gap == 1)',
-          question: 'What bug happens if you write `gap = ceil(gap / 2)` without `if gap == 1: break`?',
-          answer: 'Because `ceil(1 / 2) == 1`, `gap` would stay `1` forever in an infinite loop! Breaking right after the `gap == 1` pass ends the loop cleanly.',
+          question: 'The round with gap $1$ is done. What happens if the loop just halves the gap again?',
+          answer: 'Half of $1$ rounded up is $1$, so it would repeat forever. Break after the gap $1$ round.',
+          choices: [
+            { text: 'The loop never ends', why: 'The gap stays at $1$.', right: true },
+            { text: 'The gap becomes $0$ and it stops', why: 'Rounding up never reaches $0$.' },
+            { text: 'The list gets unsorted', why: 'Sorted items are not swapped.' }
+          ],
           code: [
             'len = m + n',
             'gap = ceil(len / 2)',
@@ -713,8 +853,13 @@ export default {
         },
         {
           label: '6. The edges (len <= 1 & empty halves)',
-          question: 'What if `m + n <= 1`, or one of `a`, `b` is empty?',
-          answer: '`if len <= 1: return` exits immediately on 0 or 1 total elements; if one array is empty, `get(idx)` automatically routes every index to the non-empty array.',
+          question: 'There is only one item in total. What should happen?',
+          answer: 'Return at once. If one list is empty but the other is not, the position rule still works.',
+          choices: [
+            { text: 'Report an error', why: 'One item is already sorted.' },
+            { text: 'Return straight away', why: 'One item has nothing to be compared with.', right: true },
+            { text: 'Compare the item with itself in a loop', why: 'A gap of $1$ has no pair here, and the check skips the work.' }
+          ],
           code: [
             'len = m + n',
             'if len <= 1: return',
@@ -745,7 +890,7 @@ export default {
         if (len <= 1) {
           steps.push({
             items: snap(),
-            say: 'Total length <= 1 — already merged.',
+            say: 'At most one item in total, so there is nothing to do.',
             vars: { m, n, len },
             pseudoLine: 1,
             cppLine: 8,
@@ -762,7 +907,7 @@ export default {
         let gap = Math.ceil(len / 2);
         steps.push({
           items: snap(),
-          say: `Combined length = ${len}. Start with gap = ceil(${len} / 2) = ${gap}.`,
+          say: `Together there are ${len} items. The first gap is half of that, rounded up: ${gap}.`,
           vars: { m, n, len, gap },
           pseudoLine: [0, 2],
           cppLine: [7, 12],
@@ -774,10 +919,38 @@ export default {
           ...(split !== undefined ? { split } : {})
         });
 
+        let asked = 0;
         while (gap > 0) {
           let left = 0;
           let right = gap;
           while (right < len) {
+            if (asked < 3) {
+              asked++;
+              const x = arr[left].val;
+              const y = arr[right].val;
+              steps.push({
+                items: snap(),
+                say: `gap = ${gap}. Compare position ${left} (${x}) with position ${right} (${y}).`,
+                ask: {
+                  q: `The gap is ${gap}. You see ${x}, and further along ${y}. What now?`,
+                  choices: [
+                    { text: 'Leave both where they are', why: x <= y ? 'The smaller or equal one is already first.' : `${x} is bigger than ${y}, so they are the wrong way round.`, right: x <= y },
+                    { text: 'Shrink the gap right away', why: 'Finish comparing every pair at this gap first.' },
+                    { text: 'Swap the two', why: x > y ? 'The bigger value must be further along.' : 'They are already in order.', right: x > y }
+                  ]
+                },
+                vars: { gap, left, right },
+                pseudoLine: 6,
+                cppLine: 16,
+                active: [left, right],
+                compare: [],
+                swapping: [],
+                sorted: [],
+                special: {},
+                pointers: { left, right },
+                ...(split !== undefined ? { split } : {})
+              });
+            }
             const swapped = arr[left].val > arr[right].val;
             if (swapped) {
               const tmp = arr[left];
@@ -787,8 +960,8 @@ export default {
             steps.push({
               items: snap(),
               say: swapped
-                ? `gap = ${gap}: swap index ${left} (${arr[right].val}) and index ${right} (${arr[left].val}).`
-                : `gap = ${gap}: index ${left} (${arr[left].val}) <= index ${right} (${arr[right].val}) -> keep.`,
+                ? `gap = ${gap}: ${arr[right].val} is bigger than ${arr[left].val}, so swap them.`
+                : `gap = ${gap}: ${arr[left].val} and ${arr[right].val} are in order. Keep them.`,
               vars: { gap, left, right },
               pseudoLine: 6,
               cppLine: swapped ? [16, 17] : 16,
@@ -811,7 +984,7 @@ export default {
         const resB = arr.slice(m).map((it) => it.val);
         steps.push({
           items: snap(),
-          say: `Gap 1 pass finished! a = [${resA.join(', ')}], b = [${resB.join(', ')}].`,
+          say: `The round with gap 1 is done: a = [${resA.join(', ')}], b = [${resB.join(', ')}].`,
           vars: { m, n },
           pseudoLine: 8,
           cppLine: 22,
@@ -829,15 +1002,42 @@ export default {
     }
   ],
   slips: [
-    'Forgetting `if (gap == 1) break;` in the gap method — since `ceil(1 / 2) == 1`, the loop spins forever.',
-    'Using `gap / 2` (floor) instead of `(gap + 1) / 2` (ceil), which can skip necessary gap sizes and leave elements unsorted.',
-    'In swap-and-sort, forgetting to sort `a` and `b` after swapping across the boundary — swapping partitions the values into the right arrays, not into sorted order.'
+    'Leaving out `if (gap == 1) break;` in the gap method. Rounding half of $1$ up gives $1$ again, so the loop never ends.',
+    'Rounding the gap down with `gap / 2` instead of up with `(gap + 1) / 2`, which can leave values out of order.',
+    'After trading across, forgetting to sort `a` and `b`. Trading puts values in the right list, not in the right order.'
   ],
+  quiz: [
+    {
+      q: '`a` is `[5, 6]` and `b` is `[1, 2]`. What do they become?',
+      choices: [
+        { text: '`a = [1, 2]`, `b = [5, 6]`', why: 'The two smallest go to `a` and the two largest to `b`.', right: true },
+        { text: '`a = [1, 5]`, `b = [2, 6]`', why: '`a` must hold the two smallest values.' },
+        { text: '`a = [5, 6]`, `b = [1, 2]`', why: 'Each list is sorted, but the small values are on the wrong side.' }
+      ]
+    },
+    {
+      q: '`a` is empty and `b` is `[3]`. What happens?',
+      choices: [
+        { text: 'An error', why: 'With nothing to compare, the loops do no work.' },
+        { text: 'Both stay as they are', why: '`b` already holds the largest value and there is no room in `a`.', right: true },
+        { text: 'The $3$ moves into `a`', why: '`a` has length $0$, so it can hold nothing.' }
+      ]
+    },
+    {
+      q: '`a` is `[1, 9]` and `b` is `[3, 4]`. After trading across, but before sorting, what is `b`?',
+      choices: [
+        { text: '`[9, 4]`', why: 'Only $9$ and $3$ trade places. Then $1$ is not bigger than $4$, so trading stops.', right: true },
+        { text: '`[4, 9]`', why: 'That is `b` after it has been sorted.' },
+        { text: '`[9, 1]`', why: '$1$ is smaller than $4$, so it stays in `a`.' }
+      ]
+    }
+  ],
+  history: 'The idea of comparing items a shrinking distance apart comes from Shell sort, which Donald Shell published in 1959.',
   cost: {
     time: '$O((m + n) \\log(m + n))$',
-    timeExplain: 'The gap method runs $\\lceil \\log_2(m + n) \\rceil$ passes, each scanning up to $m + n$ pairs; swap-and-sort takes $O(\\min(m, n) + m \\log m + n \\log n)$.',
+    timeExplain: 'For the gap method: about $\\log_2(m + n)$ rounds, each comparing fewer than $m + n$ pairs. Trading then sorting takes about $m \\log m + n \\log n$.',
     space: '$O(1)$',
-    spaceExplain: 'Both swap-and-sort and the gap method rearrange `a` and `b` completely in-place.'
+    spaceExplain: 'Both of those rearrange `a` and `b` where they are, with no third list. The sorting step uses a little stack of its own.'
   },
   links: {
     practice: 'https://takeuforward.org/practice/dsa/merge-two-sorted-arrays-without-extra-space',

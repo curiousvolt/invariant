@@ -4,7 +4,7 @@ export default {
   slug: 'majority-element-i',
   topic: 'arrays',
   title: 'Majority Element-I',
-  summary: 'Find the element that appears strictly more than $\\lfloor n / 2 \\rfloor$ times in an array where such a majority is guaranteed to exist.',
+  summary: 'Find the value that fills more than half of the list. The problem promises that such a value exists.',
   defaultNumbers: [2, 1, 2, 3, 2],
   makeInput() {
     const n = Math.random() < 0.5 ? 5 : 7;
@@ -105,31 +105,25 @@ export default {
     '}'
   ],
   whyCare: {
-    hook: 'Cancelling unequal pairs lets you find a strict majority in a stream of millions of items while remembering only two numbers.',
+    hook: 'You can find the value that holds more than half of a very long stream while remembering only two numbers.',
     uses: [
-      {
-        title: 'Consensus in fault-tolerant systems',
-        detail: 'When multiple replicas return a result and more than half are healthy, a majority vote extracts the true answer in $O(1)$ memory.'
-      },
-      {
-        title: 'Heavy-hitter detection in data streams',
-        detail: 'Network routers generalize pair-cancellation to spot the few dominant traffic flows without storing every IP address.'
-      }
+      { title: 'Agreeing between copies', detail: 'Several computers work out the same answer. If more than half of them agree on the right one, a majority vote picks it out.' },
+      { title: 'Very frequent items in a stream', detail: 'The same cancelling idea, with a few more counters, can spot items that show up very often in data too long to store.' }
     ]
   },
   story: {
-    title: 'Where this idea lives',
-    text: 'Imagine every item in the array as a voter holding a colored flag. Whenever two voters with different flags meet, they both sit down and cancel each other out. Because the majority color holds strictly more than half the room, even if every single rival teams up against it, at least one majority flag is guaranteed to remain standing at the end.'
+    title: 'A room of voters',
+    text: 'Picture every item as a person holding a colored flag. When two people with different flags meet, both sit down. The majority color has more than half the room, so even if everyone else pairs up against it, at least one of its flags is still standing at the end.'
   },
   guessFirst: {
-    question: 'Suppose an array has $99$ items and one value appears at least $50$ times. If you repeatedly delete any two **different** elements until all remaining elements are equal, which value is left?',
+    question: 'A box holds $99$ balls and at least $50$ of them are red. You keep throwing out two balls of **different** colors until only one color is left. Which color is it?',
     choices: [
-      'Always the majority element, no matter which unequal pairs you delete',
-      'Whichever element appeared first in the array',
-      'It depends on the order in which pairs are deleted'
+      'Always red, whichever pairs you pick',
+      'The color of the first ball you took',
+      'It depends on the order you pick the pairs'
     ],
     correctIndex: 0,
-    explanation: 'Every deleted pair removes at most $1$ copy of the majority element and at least $1$ non-majority element. Since there are at most $49$ non-majority items, at most $49$ pairs can ever be removed — leaving at least $50 - 49 = 1$ copy of the majority element.'
+    explanation: 'Each throw removes at most one red ball and at least one other ball. There are at most $49$ other balls, so at most $49$ red balls can be lost. At least one red ball stays.'
   },
   onlyOneNote: null,
   approaches: [
@@ -137,7 +131,7 @@ export default {
       id: 'brute',
       name: 'Count each element',
       wasteful: null,
-      idea: 'For each position `i`, scan the entire array to count how many times `nums[i]` appears. Return the first element whose count exceeds $\\lfloor n / 2 \\rfloor$.',
+      idea: 'Pick each position `i` in turn, count how often its value appears in the whole list, and return it once the count is more than half of $n$, the length.',
       hasCallStack: false,
       pseudo: [
         'n = length of nums',
@@ -172,17 +166,27 @@ export default {
       ladder: [
         {
           label: '1. Say it in plain words',
-          question: 'What is the most straightforward way to test whether an element is the majority?',
-          answer: 'Pick an element, count all its occurrences in the array, and check if the count is more than half the length.',
+          question: 'You have a pile of votes and want to know if one name has more than half. What is a plan that cannot be fooled?',
+          answer: 'Take one name, count every vote for it, and compare with half the pile. Try the next name if it falls short.',
+          choices: [
+            { text: 'Look at which name is on top of the pile', why: 'One vote says nothing about how many others match it.' },
+            { text: 'Count one name fully, then try the next', why: 'Every vote is counted, so the number is exact.', right: true },
+            { text: 'Read the first half and take the leader', why: 'The other half can change who is ahead.' }
+          ],
           code: [
             'for each element, count its occurrences and return it if count > n / 2'
           ],
           added: [0]
         },
         {
-          label: '2. What repeats (outer loop)',
-          question: 'Which candidates do we test?',
-          answer: 'Try each index `i` from `0` to `n - 1`.',
+          label: '2. What repeats (loop)',
+          question: 'The first name you count falls short of half. What do you do again?',
+          answer: 'Move to the next position `i` and count that value from the start.',
+          choices: [
+            { text: 'Raise the limit and count the same name', why: 'The limit is fixed at half the length.' },
+            { text: 'Delete that name and stop', why: 'Another value may still be the majority.' },
+            { text: 'Pick the next position and count its value', why: 'The same test is repeated for each position until one passes.', right: true }
+          ],
           code: [
             'for i from 0 to n - 1:',
             '  count how many items equal nums[i]',
@@ -192,8 +196,13 @@ export default {
         },
         {
           label: '3. What happens inside one repeat',
-          question: 'How do we count all occurrences of `nums[i]`?',
-          answer: 'Run an inner loop `j` from `0` to `n - 1` and increment `count` whenever `nums[j] == nums[i]`.',
+          question: 'You are testing the value at position `i`. Which part of the list must you look through to count it?',
+          answer: 'All of it: `j` runs from `0` to `n - 1`, and `count` goes up when `nums[j] == nums[i]`.',
+          choices: [
+            { text: 'The whole list', why: 'Copies can sit before or after position i.', right: true },
+            { text: 'Only the items after `i`', why: 'Copies before i would be missed, so the count is too low.' },
+            { text: 'Only the neighbours of `i`', why: 'Copies can be anywhere, not just next to each other.' }
+          ],
           code: [
             'for i from 0 to n - 1:',
             '  for j from 0 to n - 1:',
@@ -205,8 +214,13 @@ export default {
         },
         {
           label: '4. What must be remembered (variables)',
-          question: 'Where must `count` be reset so counts do not bleed between candidates?',
-          answer: 'Store `n = length of nums` once, and reset `count = 0` at the start of every outer iteration `i`.',
+          question: 'You move from testing one value to the next. What happens to `count`?',
+          answer: 'It goes back to `0` for every new `i`. The length `n` is stored once.',
+          choices: [
+            { text: 'Keep adding to it', why: 'Votes for different values would be mixed together.' },
+            { text: 'Set it to the old count minus 1', why: 'The old count belongs to a different value.' },
+            { text: 'Reset it to 0', why: 'Each value is counted on its own.', right: true }
+          ],
           code: [
             'n = length of nums',
             'for i from 0 to n - 1:',
@@ -220,8 +234,13 @@ export default {
         },
         {
           label: '5. The decision (condition)',
-          question: 'When do we stop and return `nums[i]`?',
-          answer: 'After the inner scan finishes, if `count > n / 2`, return `nums[i]` immediately.',
+          question: 'A list has $6$ items and your count for one value is $3$. Is it the majority?',
+          answer: 'It is not. The count must be more than `n / 2`, and only then do you return the value.',
+          choices: [
+            { text: 'It is not, it needs at least $4$', why: 'Three out of six is exactly half, and you need more than half.', right: true },
+            { text: 'It is, since half is enough', why: 'The majority has to be more than half.' },
+            { text: 'It is, if no other value has $4$', why: 'Being the biggest group is not the same as being more than half.' }
+          ],
           code: [
             'n = length of nums',
             'for i from 0 to n - 1:',
@@ -235,9 +254,14 @@ export default {
           added: [6, 7]
         },
         {
-          label: '6. The edges (strict half & single item)',
-          question: 'Why is the condition strictly `count > n / 2` (using integer division)?',
-          answer: 'For $n = 1$, $n / 2 = 0$, so `count = 1 > 0` returns `nums[0]`. For $n = 4$, $n / 2 = 2$, so a majority needs at least $3$ copies.',
+          label: '6. The edges (start, stop, odd cases)',
+          question: 'The list has a single item. Does the test `count > n / 2` still work?',
+          answer: 'Yes it does: `count` becomes `1`, which is more than half of `1`, so that item is returned.',
+          choices: [
+            { text: 'It fails: there is nothing to compare with', why: 'The loop compares the item with itself and counts it.' },
+            { text: 'It works: $1$ is more than half of $1$', why: 'The item is returned at the first test.', right: true },
+            { text: 'It needs a special line for one item', why: 'The normal test already covers it.' }
+          ],
           code: [
             'n = length of nums',
             'for i from 0 to n - 1:',
@@ -256,59 +280,43 @@ export default {
         const n = arr.length;
         const half = Math.floor(n / 2);
         const steps = [];
-        const snap = () => arr.map((it) => ({ ...it }));
+        const push = (o) => steps.push({ items: arr.map((it) => ({ ...it })), active: [], compare: [], swapping: [], sorted: [], special: {}, ...o });
+        let asks = 0;
 
-        steps.push({
-          items: snap(),
-          say: `Start with $n = ${n}$ items. We need a value appearing strictly more than $\\lfloor ${n}/2 \\rfloor = ${half}$ times.`,
-          vars: { n, half },
-          pseudoLine: 0,
-          cppLine: 4,
-          active: [],
-          compare: [],
-          swapping: [],
-          sorted: [],
-          special: {}
-        });
+        push({ say: `There are $n = ${n}$ items. We want a value that appears more than ${half} times (half of ${n}, rounded down).`, vars: { n, half }, pseudoLine: 0, cppLine: 4 });
 
         for (let i = 0; i < n; i++) {
-          let count = 0;
+          const v = arr[i].val;
           const matches = [];
-          for (let j = 0; j < n; j++) {
-            if (arr[j].val === arr[i].val) {
-              count++;
-              matches.push(j);
-            }
-          }
+          for (let j = 0; j < n; j++) if (arr[j].val === v) matches.push(j);
+          const count = matches.length;
           const wins = count > half;
-          steps.push({
-            items: snap(),
-            say: wins
-              ? `Count occurrences of nums[${i}] = ${arr[i].val}: found ${count} (> ${half}). Majority found!`
-              : `Count occurrences of nums[${i}] = ${arr[i].val}: found ${count} (<= ${half}). Try next.`,
-            vars: { n, i, val: arr[i].val, count },
-            pseudoLine: wins ? [6, 7] : 6,
-            cppLine: wins ? [12, 13] : 12,
-            active: [i],
-            compare: matches,
-            swapping: [],
-            sorted: [],
-            found: wins ? matches : [],
-            pointers: { i },
-            special: {},
-            ...(wins ? { result: arr[i].val } : {})
-          });
-          if (wins) return steps;
+          const step = { say: `Count the value at position ${i}, which is ${v}. It appears ${count} time${count === 1 ? '' : 's'}.`, vars: { n, i, val: v, count }, pseudoLine: 6, cppLine: 12, active: [i], compare: matches, pointers: { i } };
+          if (asks < 3) {
+            asks++;
+            step.ask = {
+              q: `The value ${v} appears ${count} time${count === 1 ? '' : 's'} in a list of ${n}. What now?`,
+              choices: [
+                { text: `Move on and test another position`, why: wins ? `${count} is more than half of ${n}, so you are done.` : `${count} is not more than half of ${n}.`, right: !wins },
+                { text: `Return the value ${v}`, why: wins ? `${count} is more than half of ${n}.` : `It needs at least ${half + 1} copies.`, right: wins },
+                { text: `Return its count, ${count}`, why: 'The task asks for the value, not for how often it appears.' }
+              ]
+            };
+          }
+          push(step);
+          if (wins) {
+            push({ say: `${count} is more than half of ${n}, so return ${v}.`, vars: { n, i, val: v, count }, pseudoLine: 7, cppLine: 13, found: matches, pointers: { i }, result: v });
+            return steps;
+          }
         }
-
         return steps;
       }
     },
     {
       id: 'hash-map',
       name: 'Frequency map',
-      wasteful: 'Recounting the whole array for every element takes $O(n^2)$ time when a frequency table tallies every value in one pass.',
-      idea: 'Walk through `nums` once, incrementing `freq[x]` in a hash map. As soon as any value reaches a count greater than $\\lfloor n / 2 \\rfloor$, return it.',
+      wasteful: 'Counting from scratch for every position reads the same items again and again, while one tally sheet can count all values in a single pass.',
+      idea: 'Walk through `nums` once and keep a tally (a hash map called `freq`) of how often each value has appeared. Return a value as soon as its tally passes half of $n$, the length.',
       hasCallStack: false,
       pseudo: [
         'n = length of nums',
@@ -337,17 +345,27 @@ export default {
       ladder: [
         {
           label: '1. Say it in plain words',
-          question: 'How can we avoid counting the same value over and over?',
-          answer: 'Keep a tally sheet (`freq` map) as we scan once, and stop as soon as any value crosses $n / 2$.',
+          question: 'You count votes read out one at a time and hear each only once. How do you avoid recounting?',
+          answer: 'Keep a tally sheet with one line per name, and add a mark as each vote is read.',
+          choices: [
+            { text: 'Keep one running tally for each name', why: 'Every vote is handled once and never read again.', right: true },
+            { text: 'Remember only the latest name', why: 'Earlier votes would be lost.' },
+            { text: 'Ask for the whole pile again per name', why: 'That is the recounting we want to avoid.' }
+          ],
           code: [
             'tally each value in a map during one scan and return the first count > n / 2'
           ],
           added: [0]
         },
         {
-          label: '2. What repeats (single loop)',
-          question: 'How many passes over `nums` do we need?',
-          answer: 'Just one loop visiting every element `x` in `nums`.',
+          label: '2. What repeats (loop)',
+          question: 'How many times do you need to go through the list now?',
+          answer: 'Once. Each value `x` updates its own tally.',
+          choices: [
+            { text: 'Once per different value', why: 'The map counts all values in the same walk.' },
+            { text: 'Once, updating a tally at each item', why: 'All counts grow side by side in one walk.', right: true },
+            { text: 'Once per item', why: 'That is the slow method again.' }
+          ],
           code: [
             'for each x in nums:',
             '  update the count of x',
@@ -357,8 +375,13 @@ export default {
         },
         {
           label: '3. What happens inside one repeat',
-          question: 'How do we update the tally for `x`?',
-          answer: 'Increment `freq[x] = freq[x] + 1` (treating unseen keys as $0$).',
+          question: 'You read the value `7` and the sheet has no line for `7` yet. What is its new tally?',
+          answer: 'It is `1`. A missing value counts as `0`, then you add one.',
+          choices: [
+            { text: '$7$', why: 'The tally counts how often the value appeared, not the value itself.' },
+            { text: '$0$', why: 'You have just seen it once.' },
+            { text: '$1$', why: 'A missing line starts at 0 and gets one mark.', right: true }
+          ],
           code: [
             'for each x in nums:',
             '  freq[x] = freq[x] + 1',
@@ -368,8 +391,13 @@ export default {
         },
         {
           label: '4. What must be remembered (variables)',
-          question: 'What do we set up before the loop?',
-          answer: 'Store `n = length of nums` and create `freq = empty map`.',
+          question: 'What must exist before the first item is read?',
+          answer: 'The length `n` and an empty map `freq`.',
+          choices: [
+            { text: 'The majority value', why: 'That is what you are trying to find.' },
+            { text: 'An empty tally and the length', why: 'The tally records counts and the length gives the limit.', right: true },
+            { text: 'A sorted copy of the list', why: 'A tally does not care about order.' }
+          ],
           code: [
             'n = length of nums',
             'freq = empty map',
@@ -380,9 +408,14 @@ export default {
           added: [0, 1]
         },
         {
-          label: '5. The decision (early return)',
-          question: 'Do we need a second loop over `freq` after the scan?',
-          answer: 'No — the moment `freq[x] > n / 2`, no other element can ever beat it, so return `x` immediately.',
+          label: '5. The decision (condition)',
+          question: 'The list has $5$ items and the tally for `4` just reached $3$, with two items unread. What now?',
+          answer: 'Return `4` at once. More than half is taken, so no other value can match it.',
+          choices: [
+            { text: 'Return $4$ right away', why: 'It holds more than half, so the unread items cannot change that.', right: true },
+            { text: 'Read the rest, then pick the biggest tally', why: 'That works, but the other two items cannot change the answer.' },
+            { text: 'Keep going until the tally is $5$', why: 'A majority does not need every item.' }
+          ],
           code: [
             'n = length of nums',
             'freq = empty map',
@@ -394,9 +427,14 @@ export default {
           added: [4, 5]
         },
         {
-          label: '6. The edges (single element)',
-          question: 'What if `nums` has only $1$ element?',
-          answer: '`n / 2` is $0$, so after incrementing `freq[x]` to $1$, `1 > 0` triggers on the first step and returns `nums[0]`.',
+          label: '6. The edges (start, stop, odd cases)',
+          question: 'The list is just `[9]`. When does the function return?',
+          answer: 'On the first item: `freq[9]` becomes `1`, which is more than half of `1`.',
+          choices: [
+            { text: 'Never, the tally needs $2$', why: 'Half of 1 is 0.5, and 1 is already above that.' },
+            { text: 'After the loop, with $-1$', why: 'The test inside the loop passes first.' },
+            { text: 'On the first item', why: '1 is more than half of 1, so the test passes.', right: true }
+          ],
           code: [
             'n = length of nums',
             'freq = empty map',
@@ -414,62 +452,47 @@ export default {
         const half = Math.floor(n / 2);
         const steps = [];
         const freq = new Map();
-        const snap = () => arr.map((it) => ({ ...it }));
-        const snapFreq = () =>
-          Array.from(freq.entries()).map(([k, v]) => ({ id: `f-${k}`, val: `${k}:${v}` }));
+        const tray = (key) => {
+          const items = Array.from(freq.entries()).map(([k, v]) => ({ id: `f-${k}`, val: `${k}:${v}` }));
+          return [{ label: 'freq', items, active: key === undefined ? [] : [items.findIndex((it) => it.id === `f-${key}`)] }];
+        };
+        const push = (o) => steps.push({ items: arr.map((it) => ({ ...it })), active: [], compare: [], swapping: [], sorted: [], special: {}, ...o });
+        let asks = 0;
 
-        steps.push({
-          items: snap(),
-          trays: [{ label: 'freq', items: [], active: [] }],
-          say: `Initialize an empty frequency map. First value to exceed $${half}$ wins.`,
-          vars: { n, half },
-          pseudoLine: [0, 1],
-          cppLine: [5, 6],
-          active: [],
-          compare: [],
-          swapping: [],
-          sorted: [],
-          special: {}
-        });
+        push({ trays: tray(), say: `Start with an empty tally. The first value counted more than ${half} times wins.`, vars: { n, half }, pseudoLine: [0, 1], cppLine: [5, 6] });
 
         for (let i = 0; i < n; i++) {
           const x = arr[i].val;
-          const nextCnt = (freq.get(x) || 0) + 1;
-          freq.set(x, nextCnt);
-          const fItems = snapFreq();
-          const fIdx = fItems.findIndex((it) => it.id === `f-${x}`);
-          const wins = nextCnt > half;
-
-          steps.push({
-            items: snap(),
-            trays: [{ label: 'freq', items: fItems, active: [fIdx] }],
-            say: wins
-              ? `nums[${i}] = ${x} brings freq[${x}] to ${nextCnt} (> ${half}). Return ${x}!`
-              : `nums[${i}] = ${x} brings freq[${x}] to ${nextCnt} (<= ${half}). Keep scanning.`,
-            vars: { n, i, x, count: nextCnt },
-            pseudoLine: wins ? [3, 4, 5] : [3, 4],
-            cppLine: wins ? [8, 9] : 8,
-            active: [i],
-            compare: [],
-            swapping: [],
-            sorted: Array.from({ length: i + 1 }, (_, k) => k),
-            found: wins ? [i] : [],
-            pointers: { i },
-            special: {},
-            ...(wins ? { result: x } : {})
-          });
-
-          if (wins) return steps;
+          const count = (freq.get(x) || 0) + 1;
+          freq.set(x, count);
+          const wins = count > half;
+          const seen = Array.from({ length: i + 1 }, (_, k) => k);
+          const step = { trays: tray(x), say: `Position ${i} holds ${x}. Its tally is now ${count}.`, vars: { n, i, x, count }, pseudoLine: 3, cppLine: 8, active: [i], sorted: seen, pointers: { i } };
+          if (asks < 3) {
+            asks++;
+            step.ask = {
+              q: `The tally for ${x} is now ${count}, and the list has ${n} items. What now?`,
+              choices: [
+                { text: `Return ${x}`, why: wins ? `${count} is more than half of ${n}.` : `${x} needs a tally of at least ${half + 1}.`, right: wins },
+                { text: 'Read the next item', why: wins ? 'Nothing later can change the answer.' : `${count} is not yet more than half of ${n}.`, right: !wins },
+                { text: 'Stop: there is no majority', why: 'A majority is promised, and the walk is not finished anyway.' }
+              ]
+            };
+          }
+          push(step);
+          if (wins) {
+            push({ trays: tray(x), say: `${count} is more than ${half}, so return ${x}.`, vars: { n, i, x, count }, pseudoLine: [4, 5], cppLine: [8, 9], active: [i], sorted: seen, found: [i], pointers: { i }, result: x });
+            return steps;
+          }
         }
-
         return steps;
       }
     },
     {
       id: 'voting',
       name: 'Pair cancellation (voting)',
-      wasteful: 'Storing a full frequency map uses $O(n)$ extra memory, even though cancelling unequal pairs needs only two integers.',
-      idea: 'Track one `candidate` and a `count`. Whenever `count == 0`, adopt the current value as `candidate`; add $1$ when `x == candidate` and subtract $1$ when `x != candidate`.',
+      wasteful: 'The tally sheet can grow as long as the list, while cancelling unequal pairs needs only two numbers.',
+      idea: 'Keep one `candidate` and a `count`. When `count` is `0`, take the current value as the candidate. A matching value adds `1` and a different value takes away `1`.',
       hasCallStack: false,
       pseudo: [
         'candidate = 0, count = 0',
@@ -506,17 +529,27 @@ export default {
       ladder: [
         {
           label: '1. Say it in plain words',
-          question: 'How can two variables find the majority without storing any counts per value?',
-          answer: 'Let matching items strengthen the current candidate and different items cancel it out; whenever its lead hits $0$, pick the next item as the new candidate.',
+          question: 'Two teams send players in one by one, and each player removes one from the other team. One team has more than half of all players. What is left at the end?',
+          answer: 'Only players of the bigger team, so one counter and one team name are enough to follow it.',
+          choices: [
+            { text: 'Someone from whichever team came first', why: 'The order changes when players leave, not which side has spares.' },
+            { text: 'Someone from the bigger team', why: 'The smaller side runs out before the bigger side does.', right: true },
+            { text: 'Nobody', why: 'That needs both teams to be the same size.' }
+          ],
           code: [
             'keep one candidate and a lead count; same values add 1, different values cancel 1'
           ],
           added: [0]
         },
         {
-          label: '2. What repeats (single loop)',
-          question: 'How many passes does pair cancellation need when a majority is guaranteed?',
-          answer: 'One single pass over every element `x` in `nums`.',
+          label: '2. What repeats (loop)',
+          question: 'How often do you need to walk the list to keep this up?',
+          answer: 'Once, updating the candidate and count at each value `x`.',
+          choices: [
+            { text: 'One walk per different value', why: 'There is only one candidate at a time.' },
+            { text: 'Two walks: sort first, then count', why: 'Cancelling works in any order.' },
+            { text: 'One walk, updating at every item', why: 'Each item either joins the lead or cancels part of it.', right: true }
+          ],
           code: [
             'for each x in nums:',
             '  update candidate and count using x'
@@ -525,8 +558,13 @@ export default {
         },
         {
           label: '3. What happens inside one repeat',
-          question: 'What are the three cases for each element `x`?',
-          answer: 'No active candidate (`count == 0`), `x` agrees with `candidate`, or `x` disagrees and cancels one vote.',
+          question: 'The candidate is `4` with count `2`. The next value is `9`. What happens?',
+          answer: 'The `9` cancels one `4`, so the count drops to `1`.',
+          choices: [
+            { text: 'The count drops to $1$', why: 'A different value cancels one vote.', right: true },
+            { text: '$9$ takes over as candidate', why: 'A new candidate is taken only when the count is 0.' },
+            { text: 'The count rises to $3$', why: 'Only a matching value adds to the count.' }
+          ],
           code: [
             'for each x in nums:',
             '  if count == 0: adopt x as candidate with count = 1',
@@ -537,8 +575,13 @@ export default {
         },
         {
           label: '4. What must be remembered (variables)',
-          question: 'What initial values start the vote before the first element?',
-          answer: 'Start `candidate = 0` and `count = 0` so the very first element immediately becomes `candidate`.',
+          question: 'What do the two values start as, before the first item?',
+          answer: '`candidate = 0` and `count = 0`. The zero count makes the first item the candidate.',
+          choices: [
+            { text: 'A count of $1$ for candidate $0$', why: 'That gives 0 a vote it never received.' },
+            { text: 'The candidate set to the biggest value', why: 'Size has nothing to do with how often a value appears.' },
+            { text: 'A count of $0$', why: 'The first item then takes over at once, whatever the candidate held.', right: true }
+          ],
           code: [
             'candidate = 0, count = 0',
             'for each x in nums:',
@@ -549,9 +592,14 @@ export default {
           added: [0]
         },
         {
-          label: '5. The decision (exact updates)',
-          question: 'Why does decrementing `count` act just like deleting two unequal elements?',
-          answer: 'Each mismatch removes one copy of `candidate` (via `count - 1`) together with the current non-matching `x`, so any prefix where `count` returns to $0$ has at most half of its items equal to the majority.',
+          label: '5. The decision (condition)',
+          question: 'The count has just hit `0` and you read `6`. What should you do?',
+          answer: 'Make `6` the candidate with count `1`.',
+          choices: [
+            { text: 'Take $6$ as candidate with count $1$', why: 'Nothing is in the lead, so the current item starts a new one.', right: true },
+            { text: 'Keep the old candidate at count $-1$', why: 'The count never goes below 0.' },
+            { text: 'Stop, there is no majority', why: 'Everything so far cancelled, and the rest may still hold the majority.' }
+          ],
           code: [
             'candidate = 0, count = 0',
             'for each x in nums:',
@@ -566,9 +614,14 @@ export default {
           added: [2, 3, 4, 5, 6, 7, 8]
         },
         {
-          label: '6. The edges (guarantee & return)',
-          question: 'Why can we return `candidate` directly at the end without a second verification pass?',
-          answer: 'Because the problem guarantees a strict majority exists, no other value can survive all pair cancellations — so `candidate` is certain to be the majority.',
+          label: '6. The edges (start, stop, odd cases)',
+          question: 'You reach the end. Can you return `candidate` without counting it again?',
+          answer: 'You can here, because a majority is promised and it cannot be cancelled away.',
+          choices: [
+            { text: 'Return it only if the count is above $n / 2$', why: 'The count is only the lead left after cancelling, not the number of copies.' },
+            { text: 'Return it, since a majority is promised', why: 'The majority has more copies than all others together, so it survives.', right: true },
+            { text: 'Return the first item instead', why: 'The first item may be in the minority.' }
+          ],
           code: [
             'candidate = 0, count = 0',
             'for each x in nums:',
@@ -588,109 +641,89 @@ export default {
         const arr = nums.map((val, idx) => ({ id: idx, val }));
         const n = arr.length;
         const steps = [];
-        const snap = () => arr.map((it) => ({ ...it }));
-
+        const push = (o) => steps.push({ items: arr.map((it) => ({ ...it })), active: [], compare: [], swapping: [], sorted: [], special: {}, ...o });
+        let asks = 0;
         let candidate = 0;
         let count = 0;
 
-        steps.push({
-          items: snap(),
-          say: 'Start with `count = 0` (no active candidate yet).',
-          vars: { n, candidate: '-', count },
-          pseudoLine: 0,
-          cppLine: [4, 5],
-          active: [],
-          compare: [],
-          swapping: [],
-          sorted: [],
-          special: {}
-        });
+        push({ say: 'Start with count = 0, so nobody is in the lead yet.', vars: { n, candidate: '-', count }, pseudoLine: 0, cppLine: [4, 5] });
 
         for (let i = 0; i < n; i++) {
           const x = arr[i].val;
-          if (count === 0) {
+          const empty = count === 0;
+          const same = !empty && x === candidate;
+          if (asks < 3) {
+            asks++;
+            push({
+              say: empty ? `The count is 0. The next value, at position ${i}, is ${x}.` : `The candidate is ${candidate} with count ${count}. The next value, at position ${i}, is ${x}.`,
+              ask: {
+                q: `What should happen with this ${x}?`,
+                choices: [
+                  { text: 'Add 1 to the count', why: same ? `${x} matches the candidate.` : empty ? 'There is no candidate to support yet.' : `${x} is not ${candidate}.`, right: same },
+                  { text: `Make ${x} the candidate, count 1`, why: empty ? 'The count is 0, so the current value takes over.' : 'A new candidate is taken only when the count is 0.', right: empty },
+                  { text: 'Take 1 off the count', why: empty ? 'The count cannot go below 0.' : same ? 'This value supports the candidate.' : `A different value cancels one vote for ${candidate}.`, right: !empty && !same }
+                ]
+              },
+              vars: { n, i, candidate: i === 0 ? '-' : candidate, count }, pseudoLine: 1, cppLine: 6, active: [i], pointers: { i }
+            });
+          }
+          if (empty) {
             candidate = x;
             count = 1;
-            steps.push({
-              items: snap(),
-              say: `count is 0, so adopt nums[${i}] = ${x} as the new candidate (count = 1).`,
-              vars: { n, i, candidate, count },
-              pseudoLine: [2, 3, 4],
-              cppLine: [7, 8, 9],
-              active: [i],
-              compare: [],
-              swapping: [],
-              sorted: [],
-              pointers: { i },
-              special: { [i]: 'cand' }
-            });
-          } else if (x === candidate) {
+            push({ say: `The count is 0, so ${x} becomes the candidate with count 1.`, vars: { n, i, candidate, count }, pseudoLine: [2, 3, 4], cppLine: [7, 8, 9], active: [i], pointers: { i }, special: { [i]: 'cand' } });
+          } else if (same) {
             count++;
-            steps.push({
-              items: snap(),
-              say: `nums[${i}] = ${x} matches candidate ${candidate}. Increment count to ${count}.`,
-              vars: { n, i, candidate, count },
-              pseudoLine: [5, 6],
-              cppLine: [10, 11],
-              active: [i],
-              compare: [i],
-              swapping: [],
-              sorted: [],
-              pointers: { i },
-              special: { [i]: '+1' }
-            });
+            push({ say: `${x} matches the candidate, so the count goes up to ${count}.`, vars: { n, i, candidate, count }, pseudoLine: [5, 6], cppLine: [10, 11], active: [i], compare: [i], pointers: { i }, special: { [i]: '+1' } });
           } else {
             count--;
-            steps.push({
-              items: snap(),
-              say: `nums[${i}] = ${x} differs from candidate ${candidate}. Cancel one vote: count becomes ${count}.`,
-              vars: { n, i, candidate, count },
-              pseudoLine: [7, 8],
-              cppLine: [12, 13],
-              active: [i],
-              compare: [i],
-              swapping: [],
-              sorted: [],
-              pointers: { i },
-              special: { [i]: '-1' }
-            });
+            push({ say: `${x} is different from ${candidate}, so they cancel. The count drops to ${count}.`, vars: { n, i, candidate, count }, pseudoLine: [7, 8], cppLine: [12, 13], active: [i], compare: [i], pointers: { i }, special: { [i]: '-1' } });
           }
         }
 
         const winners = [];
-        for (let i = 0; i < n; i++) {
-          if (arr[i].val === candidate) winners.push(i);
-        }
-
-        steps.push({
-          items: snap(),
-          say: `End of scan! The surviving candidate is ${candidate}.`,
-          vars: { n, candidate, count },
-          pseudoLine: 9,
-          cppLine: 16,
-          active: [],
-          compare: [],
-          swapping: [],
-          sorted: [],
-          found: winners,
-          special: {},
-          result: candidate
-        });
-
+        for (let i = 0; i < n; i++) if (arr[i].val === candidate) winners.push(i);
+        push({ say: `The walk is over. The candidate left standing is ${candidate}.`, vars: { n, candidate, count }, pseudoLine: 9, cppLine: 16, found: winners, result: candidate });
         return steps;
       }
     }
   ],
   slips: [
-    'Assuming `candidate` is always a majority even in problems where no majority is guaranteed — if a majority is not guaranteed, you need a second pass to verify `count(candidate) > n / 2`.',
-    'Updating `candidate = x` when `count == 0` but forgetting to set `count = 1`, which immediately loses the new candidate on the next step.',
-    'Checking `count >= n / 2` instead of strictly `count > n / 2`: for $n = 4$, two copies is only half, not a strict majority.'
+    'Trusting `candidate` when no majority is promised. Then you need a second pass that counts it and checks `count > n / 2` ($n$ is the length).',
+    'Setting `candidate = x` when `count == 0` but forgetting `count = 1`, so the new candidate is dropped at once.',
+    'Writing `count >= n / 2`. Two copies out of four is only half, not more than half.'
   ],
+  quiz: [
+    {
+      q: 'Someone breaks the promise and runs the voting method on [3, 1, 3, 1], which has no majority. What happens?',
+      choices: [
+        { text: 'It returns $3$, although $3$ is not a majority', why: 'The last pair cancels, but `candidate` still holds 3 and is returned unchecked.', right: true },
+        { text: 'It returns $-1$', why: 'The voting code has no check that could return -1.' },
+        { text: 'It loops until a majority appears', why: 'It makes exactly one pass and stops.' }
+      ]
+    },
+    {
+      q: 'The list is just [8]. What does the voting method do?',
+      choices: [
+        { text: 'Returns $0$, the starting candidate', why: 'The first item replaces the starting value straight away.' },
+        { text: 'Adopts $8$ and returns it', why: 'The count starts at 0, so 8 becomes the candidate. One item out of one is a majority.', right: true },
+        { text: 'Finds nothing, as there is no pair to cancel', why: 'Cancelling is not needed. Whatever survives is returned.' }
+      ]
+    },
+    {
+      q: 'You run voting on [5, 5, 5, 2, 2, 2, 2]. The count for 5 climbs to 3 early on. What comes out at the end?',
+      choices: [
+        { text: '$5$, because it led first', why: 'An early lead can be cancelled away completely.' },
+        { text: 'Neither, because they cancel fully', why: 'There are four 2s and three 5s, so one 2 is left over.' },
+        { text: '$2$, because the lead of 5 gets cancelled', why: 'Three 2s bring the count to 0, then the fourth 2 takes over.', right: true }
+      ]
+    }
+  ],
+  history: 'Robert S. Boyer and J Strother Moore came up with the voting method around 1980. It is usually called the Boyer-Moore majority vote, and their paper about it, named MJRTY, was published in 1991.',
   cost: {
     time: '$O(n)$',
-    timeExplain: 'Pair cancellation inspects each element exactly once with constant-time integer updates.',
+    timeExplain: 'Voting looks at each of the $n$ items once. Counting each value by rescanning the list takes $O(n^2)$, which means the work grows with the square of the length.',
     space: '$O(1)$',
-    spaceExplain: 'Only `candidate` and `count` are stored regardless of array size.'
+    spaceExplain: 'Voting keeps only `candidate` and `count`. The frequency map needs $O(n)$ memory, which grows with the list.'
   },
   links: {
     practice: 'https://takeuforward.org/practice/dsa/majority-element-i',

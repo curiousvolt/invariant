@@ -109,9 +109,9 @@ export function createSortingRace(container, problemMetaList) {
       <p class="race-reduced-note" hidden>
         Reduced motion is enabled, so final comparison counts and finish order are shown right away.
       </p>
-      <p class="muted" style="font-size:13px">Finish order counts every step, moves as well as comparisons, so fewer comparisons does not always win.</p>
+      <p class="race-note">Finish order counts every step, moves as well as comparisons, so fewer comparisons does not always win.</p>
       <div class="race-grid" aria-live="off">
-        <div class="muted" style="font-size:14px">Loading algorithms…</div>
+        <div class="race-note">Loading algorithms...</div>
       </div>
     </div>
   `;

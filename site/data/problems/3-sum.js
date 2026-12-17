@@ -4,7 +4,7 @@ export default {
   slug: '3-sum',
   topic: 'arrays',
   title: '3 Sum',
-  summary: 'Find all unique triplets `[a, b, c]` in an array that add up to $0$, without repeating the same triplet twice.',
+  summary: 'Find every different group of three numbers in a list that adds up to $0$, and list each group only once.',
   defaultInput: [-1, 0, 1, 2, -1, -4],
   makeInput() {
     const n = 6 + Math.floor(Math.random() * 2);
@@ -120,31 +120,37 @@ export default {
     '}'
   ],
   whyCare: {
-    hook: 'Sorting once unlocks two superpowers at the same time: a linear two-pointer pair search and effortless duplicate skipping without a hash set.',
+    hook: 'Put the list in order once, and two things get easy: finding pairs, and ignoring repeats.',
     uses: [
       {
-        title: 'Zero-sum balancing and reconciliation',
-        detail: 'Finding three adjustments or entries that cancel out to zero uses the exact same anchor-plus-two-pointers squeeze.'
+        title: 'Amounts that cancel out',
+        detail: 'Looking for three entries, some positive and some negative, that add to exactly zero.'
       },
       {
-        title: 'Template for k-Sum problems',
-        detail: 'Fixing one element and reducing 3-Sum to sorted Two-Sum is the same recursive reduction that powers 4-Sum and general $k$-Sum.'
+        title: 'Bigger versions',
+        detail: 'Hold one number still and the job shrinks to finding two numbers. The same trick works for four or more.'
       }
     ]
   },
   story: {
-    title: 'Where this idea lives',
-    text: 'In an unsorted array, duplicates can hide anywhere, so you need a set of sorted triplets just to avoid printing `[-1, 0, 1]` twice. Sorting the array first puts identical values right next to each other: skipping duplicates becomes a one-line neighbor check (`nums[i] == nums[i - 1]`), and the remaining two-number search runs in $O(n)$ with two inward pointers.'
+    title: 'Why sorting helps',
+    text: 'In a jumbled list, copies of a number can sit anywhere, so you need a memory of the groups you have already written down. Sort the list first and equal numbers stand side by side. To skip a repeat you only look at the neighbour. Finding the other two numbers then needs just two fingers, one at each end, moving towards each other.'
   },
   guessFirst: {
-    question: 'After sorting `nums` in ascending order, suppose the outer anchor `nums[i]` is already strictly positive (`nums[i] > 0`). What can we safely do?',
+    question: 'You sorted the numbers from small to large. You hold one number still and look for two bigger or equal ones to its right. The number you are holding is $3$. What should you do?',
     choices: [
-      'Stop the entire outer loop immediately — every element to the right is also $> 0$, so no triplet can ever sum to $0$',
-      'Skip only `nums[i]` and keep checking larger `i`',
-      'Move `right` to the left until `nums[right]` becomes negative'
+      [
+        'Skip this one number and try the next',
+        'The next number is at least $3$ too, so it fails for the same reason.'
+      ],
+      'Stop: everything to the right is at least $3$, so no sum can be $0$',
+      [
+        'Search only from the far right end',
+        'The numbers at the far right are the biggest ones, which makes the sum even larger.'
+      ]
     ],
-    correctIndex: 0,
-    explanation: 'Because the array is sorted, `nums[i] <= nums[left] <= nums[right]`. Once `nums[i] > 0`, all three numbers are strictly positive, so their sum is strictly greater than $0$ for every remaining choice.'
+    correctIndex: 1,
+    explanation: 'The list is sorted, so the two numbers to the right are also positive. Three positive numbers can never add to $0$, now or for any later starting number.'
   },
   onlyOneNote: null,
   approaches: [
@@ -152,7 +158,7 @@ export default {
       id: 'brute-force',
       name: 'Three nested loops',
       wasteful: null,
-      idea: 'Try every index triple `i < j < k`. Whenever `nums[i] + nums[j] + nums[k] == 0`, sort those three numbers and insert the triplet into a set so duplicates are removed.',
+      idea: 'Try every group of three positions. When the three numbers add to $0$, put them in order and drop them into a set, which keeps only one copy of each group.',
       hasCallStack: false,
       pseudo: [
         'uniq = empty set of sorted triplets',
@@ -189,8 +195,13 @@ export default {
       ladder: [
         {
           label: '1. Say it in plain words',
-          question: 'What is the most direct way to find all unique zero-sum triplets?',
-          answer: 'Test every group of three distinct indices, and keep each matching triplet in a set so repeats are dropped.',
+          question: 'You have five number cards and must find every three that add to $0$. What plan can never miss one?',
+          answer: 'Try every group of three cards, and keep a list of the good groups without copies.',
+          choices: [
+            { text: 'Try every group of three', why: 'Every group gets tried, so none can be missed.', right: true },
+            { text: 'Try only three cards that are next to each other', why: 'The three numbers can be far apart in the list.' },
+            { text: 'Take the three smallest cards', why: 'Their sum is just one of many possible sums.' }
+          ],
           code: [
             'check every triple of indices; store each sorted zero-sum triple in a set'
           ],
@@ -198,8 +209,13 @@ export default {
         },
         {
           label: '2. What repeats (three nested loops)',
-          question: 'How do we visit every combination of 3 distinct positions without repeating index combinations?',
-          answer: 'Use three nested loops with `0 <= i < j < k < n`.',
+          question: 'How do you list every group of three positions once each? Call the positions $i$, $j$ and $k$.',
+          answer: 'Use three loops, one inside another, and always keep $i$ before $j$ and $j$ before $k$.',
+          choices: [
+            { text: 'One loop that takes positions $i$, $i + 1$, $i + 2$', why: 'Only neighbouring groups would be checked.' },
+            { text: 'Three loops, each starting just after the one before', why: 'Every position is used once per group and no group comes up twice.', right: true },
+            { text: 'Three loops, each with $i$, $j$, $k$ starting at position $0$', why: 'That reuses the same position and visits each group several times.' }
+          ],
           code: [
             'for i from 0 to n - 3:',
             '  for j from i + 1 to n - 2:',
@@ -210,8 +226,13 @@ export default {
         },
         {
           label: '3. What happens inside one repeat',
-          question: 'What condition tells us `(i, j, k)` is a valid triplet?',
-          answer: '`nums[i] + nums[j] + nums[k] == 0`.',
+          question: 'You are holding $-1$, $0$ and $1$. What do you test?',
+          answer: 'Whether `nums[i] + nums[j] + nums[k]` equals $0$. Here `nums` is the list.',
+          choices: [
+            { text: 'Whether the three stored numbers add to $0$', why: 'The task is about the values in the list.', right: true },
+            { text: 'Whether $i + j + k$ equals $0$', why: 'Those are positions. You need the numbers stored there.' },
+            { text: 'Whether any two of them cancel out', why: 'The third number would still have to be $0$.' }
+          ],
           code: [
             'for i from 0 to n - 3:',
             '  for j from i + 1 to n - 2:',
@@ -223,8 +244,13 @@ export default {
         },
         {
           label: '4. What must be remembered (variables)',
-          question: 'Why do we sort each triplet before inserting it into `uniq`?',
-          answer: 'Because `[-1, 0, 1]` and `[0, 1, -1]` are the same triplet; sorting them to `[-1, 0, 1]` lets the set `uniq` recognize duplicates.',
+          question: 'You find `[1, 0, -1]` and later `[0, -1, 1]`. How do you make them count as one group?',
+          answer: 'Sort each group of three before adding it to the set `uniq`.',
+          choices: [
+            { text: 'Sort the three numbers, then add them to a set', why: 'Both become `[-1, 0, 1]`, and a set keeps one copy.', right: true },
+            { text: 'Add them to a set exactly as found', why: 'The set sees two different orders as two different entries.' },
+            { text: 'Remember only the sum of each group', why: 'Every good group has the same sum, $0$.' }
+          ],
           code: [
             'uniq = empty set of sorted triplets',
             'for i from 0 to n - 3:',
@@ -237,8 +263,13 @@ export default {
         },
         {
           label: '5. The decision (deduplication)',
-          question: 'What if the same value appears at different indices and forms the same triplet again?',
-          answer: 'Inserting the sorted triplet into `uniq` silently ignores it if it is already present.',
+          question: '`[-1, 0, 1]` is already in the set and you find the same values at new positions. What happens?',
+          answer: 'Adding it again changes nothing, so no extra check is needed.',
+          choices: [
+            { text: 'The search stops there', why: 'Other, different groups may still be waiting.' },
+            { text: 'The set ignores it and the loops carry on', why: 'A set keeps one copy of each entry by itself.', right: true },
+            { text: 'It is stored a second time', why: 'A set does not keep two equal entries.' }
+          ],
           code: [
             'uniq = empty set of sorted triplets',
             'for i from 0 to n - 3:',
@@ -251,8 +282,13 @@ export default {
         },
         {
           label: '6. The edges (fewer than 3 elements or no match)',
-          question: 'What if `n < 3` or no triplet sums to `0`?',
-          answer: 'The loops run 0 times (or never insert), and `return list(uniq)` returns an empty list `[]`.',
+          question: 'The list has only two numbers. What should come back?',
+          answer: 'An empty list, because no group of three exists. The same happens when no group adds to $0$.',
+          choices: [
+            { text: 'An empty list', why: 'There is nothing to add to the set.', right: true },
+            { text: 'An error', why: 'The loops simply find no group to try. Nothing goes wrong.' },
+            { text: 'The two numbers', why: 'The answer only holds groups of three.' }
+          ],
           code: [
             'uniq = empty set of sorted triplets',
             'for i from 0 to n - 3:',
@@ -283,7 +319,7 @@ export default {
         steps.push({
           items: snap(),
           trays: makeTrays(),
-          say: `Check all index triples (i, j, k) with $n = ${n}$ to find sums equal to 0.`,
+          say: `There are ${n} numbers. Try every group of three positions i, j, k and see whether they add to 0.`,
           vars: { n },
           pseudoLine: 0,
           cppLine: 7,
@@ -294,10 +330,38 @@ export default {
           special: {}
         });
 
+        let asked = 0;
         for (let i = 0; i < n - 2; i++) {
           for (let j = i + 1; j < n - 1; j++) {
             for (let k = j + 1; k < n; k++) {
               const s = arr[i].val + arr[j].val + arr[k].val;
+              if (asked < 3) {
+                asked++;
+                const vals = [arr[i].val, arr[j].val, arr[k].val];
+                const saved = uniq.has([...vals].sort((x, y) => x - y).join(','));
+                steps.push({
+                  items: snap(),
+                  trays: makeTrays(),
+                  say: `Look at positions ${i}, ${j} and ${k}. The numbers are ${vals.join(', ')}.`,
+                  ask: {
+                    q: `You picked ${vals.join(', ')}. What do you do with them?`,
+                    choices: [
+                      { text: 'Save them as a new group', why: s !== 0 ? `They add to ${s}, not 0.` : saved ? 'This group of values is already saved.' : 'They add to 0 and this group is new.', right: s === 0 && !saved },
+                      { text: 'Move on: the sum is not 0', why: s !== 0 ? `They add to ${s}.` : 'They do add to 0.', right: s !== 0 },
+                      { text: 'Move on: this group is already saved', why: saved ? 'The same three values are already in the set.' : 'The set holds no group with these values yet.', right: saved && s === 0 }
+                    ]
+                  },
+                  vars: { i, j, k },
+                  pseudoLine: 4,
+                  cppLine: 11,
+                  active: [i, j, k],
+                  compare: [],
+                  swapping: [],
+                  sorted: [],
+                  pointers: { i, j, k },
+                  special: {}
+                });
+              }
               if (s === 0) {
                 const trip = [arr[i].val, arr[j].val, arr[k].val].sort((x, y) => x - y);
                 const key = trip.join(',');
@@ -307,8 +371,8 @@ export default {
                   items: snap(),
                   trays: makeTrays(key),
                   say: isNew
-                    ? `Hit! (${i}, ${j}, ${k}) -> ${arr[i].val} + ${arr[j].val} + ${arr[k].val} = 0. Add [${trip.join(', ')}].`
-                    : `Hit at (${i}, ${j}, ${k}), but [${trip.join(', ')}] is already in the set.`,
+                    ? `Positions ${i}, ${j}, ${k} add to 0. Save [${trip.join(', ')}].`
+                    : `Positions ${i}, ${j}, ${k} add to 0, but [${trip.join(', ')}] is already saved.`,
                   vars: { i, j, k, sum: 0 },
                   pseudoLine: [4, 5],
                   cppLine: [11, 14],
@@ -330,7 +394,7 @@ export default {
           items: snap(),
           trays: makeTrays(),
           say: result.length
-            ? `Found ${result.length} unique zero-sum triplet${result.length === 1 ? '' : 's'}.`
+            ? `Every group has been tried. Different groups that add to 0: ${result.length}.`
             : 'No triplet sums to 0. Return [].',
           vars: { count: result.length },
           pseudoLine: 6,
@@ -348,8 +412,8 @@ export default {
     {
       id: 'hash-set',
       name: 'Fix one + hash set',
-      wasteful: 'The third loop scans the remaining array for `-(nums[i] + nums[j])`, spending $O(n^3)$ time when a hash set can answer that lookup in $O(1)$.',
-      idea: 'Fix `i`, then scan `j` from `i + 1` to `n - 1` with a fresh `seen` set. If `need = -(nums[i] + nums[j])` is in `seen`, record the sorted triplet; otherwise add `nums[j]` to `seen`.',
+      wasteful: 'The third loop searches the list for one exact number, which a set can answer at once.',
+      idea: 'Fix the first number at position $i$. Walk $j$ along the rest. The third number you need is $-(nums[i] + nums[j])$; if it is in the set `seen` of numbers already walked past, you have a group.',
       hasCallStack: false,
       pseudo: [
         'uniq = empty set of sorted triplets',
@@ -390,8 +454,13 @@ export default {
       ladder: [
         {
           label: '1. Say it in plain words',
-          question: 'Once we fix the first number `nums[i]`, what smaller problem is left for the rest of the array?',
-          answer: 'Two Sum with target `-nums[i]` — which we can solve in one pass with a hash set.',
+          question: 'You have picked $-1$ as the first number. What is left to find among the numbers after it?',
+          answer: 'Two numbers that add to $1$. That is the classic "two numbers with a given sum" job.',
+          choices: [
+            { text: 'Two numbers that add to $1$', why: 'They cancel the $-1$ you already hold.', right: true },
+            { text: 'Two numbers that add to $-1$', why: 'The whole group would then add to $-2$, not $0$.' },
+            { text: 'One number equal to $1$', why: 'A group needs two more numbers, not one.' }
+          ],
           code: [
             'fix each nums[i], then use a hash set to find pairs to its right summing to -nums[i]'
           ],
@@ -399,8 +468,13 @@ export default {
         },
         {
           label: '2. What repeats (two loops)',
-          question: 'How many nested loops do we need now?',
-          answer: 'Two loops: outer `i` fixes the first element, and inner `j` walks `i + 1..n - 1` looking up complements.',
+          question: 'How many loops do you need now?',
+          answer: 'Two: one for the first number at $i$, one for the second at $j$. The third is looked up in a set.',
+          choices: [
+            { text: 'Two loops, with the third number looked up', why: 'A set tells you at once whether a number has been seen.', right: true },
+            { text: 'One loop over the whole list', why: 'You still have to pair each first number with each second one.' },
+            { text: 'Three loops, with the third one searching', why: 'That is the slow plan you are trying to improve.' }
+          ],
           code: [
             'for i from 0 to n - 3:',
             '  for j from i + 1 to n - 1:',
@@ -410,8 +484,13 @@ export default {
         },
         {
           label: '3. What happens inside one repeat',
-          question: 'At index `j`, what exact third number do we look for in `seen`?',
-          answer: '`need = -(nums[i] + nums[j])`. Check `seen` first, then insert `nums[j]` into `seen`.',
+          question: 'At $j$ you hold the first number $-1$ and the second number $-1$. Which third number do you look up?',
+          answer: '`need = -(nums[i] + nums[j])`, here $2$. Look it up first, then add `nums[j]` to `seen`.',
+          choices: [
+            { text: '$0$', why: '$-1 - 1 + 0$ is $-2$, not $0$.' },
+            { text: '$2$', why: '$-1 - 1 + 2$ makes exactly $0$.', right: true },
+            { text: '$-2$', why: 'That is the sum of the two you hold. You need its opposite.' }
+          ],
           code: [
             'for i from 0 to n - 3:',
             '  for j from i + 1 to n - 1:',
@@ -423,8 +502,13 @@ export default {
         },
         {
           label: '4. What must be remembered (variables)',
-          question: 'Why must `seen` be reset to an empty set for every new `i`?',
-          answer: 'Elements before `i` (or `nums[i]` itself) must not be reused in a triplet anchored at `i`; resetting `seen` keeps only elements strictly between `i` and `j`.',
+          question: 'You move on to a new first number. What should happen to `seen`?',
+          answer: 'Start it empty again, so it only holds numbers between $i$ and $j$.',
+          choices: [
+            { text: 'Empty it', why: 'Old entries could point at the first number itself or at positions before it.', right: true },
+            { text: 'Keep it and go on filling it', why: 'A position could then be used twice in one group.' },
+            { text: 'Fill it with the whole list at once', why: 'The current number could then be picked up as its own partner.' }
+          ],
           code: [
             'uniq = empty set of sorted triplets',
             'for i from 0 to n - 3:',
@@ -438,8 +522,13 @@ export default {
         },
         {
           label: '5. The decision (recording unique triplets)',
-          question: 'How do we avoid duplicate triplets when `need` is found?',
-          answer: 'Sort `[nums[i], nums[j], need]` and insert it into `uniq`.',
+          question: '`need` is in `seen`. What do you save so that repeats do not pile up?',
+          answer: 'The three numbers in order, inside the set `uniq`.',
+          choices: [
+            { text: 'The three values, sorted, in a set', why: 'The same group always looks the same, so it is kept once.', right: true },
+            { text: 'The three positions', why: 'Different positions can hold the same values, so repeats would slip through.' },
+            { text: 'The three values in a plain list', why: 'A plain list happily keeps the same group twice.' }
+          ],
           code: [
             'uniq = empty set of sorted triplets',
             'for i from 0 to n - 3:',
@@ -454,8 +543,13 @@ export default {
         },
         {
           label: '6. The edges (n < 3 or all zeros)',
-          question: 'What happens on `[0, 0, 0, 0]` or an array of length 2?',
-          answer: 'For `[0, 0, 0, 0]`, `seen` only holds values between `i` and `j` so three distinct indices form `[0, 0, 0]` and `uniq` keeps one copy. For `n < 3`, `return list(uniq)` returns `[]`.',
+          question: 'The list is `[0, 0, 0]`. Does this plan find `[0, 0, 0]`?',
+          answer: 'Yes. With $i$ on the first zero, the second zero goes into `seen`, and the third one finds it. Under three numbers, the answer is empty.',
+          choices: [
+            { text: 'It finds it three times in the answer', why: 'The set `uniq` keeps a single copy.' },
+            { text: 'It finds it once', why: 'Three different positions are used and one copy is stored.', right: true },
+            { text: 'No, because equal values are skipped', why: 'Nothing is skipped here. The set `uniq` removes copies only.' }
+          ],
           code: [
             'uniq = empty set of sorted triplets',
             'for i from 0 to n - 3:',
@@ -491,7 +585,7 @@ export default {
         steps.push({
           items: snap(),
           trays: makeTrays([]),
-          say: 'Fix each index `i` and use a `seen` set for the remaining elements.',
+          say: 'Fix one number at position i. Walk j along the rest, remembering passed numbers in the set `seen`.',
           vars: { n },
           pseudoLine: 0,
           cppLine: 8,
@@ -502,10 +596,37 @@ export default {
           special: {}
         });
 
+        let asked = 0;
         for (let i = 0; i < n - 2; i++) {
           const seen = new Set();
           for (let j = i + 1; j < n; j++) {
             const need = -(arr[i].val + arr[j].val);
+            if (asked < 3) {
+              asked++;
+              const has = seen.has(need);
+              steps.push({
+                items: snap(),
+                trays: makeTrays(Array.from(seen)),
+                say: `The first number is ${arr[i].val} and the second is ${arr[j].val}. A third number of ${need} would make 0.`,
+                ask: {
+                  q: `You need ${need}. Look at the seen row. What now?`,
+                  choices: [
+                    { text: `Stop trying ${arr[i].val} as the first number`, why: 'Later second numbers may still find a partner.' },
+                    { text: `Save a group that uses ${need}`, why: has ? `${need} was seen between the two, so the group is real.` : `${need} is not in the seen row.`, right: has },
+                    { text: `Just remember ${arr[j].val} and go on`, why: has ? `${need} is already in the seen row, so a group is ready.` : `There is no partner yet, but ${arr[j].val} may be one later.`, right: !has }
+                  ]
+                },
+                vars: { i, j, need },
+                pseudoLine: 4,
+                cppLine: 12,
+                active: [i, j],
+                compare: [],
+                swapping: [],
+                sorted: [],
+                pointers: { i, j },
+                special: {}
+              });
+            }
             if (seen.has(need)) {
               const trip = [arr[i].val, arr[j].val, need].sort((x, y) => x - y);
               const key = trip.join(',');
@@ -513,7 +634,7 @@ export default {
               steps.push({
                 items: snap(),
                 trays: makeTrays(Array.from(seen), key),
-                say: `Anchor i=${i} (${arr[i].val}), j=${j} (${arr[j].val}): need = ${need} is in seen! Record [${trip.join(', ')}].`,
+                say: `${need} is in seen, so ${arr[i].val}, ${arr[j].val} and ${need} make 0. Save [${trip.join(', ')}].`,
                 vars: { i, j, need },
                 pseudoLine: [4, 5, 6],
                 cppLine: [12, 13, 16],
@@ -535,7 +656,7 @@ export default {
           items: snap(),
           trays: makeTrays([]),
           say: result.length
-            ? `Done in $O(n^2)$! Found ${result.length} unique triplet${result.length === 1 ? '' : 's'}.`
+            ? `All first numbers tried. Different groups that add to 0: ${result.length}.`
             : 'No triplet sums to 0. Return [].',
           vars: { count: result.length },
           pseudoLine: 8,
@@ -552,9 +673,9 @@ export default {
     },
     {
       id: 'sort-two-pointers',
-      name: 'Sort & two pointers',
-      wasteful: 'The hash-set approach allocates extra sets for both lookups and deduplicating triplets, even though sorting once lets two pointers do both in $O(1)$ extra space.',
-      idea: 'Sort `nums` ascending. Fix `i` (skipping duplicate values), then squeeze `left = i + 1` and `right = n - 1` inward. Move `left` up when sum $< 0$, `right` down when sum $> 0$, and skip duplicate values after every match.',
+      name: 'Sort and two pointers',
+      wasteful: 'The set method needs extra memory both for looking numbers up and for removing repeats.',
+      idea: 'Sort the list. Fix the first number at $i$, then put a finger `left` just after it and a finger `right` at the end. A sum below $0$ moves `left` up, a sum above $0$ moves `right` down, and equal neighbours are skipped.',
       hasCallStack: false,
       pseudo: [
         'sort nums in ascending order',
@@ -605,8 +726,13 @@ export default {
       ladder: [
         {
           label: '1. Say it in plain words',
-          question: 'How does sorting `nums` eliminate both the hash set and the duplicate-triplet set?',
-          answer: 'In a sorted array, moving `left` right increases the sum, moving `right` left decreases it, and equal values sit side by side so we can hop right over duplicates.',
+          question: 'The list is sorted and you hold one number. You must find two more. What can the order tell you?',
+          answer: 'Moving the left finger right makes the sum bigger. Moving the right finger left makes it smaller. Equal numbers sit side by side.',
+          choices: [
+            { text: 'The answer is always at the two ends', why: 'The ends are only where you start.' },
+            { text: 'Which way to move when the sum is wrong', why: 'Too small means go bigger, too big means go smaller.', right: true },
+            { text: 'Nothing: you still have to try every pair', why: 'Each sum tells you which finger to move, so most pairs never need trying.' }
+          ],
           code: [
             'sort nums; fix each distinct nums[i], then squeeze left & right inward to hit sum 0'
           ],
@@ -614,8 +740,13 @@ export default {
         },
         {
           label: '2. What repeats (anchor + squeeze)',
-          question: 'What are the two nested loops?',
-          answer: 'Outer loop picks anchor `i` from `0` to `n - 3`; inner `while left < right` squeezes two pointers across the suffix `i + 1..n - 1`.',
+          question: 'What are the two loops here?',
+          answer: 'The outer loop picks the first number at $i$. The inner loop moves `left` and `right` towards each other.',
+          choices: [
+            { text: 'One picks $i$, one closes in with two fingers', why: 'For every first number, the fingers sweep what is to its right.', right: true },
+            { text: 'One moves `left`, a separate one later moves `right`', why: 'Both fingers have to react to the same sum.' },
+            { text: 'Three loops over $i$, `left` and `right`', why: 'The fingers never go back, so they share one loop.' }
+          ],
           code: [
             'sort nums in ascending order',
             'for i from 0 to n - 3:',
@@ -627,8 +758,13 @@ export default {
         },
         {
           label: '3. What happens inside one repeat',
-          question: 'When `s = nums[i] + nums[left] + nums[right]` is too small or too large, which pointer moves?',
-          answer: 'If `s < 0`, move `left = left + 1` to raise the sum; if `s > 0`, move `right = right - 1` to lower it.',
+          question: 'The three numbers add to $-2$. What do you do?',
+          answer: 'If the sum is below $0$, move `left` up. If above $0$, move `right` down.',
+          choices: [
+            { text: 'Move `left` up', why: 'The next number on the left is bigger or equal, so the sum can rise.', right: true },
+            { text: 'Move `right` down', why: 'That makes the sum even smaller.' },
+            { text: 'Change $i$ right away', why: 'Other pairs for this $i$ may still work.' }
+          ],
           code: [
             'sort nums in ascending order',
             'for i from 0 to n - 3:',
@@ -643,8 +779,13 @@ export default {
         },
         {
           label: '4. What must be remembered (variables)',
-          question: 'What output list do we initialize before the outer loop?',
-          answer: '`ans = []` — because we skip duplicates in place, we can append straight to a plain list.',
+          question: 'No two groups you save will ever be equal here. So what holds the answer?',
+          answer: 'A plain list `ans`, because repeats are skipped before they are saved.',
+          choices: [
+            { text: 'Three separate variables', why: 'There can be many groups.' },
+            { text: 'A plain list', why: 'Nothing needs removing, so simply add each group.', right: true },
+            { text: 'A set, to remove repeats later', why: 'It would work, but it spends memory on a job already done.' }
+          ],
           code: [
             'sort nums in ascending order',
             'ans = []',
@@ -660,8 +801,13 @@ export default {
         },
         {
           label: '5. The decision (skipping duplicates)',
-          question: 'Where do duplicates need to be skipped so no triplet is emitted twice?',
-          answer: 'In two places: skip `i` if `i > 0 and nums[i] == nums[i - 1]`, and after recording a match, advance `left` and `right` past any repeated copies of their values.',
+          question: 'Sorted list `[-2, -2, 0, 2, 2]`. How do you stop `[-2, 0, 2]` being saved twice?',
+          answer: 'Skip a first number equal to the one before it, and after a match step past equal values on both sides.',
+          choices: [
+            { text: 'Skip equal neighbours for $i$, `left` and `right`', why: 'Each of the three spots is stopped from repeating a value.', right: true },
+            { text: 'Skip equal neighbours for $i$ only', why: 'The two fingers could still land on the same pair of values again.' },
+            { text: 'Stop after the first group for each $i$', why: 'One first number can belong to several different groups.' }
+          ],
           code: [
             'sort nums in ascending order',
             'ans = []',
@@ -681,8 +827,13 @@ export default {
         },
         {
           label: '6. The edges (positive anchor & n < 3)',
-          question: 'When can the outer loop stop early, and what if `n < 3`?',
-          answer: 'If `nums[i] > 0`, `break` immediately because three positive numbers cannot sum to `0`. If `n < 3`, the loop skips and returns `[]`.',
+          question: 'The first number you are about to fix is $1$. What now? And what if the list has fewer than three numbers?',
+          answer: 'Stop the outer loop: three positive numbers cannot add to $0$. With fewer than three numbers the loop never runs.',
+          choices: [
+            { text: 'Stop, and return what you have', why: 'Nothing to the right can bring the sum back to $0$.', right: true },
+            { text: 'Carry on, since later numbers may help', why: 'Later numbers are at least $1$, so sums only stay positive.' },
+            { text: 'Stop, and return an empty list', why: 'Groups found earlier are still correct.' }
+          ],
           code: [
             'sort nums in ascending order',
             'ans = []',
@@ -721,7 +872,7 @@ export default {
         steps.push({
           items: snap(),
           trays: makeTrays(),
-          say: 'Sort the array ascending so two pointers can squeeze toward 0 and duplicates sit together.',
+          say: 'First sort the numbers from small to large. Now equal numbers sit together.',
           vars: { n },
           pseudoLine: [0, 1],
           cppLine: [5, 7],
@@ -732,12 +883,13 @@ export default {
           special: {}
         });
 
+        let asked = 0;
         for (let i = 0; i < n - 2; i++) {
           if (i > 0 && arr[i].val === arr[i - 1].val) {
             steps.push({
               items: snap(),
               trays: makeTrays(),
-              say: `Skip duplicate anchor nums[${i}] = ${arr[i].val}.`,
+              say: `${arr[i].val} was already used as the first number. Skip it.`,
               vars: { i },
               pseudoLine: 3,
               cppLine: 9,
@@ -754,7 +906,7 @@ export default {
             steps.push({
               items: snap(),
               trays: makeTrays(),
-              say: `Anchor nums[${i}] = ${arr[i].val} > 0. No later triplet can sum to 0 — stop early.`,
+              say: `The first number would be ${arr[i].val}, above 0. Everything after it is at least as big, so stop.`,
               vars: { i },
               pseudoLine: 4,
               cppLine: 10,
@@ -772,11 +924,31 @@ export default {
           let right = n - 1;
           while (left < right) {
             const s = arr[i].val + arr[left].val + arr[right].val;
+            let look = null;
+            if (asked < 3) {
+              asked++;
+              const sum = `${arr[i].val} + ${arr[left].val} + ${arr[right].val} = ${s}`;
+              look = {
+                say: `Add the three numbers: ${sum}.`,
+                ask: {
+                  q: `The sum is ${s} and you want 0. What is your move?`,
+                  choices: [
+                    { text: 'Move the right finger one step left', why: s > 0 ? 'The sum is too big, so take a smaller number.' : s < 0 ? 'That would make a sum that is already too small even smaller.' : 'The sum is exactly 0, so save this group first.', right: s > 0 },
+                    { text: 'Move the left finger one step right', why: s < 0 ? 'The sum is too small, so take a bigger number.' : s > 0 ? 'That would make a sum that is already too big even bigger.' : 'The sum is exactly 0, so save this group first.', right: s < 0 },
+                    { text: 'Save these three as a group', why: s === 0 ? 'They add to exactly 0.' : `They add to ${s}, not 0.`, right: s === 0 }
+                  ]
+                },
+                trays: makeTrays(),
+                pseudoLine: 7,
+                cppLine: 13,
+                found: []
+              };
+            }
             if (s < 0) {
               steps.push({
                 items: snap(),
                 trays: makeTrays(),
-                say: `${arr[i].val} + ${arr[left].val} + ${arr[right].val} = ${s} < 0. Move left right.`,
+                say: `${arr[i].val} + ${arr[left].val} + ${arr[right].val} = ${s}, too small. Move the left finger right.`,
                 vars: { i, left, right, s },
                 pseudoLine: [7, 8],
                 cppLine: [13, 14],
@@ -792,7 +964,7 @@ export default {
               steps.push({
                 items: snap(),
                 trays: makeTrays(),
-                say: `${arr[i].val} + ${arr[left].val} + ${arr[right].val} = ${s} > 0. Move right left.`,
+                say: `${arr[i].val} + ${arr[left].val} + ${arr[right].val} = ${s}, too big. Move the right finger left.`,
                 vars: { i, left, right, s },
                 pseudoLine: [7, 9],
                 cppLine: [13, 15],
@@ -809,7 +981,7 @@ export default {
               steps.push({
                 items: snap(),
                 trays: makeTrays(true),
-                say: `Match! ${arr[i].val} + ${arr[left].val} + ${arr[right].val} = 0. Record triplet and skip duplicates.`,
+                say: `${arr[i].val} + ${arr[left].val} + ${arr[right].val} = 0. Save the group and step past equal values.`,
                 vars: { i, left, right, s: 0 },
                 pseudoLine: [11, 12, 13],
                 cppLine: [17, 18, 19],
@@ -823,9 +995,12 @@ export default {
               });
               while (left < right && arr[left].val === arr[left + 1].val) left++;
               while (left < right && arr[right].val === arr[right - 1].val) right--;
+              if (look) Object.assign(steps[steps.length - 1], look);
               left++;
               right--;
+              continue;
             }
+            if (look) Object.assign(steps[steps.length - 1], look);
           }
         }
 
@@ -833,7 +1008,7 @@ export default {
           items: snap(),
           trays: makeTrays(),
           say: ans.length
-            ? `Done! Found ${ans.length} unique zero-sum triplet${ans.length === 1 ? '' : 's'} with $O(1)$ extra space.`
+            ? `Done. Different groups that add to 0: ${ans.length}.`
             : 'No zero-sum triplet exists. Return [].',
           vars: { count: ans.length },
           pseudoLine: 14,
@@ -850,15 +1025,41 @@ export default {
     }
   ],
   slips: [
-    'Skipping duplicates only on `i` and forgetting to skip duplicate `left` and `right` values after recording a match.',
-    'Checking `nums[i] == nums[i + 1]` instead of `nums[i] == nums[i - 1]` — that skips valid triplets like `[-1, -1, 2]` where the anchor value is used twice.',
-    'Forgetting `left < right` inside the duplicate-skipping `while` loops, which can walk past the array bounds.'
+    'Skipping repeats only for the first number, and forgetting to skip repeated values at `left` and `right` after finding a group.',
+    'Comparing `nums[i]` with the next number instead of the previous one. That skips groups such as `[-1, -1, 2]`, which use the value twice.',
+    'Leaving out `left < right` in the loops that skip repeats, so a finger can run past the other one or off the list.'
+  ],
+  quiz: [
+    {
+      q: 'The list is `[0, 0, 0, 0]`. What should the answer contain?',
+      choices: [
+        { text: 'Four groups, one for each zero left out', why: 'Those four groups have identical values, so they count once.' },
+        { text: 'Nothing, because the numbers repeat', why: 'Numbers may repeat inside a group if they sit at different positions.' },
+        { text: 'One group: `[0, 0, 0]`', why: 'Many position choices give it, but they are all the same group of values.', right: true }
+      ]
+    },
+    {
+      q: 'The list is `[1, -1]`. What is the answer?',
+      choices: [
+        { text: 'An empty list', why: 'A group needs three positions, and there are only two.', right: true },
+        { text: '`[1, -1, 0]`', why: 'There is no $0$ in the list, so you cannot use one.' },
+        { text: '`[1, -1]`', why: 'The task asks for groups of three.' }
+      ]
+    },
+    {
+      q: 'Sorted list `[-4, -1, -1, 0, 1, 2]`. You hold $-4$, with fingers on $-1$ and $2$. The sum is $-3$. What next?',
+      choices: [
+        { text: 'Move the right finger one step left', why: 'That picks a smaller number, so the sum drops even further.' },
+        { text: 'Move the left finger one step right', why: 'The sum is too small, and moving right on the left side gives a bigger number.', right: true },
+        { text: 'Move both fingers inward at once', why: 'Both move together only after a sum of exactly $0$.' }
+      ]
+    }
   ],
   cost: {
     time: '$O(n^2)$',
-    timeExplain: 'Sorting takes $O(n \\log n)$, and each of the $n$ anchors runs a linear $O(n)$ two-pointer sweep.',
+    timeExplain: '$n$ is how many numbers there are. Sorting takes about $n \\log n$ steps. Then each of the $n$ first numbers needs one pass with the two fingers.',
     space: '$O(1)$ extra',
-    spaceExplain: 'Besides the output list (and in-place sort), only pointers `i`, `left`, and `right` are kept.'
+    spaceExplain: 'Apart from the answer list and what sorting itself uses, you keep only three positions.'
   },
   links: {
     practice: 'https://takeuforward.org/practice/dsa/3-sum',

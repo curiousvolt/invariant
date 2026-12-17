@@ -4,7 +4,7 @@ export default {
   slug: 'majority-element-ii',
   topic: 'arrays',
   title: 'Majority Element-II',
-  summary: 'Find all elements that appear strictly more than $\\lfloor n / 3 \\rfloor$ times in an array, returned in ascending order.',
+  summary: 'Find every value that appears more than $\\lfloor n / 3 \\rfloor$ times in a list of $n$ items (a third of $n$, rounded down), and return them from small to large.',
   defaultNumbers: [1, 2, 1, 1, 3, 2, 2],
   makeInput() {
     const n = 6 + Math.floor(Math.random() * 3);
@@ -115,39 +115,45 @@ export default {
     '}'
   ],
   whyCare: {
-    hook: 'Extending vote cancellation from one slot to two slots shows how heavy-hitter algorithms spot frequent items in massive streams using tiny fixed memory.',
+    hook: 'You can spot the very common items in a long list while remembering only two of them at a time.',
     uses: [
       {
-        title: 'Network heavy-hitter detection',
-        detail: 'Routers track the top traffic sources exceeding a fixed fraction $1/k$ of packets using only $k - 1$ counters instead of storing every IP address.'
+        title: 'Heavy users of a network',
+        detail: 'A program watching traffic can find the senders behind a large share of it without keeping a count for every sender.'
       },
       {
-        title: 'Consensus and quorum checks',
-        detail: 'Distributed systems count votes across replicas to find values that cross a strict threshold such as one-third or one-half.'
+        title: 'Popular items',
+        detail: 'Finding the words or searches that make up more than a third of everything typed.'
       }
     ]
   },
   story: {
-    title: 'Where this idea lives',
-    text: 'Why can at most two values appear more than $\\lfloor n / 3 \\rfloor$ times? Because three distinct values each appearing at least $\\lfloor n / 3 \\rfloor + 1$ times would require at least $3(\\lfloor n / 3 \\rfloor + 1) > n$ slots — impossible. This exact pigeonhole rule generalizes to any threshold $n / k$: keeping $k - 1$ candidate counters and cancelling $k$ distinct items at a time guarantees every true heavy hitter survives.'
+    title: 'Why only two can win',
+    text: 'To appear more than $\\lfloor n / 3 \\rfloor$ times, a value needs at least $\\lfloor n / 3 \\rfloor + 1$ copies. Three such values would need more than $n$ places, which is impossible. So there are at most two winners, and two slots are enough to hold them.'
   },
   guessFirst: {
-    question: 'After finishing the two-slot cancellation pass, are the surviving `cand1` and `cand2` guaranteed to appear more than $\\lfloor n / 3 \\rfloor$ times?',
+    question: 'Voters name their favourite one by one. Whenever you hold two candidates and a third name comes up, you cross off one vote from each. At the end, a candidate still has a vote left. Has that candidate won more than a third?',
     choices: [
-      'No — an array like `[1, 2, 3, 4]` still leaves survivors, so a second pass is required to verify their true counts',
-      'Yes — any value with `cnt > 0` after cancellation must appear more than $\\lfloor n / 3 \\rfloor$ times',
-      'Only `cand1` is guaranteed; `cand2` needs verification'
+      [
+        'Yes, only real winners can survive',
+        'A name called late can survive without being common.'
+      ],
+      'Not necessarily, so count their votes again',
+      [
+        'Yes, but only the first of the two',
+        'Neither slot comes with a guarantee.'
+      ]
     ],
-    correctIndex: 0,
-    explanation: 'Cancellation guarantees that every true $> \\lfloor n / 3 \\rfloor$ element survives, not the converse. On `[1, 2, 3, 4]`, `1, 2, 3` cancel out and `4` survives with `cnt1 = 1`, even though `4` only appears once ($1 \\le \\lfloor 4 / 3 \\rfloor$).'
+    correctIndex: 1,
+    explanation: 'A real winner always survives the crossing off, but a survivor need not be a winner. In `[1, 2, 3, 4]` the values $1$, $2$ and $3$ cancel, and $4$ survives with a single copy.'
   },
   onlyOneNote: null,
   approaches: [
     {
       id: 'hash-map',
-      name: 'Frequency map',
+      name: 'Count every value',
       wasteful: null,
-      idea: 'Count how many times each value appears in a hash map, then collect every key whose count is strictly greater than $\\lfloor n / 3 \\rfloor$.',
+      idea: 'Count how often each value appears, using a table from value to count. Then keep the values whose count is more than $\\lfloor n / 3 \\rfloor$.',
       hasCallStack: false,
       pseudo: [
         'freq = empty map',
@@ -184,8 +190,13 @@ export default {
       ladder: [
         {
           label: '1. Say it in plain words',
-          question: 'What is the most straightforward way to find every value appearing more than $\\lfloor n / 3 \\rfloor$ times?',
-          answer: 'Tally the frequency of each distinct value, then keep the ones whose tally beats $\\lfloor n / 3 \\rfloor$.',
+          question: 'You have a box of ballot papers and must list every name on more than a third of them. What is the plain way?',
+          answer: 'Tally every name, then read off the names with enough marks.',
+          choices: [
+            { text: 'Sort the papers by when they were cast', why: 'The time does not group equal names.' },
+            { text: 'Tally every name, then check each tally', why: 'Every paper is counted once.', right: true },
+            { text: 'Pick the name you drew first', why: 'One draw tells you nothing about how common a name is.' }
+          ],
           code: [
             'count every value in a table, then return those with count > floor(n / 3)'
           ],
@@ -193,8 +204,13 @@ export default {
         },
         {
           label: '2. What repeats (count loop & filter loop)',
-          question: 'What two loops do we need?',
-          answer: 'One loop over `nums` to build the frequency map, and a second loop over the map entries to collect winners.',
+          question: 'What are the two jobs, each done in its own loop?',
+          answer: 'One loop over the list to fill the table `freq`, then one loop over the table to pick winners.',
+          choices: [
+            { text: 'Fill the table, then read through it', why: 'The counts are only final after the whole list has been read.', right: true },
+            { text: 'Judge each value the moment it is read', why: 'Its count may still grow later.' },
+            { text: 'For each value, scan the whole list again', why: 'That reads the list once per item.' }
+          ],
           code: [
             'for each x in nums:',
             '  increment count of x',
@@ -205,8 +221,13 @@ export default {
         },
         {
           label: '3. What happens inside one repeat',
-          question: 'How does each pass update its state?',
-          answer: 'Pass 1 adds $1$ to `freq[x]`; pass 2 checks whether `count` exceeds the threshold and appends `val` to `ans`.',
+          question: 'The next item is `x`. What happens in the first loop?',
+          answer: '`freq[x]` goes up by $1$.',
+          choices: [
+            { text: '`freq[x]` goes up by one', why: 'One more copy of `x` has been seen.', right: true },
+            { text: '`freq[x]` is set to `x`', why: 'The table holds how many, not which.' },
+            { text: '`x` is added to the answer', why: 'You do not know yet whether it is common enough.' }
+          ],
           code: [
             'for each x in nums:',
             '  freq[x] = freq[x] + 1',
@@ -218,8 +239,13 @@ export default {
         },
         {
           label: '4. What must be remembered (variables)',
-          question: 'Which two containers do we initialize before the loops?',
-          answer: 'An empty map `freq` for counts and an empty list `ans` for the qualifying values.',
+          question: 'What do you need to set up?',
+          answer: 'An empty table `freq` and an empty answer list `ans`.',
+          choices: [
+            { text: 'A table for counts and a list for winners', why: 'One is filled first, then the other.', right: true },
+            { text: 'Two counters', why: 'There can be many different values to count.' },
+            { text: 'Only the answer list', why: 'Without counts you cannot decide anything.' }
+          ],
           code: [
             'freq = empty map',
             'for each x in nums:',
@@ -233,8 +259,13 @@ export default {
         },
         {
           label: '5. The decision (strict threshold)',
-          question: 'Why must the check be strictly `count > floor(n / 3)` rather than `>=`?',
-          answer: 'On `n = 6`, $\\lfloor 6 / 3 \\rfloor = 2$, so a value appearing twice is only $1/3$ of the array; it must appear at least $3$ times to exceed $n / 3$.',
+          question: '$n$ is $6$, so a third is $2$. A value appears exactly twice. Does it go in?',
+          answer: 'No. It must appear more than twice.',
+          choices: [
+            { text: 'Yes, if it is the most common value', why: 'Being the most common is not the rule.' },
+            { text: 'No, it needs at least three copies', why: 'The test is `count > floor(n / 3)`.', right: true },
+            { text: 'Yes, because it is exactly a third', why: 'The task says more than a third.' }
+          ],
           code: [
             'freq = empty map',
             'for each x in nums:',
@@ -248,8 +279,13 @@ export default {
         },
         {
           label: '6. The edges (empty array & deterministic order)',
-          question: 'What if no value crosses the threshold, or `nums` is empty?',
-          answer: '`ans` simply stays empty `[]`. Sorting `ans` before returning gives a consistent ascending order (and sorts at most $2$ items).',
+          question: 'No value is common enough. What is returned?',
+          answer: 'An empty list. When there are winners, sort them so they come out from small to large.',
+          choices: [
+            { text: 'An empty list', why: 'Nothing passed the test.', right: true },
+            { text: 'The most common value', why: 'A value that misses the bar is not an answer.' },
+            { text: '$-1$', why: 'The task returns a list of values, and $-1$ could be a real value.' }
+          ],
           code: [
             'freq = empty map',
             'for each x in nums:',
@@ -284,7 +320,7 @@ export default {
         steps.push({
           items: snap(),
           trays: [mapTray()],
-          say: `Start with an empty frequency map. Threshold is > floor(${n}/3) = ${limit}.`,
+          say: `Start with an empty table of counts. A winner needs more than ${limit} copies.`,
           vars: { n, limit },
           pseudoLine: 0,
           cppLine: 6,
@@ -301,7 +337,7 @@ export default {
           steps.push({
             items: snap(),
             trays: [mapTray(x)],
-            say: `Read nums[${i}] = ${x}. Update freq[${x}] = ${freq.get(x)}.`,
+            say: `Read ${x}. Its count is now ${freq.get(x)}.`,
             vars: { i, x, count: freq.get(x), limit },
             pseudoLine: 2,
             cppLine: 8,
@@ -315,8 +351,24 @@ export default {
         }
 
         const ans = [];
+        let asked = 0;
         for (const [val, cnt] of freq.entries()) {
           const ok = cnt > limit;
+          const before = ans.map((v) => ({ id: `a-${v}`, val: v }));
+          const look = asked < 3 ? (asked++, {
+            say: `Look at the value ${val}. Its count is ${cnt}, and a winner needs more than ${limit}.`,
+            ask: {
+              q: `The value ${val} appears ${cnt} ${cnt === 1 ? 'time' : 'times'}. A winner needs more than ${limit}. What do you do?`,
+              choices: [
+                { text: `Skip ${val}`, why: ok ? `${cnt} is more than ${limit}.` : `${cnt} is not more than ${limit}.`, right: !ok },
+                { text: `Add ${val} to the answer`, why: ok ? `${cnt} is more than ${limit}.` : `${cnt} is not more than ${limit}.`, right: ok },
+                { text: `Wait until you know which count is highest`, why: 'Each value is judged on its own, against the same bar.' }
+              ]
+            },
+            trays: [mapTray(val), { label: 'ans', items: before, active: [] }],
+            pseudoLine: 4,
+            cppLine: 12
+          }) : null;
           if (ok) ans.push(val);
           steps.push({
             items: snap(),
@@ -325,8 +377,8 @@ export default {
               { label: 'ans', items: ans.map((v) => ({ id: `a-${v}`, val: v })), active: ok ? [ans.length - 1] : [] }
             ],
             say: ok
-              ? `freq[${val}] = ${cnt} > ${limit}. Add ${val} to ans!`
-              : `freq[${val}] = ${cnt} <= ${limit}. Skip ${val}.`,
+              ? `${val} appears ${cnt} ${cnt === 1 ? 'time' : 'times'}, more than ${limit}. Add it.`
+              : `${val} appears ${cnt} ${cnt === 1 ? 'time' : 'times'}, not more than ${limit}. Skip it.`,
             vars: { val, cnt, limit },
             pseudoLine: ok ? [5, 6] : 5,
             cppLine: ok ? [13, 14] : 13,
@@ -336,6 +388,7 @@ export default {
             sorted: [],
             special: {}
           });
+          if (look) Object.assign(steps[steps.length - 1], look);
         }
 
         ans.sort((a, b) => a - b);
@@ -351,7 +404,7 @@ export default {
             { label: 'ans', items: ans.map((v) => ({ id: `a-${v}`, val: v })), active: [] }
           ],
           say: ans.length
-            ? `Done! Values appearing more than ${limit} times: [${ans.join(', ')}].`
+            ? `Done. Values appearing more than ${limit} times: [${ans.join(', ')}].`
             : `No value appears more than ${limit} times. Return [].`,
           vars: { limit },
           pseudoLine: 7,
@@ -370,9 +423,9 @@ export default {
     },
     {
       id: 'voting',
-      name: 'Two-slot cancellation',
-      wasteful: 'A frequency map uses $O(n)$ extra memory to count every distinct value, even though at most two values can ever exceed $\\lfloor n / 3 \\rfloor$.',
-      idea: 'Keep only two candidate slots `(cand1, cnt1)` and `(cand2, cnt2)`. Cancel triples of three distinct values in pass 1, then recount the surviving candidates in pass 2 to verify they exceed $\\lfloor n / 3 \\rfloor$.',
+      name: 'Two-slot cancelling',
+      wasteful: 'The table needs one entry for every different value, though at most two values can win.',
+      idea: 'Keep two slots, each with a value and a count. A third different value takes one vote from both. Afterwards, count the surviving values again to see whether they really pass.',
       hasCallStack: false,
       pseudo: [
         'cand1 = 0, cnt1 = 0, cand2 = 0, cnt2 = 0',
@@ -427,8 +480,13 @@ export default {
       ladder: [
         {
           label: '1. Say it in plain words',
-          question: 'Since at most two values can exceed $n / 3$, how can we eliminate non-winners using only two counters?',
-          answer: 'Hold up to two candidates; whenever a third different value arrives, cancel one copy of all three together. Then recount any survivors.',
+          question: 'At most two values can win. How could you throw out the others while remembering only two names?',
+          answer: 'Hold two names. When a third, different one comes up, cross off one of each. Then recount the survivors.',
+          choices: [
+            { text: 'Cross off three different names at a time', why: 'A real winner has too many copies to be wiped out.', right: true },
+            { text: 'Keep the first two names you see', why: 'The winners may appear later in the list.' },
+            { text: 'Keep the last two names you see', why: 'A common value can easily be missing from the end.' }
+          ],
           code: [
             'cancel triples of 3 distinct values with 2 slots, then verify the survivors'
           ],
@@ -436,8 +494,13 @@ export default {
         },
         {
           label: '2. What repeats (cancel pass & verify pass)',
-          question: 'Why do we make two linear passes over `nums`?',
-          answer: 'Pass 1 narrows all values down to at most two surviving candidates; pass 2 counts their real frequencies.',
+          question: 'Why are two walks over the list needed?',
+          answer: 'The first walk finds who could win. The second counts whether they really do.',
+          choices: [
+            { text: 'The second walk catches values the first one missed', why: 'The first walk never misses a real winner.' },
+            { text: 'Survivors still have to be proven', why: 'The counts left in the slots are not real totals.', right: true },
+            { text: 'One walk per slot', why: 'Each walk handles both slots together.' }
+          ],
           code: [
             'for each x in nums:',
             '  match a slot, claim an empty slot, or cancel one vote from both slots',
@@ -448,8 +511,13 @@ export default {
         },
         {
           label: '3. What happens inside one repeat',
-          question: 'What are the five cases for an element `x` in pass 1?',
-          answer: 'Matches `cand1`, matches `cand2`, fills empty slot 1, fills empty slot 2, or cancels one vote from both slots.',
+          question: 'A new item matches neither slot, and both slots are busy. What happens?',
+          answer: 'Both counts drop by one. A match adds to its slot, and an empty slot takes a new value.',
+          choices: [
+            { text: 'Both counts drop by one', why: 'Three different values cancel together.', right: true },
+            { text: 'It replaces the slot with the smaller count', why: 'A value is only replaced once its count has reached $0$.' },
+            { text: 'It is ignored', why: 'Ignoring it would let weak candidates keep their votes.' }
+          ],
           code: [
             'for each x in nums:',
             '  if cnt1 > 0 and x == cand1: cnt1 = cnt1 + 1',
@@ -465,8 +533,13 @@ export default {
         },
         {
           label: '4. What must be remembered (variables)',
-          question: 'What state variables do we initialize before pass 1 and pass 2?',
-          answer: 'Two candidate/count pairs `(cand1, cnt1)` and `(cand2, cnt2)` starting at `0`, plus verification counters `v1 = 0, v2 = 0`.',
+          question: 'What do you keep during the two walks?',
+          answer: 'Two values with their counts, all starting at $0$, and later two real totals `v1` and `v2`.',
+          choices: [
+            { text: 'Two values, their counts, then two totals', why: 'Nothing grows with the length of the list.', right: true },
+            { text: 'A count for every value seen', why: 'That is the memory you are trying to avoid.' },
+            { text: 'Only the two values', why: 'Without counts you cannot tell when a slot is free.' }
+          ],
           code: [
             'cand1 = 0, cnt1 = 0, cand2 = 0, cnt2 = 0',
             'for each x in nums:',
@@ -484,8 +557,13 @@ export default {
         },
         {
           label: '5. The decision (match before claiming empty slot)',
-          question: 'Why must we check `x == cand2` BEFORE checking `cnt1 == 0`?',
-          answer: 'If slot 1 just dropped to `0` and `x` already equals `cand2`, checking `cnt1 == 0` first would put the same value into both slots!',
+          question: 'Slot 1 is empty, and the new item equals the value in slot 2. What should happen?',
+          answer: 'It must add to slot 2. So the match tests come before the empty-slot tests.',
+          choices: [
+            { text: 'Both counts drop', why: 'It matches a candidate, so it is a vote for it.' },
+            { text: 'Slot 2 gets one more vote', why: 'Each value may only live in one slot.', right: true },
+            { text: 'It takes the empty slot 1', why: 'The same value would then sit in both slots.' }
+          ],
           code: [
             'cand1 = 0, cnt1 = 0, cand2 = 0, cnt2 = 0',
             'for each x in nums:',
@@ -503,8 +581,13 @@ export default {
         },
         {
           label: '6. The edges (zero or one survivor, empty array)',
-          question: 'Why do we guard pass 2 with `cnt1 > 0` and `cnt2 > 0`, and check `v1 > floor(n / 3)`?',
-          answer: 'Guarding with `cnt > 0` ignores empty slots (so `0` is never counted falsely), and comparing against `floor(n / 3)` drops false survivors before sorting and returning `ans`.',
+          question: 'After the first walk, slot 2 is empty. What must the recount be careful about?',
+          answer: 'Only count for slots whose count is above $0$, and add a value only if its real total passes $\\lfloor n / 3 \\rfloor$.',
+          choices: [
+            { text: 'Skip the empty slot, test the other', why: 'Then only real candidates are judged.', right: true },
+            { text: 'Count its old value anyway and add it', why: 'An empty slot is not a candidate.' },
+            { text: 'Stop, because no value can win', why: 'The other slot may still hold a winner.' }
+          ],
           code: [
             'cand1 = 0, cnt1 = 0, cand2 = 0, cnt2 = 0',
             'for each x in nums:',
@@ -549,7 +632,7 @@ export default {
         steps.push({
           items: snap(),
           trays: [slotTray()],
-          say: `Pass 1: find up to two candidate survivors (threshold > ${limit}).`,
+          say: `First walk: find up to two candidates. A winner will need more than ${limit} copies.`,
           vars: { n, limit, cnt1: 0, cnt2: 0 },
           pseudoLine: 0,
           cppLine: 5,
@@ -560,8 +643,35 @@ export default {
           special: {}
         });
 
+        const done = new Set();
         for (let i = 0; i < n; i++) {
           const x = arr[i].val;
+          const kind = (cnt1 > 0 && x === cand1) || (cnt2 > 0 && x === cand2) ? 'match' : cnt1 === 0 || cnt2 === 0 ? 'claim' : 'cancel';
+          if (i > 0 && done.size < 3 && !done.has(kind)) {
+            done.add(kind);
+            steps.push({
+              items: snap(),
+              trays: [slotTray()],
+              say: `The next item is ${x}. Look at the two slots.`,
+              ask: {
+                q: `The next item is ${x}. What should the slots do?`,
+                choices: [
+                  { text: 'Take one vote from both slots', why: kind === 'cancel' ? `${x} is a third, different value.` : kind === 'match' ? `${x} already has a slot.` : 'A slot is still empty.', right: kind === 'cancel' },
+                  { text: `Give a vote to the slot holding ${x}`, why: kind === 'match' ? `${x} is already a candidate.` : `Neither slot holds ${x}.`, right: kind === 'match' },
+                  { text: `Put ${x} in an empty slot`, why: kind === 'claim' ? `${x} has no slot yet and one is free.` : kind === 'match' ? `${x} already has a slot.` : 'Both slots are taken.', right: kind === 'claim' }
+                ]
+              },
+              vars: { i, cnt1, cnt2 },
+              pseudoLine: 1,
+              cppLine: 6,
+              active: [i],
+              compare: [],
+              swapping: [],
+              sorted: [],
+              special: {},
+              pointers: { i }
+            });
+          }
           let msg = '';
           let pLine = 1;
           let cLine = 6;
@@ -569,34 +679,34 @@ export default {
 
           if (cnt1 > 0 && x === cand1) {
             cnt1++;
-            msg = `nums[${i}] = ${x} matches slot 1 -> cnt1 becomes ${cnt1}.`;
+            msg = `${x} matches slot 1, so its count becomes ${cnt1}.`;
             pLine = 2;
             cLine = [7, 8];
             activeSlots = [0];
           } else if (cnt2 > 0 && x === cand2) {
             cnt2++;
-            msg = `nums[${i}] = ${x} matches slot 2 -> cnt2 becomes ${cnt2}.`;
+            msg = `${x} matches slot 2, so its count becomes ${cnt2}.`;
             pLine = 3;
             cLine = [9, 10];
             activeSlots = [1];
           } else if (cnt1 === 0) {
             cand1 = x;
             cnt1 = 1;
-            msg = `Slot 1 is empty -> claim cand1 = ${x} (cnt1 = 1).`;
+            msg = `Slot 1 is empty, so ${x} takes it with 1 vote.`;
             pLine = 4;
             cLine = [11, 12];
             activeSlots = [0];
           } else if (cnt2 === 0) {
             cand2 = x;
             cnt2 = 1;
-            msg = `Slot 2 is empty -> claim cand2 = ${x} (cnt2 = 1).`;
+            msg = `Slot 2 is empty, so ${x} takes it with 1 vote.`;
             pLine = 5;
             cLine = [13, 14];
             activeSlots = [1];
           } else {
             cnt1--;
             cnt2--;
-            msg = `nums[${i}] = ${x} differs from both ${cand1} and ${cand2} -> cancel one vote from each!`;
+            msg = `${x} differs from both ${cand1} and ${cand2}, so each loses one vote.`;
             pLine = 6;
             cLine = [15, 16];
             activeSlots = [0, 1];
@@ -629,7 +739,15 @@ export default {
         steps.push({
           items: snap(),
           trays: [slotTray()],
-          say: 'Pass 2: recount the surviving candidate(s) to check if they truly exceed floor(n / 3).',
+          say: 'The first walk is over. The slots show what is left.',
+          ask: {
+            q: 'The first walk is over. What should happen with the values still in the slots?',
+            choices: [
+              { text: 'Return them as the answer', why: 'A value can survive without being common.' },
+              { text: 'Count each of them again in the list', why: 'Only the real totals show whether they pass the bar.', right: true },
+              { text: 'Return the one with more votes left', why: 'Votes left in a slot are not real totals, and there can be two winners.' }
+            ]
+          },
           vars: { limit, v1: 0, v2: 0 },
           pseudoLine: 7,
           cppLine: 19,
@@ -654,7 +772,7 @@ export default {
             steps.push({
               items: snap(),
               trays: [slotTray()],
-              say: `Verify: nums[${i}] = ${x} matches a survivor (v1 = ${v1}, v2 = ${v2}).`,
+              say: `Recount: ${x} is a candidate. Totals so far: v1 = ${v1}, v2 = ${v2}.`,
               vars: { i, v1, v2, limit },
               pseudoLine: cnt1 > 0 && x === cand1 ? 9 : 10,
               cppLine: cnt1 > 0 && x === cand1 ? 21 : 22,
@@ -685,8 +803,8 @@ export default {
             { label: 'ans', items: ans.map((v) => ({ id: `a-${v}`, val: v })), active: [] }
           ],
           say: ans.length
-            ? `Verified! Elements appearing > ${limit} times: [${ans.join(', ')}].`
-            : `Neither survivor exceeded ${limit}. Return [].`,
+            ? `Values that really appear more than ${limit} times: [${ans.join(', ')}].`
+            : `Nothing left appears more than ${limit} times. Return [].`,
           vars: { v1, v2, limit },
           pseudoLine: 14,
           cppLine: [28, 29],
@@ -704,15 +822,42 @@ export default {
     }
   ],
   slips: [
-    'Checking `cnt1 == 0` before checking `x == cand2`, which can assign the same value to both candidate slots at once.',
-    'Skipping the second verification pass and assuming every survivor with `cnt > 0` appears more than $\\lfloor n / 3 \\rfloor$ times.',
-    'Using `>=` instead of `>` against $\\lfloor n / 3 \\rfloor$, which wrongly accepts values appearing exactly $n / 3$ times.'
+    'Testing for an empty slot before testing `x == cand2`, which can put the same value in both slots.',
+    'Skipping the second count and trusting every survivor.',
+    'Using `>=` instead of `>`, which accepts a value that appears exactly $\\lfloor n / 3 \\rfloor$ times.'
   ],
+  quiz: [
+    {
+      q: 'What is the answer for `[1, 1, 2, 2]`?',
+      choices: [
+        { text: '`[1, 2]`', why: 'A third of $4$, rounded down, is $1$, and both appear twice.', right: true },
+        { text: 'An empty list, as neither is over half', why: 'The bar is a third, not a half.' },
+        { text: '`[1]`', why: '$2$ appears just as often as $1$.' }
+      ]
+    },
+    {
+      q: 'What is the answer for `[1, 2, 3]`?',
+      choices: [
+        { text: '`[1, 2]`', why: 'None of the values appears often enough.' },
+        { text: 'An empty list', why: 'The bar is more than $1$ copy.', right: true },
+        { text: '`[1, 2, 3]`', why: 'Each appears once, and once is not more than $1$.' }
+      ]
+    },
+    {
+      q: 'A list has $9$ items and the value $7$ appears exactly $3$ times. Is $7$ in the answer?',
+      choices: [
+        { text: 'No, it needs at least $4$ copies', why: 'It must appear more than $3$ times.', right: true },
+        { text: 'Yes, it is a third of the list', why: 'The task needs more than a third.' },
+        { text: 'Only if no other value appears $4$ times', why: 'Each value is judged on its own count.' }
+      ]
+    }
+  ],
+  history: 'Robert Boyer and J Strother Moore found the one-slot version of this voting idea around 1980. In 1982 Jayadev Misra and David Gries published a version with $k - 1$ slots that finds every value appearing more than $n / k$ times. This problem is the case $k = 3$.',
   cost: {
     time: '$O(n)$',
-    timeExplain: 'Two linear passes: one to cancel triples and one to verify the at most two survivors.',
+    timeExplain: '$n$ is the number of items. One walk to cancel, and one to recount the survivors.',
     space: '$O(1)$',
-    spaceExplain: 'Only two candidate values and their counters are stored.'
+    spaceExplain: 'Only two values and their counts are kept.'
   },
   links: {
     practice: 'https://takeuforward.org/practice/dsa/majority-element-ii',

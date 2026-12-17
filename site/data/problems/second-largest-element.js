@@ -1,10 +1,23 @@
 import { L, box, dot, travel, label, bars } from '../../js/art.js';
 
+// A choice whose correctness depends on the data: one reason when right, one when wrong.
+const pick = (text, right, yes, no) => ({ text, why: right ? yes : no, right });
+
+// Adds a "what happens next?" step before the first few decisions of a run.
+const asker = (steps, base, max = 3) => {
+  let used = 0;
+  return (q, choices, say, extra = {}) => {
+    if (used >= max) return;
+    used += 1;
+    steps.push({ ...base(), say, ask: { q, choices }, pseudoLine: -1, cppLine: -1, compare: [], swapping: [], special: {}, ...extra });
+  };
+};
+
 export default {
   slug: 'second-largest-element',
   topic: 'arrays',
   title: 'Second Largest Element',
-  summary: 'Find the second largest distinct value in an array in one pass, or return -1 if fewer than two distinct values exist.',
+  summary: 'Find the second largest different value in a list, or return $-1$ if there are not two different values.',
   defaultNumbers: [12, 35, 1, 10, 34, 35],
   makeInput() {
     const n = 5 + Math.floor(Math.random() * 3);
@@ -85,31 +98,31 @@ export default {
     '}'
   ],
   whyCare: {
-    hook: 'Tracking a runner-up alongside a champion teaches how to handle ties and state demotions without a second sort.',
+    hook: 'Keeping a champion and a runner-up teaches you to handle ties and to pass a value down before you overwrite it.',
     uses: [
       {
-        title: 'Leaderboards and runner-up margins',
-        detail: 'Scoring systems often need both the top score and the gap to second place, ignoring duplicate top ties.'
+        title: 'Scoreboards',
+        detail: 'You may want the best score and the next best score, where a tie for first counts once.'
       },
       {
-        title: 'Streaming top-k tracking',
-        detail: 'Maintaining two variables in one pass is the smallest case of keeping the top-$k$ distinct items in a data stream.'
+        title: 'Top few in a stream',
+        detail: 'Two variables updated as data arrives are the smallest case of keeping the best $k$ values, for any small number $k$.'
       }
     ]
   },
   story: {
-    title: 'Where this idea lives',
-    text: 'In 1883, Lewis Carroll complained that single-elimination lawn tennis tournaments often gave second prize to the wrong player. Later mathematicians turned that observation into a tight bound: because the true second-best player can only have lost to the eventual champion, you can find both the 1st and 2nd best items in just $n + \\lceil \\log_2 n \\rceil - 2$ comparisons.'
+    title: 'Who is really second best?',
+    text: 'In a knockout, the true second best player can only have lost to the champion. So you only need to replay the few players the champion beat. With $n$ players, $n + \\lceil \\log_2 n \\rceil - 2$ matches are enough, and in the worst case needed, to find both. Here $\\lceil \\log_2 n \\rceil$ is the number of rounds: how often you halve $n$, rounding up, to reach $1$.'
   },
   guessFirst: {
-    question: 'In a knockout tournament of $1{,}024$ players with distinct strengths, what is the minimum number of matches needed in the worst case to find **both** the champion and the true runner-up?',
+    question: '$1{,}024$ players of different strengths play knockout matches, and the stronger one always wins. In the worst case, what is the fewest matches that finds both the best and the second best?',
     choices: [
       '$1{,}032$ matches',
       '$1{,}535$ matches',
       '$2{,}045$ matches'
     ],
     correctIndex: 0,
-    explanation: 'Crowning the champion takes $1{,}023$ matches. The champion played $\\log_2(1{,}024) = 10$ matches, so only those $10$ defeated opponents could possibly be the true runner-up. Finding the best among $10$ takes $9$ more matches: $1{,}023 + 9 = 1{,}032$ total.'
+    explanation: 'Finding the champion takes $1{,}023$ matches. The champion played $10$ of them, and the second best must be one of those $10$ losers. Finding the best of $10$ takes $9$ more: $1{,}032$ in total.'
   },
   onlyOneNote: null,
   approaches: [
@@ -117,7 +130,7 @@ export default {
       id: 'sort',
       name: 'Sort & scan back',
       wasteful: null,
-      idea: 'Sort the array in ascending order, then walk backward from $n - 2$ until you find the first value strictly smaller than the maximum.',
+      idea: 'Put the list in order, then walk left from the end until you meet a value smaller than the biggest one.',
       hasCallStack: false,
       vizMode: 'standard',
       pseudo: [
@@ -148,8 +161,13 @@ export default {
       ladder: [
         {
           label: '1. Say it in plain words',
-          question: 'Why cannot we just sort and return `nums[n - 2]`?',
-          answer: 'Duplicates at the top make `nums[n - 2]` equal to `nums[n - 1]`, so we must skip ties to find the first strictly smaller value.',
+          question: 'The sorted list is $[3, 8, 12, 12]$. Is the second-to-last item the second largest value?',
+          answer: 'No. It is another $12$. You have to skip past all copies of the biggest value.',
+          choices: [
+            { text: 'Yes, it always is', why: 'Here the second-to-last item is $12$, the same as the biggest.' },
+            { text: 'No, it can be a copy of the biggest', why: 'Copies of the top value sit together at the end, so they must be skipped.', right: true },
+            { text: 'No, the second item from the front is', why: 'The front holds the smallest values.' }
+          ],
           code: [
             'sort ascending, then walk backward to find the first value smaller than the last'
           ],
@@ -157,8 +175,13 @@ export default {
         },
         {
           label: '2. What repeats (backward loop)',
-          question: 'After sorting, which direction do we scan to find the runner-up?',
-          answer: 'Walk backward from right to left so the very first value smaller than the maximum is guaranteed to be the second largest.',
+          question: 'The list is sorted. Which way do you walk to find the runner-up?',
+          answer: 'From right to left, so the first smaller value you meet is the closest one below the top.',
+          choices: [
+            { text: 'Rightwards, starting at the front', why: 'The first smaller value from the front is the smallest, not the runner-up.' },
+            { text: 'Both ways from the middle', why: 'The values you want are near the top end, not the middle.' },
+            { text: 'Leftwards, starting just before the end', why: 'The first smaller value met this way is the biggest of the smaller ones.', right: true }
+          ],
           code: [
             'sort nums in ascending order',
             'for each earlier index i from right to left:',
@@ -168,8 +191,13 @@ export default {
         },
         {
           label: '3. What happens inside one repeat',
-          question: 'What do we check at each step of the backward scan?',
-          answer: 'Compare `nums[i]` against the maximum value to see if we have stepped past all duplicates of the top score.',
+          question: 'The sorted list is $[3, 8, 12, 12]$ and you are on the first $12$ from the right side of your walk. What do you check?',
+          answer: 'Whether this value is smaller than the biggest one.',
+          choices: [
+            { text: 'Whether it is bigger than its left neighbour', why: 'In a sorted list it is never smaller than its left neighbour, so this tells you nothing.' },
+            { text: 'Whether its position is even', why: 'Positions say nothing about which value is second.' },
+            { text: 'Whether it is smaller than $12$', why: 'A smaller value means you have passed all the copies of the top.', right: true }
+          ],
           code: [
             'sort nums in ascending order',
             'for each earlier index i from right to left:',
@@ -179,8 +207,13 @@ export default {
         },
         {
           label: '4. What must be remembered (variables)',
-          question: 'What value should we store before starting the backward scan?',
-          answer: 'Save `largest = nums[n - 1]` so we have a clear target to compare every earlier item against.',
+          question: 'Before walking left, what should you write down?',
+          answer: 'The biggest value, `largest = nums[n - 1]`, where $n$ is the length.',
+          choices: [
+            { text: 'All the values you will pass', why: 'You only need to know the value you are trying to get below.' },
+            { text: 'The smallest value, from the front', why: 'The smallest value plays no part in finding second place.' },
+            { text: 'The biggest value, taken from the end', why: 'Every item on the walk is compared with it.', right: true }
+          ],
           code: [
             'sort nums in ascending order',
             'largest = nums[n - 1]',
@@ -191,8 +224,13 @@ export default {
         },
         {
           label: '5. The decision (condition)',
-          question: 'What do we do the moment `nums[i] < largest`?',
-          answer: 'Return `nums[i]` immediately — because the array is sorted, no earlier element can be larger than it.',
+          question: 'Walking left you meet the first value smaller than `largest`. What now?',
+          answer: 'Return it straight away. Anything further left is no bigger.',
+          choices: [
+            { text: 'Return `largest` minus this value', why: 'The task asks for the value, not the gap.' },
+            { text: 'Keep walking in case a bigger one hides further left', why: 'The list is sorted, so nothing further left is bigger.' },
+            { text: 'Return this value at once', why: 'It is the biggest value below the top.', right: true }
+          ],
           code: [
             'sort nums in ascending order',
             'largest = nums[n - 1]',
@@ -204,8 +242,13 @@ export default {
         },
         {
           label: '6. The edges (bounds & all equal)',
-          question: 'Where does $i$ start and stop, and what if every element is identical (or $n = 1$)?',
-          answer: 'Start $i$ at $n - 2$ and stop at $0$. If the loop finishes without finding a smaller value, return `-1`.',
+          question: 'The list is $[7, 7, 7]$. The walk reaches the front. What should the answer be?',
+          answer: '$-1$, meaning there is no second value. The walk runs from position $n - 2$ down to $0$.',
+          choices: [
+            { text: '$7$, the second copy', why: 'The same value twice is not a second distinct value.' },
+            { text: '$-1$, as there is no second value', why: 'Every item equals the top, so there is no runner-up.', right: true },
+            { text: '$0$, the last position checked', why: 'A position is not a value from the answer.' }
+          ],
           code: [
             'sort nums in ascending order',
             'largest = nums[n - 1]',
@@ -222,10 +265,11 @@ export default {
         const n = arr.length;
         const steps = [];
         const snap = () => arr.map((it) => ({ ...it }));
+        const look = asker(steps, () => ({ items: snap(), active: [], sorted: [] }));
 
         steps.push({
           items: snap(),
-          say: `Start with ${n} numbers. First sort the array in ascending order.`,
+          say: `Start with ${n} numbers. First put them in order, smallest to biggest.`,
           vars: { n },
           pseudoLine: 0,
           cppLine: 6,
@@ -247,7 +291,7 @@ export default {
             arr[minIdx] = tmp;
             steps.push({
               items: snap(),
-              say: `Sorting step: place ${arr[i].val} at index ${i}.`,
+              say: `Sorting: ${arr[i].val} moves to position ${i}.`,
               vars: { n },
               pseudoLine: 0,
               cppLine: 6,
@@ -264,7 +308,7 @@ export default {
         const largest = arr[n - 1].val;
         steps.push({
           items: snap(),
-          say: `Sorted! Largest is ${largest} at index ${n - 1}. Now scan left for a smaller value.`,
+          say: `In order. The biggest is ${largest}, at the end. Now walk left to find a smaller value.`,
           vars: { n, largest },
           pseudoLine: 1,
           cppLine: 7,
@@ -277,11 +321,22 @@ export default {
 
         for (let i = n - 2; i >= 0; i--) {
           const smaller = arr[i].val < largest;
+          const dead = !smaller && i === 0;
+          look(
+            `The biggest value is ${largest}. Walking left you reach ${arr[i].val}. What now?`,
+            [
+              pick(`Return ${arr[i].val}`, smaller, `It is the first value below ${largest}.`, `${arr[i].val} is a copy of the biggest, not a second value.`),
+              pick('Look further left', !smaller && !dead, 'A copy of the biggest is skipped.', smaller ? 'You have already found a smaller value.' : 'There is nothing further left.'),
+              pick('Return -1', dead, 'The whole list holds one value only.', smaller ? 'You have just found a second value.' : 'There are still items to the left.')
+            ],
+            `Check position ${i}.`,
+            { vars: { n, largest, i }, active: [i], sorted: allSorted, special: { [n - 1]: '1st' }, pointers: { i } }
+          );
           steps.push({
             items: snap(),
             say: smaller
-              ? `nums[${i}] (${arr[i].val}) < ${largest}. Found second largest!`
-              : `nums[${i}] (${arr[i].val}) == ${largest}. Skip duplicate.`,
+              ? `${arr[i].val} is smaller than ${largest}, so it is the second largest.`
+              : `${arr[i].val} is another copy of ${largest}. Skip it.`,
             vars: { n, largest, i },
             pseudoLine: 3,
             cppLine: 9,
@@ -296,7 +351,7 @@ export default {
           if (smaller) {
             steps.push({
               items: snap(),
-              say: `Return ${arr[i].val} as the second largest element.`,
+              say: `Return ${arr[i].val}.`,
               vars: { n, largest, second: arr[i].val },
               pseudoLine: 4,
               cppLine: 10,
@@ -314,7 +369,7 @@ export default {
 
         steps.push({
           items: snap(),
-          say: 'All elements are equal. Return -1.',
+          say: 'Every value is the same. Return -1.',
           vars: { n, largest },
           pseudoLine: 5,
           cppLine: 13,
@@ -331,8 +386,8 @@ export default {
     {
       id: 'two-pass',
       name: 'Two passes',
-      wasteful: 'Sorting takes $O(n \\log n)$ time just to order elements we never read.',
-      idea: 'Use one pass to find `largest`, then a second pass to find the biggest value that is strictly smaller than `largest`.',
+      wasteful: 'Sorting orders every number, about $n \\log n$ steps for $n$ numbers, when only the top two values matter.',
+      idea: 'Read the list once to find the biggest value, then read it again to find the biggest value below it.',
       hasCallStack: false,
       vizMode: 'standard',
       pseudo: [
@@ -365,8 +420,13 @@ export default {
       ladder: [
         {
           label: '1. Say it in plain words',
-          question: 'How do two simple scans avoid sorting?',
-          answer: 'Scan once to learn the maximum, then scan again ignoring anything equal to that maximum.',
+          question: 'You may not rearrange the list, but you may read it twice. What is each reading for?',
+          answer: 'First find the biggest. Then find the biggest value that is smaller than it.',
+          choices: [
+            { text: 'Find the biggest, then the smallest', why: 'The smallest value is usually not second place.' },
+            { text: 'Find the biggest, then the best below it', why: 'Once you know the top, the second reading can ignore every copy of it.', right: true },
+            { text: 'Read forwards, then check it backwards', why: 'Reading the same thing twice for the same answer adds nothing.' }
+          ],
           code: [
             'pass 1: find the largest value',
             'pass 2: find the largest value strictly less than that'
@@ -375,8 +435,13 @@ export default {
         },
         {
           label: '2. What repeats (two loops)',
-          question: 'What loops do the two passes need?',
-          answer: 'Two separate loops over `nums`: the first finds `first`, and the second searches for `second`.',
+          question: 'How many loops does this need, and over what?',
+          answer: 'Two loops over `nums`: one for `first`, one for `second`.',
+          choices: [
+            { text: 'A new loop for each number', why: 'The work would grow with the square of the length.' },
+            { text: 'Two loops, one after the other', why: 'The second needs the finished result of the first.', right: true },
+            { text: 'One loop inside another', why: 'That compares every pair, which is not needed.' }
+          ],
           code: [
             'for each x in nums: update first',
             'for each x in nums:',
@@ -386,8 +451,13 @@ export default {
         },
         {
           label: '3. What happens inside one repeat',
-          question: 'What work happens on each element `x` during pass 1 and pass 2?',
-          answer: 'Pass 1 keeps `max(first, x)`; pass 2 checks whether `x` is below `first` and beats `second`.',
+          question: 'In the second reading `first` is $35$ and `second` is $12$. You see $34$. What does the turn decide?',
+          answer: 'Whether $34$ is below `first` and above `second`.',
+          choices: [
+            { text: 'Whether $34$ is bigger than $35$', why: 'The first reading already proved nothing beats $35$.' },
+            { text: 'Whether $34$ sits between $12$ and $35$', why: 'Only such a value improves second place.', right: true },
+            { text: 'Whether $34$ equals $12$', why: 'An equal value would change nothing.' }
+          ],
           code: [
             'for each x in nums: first = max(first, x)',
             'for each x in nums:',
@@ -397,8 +467,13 @@ export default {
         },
         {
           label: '4. What must be remembered (variables)',
-          question: 'What initial values ensure negative numbers work and let us detect when no second value exists?',
-          answer: 'Initialize both `first` and `second` to $-\\infty$ (`INT_MIN` in C++) before their respective passes.',
+          question: 'The list may hold negative numbers, or only one distinct value. What should `first` and `second` start as?',
+          answer: 'Both at $-\\infty$, meaning a value lower than any real number. In C++ this is `INT_MIN`.',
+          choices: [
+            { text: 'Both at $0$', why: 'A list of negative numbers would never beat $0$.' },
+            { text: 'Both at the first item', why: 'If the first item is the biggest, `second` could never be replaced.' },
+            { text: 'Both lower than any number', why: 'Every real value beats it, and an untouched `second` shows there is none.', right: true }
+          ],
           code: [
             'first = -infinity',
             'for each x in nums: first = max(first, x)',
@@ -410,8 +485,13 @@ export default {
         },
         {
           label: '5. The decision (condition)',
-          question: 'What exact condition updates `second` in pass 2?',
-          answer: 'Update `second = x` only when `x > second and x < first`, which skips duplicates of `first`.',
+          question: '`first` is $35$. Which test stops a second $35$ from being counted as second place?',
+          answer: 'Update only when `x > second` and `x < first`.',
+          choices: [
+            { text: '`x > second` and also `x < first`', why: 'A copy of the top fails the second part.', right: true },
+            { text: '`x < first` on its own', why: 'Any small value would replace a better second.' },
+            { text: '`x > second` on its own', why: 'Another $35$ passes this test and takes second place.' }
+          ],
           code: [
             'first = -infinity',
             'for each x in nums: first = max(first, x)',
@@ -424,8 +504,13 @@ export default {
         },
         {
           label: '6. The edges (no second distinct value)',
-          question: 'What should we return if all elements are equal or `nums` has fewer than two items?',
-          answer: 'Then `second` never changes from $-\\infty$, so return `-1` when `second == -infinity`, and `second` otherwise.',
+          question: 'Every number in the list is $7$. What is left in `second`, and what do you return?',
+          answer: 'It is still $-\\infty$, so return $-1$.',
+          choices: [
+            { text: '`second` is untouched, so return `INT_MIN`', why: '`INT_MIN` is a marker inside the code. The task asks for $-1$.' },
+            { text: '`second` holds $7$, so return $7$', why: '$7$ is not below `first`, so it is never stored.' },
+            { text: '`second` is untouched, so return $-1$', why: 'An untouched marker means no second value was found.', right: true }
+          ],
           code: [
             'first = -infinity',
             'for each x in nums: first = max(first, x)',
@@ -443,6 +528,7 @@ export default {
         const n = arr.length;
         const steps = [];
         const snap = () => arr.map((it) => ({ ...it }));
+        const look = asker(steps, () => ({ items: snap(), active: [], sorted: [] }));
 
         let first = -Infinity;
         let firstIdx = -1;
@@ -453,7 +539,7 @@ export default {
           }
           steps.push({
             items: snap(),
-            say: `Pass 1: check nums[${i}] (${arr[i].val}), current first = ${first}.`,
+            say: `First reading: after ${arr[i].val}, the biggest so far is ${first}.`,
             vars: { n, i, first },
             pseudoLine: 1,
             cppLine: 7,
@@ -470,7 +556,7 @@ export default {
         let secondIdx = -1;
         steps.push({
           items: snap(),
-          say: `Pass 1 complete (first = ${first}). Now pass 2 looks for the largest value < ${first}.`,
+          say: `The biggest is ${first}. The second reading looks for the biggest value below it.`,
           vars: { n, first, second: '-inf' },
           pseudoLine: 2,
           cppLine: 8,
@@ -484,11 +570,22 @@ export default {
         for (let i = 0; i < n; i++) {
           const x = arr[i].val;
           const ok = x > second && x < first;
+          const shown = second === -Infinity ? 'nothing yet' : second;
+          look(
+            `first is ${first}, second is ${shown}, and you read ${x}. What happens to second?`,
+            [
+              pick(`second becomes ${x}`, ok, `${x} is below ${first} and beats what second held.`, x === first ? `${x} is a copy of first.` : `${x} does not beat second.`),
+              pick('second stays as it is', !ok, x === first ? 'A copy of the top value does not count.' : `${x} does not beat second.`, `${x} is below first and better than second.`),
+              pick(`first becomes ${x}`, false, '', 'The first reading already fixed first as the biggest value.')
+            ],
+            `Second reading, position ${i}.`,
+            { vars: { n, i, first, second: second === -Infinity ? '-inf' : second }, active: [i], special: { [firstIdx]: '1st' }, pointers: { i } }
+          );
           steps.push({
             items: snap(),
             say: ok
-              ? `Pass 2: nums[${i}] (${x}) is < ${first} and > ${second === -Infinity ? '-inf' : second}. Update second = ${x}.`
-              : `Pass 2: nums[${i}] (${x}) does not beat second.`,
+              ? `${x} is below ${first} and beats what second held, so second is now ${x}.`
+              : x === first ? `${x} is a copy of the biggest, so it does not count.` : `${x} does not beat second.`,
             vars: { n, i, first, second: second === -Infinity ? '-inf' : second },
             pseudoLine: 4,
             cppLine: 10,
@@ -533,8 +630,8 @@ export default {
     {
       id: 'one-pass',
       name: 'One pass',
-      wasteful: 'The two-pass scan walks the whole array twice when one pass can maintain both leaders together.',
-      idea: 'Keep `first` and `second`. Whenever a value beats `first`, demote the old `first` down to `second`; otherwise, let it challenge `second` if it is strictly smaller than `first`.',
+      wasteful: 'Two readings visit the list twice, and one reading can keep both places up to date.',
+      idea: 'Keep `first` and `second`. A new biggest value pushes the old `first` down to `second`. A value in between takes `second`.',
       hasCallStack: false,
       vizMode: 'standard',
       pseudo: [
@@ -569,8 +666,13 @@ export default {
       ladder: [
         {
           label: '1. Say it in plain words',
-          question: 'How can we update both 1st and 2nd place in a single pass?',
-          answer: 'When a newcomer beats 1st place, 1st place slides down to 2nd place; otherwise the newcomer only challenges 2nd place.',
+          question: 'A new player beats the current champion. What happens to the old champion?',
+          answer: 'The old champion drops to second place.',
+          choices: [
+            { text: 'The old champion moves down to second', why: 'Nobody else seen so far was better except the new champion.', right: true },
+            { text: 'The old second place stays second', why: 'The old champion is better than the old runner-up.' },
+            { text: 'The old champion is forgotten', why: 'They beat everyone else, so they are now the runner-up.' }
+          ],
           code: [
             'track first and second; demote first to second when a new champion arrives'
           ],
@@ -578,8 +680,13 @@ export default {
         },
         {
           label: '2. What repeats (single loop)',
-          question: 'How many times do we walk through `nums`?',
-          answer: 'Just one loop over every element `x` in `nums`.',
+          question: 'How many times do you walk through the list now?',
+          answer: 'Once. Each value `x` updates both places as it goes by.',
+          choices: [
+            { text: 'Once, updating both places on the way', why: 'Each value is judged against both places in the same turn.', right: true },
+            { text: 'Twice, once for each place', why: 'That is the two-reading method again.' },
+            { text: 'Once for every value in the list', why: 'That compares every pair and grows with the square of the length.' }
+          ],
           code: [
             'for each x in nums:',
             '  update first and second with x'
@@ -588,8 +695,13 @@ export default {
         },
         {
           label: '3. What happens inside one repeat',
-          question: 'What are the two ways a new number `x` can change the leaderboard?',
-          answer: 'Either `x` beats `first` (demoting old `first` to `second`), or `x` sits between `second` and `first` (taking `second`).',
+          question: 'In which ways can one new value $x$ change the two places?',
+          answer: 'It beats `first`, or it lands between `second` and `first`, or it changes nothing.',
+          choices: [
+            { text: 'It always changes one of the two', why: 'A small value or a copy of the top changes nothing.' },
+            { text: 'It can only ever change `first`', why: 'A value in between must be able to take second place.' },
+            { text: 'It takes first, takes second, or does nothing', why: 'Those three cases cover every value.', right: true }
+          ],
           code: [
             'for each x in nums:',
             '  if x beats first: demote first to second, then set first = x',
@@ -599,8 +711,13 @@ export default {
         },
         {
           label: '4. What must be remembered (variables)',
-          question: 'What should `first` and `second` start as before the loop?',
-          answer: 'Start both `first` and `second` at $-\\infty$ so any real element can beat them, and so an unchanged `second` signals no runner-up.',
+          question: 'Before the loop, what should `first` and `second` hold?',
+          answer: 'Both $-\\infty$, meaning lower than any real number.',
+          choices: [
+            { text: 'A value lower than any number', why: 'Real values can beat it, and an untouched `second` means no runner-up.', right: true },
+            { text: 'The first two items as they stand', why: 'They may be in the wrong order or equal, and a list may have only one item.' },
+            { text: 'The number $0$ in both places', why: 'Negative numbers could never get in.' }
+          ],
           code: [
             'first = -infinity, second = -infinity',
             'for each x in nums:',
@@ -611,8 +728,13 @@ export default {
         },
         {
           label: '5. The decision (conditions & update order)',
-          question: 'Why must `second = first` run before `first = x`, and why check `x < first` in `else if`?',
-          answer: 'Copying `first` into `second` first saves the old champion before overwriting `first`; checking `x < first` stops a duplicate of `first` from overwriting `second`.',
+          question: '`first` is $12$ and you read $35$. In what order do you update?',
+          answer: 'Copy `first` into `second`, then put $35$ in `first`.',
+          choices: [
+            { text: 'Set `first = x`, then `second = first`', why: '`first` is already $35$ by then, so $12$ is lost and both hold $35$.' },
+            { text: 'Save the old `first` in `second`, then set `first`', why: 'The old value is copied before it is overwritten.', right: true },
+            { text: 'Only set `first = x`', why: 'Then $12$ disappears instead of becoming the runner-up.' }
+          ],
           code: [
             'first = -infinity, second = -infinity',
             'for each x in nums:',
@@ -626,8 +748,13 @@ export default {
         },
         {
           label: '6. The edges (fewer than two distinct values)',
-          question: 'What if the array is empty, has one item, or has all identical values?',
-          answer: 'In all those cases `second` remains $-\\infty$, so return `-1` if `second == -infinity`, otherwise return `second`.',
+          question: 'The list is empty, or has one item, or holds the same value many times. What should come back?',
+          answer: '$-1$. In all three cases `second` was never set.',
+          choices: [
+            { text: 'The only value there is', why: 'That value is first place, not second.' },
+            { text: '$0$ for all of these', why: '$0$ could be mistaken for a real value in the list.' },
+            { text: '$-1$ in all of these cases', why: 'None of them has two different values.', right: true }
+          ],
           code: [
             'first = -infinity, second = -infinity',
             'for each x in nums:',
@@ -646,6 +773,7 @@ export default {
         const n = arr.length;
         const steps = [];
         const snap = () => arr.map((it) => ({ ...it }));
+        const look = asker(steps, () => ({ items: snap(), active: [], sorted: [] }));
 
         let first = -Infinity;
         let second = -Infinity;
@@ -654,7 +782,7 @@ export default {
 
         steps.push({
           items: snap(),
-          say: 'Initialize both first and second to -infinity.',
+          say: 'Start first and second lower than any number.',
           vars: { n, first: '-inf', second: '-inf' },
           pseudoLine: 0,
           cppLine: [5, 6],
@@ -674,6 +802,22 @@ export default {
             return sp;
           };
 
+          if (i > 0) {
+            const top = x > first;
+            const mid = !top && x > second && x < first;
+            const shown = second === -Infinity ? 'nothing yet' : second;
+            look(
+              `first is ${first}, second is ${shown}, and you read ${x}. What changes?`,
+              [
+                pick(`${x} becomes first, ${first} drops to second`, top, `${x} beats ${first}, and the old champion is the new runner-up.`, `${x} is not bigger than ${first}.`),
+                pick(`${x} becomes second`, mid, `${x} is below first and better than second.`, top ? `${x} beats first too, so it goes to the top.` : x === first ? 'A copy of first is not a second value.' : `${x} does not beat second.`),
+                pick('Both places stay as they are', !top && !mid, x === first ? 'A copy of the top value does not count.' : `${x} does not beat second.`, `${x} is good enough to take a place.`)
+              ],
+              `Next value: ${x}.`,
+              { vars: { n, i, first, second: second === -Infinity ? '-inf' : second }, active: [i], special: tags(), pointers: { i } }
+            );
+          }
+
           if (x > first) {
             second = first;
             secondIdx = firstIdx;
@@ -681,7 +825,7 @@ export default {
             firstIdx = i;
             steps.push({
               items: snap(),
-              say: `nums[${i}] (${x}) > first. Demote old first to second (${second === -Infinity ? '-inf' : second}) and set first = ${first}.`,
+              say: `${x} is a new biggest. The old first moves down to second.`,
               vars: { n, i, first, second: second === -Infinity ? '-inf' : second },
               pseudoLine: [3, 4],
               cppLine: [9, 10],
@@ -697,7 +841,7 @@ export default {
             secondIdx = i;
             steps.push({
               items: snap(),
-              say: `nums[${i}] (${x}) is between second and first. Update second = ${second}.`,
+              say: `${x} is between second and first, so second is now ${second}.`,
               vars: { n, i, first, second },
               pseudoLine: 6,
               cppLine: 12,
@@ -712,8 +856,8 @@ export default {
             steps.push({
               items: snap(),
               say: x === first
-                ? `nums[${i}] (${x}) equals first. Ignore tie so second stays distinct.`
-                : `nums[${i}] (${x}) <= second. No change.`,
+                ? `${x} is a copy of first, so nothing changes.`
+                : `${x} does not beat second. Nothing changes.`,
               vars: { n, i, first, second: second === -Infinity ? '-inf' : second },
               pseudoLine: 5,
               cppLine: 11,
@@ -734,7 +878,7 @@ export default {
 
         steps.push({
           items: snap(),
-          say: ans === -1 ? 'No distinct second largest exists. Return -1.' : `Done in one pass! Second largest is ${ans}.`,
+          say: ans === -1 ? 'There is no second value. Return -1.' : `Done in one pass! Second largest is ${ans}.`,
           vars: { n, first, second: ans },
           pseudoLine: 7,
           cppLine: 15,
@@ -752,15 +896,72 @@ export default {
     }
   ],
   slips: [
-    'Forgetting `x < first` in the `else if` branch. When the maximum appears twice, the second copy overwrites `second` with `first`.',
-    'Updating `first = x` before `second = first`, which loses the old champion instead of demoting it.',
-    'Returning `INT_MIN` (or `-infinity`) instead of `-1` when all elements are equal.'
+    'Leaving out `x < first`. A second copy of the biggest value then takes second place.',
+    'Writing `first = x` before `second = first`, which loses the old champion.',
+    'Returning `INT_MIN` instead of $-1$ when there is no second value.'
+  ],
+  history: 'In 1883 Lewis Carroll, who wrote Alice in Wonderland, published a pamphlet arguing that knockout lawn tennis tournaments often gave second prize to the wrong player. The second best player can meet the best one early and be knocked out.',
+  quiz: [
+    {
+      q: 'What should the method return for $[5, 9, 9]$?',
+      choices: [
+        {
+          text: '$9$',
+          why: 'The two $9$s are one value, and it is first place.'
+        },
+        {
+          text: '$5$',
+          why: '$5$ is the biggest value below $9$.',
+          right: true
+        },
+        {
+          text: '$-1$',
+          why: 'There are two different values, $5$ and $9$.'
+        }
+      ]
+    },
+    {
+      q: 'Every item in the list is $4$. What is the answer?',
+      choices: [
+        {
+          text: '$4$',
+          why: 'There is only one distinct value, so it cannot also be second.'
+        },
+        {
+          text: '$0$',
+          why: 'The task uses $-1$ to say that no answer exists.'
+        },
+        {
+          text: '$-1$',
+          why: 'There is no value below the biggest one.',
+          right: true
+        }
+      ]
+    },
+    {
+      q: 'In the one-pass method someone writes `first = x` before `second = first`. What happens on $[2, 8]$?',
+      choices: [
+        {
+          text: 'Both places hold $8$, and $2$ is lost',
+          why: 'By the time `first` is copied it is already $8$.',
+          right: true
+        },
+        {
+          text: 'It still returns $2$',
+          why: 'The old $2$ was overwritten before it could be saved.'
+        },
+        {
+          text: 'The program loops for ever',
+          why: 'The loop visits each value once whatever the update order.'
+        }
+      ]
+    }
   ],
   cost: {
     time: '$O(n)$',
-    timeExplain: 'The one-pass approach inspects each element once with constant-time comparisons.',
+    timeExplain: 'The one-pass way looks at each of the $n$ items once. Two readings are also $O(n)$. Sorting first takes $O(n \\log n)$.',
     space: '$O(1)$',
-    spaceExplain: 'Only `first`, `second`, and the loop variable are stored.'
+    spaceExplain: 'The one-pass way keeps only `first`, `second` and the current value. The sort-first code here works on a copy of the list, which takes $O(n)$.'
   },
   links: {
     practice: 'https://takeuforward.org/practice/dsa/second-largest-element',

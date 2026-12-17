@@ -4,7 +4,7 @@ export default {
   slug: 'next-permutation',
   topic: 'arrays',
   title: 'Next Permutation',
-  summary: 'Rearrange an array of numbers in-place into the next lexicographically larger permutation, or wrap around to the smallest ascending order if no larger permutation exists.',
+  summary: 'Reorder the numbers in place into the very next arrangement in dictionary order; after the last arrangement, go back to the smallest one.',
   defaultNumbers: [2, 1, 5, 4, 3, 0],
   makeInput() {
     const n = 5 + Math.floor(Math.random() * 2);
@@ -118,39 +118,39 @@ export default {
     '}'
   ],
   whyCare: {
-    hook: 'Generating the very next arrangement in dictionary order lets you step through permutations one at a time without storing them all.',
+    hook: 'You can walk through every ordering of a list one at a time, without storing any of them.',
     uses: [
       {
-        title: 'Combinatorial search and testing',
-        detail: 'Tools that test every ordering of a small set of tasks or routes advance from one arrangement to the next in $O(n)$ time and $O(1)$ memory.'
+        title: 'Trying every order',
+        detail: 'A test that runs a few tasks in every possible order can step from one order to the next.'
       },
       {
-        title: 'Standard library permutation iterators',
-        detail: 'C++ `std::next_permutation` uses this exact three-step recipe under the hood, handling duplicate values automatically.'
+        title: 'Built into C++',
+        detail: 'The standard library offers this as `std::next_permutation`, and it handles repeated values.'
       }
     ]
   },
   story: {
-    title: 'Where this idea lives',
-    text: 'Think of a mechanical odometer where every digit is drawn from a fixed bag of tiles. As long as the rightmost digits are already in descending order, no rearrangement of that tail alone can make a bigger number — just like `99` cannot grow without bumping the digit to its left. Once you bump the rightmost possible pivot by the smallest amount, flipping the descending tail into ascending order resets it to its smallest possible value.'
+    title: 'Like a counter made of tiles',
+    text: 'Imagine a number built from a fixed set of digit tiles. If the tiles on the right already go from high to low, no shuffling of those alone can make a bigger number. You must raise a tile further left, by as little as possible, and then set everything after it from low to high.'
   },
   guessFirst: {
-    question: 'After swapping the pivot `nums[i]` with the rightmost value `nums[j] > nums[i]` in the descending suffix, what order is the suffix `nums[i + 1 .. n - 1]` guaranteed to be in?',
+    question: 'You have just made your digit bigger, and the tiles after it read $5$, $4$, $1$, still from high to low. You want that tail as small as possible. What is the least work?',
     choices: [
-      'Still non-increasing (descending), so a simple $O(n)$ reverse makes it ascending',
-      'Completely scrambled, so you must run an $O(n \\log n)$ sort on the suffix',
-      'Already sorted in ascending order, so no extra step is needed'
+      'Sort the three tiles from scratch',
+      'Leave them as they are',
+      'Simply reverse their order'
     ],
-    correctIndex: 0,
-    explanation: 'Because `j` is the rightmost index with `nums[j] > nums[i]`, every element to its left in the suffix is at least `nums[j] > nums[i]`, and every element to its right is at most `nums[i]`. Dropping `nums[i]` into slot `j` preserves the descending order, so reversing it produces the smallest ascending tail.'
+    correctIndex: 2,
+    explanation: 'A tail that goes from high to low becomes low to high when you read it backwards: $1$, $4$, $5$. No sorting is needed.'
   },
-  onlyOneNote: 'Listing all $n!$ permutations in sorted order takes $O(n! \\cdot n)$ time and explodes even for small arrays. The pivot-swap-reverse method jumps directly to the next permutation in $O(n)$ time and $O(1)$ extra space.',
+  onlyOneNote: 'Listing every arrangement in order and picking the next one blows up quickly, since $n$ items have $n!$ arrangements. The method here goes straight to the next one.',
   approaches: [
     {
       id: 'pivot-swap-reverse',
-      name: 'Pivot, swap & reverse',
+      name: 'Pivot, swap and reverse',
       wasteful: null,
-      idea: 'Find the rightmost index $i$ where `nums[i] < nums[i + 1]`. Swap `nums[i]` with the rightmost element larger than it, then reverse the suffix `nums[i + 1 .. n - 1]`.',
+      idea: 'From the right, find the first position $i$ whose number is smaller than the one after it (the pivot). Swap it with the smallest bigger number to its right, then reverse everything after position $i$.',
       hasCallStack: false,
       pseudo: [
         'i = n - 2',
@@ -188,8 +188,13 @@ export default {
       ladder: [
         {
           label: '1. Say it in plain words',
-          question: 'To make the smallest possible increase in dictionary order, where in the array should we make a change?',
-          answer: 'Change the rightmost digit that still has a larger digit to its right, bump it to the next larger value in that tail, and arrange the tail in ascending order.',
+          question: 'You want to make a number just a little bigger using the same digits. Where should you make the change?',
+          answer: 'As far right as possible: raise one digit a little, then make what follows as small as possible.',
+          choices: [
+            { text: 'As far to the right as you can', why: 'Changes on the right move the value the least.', right: true },
+            { text: 'At the first digit on the left', why: 'That jumps far past the next number.' },
+            { text: 'At the largest digit', why: 'The largest digit cannot be raised.' }
+          ],
           code: [
             'find rightmost ascent pivot, swap with next larger in tail, reverse tail'
           ],
@@ -197,8 +202,13 @@ export default {
         },
         {
           label: '2. What repeats (backward scans)',
-          question: 'Why do both scans walk backward from the right end of the array?',
-          answer: 'The first backward scan skips the descending suffix to locate the pivot `i`; the second backward scan finds the smallest value in that descending suffix that is still greater than `nums[i]`.',
+          question: 'Both searches start at the right end and walk left. What is each looking for?',
+          answer: 'The first finds the pivot, the spot where the tail stops descending. The second finds the smallest tail value bigger than the pivot.',
+          choices: [
+            { text: 'Two equal numbers', why: 'Swapping equal numbers changes nothing.' },
+            { text: 'First the pivot, then a partner bigger than it', why: 'The partner replaces the pivot, raising it as little as possible.', right: true },
+            { text: 'The largest number, then the smallest', why: 'Neither search is about the overall largest or smallest.' }
+          ],
           code: [
             'scan i backward while nums[i] >= nums[i + 1]',
             'if pivot i exists:',
@@ -210,8 +220,13 @@ export default {
         },
         {
           label: '3. What happens inside one repeat',
-          question: 'What does each step of the two `while` loops do?',
-          answer: 'The first loop decrements `i` past non-increasing pairs; the second decrements `j` past values that are not strictly larger than `nums[i]`.',
+          question: 'At position $i$ you see $5$, and its right neighbour is $4$. What do you do?',
+          answer: 'Keep walking left: from here on the tail is still descending and cannot be made bigger.',
+          choices: [
+            { text: 'Move one step left', why: 'This pair gives no way to go up.', right: true },
+            { text: 'Swap the two', why: 'Swapping a bigger number to the right makes the value smaller.' },
+            { text: 'Stop, this is the pivot', why: 'A pivot is smaller than its right neighbour.' }
+          ],
           code: [
             'while i >= 0 and nums[i] >= nums[i + 1]:',
             '  i = i - 1',
@@ -225,8 +240,13 @@ export default {
         },
         {
           label: '4. What must be remembered (variables)',
-          question: 'Where do the two indices `i` and `j` start?',
-          answer: '`i` starts at `n - 2` (so `nums[i + 1]` is in bounds), and `j` starts at `n - 1` (the rightmost element of the suffix).',
+          question: 'Call the pivot position $i$ and the partner position $j$. Where do they start?',
+          answer: '$i$ starts at $n - 2$, so that $i + 1$ exists. $j$ starts at the last position, $n - 1$.',
+          choices: [
+            { text: '$i$ at $n - 2$ and $j$ at $n - 1$', why: 'Every pair is checked from the right end.', right: true },
+            { text: '$i$ at $n - 1$ and $j$ at $n - 1$', why: '$i + 1$ would fall outside the list.' },
+            { text: 'Both at $0$', why: 'That would change the leftmost position first.' }
+          ],
           code: [
             'i = n - 2',
             'while i >= 0 and nums[i] >= nums[i + 1]:',
@@ -242,8 +262,13 @@ export default {
         },
         {
           label: '5. The decision (strict inequalities for duplicates)',
-          question: 'Why must we use `>=` in the first loop and `<=` in the second loop instead of `>` and `<`?',
-          answer: 'Equal neighbors cannot create a larger permutation if swapped, so `>=` skips equal elements when finding the pivot and `<=` skips equal elements when choosing the swap partner.',
+          question: 'The list is `[1, 2, 2]`. Why does the first search skip over equal neighbours?',
+          answer: 'Equal numbers cannot make a bigger arrangement when swapped, so the pivot must be strictly smaller than its neighbour.',
+          choices: [
+            { text: 'Swapping equals changes nothing', why: 'So the walk must go on to a real rise.', right: true },
+            { text: 'Equal numbers are always in the right place', why: 'They may still move when the tail is reversed.' },
+            { text: 'To make the loop shorter', why: 'It makes the loop longer, and it is needed for a correct answer.' }
+          ],
           code: [
             'i = n - 2',
             'while i >= 0 and nums[i] >= nums[i + 1]:',
@@ -259,8 +284,13 @@ export default {
         },
         {
           label: '6. The edges (already largest & tiny arrays)',
-          question: 'What happens if the entire array is descending (or has length $0$ or $1$)?',
-          answer: 'Then `i` drops to `-1`, the `if i >= 0` swap block is skipped, and `reverse nums[0 .. n - 1]` wraps the array cleanly back to ascending order.',
+          question: 'The walk runs off the left end, so $i$ is $-1$. What does that mean?',
+          answer: 'The list is the largest arrangement. Skip the swap and reverse the whole list to get the smallest.',
+          choices: [
+            { text: 'Swap the first and last numbers', why: 'There is no pivot, so there is nothing to swap.' },
+            { text: 'Reverse the whole list', why: 'A fully descending list becomes fully ascending.', right: true },
+            { text: 'Something went wrong', why: 'It is a normal case.' }
+          ],
           code: [
             'i = n - 2',
             'while i >= 0 and nums[i] >= nums[i + 1]:',
@@ -284,7 +314,7 @@ export default {
         if (n <= 1) {
           steps.push({
             items: snap(),
-            say: 'Array has fewer than 2 elements — already its own next permutation.',
+            say: 'With fewer than two numbers there is only one arrangement.',
             vars: { n },
             pseudoLine: 8,
             cppLine: 6,
@@ -301,7 +331,7 @@ export default {
         let i = n - 2;
         steps.push({
           items: snap(),
-          say: `Start at i = ${i} and walk left to find the rightmost index where nums[i] < nums[i + 1].`,
+          say: `Start at i = ${i} and walk left, looking for a number smaller than the one after it.`,
           vars: { n, i },
           pseudoLine: 0,
           cppLine: 7,
@@ -313,10 +343,31 @@ export default {
           pointers: { i }
         });
 
+        let asked = 0;
+        const pivotAsk = () => {
+          const a = arr[i].val;
+          const b = arr[i + 1].val;
+          return {
+            say: `Compare position ${i} (${a}) with its right neighbour (${b}).`,
+            ask: {
+              q: `At i you see ${a}, and the next number is ${b}. What now?`,
+              choices: [
+                { text: 'Stop here: i is the pivot', why: a < b ? `${a} is smaller than ${b}, so it can be raised.` : `${a} is not smaller than ${b}.`, right: a < b },
+                { text: 'Swap these two neighbours', why: a < b ? 'The pivot may have a better partner further right.' : 'That would not make the arrangement bigger.' },
+                { text: 'Move i one step left', why: a >= b ? 'The tail is still descending, so nothing here can go up.' : `${a} is smaller than ${b}: this is the spot you wanted.`, right: a >= b }
+              ]
+            },
+            pseudoLine: 1,
+            cppLine: 8,
+            special: {}
+          };
+        };
+
         while (i >= 0 && arr[i].val >= arr[i + 1].val) {
+          const look = asked < 2 ? (asked++, pivotAsk()) : null;
           steps.push({
             items: snap(),
-            say: `nums[${i}] (${arr[i].val}) >= nums[${i + 1}] (${arr[i + 1].val}). Still descending; move i left.`,
+            say: `${arr[i].val} is not smaller than ${arr[i + 1].val}. The tail is still descending, so move i left.`,
             vars: { n, i },
             pseudoLine: [1, 2],
             cppLine: [8, 9],
@@ -327,13 +378,14 @@ export default {
             special: {},
             pointers: { i }
           });
+          if (look) Object.assign(steps[steps.length - 1], look);
           i--;
         }
 
         if (i >= 0) {
           steps.push({
             items: snap(),
-            say: `Pivot found! nums[${i}] (${arr[i].val}) < nums[${i + 1}] (${arr[i + 1].val}).`,
+            say: `${arr[i].val} is smaller than ${arr[i + 1].val}, so position ${i} is the pivot.`,
             vars: { n, i },
             pseudoLine: 3,
             cppLine: 11,
@@ -344,12 +396,35 @@ export default {
             special: { [i]: 'pivot' },
             pointers: { i }
           });
+          if (asked < 3) {
+            asked++;
+            Object.assign(steps[steps.length - 1], pivotAsk());
+          }
+
+          const partnerAsk = () => {
+            const p = arr[i].val;
+            const v = arr[j].val;
+            return {
+              say: `The pivot is ${p}. Position j holds ${v}.`,
+              ask: {
+                q: `The pivot is ${p} and you are looking at ${v}. What now?`,
+                choices: [
+                  { text: 'Move j one step left', why: v <= p ? `${v} is not bigger than ${p}, so it cannot take its place.` : `${v} is bigger than ${p}, and it is the first such number from the right.`, right: v <= p },
+                  { text: `Swap ${v} with the pivot`, why: v > p ? 'It is the smallest number in the tail that is bigger than the pivot.' : `${v} is not bigger than ${p}.`, right: v > p },
+                  { text: 'Reverse the tail before swapping', why: 'The partner has to be chosen and swapped first.' }
+                ]
+              },
+              pseudoLine: 5,
+              cppLine: 13
+            };
+          };
 
           let j = n - 1;
           while (arr[j].val <= arr[i].val) {
+            const look = asked < 4 ? (asked++, partnerAsk()) : null;
             steps.push({
               items: snap(),
-              say: `nums[${j}] (${arr[j].val}) <= pivot (${arr[i].val}). Move j left.`,
+              say: `${arr[j].val} is not bigger than the pivot ${arr[i].val}. Move j left.`,
               vars: { n, i, j },
               pseudoLine: [5, 6],
               cppLine: [13, 14],
@@ -360,12 +435,13 @@ export default {
               special: { [i]: 'pivot' },
               pointers: { i, j }
             });
+            if (look) Object.assign(steps[steps.length - 1], look);
             j--;
           }
 
           steps.push({
             items: snap(),
-            say: `Found rightmost value larger than pivot: nums[${j}] = ${arr[j].val}. Swap with nums[${i}] = ${arr[i].val}.`,
+            say: `${arr[j].val} is the first number from the right that beats the pivot ${arr[i].val}. Swap them.`,
             vars: { n, i, j },
             pseudoLine: 7,
             cppLine: 16,
@@ -376,6 +452,10 @@ export default {
             special: { [i]: 'pivot', [j]: 'next' },
             pointers: { i, j }
           });
+          if (asked < 4) {
+            asked++;
+            Object.assign(steps[steps.length - 1], partnerAsk(), { special: { [i]: 'pivot' } });
+          }
 
           const tmp = arr[i];
           arr[i] = arr[j];
@@ -383,7 +463,7 @@ export default {
 
           steps.push({
             items: snap(),
-            say: `Swapped index ${i} and ${j}. Now reverse the descending tail [${i + 1}..${n - 1}].`,
+            say: `Swapped. Now reverse everything after position ${i}: it is still in descending order.`,
             vars: { n, i, j },
             pseudoLine: 7,
             cppLine: 16,
@@ -397,7 +477,7 @@ export default {
         } else {
           steps.push({
             items: snap(),
-            say: 'Entire array is descending (the last permutation). Reverse the whole array to wrap around.',
+            say: 'The whole list is descending, so this is the last arrangement. Reverse all of it to start over.',
             vars: { n, i },
             pseudoLine: 8,
             cppLine: 18,
@@ -417,7 +497,7 @@ export default {
           arr[right] = tmp;
           steps.push({
             items: snap(),
-            say: `Reverse tail: swap index ${left} (${arr[left].val}) and index ${right} (${arr[right].val}).`,
+            say: `Reversing: positions ${left} and ${right} trade places.`,
             vars: { left, right },
             pseudoLine: 8,
             cppLine: 18,
@@ -436,7 +516,7 @@ export default {
         const result = arr.map((it) => it.val);
         steps.push({
           items: snap(),
-          say: `Done! Next permutation is [${result.join(', ')}].`,
+          say: `Done. The next arrangement is [${result.join(', ')}].`,
           vars: { n },
           pseudoLine: 8,
           cppLine: 18,
@@ -453,15 +533,42 @@ export default {
     }
   ],
   slips: [
-    'Using `>` instead of `>=` when searching for the pivot (or `<` instead of `<=` when searching for `j`), which breaks on duplicate values.',
-    'Forgetting to handle `i == -1` when the entire array is already in descending order — indexing `nums[-1]` crashes instead of reversing the whole array.',
-    'Sorting the suffix instead of reversing it, which wastes $O(n \\log n)$ time when the suffix is guaranteed to be descending.'
+    'Using `>` instead of `>=` when looking for the pivot, or `<` instead of `<=` when looking for the swap partner. Repeated values then break it.',
+    'Forgetting the case `i == -1`, where the list is already the largest arrangement. Using `nums[-1]` reads outside the list.',
+    'Sorting the tail when reversing it is enough, since the tail is already in descending order.'
   ],
+  quiz: [
+    {
+      q: 'What comes right after `[3, 2, 1]`?',
+      choices: [
+        { text: '`[1, 2, 3]`', why: 'This was the largest, so it goes back to the smallest.', right: true },
+        { text: '`[3, 2, 1]` again', why: 'The order wraps around to the start.' },
+        { text: '`[3, 1, 2]`', why: 'That is smaller than the one you had, but not the smallest.' }
+      ]
+    },
+    {
+      q: 'What comes right after `[1, 3, 2]`?',
+      choices: [
+        { text: '`[2, 1, 3]`', why: 'The $1$ rises to $2$ and the rest go from low to high.', right: true },
+        { text: '`[2, 3, 1]`', why: 'The tail after the $2$ still has to be reversed.' },
+        { text: '`[1, 2, 3]`', why: 'That is smaller than what you had.' }
+      ]
+    },
+    {
+      q: 'What comes right after `[1, 5, 1]`?',
+      choices: [
+        { text: '`[1, 5, 1]` again', why: 'That is the list you started with, and a bigger arrangement exists.' },
+        { text: '`[5, 1, 1]`', why: 'Only the first $1$ can rise, to $5$, and the rest are the two ones.', right: true },
+        { text: '`[1, 1, 5]`', why: 'That is smaller than what you had.' }
+      ]
+    }
+  ],
+  history: 'This method is very old. Donald Knuth credits it to Narayana Pandita, a mathematician in India in the 14th century.',
   cost: {
     time: '$O(n)$',
-    timeExplain: 'At most three linear scans: finding the pivot, finding the swap partner, and reversing the suffix.',
+    timeExplain: '$n$ is the number of items. At most: one walk to find the pivot, one to find its partner, and one to reverse the tail.',
     space: '$O(1)$',
-    spaceExplain: 'All swaps and reversals happen in-place with just a few index variables.'
+    spaceExplain: 'Everything happens inside the list, with a few position variables.'
   },
   links: {
     practice: 'https://takeuforward.org/practice/dsa/next-permutation',

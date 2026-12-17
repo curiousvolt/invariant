@@ -1,10 +1,23 @@
 import { L, box, dot, travel, label } from '../../js/art.js';
 
+// A choice whose correctness depends on the data: one reason when right, one when wrong.
+const pick = (text, right, yes, no) => ({ text, why: right ? yes : no, right });
+
+// Adds a "what happens next?" step before the first few decisions of a run.
+const asker = (steps, base, max = 3) => {
+  let used = 0;
+  return (q, choices, say, extra = {}) => {
+    if (used >= max) return;
+    used += 1;
+    steps.push({ ...base(), say, ask: { q, choices }, pseudoLine: -1, cppLine: -1, compare: [], swapping: [], special: {}, ...extra });
+  };
+};
+
 export default {
   slug: 'left-rotate-array',
   topic: 'arrays',
   title: 'Left Rotate Array by K Places',
-  summary: 'Rotate an array to the left by k positions in place without allocating a full second array.',
+  summary: 'Move every item $k$ places to the left in the same list, with the items that fall off the front joining the back.',
   defaultInput: {
     nums: [10, 20, 30, 40, 50, 60],
     k: 2
@@ -85,31 +98,31 @@ export default {
     '}'
   ],
   whyCare: {
-    hook: 'Swapping two adjacent blocks of unequal size in place is the core move behind reordering lines, buffers, and chunks.',
+    hook: 'Swapping two neighbouring blocks of different sizes without a second list is useful in many places.',
     uses: [
       {
-        title: 'Moving selected blocks in editors',
-        detail: 'Dragging a block of $k$ lines up or down in a buffer is just a block rotation between the selection and the lines it passes over.'
+        title: 'Moving lines in an editor',
+        detail: 'Dragging a group of lines down past some others is a rotation of the group and the lines it passes.'
       },
       {
-        title: 'Advancing circular buffers',
-        detail: 'Audio and network ring buffers advance by $k$ samples at a time without copying the buffer to a new allocation.'
+        title: 'Reordering a playlist',
+        detail: 'Moving the first few songs to the end keeps both groups in their own order.'
       }
     ]
   },
   story: {
-    title: 'Where this idea lives',
-    text: 'The three-reversal trick (popularized in Jon Bentley\'s *Programming Pearls*) works like holding both hands palms-down in front of you: `[A B]` on the left, `[C D E F]` on the right. Flip each hand individually, then flip your whole arms over together — the two groups trade places and every element ends up facing the right way again.'
+    title: 'Turn your hands',
+    text: 'Call the front $k$ items A and the rest B. You want B then A. Flip A on its own, flip B on its own, then flip everything. The last flip puts B first and turns both blocks the right way round again.'
   },
   guessFirst: {
-    question: 'To left-rotate `[1, 2, 3, 4, 5, 6]` by $k = 2$, you normally reverse `[0..1]`, then `[2..5]`, then `[0..5]`. What happens if you reverse `[0..5]` **first**, and then reverse `[0..1]` and `[2..5]`?',
+    question: 'To rotate `[1, 2, 3, 4, 5, 6]` left by $2$ you flip the first two, flip the last four, then flip everything. What if you flip everything **first**, then do the other two flips?',
     choices: [
-      'You get the same left rotation by $2$',
-      'You get a right rotation by $2$ instead',
-      'The array returns to its original order'
+      'The same left rotation by $2$',
+      'A right rotation by $2$',
+      'The original list again'
     ],
     correctIndex: 1,
-    explanation: 'Reversing `[0..5]` first gives `[6, 5, 4, 3, 2, 1]`. Then reversing `[0..1]` and `[2..5]` produces `[5, 6, 1, 2, 3, 4]` — which is a **right** rotation by $2$ (a left rotation by $n - k = 4$).'
+    explanation: 'Flipping everything gives `[6, 5, 4, 3, 2, 1]`. Flipping the first two and the last four then gives `[5, 6, 1, 2, 3, 4]`, where the last two items have moved to the front.'
   },
   onlyOneNote: null,
   approaches: [
@@ -117,7 +130,7 @@ export default {
       id: 'repeat-one',
       name: 'Repeat by 1',
       wasteful: null,
-      idea: 'Reduce $k = k \\bmod n$, then repeat the 1-step left rotation $k$ times.',
+      idea: 'Cut $k$ down to the remainder after dividing by the length $n$, written $k \\bmod n$. Then rotate left by one, that many times.',
       hasCallStack: false,
       vizMode: 'standard',
       pseudo: [
@@ -149,8 +162,13 @@ export default {
       ladder: [
         {
           label: '1. Say it in plain words',
-          question: 'How can we reuse left-rotate-by-1 to rotate by $k$?',
-          answer: 'Simply rotate the array left by $1$, and do that $k$ times in a row.',
+          question: 'You already know how to rotate left by one. How can that alone rotate by $k$ places?',
+          answer: 'Do the one-place rotation $k$ times in a row.',
+          choices: [
+            { text: 'Do it once and jump by $k$', why: 'One round of the old method only moves one place.' },
+            { text: 'Do the one-place move $k$ times', why: 'Each round moves everything one more place.', right: true },
+            { text: 'Do it once for every item', why: 'The number of rounds depends on $k$, not on the length.' }
+          ],
           code: [
             'repeat (rotate left by 1) k times'
           ],
@@ -158,8 +176,13 @@ export default {
         },
         {
           label: '2. What repeats (outer loop)',
-          question: 'What outer loop controls how many single-step rotations we perform?',
-          answer: 'An outer loop that runs $k$ times, doing one left-shift-by-1 on each round.',
+          question: 'Which loop sits on the outside?',
+          answer: 'A loop that runs $k$ times, with one left move by one in each round.',
+          choices: [
+            { text: 'A loop over the first $k$ items', why: 'Each round still has to move every item.' },
+            { text: 'A loop that runs $n$ times', why: 'A full $n$ rounds brings the list back to where it started.' },
+            { text: 'A loop that runs $k$ rounds', why: 'One round for each place you want to move.', right: true }
+          ],
           code: [
             'repeat k times:',
             '  rotate nums left by 1'
@@ -168,8 +191,13 @@ export default {
         },
         {
           label: '3. What happens inside one repeat (inner loop)',
-          question: 'What does a single left-rotate-by-1 pass do to `nums`?',
-          answer: 'Shift every element from index $1$ to $n - 1$ one slot left (`nums[i - 1] = nums[i]`).',
+          question: 'Inside one round, what happens to the items from position $1$ to $n - 1$?',
+          answer: 'Each moves one place left: `nums[i - 1] = nums[i]`.',
+          choices: [
+            { text: 'Each moves one place left', why: 'The repeated rounds build up to $k$ places.', right: true },
+            { text: 'Each swaps with the last item', why: 'That scrambles the order.' },
+            { text: 'Each moves $k$ places left', why: 'Then the rounds together would move them far too much.' }
+          ],
           code: [
             'repeat k times:',
             '  save first item',
@@ -180,8 +208,13 @@ export default {
         },
         {
           label: '4. What must be remembered (variables)',
-          question: 'What values do we need to store so we do not lose the wrapped element?',
-          answer: 'Store the length `n` once, and in each round save `first = nums[0]` so we can write it into `nums[n - 1]` after shifting.',
+          question: 'The front item will be overwritten in every round. What do you keep?',
+          answer: 'The length `n`, and in each round `first = nums[0]`.',
+          choices: [
+            { text: 'Save the front item once per round', why: 'Each round has its own front item that must wrap to the end.', right: true },
+            { text: 'Save the front item before round one only', why: 'Later rounds have a different item at the front.' },
+            { text: 'Save all $k$ front items at once', why: 'That is a different method that needs a second list.' }
+          ],
           code: [
             'n = length of nums',
             'repeat k times:',
@@ -193,8 +226,13 @@ export default {
         },
         {
           label: '5. The decision (reducing large k)',
-          question: 'What if $k$ is larger than $n$ (say $k = 10$ on a 4-item array)?',
-          answer: 'Every $n$ rotations bring the array back to where it started, so replace `k` with `k mod n` first.',
+          question: 'The list has $4$ items and $k = 10$. How many rounds do you really need?',
+          answer: 'Only $2$. Every $4$ rounds bring the list back, so use `k = k mod n`, the remainder.',
+          choices: [
+            { text: 'Just $2$, the remainder', why: '$10$ rounds is two full laps and then $2$ more.', right: true },
+            { text: 'Just $4$, the length', why: '$4$ rounds changes nothing at all.' },
+            { text: 'All $10$, one by one', why: 'The result is right, but $8$ of those rounds undo themselves.' }
+          ],
           code: [
             'n = length of nums',
             'k = k mod n',
@@ -207,8 +245,13 @@ export default {
         },
         {
           label: '6. The edges (empty or single-item array)',
-          question: 'What goes wrong if $n = 0$ when we compute `k mod n`?',
-          answer: 'Modulo by zero crashes, and an array of $0$ or $1$ items never changes, so return early when `n <= 1`.',
+          question: 'The list is empty. What goes wrong when you work out `k mod n`?',
+          answer: 'It divides by zero. So return early when `n <= 1`.',
+          choices: [
+            { text: 'The loop runs for ever', why: 'The code fails at the remainder, before any loop.' },
+            { text: 'The answer is just $0$', why: 'A remainder after dividing by zero is not defined, and C++ code can crash.' },
+            { text: 'It divides by zero', why: 'Checking `n <= 1` first avoids it.', right: true }
+          ],
           code: [
             'n = length of nums',
             'if n <= 1: return',
@@ -226,11 +269,12 @@ export default {
         const n = arr.length;
         const steps = [];
         const snap = () => arr.map((it) => ({ ...it }));
+        const look = asker(steps, () => ({ items: snap(), active: [], sorted: [] }));
 
         if (n <= 1) {
           steps.push({
             items: snap(),
-            say: 'Array has at most 1 element, nothing to rotate.',
+            say: 'With at most one item there is nothing to rotate.',
             vars: { n, k: input.k },
             pseudoLine: 1,
             cppLine: 5,
@@ -245,9 +289,19 @@ export default {
         }
 
         const k = input.k % n;
+        look(
+          `k is ${input.k} and the list has ${n} items. What is the fewest single left moves that gives the same result?`,
+          [
+            pick(`${k + n}`, false, '', `That includes a whole lap of ${n} moves, which changes nothing.`),
+            pick(`${k}`, true, `Every ${n} moves bring the list back, so only the remainder matters.`, ''),
+            pick(`${k + 1}`, false, '', 'That moves everything one place too far.')
+          ],
+          'Think about what a full lap does.',
+          { vars: { n, k: input.k } }
+        );
         steps.push({
           items: snap(),
-          say: `Reduce k = ${input.k} mod ${n} = ${k}. We will rotate left by 1, ${k} time(s).`,
+          say: `The remainder of ${input.k} divided by ${n} is ${k}, so move left by one ${k} time(s).`,
           vars: { n, k },
           pseudoLine: 2,
           cppLine: 6,
@@ -260,13 +314,23 @@ export default {
 
         for (let r = 0; r < k; r++) {
           const firstItem = arr[0];
+          look(
+            `Round ${r + 1}: after moving everything left by one, which old item is now last?`,
+            [
+              pick(`The old front item, ${arr[0].val}`, true, 'The front item wraps round to the end.', ''),
+              pick(`The old back item, ${arr[n - 1].val}`, false, '', 'It moves one place left with the others.'),
+              pick(`The old second item, ${arr[1].val}`, false, '', 'It moves to the front.')
+            ],
+            'Picture one left move.',
+            { vars: { n, k, step: r + 1 } }
+          );
           for (let i = 1; i < n; i++) {
             arr[i - 1] = arr[i];
           }
           arr[n - 1] = firstItem;
           steps.push({
             items: snap(),
-            say: `Rotation ${r + 1} of ${k}: shifted left by 1, ${firstItem.val} wrapped to the end.`,
+            say: `Round ${r + 1} of ${k}: everything moves left and ${firstItem.val} goes to the end.`,
             vars: { n, k, step: r + 1 },
             pseudoLine: [4, 5, 6],
             cppLine: [8, 10, 12],
@@ -280,7 +344,7 @@ export default {
 
         steps.push({
           items: snap(),
-          say: `Finished ${k} single-step rotations.`,
+          say: `Done after ${k} rounds.`,
           vars: { n, k },
           pseudoLine: 3,
           cppLine: 7,
@@ -298,8 +362,8 @@ export default {
     {
       id: 'temp-buffer',
       name: 'Temp buffer',
-      wasteful: 'Rotating one step at a time moves every element $k$ times, taking $O(n \\cdot k)$ work.',
-      idea: 'Copy the first $k$ elements into a temporary buffer, shift the remaining $n - k$ elements left by $k$ in one pass, then paste the buffer at the end.',
+      wasteful: 'Rotating one place at a time moves every item again in each of the $k$ rounds, about $n \\cdot k$ moves.',
+      idea: 'Copy the first $k$ items to a spare list, slide the others left by $k$ in one go, then copy the spare items onto the end.',
       hasCallStack: false,
       vizMode: 'standard',
       pseudo: [
@@ -333,8 +397,13 @@ export default {
       ladder: [
         {
           label: '1. Say it in plain words',
-          question: 'How can we move each element straight to its final spot in one jump?',
-          answer: 'Set the first $k$ elements aside in a buffer, shift the rest left by $k$, and place the buffer at the back.',
+          question: 'You may borrow a spare tray. How can each item go straight to its final place?',
+          answer: 'Put the first $k$ items on the tray, slide the rest left by $k$, then put the tray items at the back.',
+          choices: [
+            { text: 'Slide everything left by $k$ and fill the back later', why: 'The first $k$ items are overwritten before they are saved.' },
+            { text: 'Put the whole list on the tray and leave it there', why: 'The answer has to end up in the original list.' },
+            { text: 'Put the first $k$ aside, slide the rest, put them back last', why: 'Each item is moved straight to where it belongs.', right: true }
+          ],
           code: [
             'save first k items, shift the rest left by k, put saved items at the end'
           ],
@@ -342,8 +411,13 @@ export default {
         },
         {
           label: '2. What repeats (two loops)',
-          question: 'What two loops move the remaining items left and copy the saved items back?',
-          answer: 'First loop over the back $n - k$ items to shift them left; then loop over the $k$ saved items to place them at the end.',
+          question: 'Which two loops do the moving?',
+          answer: 'One over the back $n - k$ items to shift them, and one over the $k$ saved items to place them.',
+          choices: [
+            { text: '$k$ loops over the whole list', why: 'That is the one-place method again.' },
+            { text: 'One loop inside the other', why: 'The two jobs do not depend on each other item by item.' },
+            { text: 'One to slide the rest, one to copy the saved items', why: 'Each item is handled by exactly one of them.', right: true }
+          ],
           code: [
             'save the first k items',
             'for each remaining index i:',
@@ -355,8 +429,13 @@ export default {
         },
         {
           label: '3. What happens inside one repeat',
-          question: 'Which exact destination index does each element land in?',
-          answer: 'Each shifted element moves from `i` to `i - k`, and saved item `i` lands at `n - k + i`.',
+          question: 'Where do the item at position $i$ and saved item number $i$ land?',
+          answer: 'A shifted item goes from `i` to `i - k`. Saved item `i` goes to `n - k + i`.',
+          choices: [
+            { text: 'Position `i + k` and position `i`', why: 'That moves to the right and leaves the saved items at the front.' },
+            { text: 'Position `i - k` and position `n - k + i`', why: 'The first is $k$ places left, the second is in the last $k$ places.', right: true },
+            { text: 'Position `i - 1` and position `n - 1`', why: 'One place left is not enough, and one slot cannot take all saved items.' }
+          ],
           code: [
             'save the first k items',
             'for each remaining index i:',
@@ -368,8 +447,13 @@ export default {
         },
         {
           label: '4. What must be remembered (variables)',
-          question: 'Why do we need a `temp` buffer and the length `n` before shifting?',
-          answer: 'Shifting overwrites indices `0 .. k - 1`, so `temp = nums[0 .. k - 1]` preserves them, and `n` tells us where the back section starts.',
+          question: 'Why must you copy something before sliding?',
+          answer: 'Sliding writes over positions `0` to `k - 1`, so those values are kept in `temp`.',
+          choices: [
+            { text: 'Only one item will be lost', why: 'All of the first $k$ places are written over.' },
+            { text: 'The last $k$ items will be overwritten', why: 'They are read and moved left before anything is written on them.' },
+            { text: 'The first $k$ items will be overwritten', why: 'They go into `temp` so they can come back at the end.', right: true }
+          ],
           code: [
             'n = length of nums',
             'temp = nums[0 .. k - 1]',
@@ -382,8 +466,13 @@ export default {
         },
         {
           label: '5. The decision (reducing k)',
-          question: 'What happens to `nums[0 .. k - 1]` if $k \\ge n$?',
-          answer: 'Slicing past $n$ would go out of bounds, so first reduce `k = k mod n` because full rotations of $n$ cancel out.',
+          question: 'What happens to `nums[0 .. k - 1]` if $k$ is bigger than $n$?',
+          answer: 'It reaches past the end, so first set `k = k mod n`.',
+          choices: [
+            { text: 'The list simply wraps round by itself', why: 'Positions do not wrap on their own.' },
+            { text: 'Nothing, the extra is ignored', why: 'In C++ reading past the end is an error.' },
+            { text: 'It reaches past the end of the list', why: 'Taking the remainder keeps $k$ below the length.', right: true }
+          ],
           code: [
             'n = length of nums',
             'k = k mod n',
@@ -397,8 +486,13 @@ export default {
         },
         {
           label: '6. The edges (bounds & small arrays)',
-          question: 'What are the exact loop bounds, and what if $n \\le 1$?',
-          answer: 'Guard `if n <= 1: return` before `k mod n`. Then shift `i` from `k` to `n - 1`, and paste `i` from `0` to `k - 1`.',
+          question: 'What are the bounds of the two loops, and what about a list of length $0$ or $1$?',
+          answer: 'Return early if `n <= 1`. Then shift `i` from `k` to `n - 1`, and copy back `i` from `0` to `k - 1`.',
+          choices: [
+            { text: 'Shift from `0`, copy back from `k`', why: 'Position $0 - k$ does not exist.' },
+            { text: 'Shift from `k` to `n`, copy back from `0` to `k`', why: 'Both go one step too far.' },
+            { text: 'Shift from `k`, copy back from `0`', why: 'Guard the tiny lists first, then every item is moved once.', right: true }
+          ],
           code: [
             'n = length of nums',
             'if n <= 1: return',
@@ -417,11 +511,12 @@ export default {
         const n = arr.length;
         const steps = [];
         const snap = () => arr.map((it) => ({ ...it }));
+        const look = asker(steps, () => ({ items: snap(), active: [], sorted: [] }));
 
         if (n <= 1) {
           steps.push({
             items: snap(),
-            say: 'Array has at most 1 element, nothing to rotate.',
+            say: 'With at most one item there is nothing to rotate.',
             vars: { n, k: input.k },
             pseudoLine: 1,
             cppLine: 5,
@@ -439,7 +534,7 @@ export default {
         if (k === 0) {
           steps.push({
             items: snap(),
-            say: `k = ${input.k} is a multiple of n = ${n}, so nothing moves.`,
+            say: `k = ${input.k} is a whole number of laps of ${n}, so nothing moves.`,
             vars: { n, k },
             pseudoLine: 2,
             cppLine: 7,
@@ -454,9 +549,19 @@ export default {
         }
 
         const temp = arr.slice(0, k);
+        look(
+          `k is ${k}. Which values must be kept aside before sliding?`,
+          [
+            pick(`The last ${k}`, false, '', 'They are moved left before anything is written over them.'),
+            pick(`All ${n}`, false, '', 'The others can slide straight to their places.'),
+            pick(`The first ${k}`, true, 'Sliding will write over these places.', '')
+          ],
+          'Think about which places get written over.',
+          { vars: { n, k } }
+        );
         steps.push({
           items: snap(),
-          say: `Copy the first k = ${k} elements [${temp.map((t) => t.val).join(', ')}] into temp.`,
+          say: `Set the first ${k} aside in temp: [${temp.map((t) => t.val).join(', ')}].`,
           vars: { n, k },
           pseudoLine: 3,
           cppLine: 8,
@@ -469,10 +574,22 @@ export default {
         });
 
         for (let i = k; i < n; i++) {
+          if (i === k) {
+            look(
+              `With k = ${k}, where does the ${arr[i].val} at position ${i} go?`,
+              [
+                pick(`To position ${i - k}`, true, `It moves ${k} to the left.`, ''),
+                pick(`It stays at position ${i}`, false, '', 'Every item behind the first k moves left.'),
+                pick(`To position ${n - 1}`, false, '', 'The back of the list is for the saved values.')
+              ],
+              `Now look at position ${i}.`,
+              { vars: { n, k, i }, active: [i], pointers: { i } }
+            );
+          }
           arr[i - k] = { id: arr[i - k].id, val: arr[i].val };
           steps.push({
             items: snap(),
-            say: `Shift ${arr[i - k].val} from index ${i} directly to index ${i - k}.`,
+            say: `Move ${arr[i - k].val} from position ${i} straight to position ${i - k}.`,
             vars: { n, k, i },
             pseudoLine: 5,
             cppLine: 10,
@@ -486,10 +603,22 @@ export default {
         }
 
         for (let i = 0; i < k; i++) {
+          if (i === 0) {
+            look(
+              `The first saved value is ${temp[0].val}. Which position does it go to?`,
+              [
+                pick('Position 0', false, '', 'That would undo the rotation.'),
+                pick(`Position ${n - k}`, true, `The saved values fill the last ${k} places, in order.`, ''),
+                pick(`Position ${n}`, false, '', 'That is past the end of the list.')
+              ],
+              'The slide is done.',
+              { vars: { n, k }, sorted: Array.from({ length: n - k }, (_, idx) => idx) }
+            );
+          }
           arr[n - k + i] = { id: arr[n - k + i].id, val: temp[i].val };
           steps.push({
             items: snap(),
-            say: `Write temp[${i}] (${temp[i].val}) into index ${n - k + i}.`,
+            say: `Put the saved ${temp[i].val} at position ${n - k + i}.`,
             vars: { n, k, i },
             pseudoLine: 7,
             cppLine: 13,
@@ -503,7 +632,7 @@ export default {
 
         steps.push({
           items: snap(),
-          say: 'Rotation complete using temp buffer.',
+          say: 'The rotation is done.',
           vars: { n, k },
           pseudoLine: 7,
           cppLine: 14,
@@ -521,8 +650,8 @@ export default {
     {
       id: 'reversal',
       name: 'Three reversals',
-      wasteful: 'The temp buffer approach allocates $O(k)$ extra memory to hold the front chunk.',
-      idea: 'Reverse the first $k$ elements, reverse the remaining $n - k$ elements, and then reverse the entire array.',
+      wasteful: 'The spare list uses extra memory for $k$ items.',
+      idea: 'Flip the first $k$ items, flip the rest, then flip the whole list. To flip means to reverse the order.',
       hasCallStack: false,
       vizMode: 'standard',
       pseudo: [
@@ -552,8 +681,13 @@ export default {
       ladder: [
         {
           label: '1. Say it in plain words',
-          question: 'How can reversing parts of an array rotate it without extra memory?',
-          answer: 'Reverse the front chunk and back chunk separately, then reverse the whole array to flip them into place.',
+          question: 'You may only flip blocks of the list end to end. How can that rotate it?',
+          answer: 'Flip the first $k$, flip the rest, then flip everything.',
+          choices: [
+            { text: 'Flip the whole list once', why: 'That reverses the order, which is not a rotation.' },
+            { text: 'Flip each part, then flip the whole', why: 'The last flip swaps the two blocks and puts each back in order.', right: true },
+            { text: 'Flip only the first $k$ items', why: 'They stay at the front.' }
+          ],
           code: [
             'reverse first k, reverse rest, reverse all'
           ],
@@ -561,8 +695,13 @@ export default {
         },
         {
           label: '2. What repeats (three reversals)',
-          question: 'Which operation do we repeat three times on different slices of `nums`?',
-          answer: 'A helper `reverse` that flips a slice in place: once on the front $k$, once on the rest, and once on the entire array.',
+          question: 'Which action do you use three times?',
+          answer: 'A `reverse` helper that flips one stretch of the list, used on three stretches.',
+          choices: [
+            { text: 'Move one item to the back', why: 'That is the one-place rotation.' },
+            { text: 'Copy a stretch into a spare list', why: 'Flipping swaps pairs inside the list.' },
+            { text: 'Flip a chosen stretch of the list', why: 'The same action works for the front, the rest and the whole.', right: true }
+          ],
           code: [
             'reverse the first k elements',
             'reverse the remaining elements',
@@ -572,8 +711,13 @@ export default {
         },
         {
           label: '3. What happens inside one repeat',
-          question: 'How do we tell `reverse` which part of `nums` to flip?',
-          answer: 'Pass `nums` along with the inclusive start and end indices of each slice: `[0, k - 1]`, `[k, n - 1]`, and `[0, n - 1]`.',
+          question: 'How do you tell `reverse` which part to flip?',
+          answer: 'Give it the first and last position: `[0, k - 1]`, `[k, n - 1]`, `[0, n - 1]`.',
+          choices: [
+            { text: 'Give it the first value and last value', why: 'Values can repeat and do not mark places.' },
+            { text: 'Give it only the length of the part', why: 'A length alone does not say where the part starts.' },
+            { text: 'Give it the start and end positions', why: 'Those two positions name the stretch exactly.', right: true }
+          ],
           code: [
             'reverse(nums, 0, k - 1)',
             'reverse(nums, k, n - 1)',
@@ -583,8 +727,13 @@ export default {
         },
         {
           label: '4. What must be remembered (variables)',
-          question: 'What values must be ready before calling `reverse`?',
-          answer: 'We need the array length `n` to name the right endpoints (`n - 1`), and `k` reduced to `k mod n` so `k - 1` stays inside the array.',
+          question: 'What must be ready before the three calls?',
+          answer: 'The length `n`, and `k` reduced to `k mod n` so `k - 1` stays inside the list.',
+          choices: [
+            { text: 'The length and the reduced $k$', why: 'They give every start and end position.', right: true },
+            { text: 'The biggest value in the list', why: 'Values do not matter for rotating.' },
+            { text: 'A spare list of size $k$', why: 'Flipping swaps items in place.' }
+          ],
           code: [
             'n = length of nums',
             'k = k mod n',
@@ -596,8 +745,13 @@ export default {
         },
         {
           label: '5. The decision (when no rotation is needed)',
-          question: 'What if `k` is a multiple of `n` (so `k mod n == 0`)?',
-          answer: 'Rotating by $0$ changes nothing — and `k - 1` would be `-1` — so return immediately when `k == 0`.',
+          question: '$k$ is a multiple of the length, so `k mod n` is $0$. What should happen?',
+          answer: 'Return at once. Moving by $0$ changes nothing.',
+          choices: [
+            { text: 'Run the flips with `k` left at its old value', why: '`k - 1` could point past the end.' },
+            { text: 'Return straight away', why: 'The list is already the answer.', right: true },
+            { text: 'Set `k` to the length instead', why: 'That asks for extra work for the same list.' }
+          ],
           code: [
             'n = length of nums',
             'k = k mod n',
@@ -610,8 +764,13 @@ export default {
         },
         {
           label: '6. The edges (empty or single-item array)',
-          question: 'What if `nums` has $0$ or $1$ elements?',
-          answer: 'Guard `if n <= 1: return` before `k mod n` to avoid dividing by zero on an empty array and skip unnecessary work on a 1-item array.',
+          question: 'The list has $0$ or $1$ items. What should the code do first?',
+          answer: 'Return if `n <= 1`, before `k mod n`, so an empty list never divides by zero.',
+          choices: [
+            { text: 'Check `n <= 1` and return', why: 'Nothing can move, and the division is avoided.', right: true },
+            { text: 'Work out `k mod n` first', why: 'With $n = 0$ that divides by zero.' },
+            { text: 'Flip it anyway', why: 'The remainder has to be worked out first, and that fails on an empty list.' }
+          ],
           code: [
             'n = length of nums',
             'if n <= 1: return',
@@ -629,11 +788,12 @@ export default {
         const n = arr.length;
         const steps = [];
         const snap = () => arr.map((it) => ({ ...it }));
+        const look = asker(steps, () => ({ items: snap(), active: [], sorted: [] }), 4);
 
         if (n <= 1) {
           steps.push({
             items: snap(),
-            say: 'Array has at most 1 element, nothing to rotate.',
+            say: 'With at most one item there is nothing to rotate.',
             vars: { n, k: input.k },
             pseudoLine: 1,
             cppLine: 6,
@@ -648,9 +808,19 @@ export default {
         }
 
         const k = input.k % n;
+        look(
+          `k is ${input.k} and the list has ${n} items. What is the fewest single left moves that gives the same result?`,
+          [
+            pick(`${k + n}`, false, '', `That includes a whole lap of ${n} moves, which changes nothing.`),
+            pick(`${k}`, true, `Every ${n} moves bring the list back, so only the remainder matters.`, ''),
+            pick(`${k + 1}`, false, '', 'That moves everything one place too far.')
+          ],
+          'Think about what a full lap does.',
+          { vars: { n, k: input.k } }
+        );
         steps.push({
           items: snap(),
-          say: `Reduce k = ${input.k} mod ${n} = ${k}.`,
+          say: `The remainder of ${input.k} divided by ${n} is ${k}.`,
           vars: { n, k },
           pseudoLine: 2,
           cppLine: 7,
@@ -664,7 +834,7 @@ export default {
         if (k === 0) {
           steps.push({
             items: snap(),
-            say: 'k mod n is 0, so the array stays unchanged.',
+            say: 'The remainder is 0, so the list stays as it is.',
             vars: { n, k },
             pseudoLine: 3,
             cppLine: 8,
@@ -681,7 +851,7 @@ export default {
         const revRange = (l0, r0, labelText, pLine, cLine) => {
           steps.push({
             items: snap(),
-            say: `${labelText}: reverse range [${l0}..${r0}].`,
+            say: `${labelText}: flip positions ${l0} to ${r0}.`,
             vars: { n, k, left: l0, right: r0 },
             pseudoLine: pLine,
             cppLine: cLine,
@@ -700,7 +870,7 @@ export default {
             arr[r] = tmp;
             steps.push({
               items: snap(),
-              say: `Swap indices ${l} and ${r}.`,
+              say: `Swap positions ${l} and ${r}.`,
               vars: { n, k, left: l, right: r },
               pseudoLine: pLine,
               cppLine: cLine,
@@ -716,13 +886,43 @@ export default {
           }
         };
 
+        look(
+          'Which part do you flip first?',
+          [
+            pick(`Positions 0 to ${k - 1}`, true, 'The first k items are flipped before anything else.', 'That part is not the one for this turn.'),
+            pick(`Positions ${k} to ${n - 1}`, false, 'The front part is done, so the rest comes next.', 'That part is not the one for this turn.'),
+            pick(`Positions 0 to ${n - 1}`, false, 'Both parts are flipped, so one flip of everything swaps them.', 'The whole list is flipped last.')
+          ],
+          'Choose the part.',
+          { vars: { n, k } }
+        );
         revRange(0, k - 1, 'Step 1 (front k)', 4, 9);
+        look(
+          'Which part do you flip second?',
+          [
+            pick(`Positions 0 to ${k - 1}`, false, 'The first k items are flipped before anything else.', 'That part is not the one for this turn.'),
+            pick(`Positions ${k} to ${n - 1}`, true, 'The front part is done, so the rest comes next.', 'That part is not the one for this turn.'),
+            pick(`Positions 0 to ${n - 1}`, false, 'Both parts are flipped, so one flip of everything swaps them.', 'The whole list is flipped last.')
+          ],
+          'Choose the part.',
+          { vars: { n, k } }
+        );
         revRange(k, n - 1, 'Step 2 (remaining n - k)', 5, 10);
+        look(
+          'Which part do you flip third?',
+          [
+            pick(`Positions 0 to ${k - 1}`, false, 'The first k items are flipped before anything else.', 'That part is not the one for this turn.'),
+            pick(`Positions ${k} to ${n - 1}`, false, 'The front part is done, so the rest comes next.', 'That part is not the one for this turn.'),
+            pick(`Positions 0 to ${n - 1}`, true, 'Both parts are flipped, so one flip of everything swaps them.', 'The whole list is flipped last.')
+          ],
+          'Choose the part.',
+          { vars: { n, k } }
+        );
         revRange(0, n - 1, 'Step 3 (whole array)', 6, 11);
 
         steps.push({
           items: snap(),
-          say: `All three reversals done! Array rotated left by ${k}.`,
+          say: `All three flips are done. The list is rotated left by ${k}.`,
           vars: { n, k },
           pseudoLine: 6,
           cppLine: 11,
@@ -739,15 +939,72 @@ export default {
     }
   ],
   slips: [
-    'Forgetting `k = k % n` before slicing or reversing, which goes out of bounds when $k > n$.',
-    'Reversing `[0..n-1]` first instead of last, which rotates right by $k$ instead of left by $k$.',
-    'Passing `nums.begin() + k` when `k == 0` without guarding `n == 0`.'
+    'Not doing `k = k % n`, so the code reaches past the end when $k$ is bigger than the length.',
+    'Flipping the whole list first with the same two parts, which rotates to the right.',
+    'Working out `k % n` on an empty list, which divides by zero.'
+  ],
+  history: 'Jon Bentley\'s book Programming Pearls describes the three-flip method and shows it with a hand-turning demonstration that he credits to Doug McIlroy.',
+  quiz: [
+    {
+      q: 'What is `[1, 2, 3, 4, 5]` after rotating left by $7$?',
+      choices: [
+        {
+          text: '`[3, 4, 5, 1, 2]`',
+          why: '$7$ leaves a remainder of $2$ after dividing by $5$, so it is a rotation by $2$.',
+          right: true
+        },
+        {
+          text: '`[4, 5, 1, 2, 3]`',
+          why: 'That is a rotation by $3$, or a right rotation by $2$.'
+        },
+        {
+          text: '`[1, 2, 3, 4, 5]`',
+          why: 'Only multiples of $5$ bring the list back.'
+        }
+      ]
+    },
+    {
+      q: 'You rotate a list of $4$ items left by $12$. What comes out?',
+      choices: [
+        {
+          text: 'An error, as $12$ is past the end',
+          why: 'Taking the remainder first keeps every position valid.'
+        },
+        {
+          text: 'The list in reverse',
+          why: 'Rotating never reverses the order.'
+        },
+        {
+          text: 'The same list',
+          why: '$12$ is three full laps of $4$.',
+          right: true
+        }
+      ]
+    },
+    {
+      q: 'You only do the first two flips and skip the whole-list flip. What is `[1, 2, 3, 4]` with $k = 1$?',
+      choices: [
+        {
+          text: '`[2, 3, 4, 1]`',
+          why: 'That is the answer after the third flip as well.'
+        },
+        {
+          text: '`[1, 4, 3, 2]`',
+          why: 'Flipping one item changes nothing, and the last three are reversed.',
+          right: true
+        },
+        {
+          text: '`[4, 3, 2, 1]`',
+          why: 'That would be one flip of the whole list.'
+        }
+      ]
+    }
   ],
   cost: {
     time: '$O(n)$',
-    timeExplain: 'Each element is swapped at most twice across the three reversals (once in its half, once in the full array).',
+    timeExplain: 'Three flips move each of the $n$ items at most twice. The spare-list way is also $O(n)$. One place at a time is $O(n \\cdot k)$, with $k$ already cut down below $n$.',
     space: '$O(1)$',
-    spaceExplain: 'All swaps happen in place using only two index pointers.'
+    spaceExplain: 'Flipping swaps pairs inside the list with a couple of position variables. The spare-list way needs $O(k)$ extra.'
   },
   links: {
     practice: 'https://takeuforward.org/practice/dsa/left-rotate-array',

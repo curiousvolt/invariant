@@ -4,7 +4,7 @@ export default {
   slug: 'insertion-sorting',
   topic: 'sorting',
   title: 'Insertion Sort',
-  summary: 'Grow a sorted left side one item at a time by lifting the next value and shifting larger items right to open its spot.',
+  summary: 'Keep the left side in order: lift the next number, move bigger ones right, and drop it into the gap.',
   defaultNumbers: [23, 9, 15, 9, 31, 6],
   makeInput() {
     const nums = Array.from({ length: 6 }, () => 2 + Math.floor(Math.random() * 48));
@@ -63,39 +63,39 @@ export default {
     '}'
   ],
   whyCare: {
-    hook: 'Insertion sort works the same way most people sort playing cards in their hand, and it shines when the list is tiny or almost sorted.',
+    hook: 'Many people sort playing cards in their hand this way. It does very well when the list is tiny or nearly in order already.',
     uses: [
       {
-        title: 'Fast on nearly sorted data',
-        detail: 'When each item is already close to its final spot, the inner while loop stops after just one or two checks.'
+        title: 'Nearly sorted data',
+        detail: 'When each item is already close to its place, it only moves a step or two, so the work stays small.'
       },
       {
-        title: 'Used inside hybrid sorting libraries',
-        detail: 'Many real-world sorting implementations switch to insertion sort once a sub-array gets small enough.'
+        title: 'Helper inside bigger sorts',
+        detail: 'Many real sorting libraries switch to insertion sort for very small pieces of the list.'
       }
     ]
   },
   story: {
     title: 'Where this idea lives',
-    text: 'Insertion Sort quietly powers the finishing touch inside modern sorting libraries. Timsort (used in Python and Java) and introsort (used in C++\'s std::sort) both switch to Insertion Sort on small chunks, because its tiny loop overhead and speed on nearly-sorted runs beat heavier divide-and-conquer algorithms when $n$ is small.'
+    text: 'Insertion sort often does the finishing work inside bigger sorts. Python\'s built-in sort and Java\'s sort for objects are based on Timsort, which uses a form of insertion sort on short stretches. Common versions of C++\'s std::sort also use it for small pieces.'
   },
   guessFirst: {
-    question: 'Suppose $999$ numbers are already sorted, and one smaller number sits at the very end. How many value comparisons does Insertion Sort make on this $1{,}000$-item list?',
+    question: '$999$ cards are already in order, and one card smaller than all of them sits at the very end. How many times does insertion sort compare two card values to finish?',
     choices: [
       '$999$',
       '$1{,}997$',
       '$499{,}500$'
     ],
     correctIndex: 1,
-    explanation: 'Each of the first $998$ items after index $0$ checks its left neighbour once and stops ($998$ comparisons). Only the final item slides all the way past $999$ items ($999$ comparisons), for $998 + 999 = 1{,}997$ total — nearly linear!'
+    explanation: 'Each of the first $998$ cards after the first one looks at its left neighbour once and stays put. The small card then passes all $999$ cards. That is $998 + 999 = 1{,}997$.'
   },
-  onlyOneNote: 'Insertion sort has one core approach: pick the next item as key, shift larger items in the sorted prefix one slot right, and drop key into the gap.',
+  onlyOneNote: 'Insertion sort has one basic form: take the next item, shift the bigger items on its left one place right, and drop it into the gap.',
   approaches: [
     {
       id: 'standard',
       name: 'Standard',
       wasteful: null,
-      idea: 'Treat the first item as a sorted list of size $1$. For each next item $i$, save it in $\\text{key}$, slide any larger items to its left one slot right, and place $\\text{key}$ in the opened slot.',
+      idea: 'The first item alone is already in order. For each next item, at position $i$, save it as $\\text{key}$, move the bigger items on its left one place right, and put $\\text{key}$ in the gap.',
       hasCallStack: false,
       vizMode: 'standard',
       pseudo: [
@@ -129,8 +129,13 @@ export default {
       ladder: [
         {
           label: '1. Say it in plain words',
-          question: 'What does insertion sort do in one simple sentence?',
-          answer: 'Take the next unsorted card and slide it left into its right spot among the cards already sorted.',
+          question: 'You are dealt cards one at a time and want your hand always in order. What do you do with each new card?',
+          answer: 'Slide it left past the bigger cards until it sits in its right place.',
+          choices: [
+            { text: 'Slide it left to its right place', why: 'The hand stays in order after every card.', right: true },
+            { text: 'Put it at the right end and sort the whole hand later', why: 'Then the hand is not in order while you wait.' },
+            { text: 'Swap it with the biggest card', why: 'That moves the biggest card into the middle of the hand.' }
+          ],
           code: [
             'take the next item and slide it left into its sorted spot'
           ],
@@ -138,8 +143,13 @@ export default {
         },
         {
           label: '2. What repeats (outer loop)',
-          question: 'Which items do we insert one by one?',
-          answer: 'Walk $i$ from left to right across every item after the first one.',
+          question: 'The first card alone is already in order. Which cards still need the slide?',
+          answer: 'Every card from position $1$ to the end, one after another. We call its position $i$.',
+          choices: [
+            { text: 'Every card after the first, from left to right', why: 'Each one joins the ordered part in turn.', right: true },
+            { text: 'Only cards smaller than the first one', why: 'A card can be bigger than the first and still be out of order.' },
+            { text: 'Only the last card', why: 'The cards in the middle would stay unsorted.' }
+          ],
           code: [
             'for each next item at index i:',
             '  shift larger items on the left one slot right',
@@ -149,8 +159,13 @@ export default {
         },
         {
           label: '3. What repeats inside (inner loop)',
-          question: 'How do we make room inside the sorted left side?',
-          answer: 'Walk $j$ backward through the sorted left side, shifting each bigger item one step right.',
+          question: 'Your new card is smaller than several cards in the ordered part. How do you make room?',
+          answer: 'Walk left with a second position $j$, moving each bigger card one place right.',
+          choices: [
+            { text: 'Move only the nearest bigger card', why: 'There may be more bigger cards further left.' },
+            { text: 'Shift each bigger card one place right, going leftwards', why: 'The gap moves left until it reaches the right spot.', right: true },
+            { text: 'Swap the new card with the smallest card', why: 'That puts a small card far to the right and breaks the order.' }
+          ],
           code: [
             'for each next item at index i:',
             '  while looking left at index j:',
@@ -162,8 +177,13 @@ export default {
         },
         {
           label: '4. What must be remembered (variables)',
-          question: 'Why must we save $a[i]$ in a variable before shifting?',
-          answer: 'Shifting overwrites slot $i$, so save $\\text{key} = a[i]$ first, along with $n$ and the scanning index $j$.',
+          question: 'Shifting a card right writes over position $i$, where your new card was. What must you do first?',
+          answer: 'Save the card in a variable called $\\text{key}$: $\\text{key} = a[i]$. Here $a$ is the list and $n$ its length.',
+          choices: [
+            { text: 'Save it in a separate variable, $\\text{key}$', why: 'Then it is safe while other cards move.', right: true },
+            { text: 'Nothing, the value stays there', why: 'The first shift writes over it.' },
+            { text: 'Copy the whole list', why: 'One saved card is enough.' }
+          ],
           code: [
             'n = length of a',
             'for each next item at index i:',
@@ -178,8 +198,13 @@ export default {
         },
         {
           label: '5. The decision (condition)',
-          question: 'When should the inner while loop keep shifting?',
-          answer: 'Keep shifting while $j \\ge 0$ and $a[j] > \\text{key}$. Stop as soon as we hit the start or a value $\\le \\text{key}$.',
+          question: 'You hold $\\text{key} = 9$ and the card left of the gap is also $9$. When do you keep shifting?',
+          answer: 'While there is a card on the left ($j \\ge 0$) and it is strictly bigger than $\\text{key}$.',
+          choices: [
+            { text: 'While $j \\ge 0$ and $a[j] > \\text{key}$', why: 'Equal cards stay in their original order, and you never fall off the front.', right: true },
+            { text: 'While $j \\ge 0$ and $a[j] \\ge \\text{key}$', why: 'This jumps an equal card for no reason and swaps their order.' },
+            { text: 'While $a[j] > \\text{key}$', why: 'If $\\text{key}$ is the smallest, $j$ becomes $-1$ and you read outside the list.' }
+          ],
           code: [
             'n = length of a',
             'for each next item at index i:',
@@ -194,8 +219,13 @@ export default {
         },
         {
           label: '6. The edges (start, stop, off by one)',
-          question: 'Where does $i$ start, and why do we write $\\text{key}$ into $j + 1$?',
-          answer: '$i$ starts at $1$ (a single item at $0$ is already sorted) and runs to $n - 1$. When the while loop stops, $j$ is one step left of the gap, so $\\text{key}$ belongs at $j + 1$.',
+          question: 'The shifting stops with $j$ on a card that is not bigger than $\\text{key}$. Where does $\\text{key}$ go?',
+          answer: 'Into $j + 1$, just right of that card. The outer loop starts at $i = 1$ and runs to $n - 1$.',
+          choices: [
+            { text: 'Back into position $i$', why: 'Position $i$ may now hold a shifted card.' },
+            { text: 'Into position $j + 1$', why: 'That is the gap left by the last shift.', right: true },
+            { text: 'Into position $j$', why: 'That would wipe out the card that stayed.' }
+          ],
           code: [
             'n = length of a',
             'for i from 1 to n - 1:',
@@ -216,10 +246,11 @@ export default {
 
         const snap = () => arr.map((it) => ({ ...it }));
         const prefixSorted = (count) => Array.from({ length: count }, (_, idx) => idx);
+        let asks = 0;
 
         steps.push({
           items: snap(),
-          say: `Start with ${n} numbers. Index 0 alone is already a sorted prefix of size 1.`,
+          say: `Start with ${n} numbers. The first one on its own counts as a sorted part.`,
           vars: { n },
           pseudoLine: 0,
           cppLine: 5,
@@ -237,7 +268,7 @@ export default {
 
           steps.push({
             items: snap(),
-            say: `Lift a[${i}] = ${keyItem.val} as key. Start checking left from j = ${j}.`,
+            say: `Lift a[${i}] = ${keyItem.val} and call it key. Start looking left from j = ${j}.`,
             vars: { n, i, key: keyItem.val, j },
             pseudoLine: 2,
             cppLine: 7,
@@ -252,11 +283,27 @@ export default {
           while (j >= 0) {
             const shouldShift = arr[j].val > keyItem.val;
 
+            const asked = asks++ < 3;
+            const left = arr[j].val;
+            const key = keyItem.val;
+
             steps.push({
               items: snap(),
-              say: shouldShift
-                ? `Compare a[${j}] (${arr[j].val}) > key (${keyItem.val}). True, so shift ${arr[j].val} right.`
-                : `Compare a[${j}] (${arr[j].val}) > key (${keyItem.val}). False, so stop shifting.`,
+              say: asked
+                ? `Is a[${j}] (${left}) bigger than key (${key})?`
+                : shouldShift
+                  ? `a[${j}] (${left}) is bigger than key (${key}), so shift ${left} right.`
+                  : `a[${j}] (${left}) is not bigger than key (${key}), so stop shifting.`,
+              ...(asked && {
+                ask: {
+                  q: `You hold ${key}. The number just left of the gap is ${left}. What next?`,
+                  choices: [
+                    { text: `Move ${left} one place right`, why: shouldShift ? `${left} is bigger than ${key}, so it must end up after it.` : `${left} is not bigger than ${key}, so it can stay.`, right: shouldShift },
+                    { text: `Drop ${key} into the gap`, why: shouldShift ? `${left} is bigger and would end up in front of ${key}.` : `${left} is not bigger, so this is the right spot.`, right: !shouldShift },
+                    { text: 'Jump the gap to the front of the list', why: 'The held number may belong in the middle, so move one place at a time.' }
+                  ]
+                }
+              }),
               vars: { n, i, key: keyItem.val, j },
               pseudoLine: 4,
               cppLine: 9,
@@ -279,7 +326,7 @@ export default {
 
             steps.push({
               items: snap(),
-              say: `Shifted ${arr[j + 1].val} from index ${j} to ${j + 1}. Open slot moves to index ${j}.`,
+              say: `Moved ${arr[j + 1].val} from position ${j} to ${j + 1}. The gap is now at position ${j}.`,
               vars: { n, i, key: keyItem.val, j },
               pseudoLine: 5,
               cppLine: 10,
@@ -296,7 +343,7 @@ export default {
 
           steps.push({
             items: snap(),
-            say: `Place key (${keyItem.val}) into slot j + 1 = ${j + 1}. Prefix 0..${i} is now sorted.`,
+            say: `Put key (${keyItem.val}) into position j + 1 = ${j + 1}. Positions 0 to ${i} are now in order.`,
             vars: { n, i, key: keyItem.val, j },
             pseudoLine: 7,
             cppLine: 13,
@@ -311,7 +358,7 @@ export default {
 
         steps.push({
           items: snap(),
-          say: 'Every item has been inserted into the sorted prefix. The array is sorted.',
+          say: 'Every item has been slid into place. The list is sorted.',
           vars: { n },
           pseudoLine: 1,
           cppLine: 6,
@@ -329,15 +376,41 @@ export default {
     }
   ],
   slips: [
-    'Writing $a[j] > \\text{key}$ before $j \\ge 0$ in the wrong order. Always check $j \\ge 0$ first so you never read $a[-1]$.',
-    'Placing $\\text{key}$ at $a[j]$ instead of $a[j + 1]$ after the while loop. The loop stops one index to the left of the open slot.',
-    'Using $\\ge$ instead of $>$ in $a[j] > \\text{key}$. That shifts equal items past each other and breaks stability.'
+    'Testing $a[j] > \\text{key}$ before $j \\ge 0$. Check $j \\ge 0$ first so you never read $a[-1]$.',
+    'Putting $\\text{key}$ at $a[j]$ instead of $a[j + 1]$ after the loop. The loop stops one place left of the gap.',
+    'Using $\\ge$ instead of $>$ in $a[j] > \\text{key}$. That moves equal items past each other and changes their order.'
+  ],
+  quiz: [
+    {
+      q: 'Your hand is $3, 7, 9$ and you pick up a $5$. How many cards do you compare it with before it settles?',
+      choices: [
+        { text: '$3$', why: 'It passes $9$ and $7$, then compares with $3$ and stops.', right: true },
+        { text: '$2$', why: 'You only know to stop after looking at the $3$ as well.' },
+        { text: '$1$', why: 'After $9$ you still have to check $7$ and $3$.' }
+      ]
+    },
+    {
+      q: 'Your hand is $3, 7$ and you pick up another $7$. Where does the new one end up?',
+      choices: [
+        { text: 'Right of the old $7$', why: 'An equal card is not bigger, so the new one stops there.', right: true },
+        { text: 'Left of the old $7$', why: 'Only strictly bigger cards are passed.' },
+        { text: 'At the very front', why: 'It is bigger than $3$.' }
+      ]
+    },
+    {
+      q: 'One hand arrives as $1, 2, 3, 4, 5$ and another as $5, 4, 3, 2, 1$. How much comparing does each need?',
+      choices: [
+        { text: '$10$ for the first, $4$ for the second', why: 'It is the other way round.' },
+        { text: '$4$ for the first, $10$ for the second', why: 'Sorted cards check one neighbour each. Reversed cards pass everyone before them.', right: true },
+        { text: 'Both need the same amount', why: 'The inner loop stops early when the card is already in place.' }
+      ]
+    }
   ],
   cost: {
     time: '$O(n^2)$ worst, $O(n)$ best',
-    timeExplain: 'Reverse-sorted input shifts every earlier item on each step. Already sorted input only checks one neighbor per item, taking $O(n)$ time.',
+    timeExplain: 'In reverse order, every item moves past all the items before it, so the work grows with the square of $n$. A sorted list needs only one check per item.',
     space: '$O(1)$',
-    spaceExplain: 'Sorting happens in place using only key and loop indices.'
+    spaceExplain: 'It sorts inside the same list, keeping only $\\text{key}$ and the positions.'
   },
   links: {
     practice: 'https://takeuforward.org/practice/dsa/insertion-sorting',

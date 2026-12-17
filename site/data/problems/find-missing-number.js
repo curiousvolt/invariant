@@ -1,10 +1,23 @@
 import { L, box, dot, travel, label } from '../../js/art.js';
 
+// A choice whose correctness depends on the data: one reason when right, one when wrong.
+const pick = (text, right, yes, no) => ({ text, why: right ? yes : no, right });
+
+// Adds a "what happens next?" step before the first few decisions of a run.
+const asker = (steps, base, max = 3) => {
+  let used = 0;
+  return (q, choices, say, extra = {}) => {
+    if (used >= max) return;
+    used += 1;
+    steps.push({ ...base(), say, ask: { q, choices }, pseudoLine: -1, cppLine: -1, compare: [], swapping: [], special: {}, ...extra });
+  };
+};
+
 export default {
   slug: 'find-missing-number',
   topic: 'arrays',
   title: 'Find missing number',
-  summary: 'Given $n$ distinct integers taken from $0$ through $n$, find the single value that was left out.',
+  summary: 'A list holds $n$ different numbers taken from $0$ to $n$, so exactly one is left out. Find it.',
   defaultNumbers: [3, 0, 1, 5, 2],
   makeInput() {
     const n = 5 + Math.floor(Math.random() * 3);
@@ -99,31 +112,31 @@ export default {
     '}'
   ],
   whyCare: {
-    hook: 'When a sequence has a known complete set, comparing the whole against what arrived lets you spot a single gap without sorting or storing a lookup table.',
+    hook: 'When you know what the full set should be, comparing it with what arrived shows the gap without sorting.',
     uses: [
       {
-        title: 'Detecting dropped packets or sequence IDs',
-        detail: 'Network streams and log batches stamp items with consecutive numbers $0, 1, \\dots, n$; a running checksum spots a missing ID in $O(1)$ memory.'
+        title: 'Spotting a lost item',
+        detail: 'If items are numbered in a row and exactly one fails to arrive, one running total names it.'
       },
       {
-        title: 'Parity recovery in storage',
-        detail: 'XOR parity blocks store the bitwise XOR of several data blocks so that if any one block disappears, XORing the survivors reconstructs it exactly.'
+        title: 'Recovering lost data',
+        detail: 'Some storage systems keep the XOR of several blocks, so any one lost block can be rebuilt from the rest.'
       }
     ]
   },
   story: {
-    title: 'Where this idea lives',
-    text: 'The same self-cancelling rule $a \\oplus a = 0$ powers parity recovery in redundant disk arrays (RAID). Instead of storing a full duplicate of every drive, one extra parity drive stores the XOR of all data drives. If any single drive fails, XORing the remaining drives with the parity drive cancels every surviving bit and recovers the missing drive.'
+    title: 'The same trick on disks',
+    text: 'Some RAID disk setups store parity: the XOR of the data on several drives. If one drive fails, XORing the surviving drives with the parity cancels everything they hold and leaves the missing data.'
   },
   guessFirst: {
-    question: 'If you XOR the numbers $0, 1, 2, 3, 4, 5$ with $3, 0, 1, 5, 2$ (in any order at all), what single value is left at the end?',
+    question: 'XOR compares two numbers bit by bit and gives 1 where they differ, so a number XOR itself is $0$. XOR together $0, 1, 2, 3, 4, 5$ and also $3, 0, 1, 5, 2$. What is left?',
     choices: [
-      '$4$ — the missing number, because every other number appears twice and cancels to $0$',
-      '$0$ — because XORing both lists always zeroes everything out',
-      'It depends on the order the numbers are shuffled in'
+      '$4$',
+      '$0$',
+      'It depends on the order'
     ],
     correctIndex: 0,
-    explanation: 'XOR is both commutative ($a \\oplus b = b \\oplus a$) and associative, and $a \\oplus a = 0$ while $a \\oplus 0 = a$. Every number except $4$ appears once in $0 \\dots 5$ and once in the array, so every pair cancels to $0$, leaving $0 \\oplus 4 = 4$.'
+    explanation: 'The order of XOR does not matter. Every number except $4$ appears twice and cancels to $0$, so only $4$ is left.'
   },
   onlyOneNote: null,
   approaches: [
@@ -131,7 +144,7 @@ export default {
       id: 'brute',
       name: 'Linear search each',
       wasteful: null,
-      idea: 'Try every candidate $x$ from $0$ to $n$. For each $x$, scan the entire array; the first $x$ that does not appear is the missing number.',
+      idea: 'Try each number from $0$ to $n$ in turn, where $n$ is the length of the list. The first one you cannot find in the list is the answer.',
       hasCallStack: false,
       pseudo: [
         'n = length of nums',
@@ -168,8 +181,13 @@ export default {
       ladder: [
         {
           label: '1. Say it in plain words',
-          question: 'What is the most direct way to check which number from $0$ to $n$ is missing?',
-          answer: 'Check $0$, then $1$, then $2$, and so on up to $n$, stopping at the first number not in the array.',
+          question: 'Lockers hold tickets from $0$ to $5$, and one ticket is gone. With no tricks, how do you find which?',
+          answer: 'Look for ticket $0$, then $1$, then $2$, up to $n$. Stop at the first one you cannot find.',
+          choices: [
+            { text: 'Read the list and take the smallest value', why: 'The smallest value is present, so it is not the missing one.' },
+            { text: 'Take the last value and add one', why: 'The list is in no particular order.' },
+            { text: 'Look for each number in turn until one is absent', why: 'Every possible number gets tried.', right: true }
+          ],
           code: [
             'check each number from 0 to n until one is not in nums'
           ],
@@ -177,8 +195,13 @@ export default {
         },
         {
           label: '2. What repeats (outer loop)',
-          question: 'Which candidates must our outer loop test?',
-          answer: 'Every integer $x$ from $0$ through $n$ inclusive.',
+          question: 'Which candidates must the outer loop try?',
+          answer: 'Every whole number $x$ from $0$ up to and including $n$.',
+          choices: [
+            { text: 'Only the values in the list', why: 'The missing number is not in the list.' },
+            { text: 'From $1$ to $n - 1$', why: 'The missing one can be $0$ or $n$.' },
+            { text: 'Each number from $0$ to $n$', why: 'That covers all $n + 1$ possibilities.', right: true }
+          ],
           code: [
             'for x from 0 to n:',
             '  search for x in nums',
@@ -188,8 +211,13 @@ export default {
         },
         {
           label: '3. What happens inside one repeat',
-          question: 'How do we test whether a single candidate $x$ appears in `nums`?',
-          answer: 'Scan index $i$ across `nums` and compare `nums[i]` against $x$.',
+          question: 'How do you test one candidate $x$?',
+          answer: 'Walk the positions $i$ of `nums` and compare `nums[i]` with $x$.',
+          choices: [
+            { text: 'Compare $x$ with each position number', why: 'Positions always run $0$ to $n - 1$, whatever is stored.' },
+            { text: 'Look only at position $x$', why: 'The list is not in order.' },
+            { text: 'Compare $x$ with each value in the list', why: 'It is present only if one of the values equals it.', right: true }
+          ],
           code: [
             'for x from 0 to n:',
             '  for i from 0 to n - 1:',
@@ -200,8 +228,13 @@ export default {
         },
         {
           label: '4. What must be remembered (variables)',
-          question: 'What flag do we need before starting each inner scan?',
-          answer: 'Store the array length $n$, and reset a boolean `found = false` at the start of each candidate $x$.',
+          question: 'What must you note down for each candidate?',
+          answer: 'The length $n$, and a flag `found` that is reset to `false` for every new $x$.',
+          choices: [
+            { text: 'A list of all the values already seen', why: 'Only a yes or no is needed for the current candidate.' },
+            { text: 'One flag set once, before all the searches', why: 'After the first hit it would stay true for good.' },
+            { text: 'A fresh `found = false` for each new $x$', why: 'Each search needs its own answer.', right: true }
+          ],
           code: [
             'n = length of nums',
             'for x from 0 to n:',
@@ -214,8 +247,13 @@ export default {
         },
         {
           label: '5. The decision (condition)',
-          question: 'What happens the moment we find `nums[i] == x`, and what happens after the inner loop?',
-          answer: 'Set `found = true` and `break` out of the inner loop early. After the loop, if `not found`, return $x$.',
+          question: 'You find `nums[i] == x`. What now, and what happens after the inner loop?',
+          answer: 'Set `found = true` and `break`, which leaves the inner loop. After the loop, if nothing was found, return $x$.',
+          choices: [
+            { text: 'Stop this search and try the next $x$', why: 'One sighting is enough to rule $x$ out.', right: true },
+            { text: 'Keep scanning to count the copies', why: 'The values are all different.' },
+            { text: 'Return $x$ right away', why: '$x$ is present, so it is not missing.' }
+          ],
           code: [
             'n = length of nums',
             'for x from 0 to n:',
@@ -232,7 +270,12 @@ export default {
         {
           label: '6. The edges (bounds)',
           question: 'Why does $x$ go up to $n$ while $i$ stops at $n - 1$?',
-          answer: 'There are $n$ elements indexed $0 \\dots n - 1$, but $n + 1$ possible values $0 \\dots n$ — so the missing number could be $0$ or $n$ itself.',
+          answer: 'There are $n$ positions, $0$ to $n - 1$, but $n + 1$ possible values, $0$ to $n$.',
+          choices: [
+            { text: 'There is one more value than there are slots', why: 'So the missing number can be $n$ itself.', right: true },
+            { text: 'It is a safety margin', why: 'The extra candidate is a real possibility, not a margin.' },
+            { text: 'Position $n$ holds the missing value', why: 'There is no position $n$.' }
+          ],
           code: [
             'n = length of nums',
             'for x from 0 to n:',
@@ -252,6 +295,7 @@ export default {
         const n = arr.length;
         const steps = [];
         const snap = () => arr.map((it) => ({ ...it }));
+        const look = asker(steps, () => ({ items: snap(), active: [], sorted: [...checked] }));
         const checked = [];
 
         steps.push({
@@ -284,10 +328,20 @@ export default {
 
           for (let i = 0; i < n; i++) {
             const match = arr[i].val === x;
+            look(
+              `You want ${x} and position ${i} holds ${arr[i].val}. What now?`,
+              [
+                pick(`${x} is here, so try the next number`, match, `Seeing it once shows that ${x} is not missing.`, `This value is not ${x}.`),
+                pick('Look at the next position', !match && i < n - 1, 'There are still values to check.', match ? 'You have just found it.' : 'There is no next position.'),
+                pick(`Answer that ${x} is missing`, !match && i === n - 1, 'The whole list was checked without seeing it.', match ? 'You have just found it.' : 'There are still positions to check.')
+              ],
+              `Searching for ${x}.`,
+              { vars: { n, x, i }, active: [i], pointers: { i } }
+            );
             steps.push({
               items: snap(),
               say: match
-                ? `nums[${i}] = ${arr[i].val} matches $x = ${x}$. Stop scanning for ${x}.`
+                ? `nums[${i}] = ${arr[i].val} is the number we want. Stop looking for ${x}.`
                 : `nums[${i}] = ${arr[i].val} is not ${x}. Keep looking.`,
               vars: { n, x, i, found: match },
               pseudoLine: match ? [4, 5, 6] : 4,
@@ -332,8 +386,8 @@ export default {
     {
       id: 'sum',
       name: 'Sum formula',
-      wasteful: 'Checking every candidate $0 \\dots n$ with a full scan does $O(n^2)$ comparisons when one sum reveals the gap.',
-      idea: 'Compute the expected sum of $0 + 1 + \\dots + n = \\frac{n(n+1)}{2}$, then subtract the sum of `nums`. The leftover difference is the missing number.',
+      wasteful: 'Searching the whole list once for each candidate takes about $n^2$ comparisons.',
+      idea: 'Work out what $0 + 1 + \\dots + n$ should add up to, then take away the sum of the list. What is left is the missing number.',
       hasCallStack: false,
       pseudo: [
         'n = length of nums',
@@ -360,8 +414,13 @@ export default {
       ladder: [
         {
           label: '1. Say it in plain words',
-          question: 'If you know the total weight of a full box and the weight of the box with one item missing, how do you find the missing weight?',
-          answer: 'Subtract the actual sum of the array from the expected sum of $0$ through $n$.',
+          question: 'A full box should weigh $15$ and yours weighs $11$. One item is gone. How heavy was it?',
+          answer: 'Subtract the sum of the list from the sum of all numbers $0$ to $n$.',
+          choices: [
+            { text: 'Take away what you have from the full total', why: 'Everything that is present cancels, leaving the gap.', right: true },
+            { text: 'Divide the total by the number of items', why: 'That gives an average, not the missing item.' },
+            { text: 'Find the smallest item and add one', why: 'The sizes of the other items do not show which is gone.' }
+          ],
           code: [
             'subtract the array sum from the sum of 0..n'
           ],
@@ -369,8 +428,13 @@ export default {
         },
         {
           label: '2. What repeats (single loop)',
-          question: 'What loop do we need to compute the array sum?',
-          answer: 'Walk once through every element `x` in `nums`.',
+          question: 'What loop do you need for the sum of the list?',
+          answer: 'One walk over every value `x` in `nums`.',
+          choices: [
+            { text: 'Two loops, one inside the other', why: 'Adding needs only one look at each value.' },
+            { text: 'A loop from $0$ to $n$ searching for each number', why: 'That is the slow method again.' },
+            { text: 'A single loop over the list', why: 'Each value is added once.', right: true }
+          ],
           code: [
             'compute expectedSum of 0..n',
             'for each x in nums:',
@@ -381,8 +445,13 @@ export default {
         },
         {
           label: '3. What happens inside one repeat',
-          question: 'What single update runs for each element `x`?',
-          answer: 'Add `x` into `actualSum`.',
+          question: 'What happens to each value `x`?',
+          answer: 'Add it into `actualSum`.',
+          choices: [
+            { text: 'Subtract $x$ from $n$', why: 'That forgets the values handled before.' },
+            { text: 'Compare $x$ with its position', why: 'The list is not in order, so this says nothing.' },
+            { text: 'Add it to the running total', why: 'After the loop the total covers the whole list.', right: true }
+          ],
           code: [
             'compute expectedSum of 0..n',
             'for each x in nums:',
@@ -393,8 +462,13 @@ export default {
         },
         {
           label: '4. What must be remembered (variables)',
-          question: 'Which variables hold the two sums and the size?',
-          answer: 'Store `n = length of nums`, `expectedSum = n * (n + 1) / 2`, and `actualSum = 0`.',
+          question: 'Which values do you need to keep?',
+          answer: '`n`, `expectedSum = n * (n + 1) / 2` and `actualSum`, which starts at $0$.',
+          choices: [
+            { text: 'A copy of the list in order', why: 'A sum does not care about order.' },
+            { text: 'A flag for every number', why: 'Two totals are enough.' },
+            { text: 'The two totals and the length', why: 'Nothing else is used in the last step.', right: true }
+          ],
           code: [
             'n = length of nums',
             'expectedSum = n * (n + 1) / 2',
@@ -407,8 +481,13 @@ export default {
         },
         {
           label: '5. The decision (formula)',
-          question: 'Why does `expectedSum - actualSum` always equal the exact missing value with no `if` statement needed?',
-          answer: 'Every present number cancels out between `expectedSum` and `actualSum`, leaving only the single absent value.',
+          question: 'The expected total is $15$ and the list adds to $11$. Why is $15 - 11$ sure to be the missing number?',
+          answer: 'Every number that is present is in both totals and cancels, so only the absent one remains.',
+          choices: [
+            { text: 'Present numbers cancel out', why: 'Only the absent number is counted on one side.', right: true },
+            { text: 'It works only if the list is sorted', why: 'Adding gives the same total in any order.' },
+            { text: 'It works only if the gap is in the middle', why: 'The argument holds for any missing number.' }
+          ],
           code: [
             'n = length of nums',
             'expectedSum = n * (n + 1) / 2',
@@ -421,8 +500,13 @@ export default {
         },
         {
           label: '6. The edges (zero & overflow)',
-          question: 'Does the formula still work if $0$ is missing, and what about large $n$?',
-          answer: 'If $0$ is missing, `expectedSum == actualSum` so the difference is $0$. Use 64-bit integers (`long long`) in C++ so `n * (n + 1)` does not overflow.',
+          question: 'What if $0$ is the missing number, and what if $n$ is very large?',
+          answer: 'The two totals match, so the answer is $0$. In C++ use `long long`, a 64-bit integer, so `n * (n + 1)` does not overflow.',
+          choices: [
+            { text: 'Return $0$, and use a wide number type', why: 'Both edges are then handled.', right: true },
+            { text: 'Use a small type, since the result is small', why: 'The totals along the way can be far bigger than the result.' },
+            { text: 'Return $-1$ when the totals match', why: 'Matching totals mean $0$ is missing.' }
+          ],
           code: [
             'n = length of nums',
             'expectedSum = n * (n + 1) / 2',
@@ -440,11 +524,32 @@ export default {
         const expectedSum = (n * (n + 1)) / 2;
         const steps = [];
         const snap = () => arr.map((it) => ({ ...it }));
+        const look = asker(steps, () => ({ items: snap(), active: [], sorted: [] }));
         let actualSum = 0;
 
+        look(
+          `The list should hold 0 to ${n} with one number gone. What does the full set 0 to ${n} add up to?`,
+          [
+            pick(`${expectedSum - n}`, false, '', `That is the total without ${n}.`),
+            pick(`${expectedSum + n + 1}`, false, '', `That goes one number too far, up to ${n + 1}.`),
+            pick(`${expectedSum}`, true, `${n} times ${n + 1}, halved.`, '')
+          ],
+          'Work out the full total first.',
+          { vars: { n } }
+        );
+        look(
+          `The full total is ${expectedSum}. What do you do with the values in the list?`,
+          [
+            pick('Add them all into a second total', true, 'The gap between the two totals is the missing number.', ''),
+            pick('Search the list for each number', false, '', 'That works but repeats a lot of looking.'),
+            pick('Multiply them all together', false, '', 'A single 0 would turn the whole product into 0.')
+          ],
+          'Now use the list.',
+          { vars: { n, expectedSum } }
+        );
         steps.push({
           items: snap(),
-          say: `For $n = ${n}$, the full sum of $0 \\dots ${n}$ is $\\frac{${n} \\cdot ${n + 1}}{2} = ${expectedSum}$.`,
+          say: `For $n = ${n}$, all the numbers $0$ to ${n}$ add up to $\\frac{${n} \\cdot ${n + 1}}{2} = ${expectedSum}$.`,
           vars: { n, expectedSum, actualSum: 0 },
           pseudoLine: [0, 1, 2],
           cppLine: [4, 5, 6],
@@ -460,7 +565,7 @@ export default {
           actualSum += arr[i].val;
           steps.push({
             items: snap(),
-            say: `Add nums[${i}] = ${arr[i].val}. Running actualSum is now ${actualSum}.`,
+            say: `Add nums[${i}] = ${arr[i].val}. actualSum, the total so far, is ${actualSum}.`,
             vars: { n, i, expectedSum, actualSum },
             pseudoLine: [3, 4],
             cppLine: [7, 8],
@@ -475,6 +580,16 @@ export default {
         }
 
         const ans = expectedSum - actualSum;
+        look(
+          `The full total is ${expectedSum} and the list adds to ${actualSum}. How do you get the missing number?`,
+          [
+            pick('actualSum - expectedSum', false, '', 'The order is backwards and can go below zero.'),
+            pick('expectedSum - actualSum', true, 'What the full set has and the list lacks is the gap.', ''),
+            pick('expectedSum + actualSum', false, '', 'Adding counts the present numbers twice.')
+          ],
+          'Both totals are ready.',
+          { vars: { n, expectedSum, actualSum }, sorted: Array.from({ length: n }, (_, k) => k) }
+        );
         steps.push({
           items: snap(),
           say: `Subtract: $${expectedSum} - ${actualSum} = ${ans}$. The missing number is ${ans}.`,
@@ -496,8 +611,8 @@ export default {
     {
       id: 'xor',
       name: 'XOR cancellation',
-      wasteful: 'Adding $0 + 1 + \\dots + n$ can overflow a 32-bit integer when $n$ is large, whereas XOR never grows past the bit width of $n$.',
-      idea: 'Start `ans = n`, then XOR `ans` with every index $i$ and every value `nums[i]`. Every present number cancels its twin ($a \\oplus a = 0$), leaving the missing number.',
+      wasteful: 'The totals grow large and need a 64-bit number when $n$ is big. XOR values never grow past the size of $n$.',
+      idea: 'XOR compares two numbers bit by bit and gives 1 where they differ, so a number XOR itself is 0. Combine all positions, all values and $n$, and only the missing number is left.',
       hasCallStack: false,
       pseudo: [
         'n = length of nums',
@@ -522,8 +637,13 @@ export default {
       ladder: [
         {
           label: '1. Say it in plain words',
-          question: 'How can XOR isolate the single number that appears only once?',
-          answer: 'XOR all expected numbers $0 \\dots n$ together with all values in `nums`; every matching pair cancels to $0$.',
+          question: 'Every guest at a party has a twin, except one. Pairs leave together. Who is left? Now use XOR, where $a$ XOR $a$ is $0$.',
+          answer: 'XOR all numbers $0$ to $n$ with all values in `nums`. Each matching pair cancels.',
+          choices: [
+            { text: 'XOR only the values in the list', why: 'Nothing is paired, so nothing is revealed.' },
+            { text: 'XOR the full range with the list', why: 'Every present number appears twice and cancels.', right: true },
+            { text: 'XOR only the numbers $0$ to $n$', why: 'That gives the same result for every list.' }
+          ],
           code: [
             'XOR all numbers 0..n with all values in nums'
           ],
@@ -531,8 +651,13 @@ export default {
         },
         {
           label: '2. What repeats (single loop)',
-          question: 'How do we visit both the indices and the array elements in one pass?',
-          answer: 'Loop $i$ from $0$ to $n - 1$; each iteration gives us both index $i$ and `nums[i]`.',
+          question: 'How do you visit positions and values together?',
+          answer: 'Loop $i$ from $0$ to $n - 1$. Each turn gives both `i` and `nums[i]`.',
+          choices: [
+            { text: 'One loop that uses both `i` and `nums[i]`', why: 'Each turn folds in one position and one value.', right: true },
+            { text: 'A loop over values only', why: 'The position numbers would be missing from the mix.' },
+            { text: 'Two separate passes, each searching the list', why: 'Searching is not needed.' }
+          ],
           code: [
             'for i from 0 to n - 1:',
             '  combine i and nums[i] into ans'
@@ -541,8 +666,13 @@ export default {
         },
         {
           label: '3. What happens inside one repeat',
-          question: 'What operation folds `i` and `nums[i]` into `ans`?',
-          answer: 'Apply `ans = ans XOR i XOR nums[i]`.',
+          question: 'What does one turn do to `ans`?',
+          answer: '`ans = ans XOR i XOR nums[i]`.',
+          choices: [
+            { text: 'Add `i` and `nums[i]` to `ans`', why: 'Adding does not cancel pairs.' },
+            { text: 'Fold both `i` and `nums[i]` in with XOR', why: 'Twins cancel as they meet, now or later.', right: true },
+            { text: 'Set `ans` to `i XOR nums[i]`', why: 'Everything from earlier turns would be thrown away.' }
+          ],
           code: [
             'for i from 0 to n - 1:',
             '  ans = ans XOR i XOR nums[i]'
@@ -551,8 +681,13 @@ export default {
         },
         {
           label: '4. What must be remembered (variables)',
-          question: 'The loop visits indices $0 \\dots n - 1$, so where does the number $n$ itself get included?',
-          answer: 'Initialize `ans = n` before the loop so $n$ is already folded in.',
+          question: 'The loop visits positions $0$ to $n - 1$. Where does the number $n$ get in?',
+          answer: 'Start with `ans = n`.',
+          choices: [
+            { text: 'Run the loop up to $n$', why: 'There is no `nums[n]` to read.' },
+            { text: 'Start with `ans = 0`', why: 'Then $n$ is never included and its twin has nothing to cancel.' },
+            { text: 'Start `ans` at $n$', why: 'That supplies the one number the positions miss.', right: true }
+          ],
           code: [
             'n = length of nums',
             'ans = n',
@@ -563,8 +698,13 @@ export default {
         },
         {
           label: '5. The decision (order does not matter)',
-          question: 'Does `nums[i]` have to match index `i` on the same iteration for cancellation to work?',
-          answer: 'No — XOR is commutative and associative, so a value cancels its matching index no matter how far apart they appear.',
+          question: 'Does the value $2$ need to sit at position $2$ for the two to cancel?',
+          answer: 'No. XOR gives the same result in any order.',
+          choices: [
+            { text: 'The list has to be sorted first', why: 'The result is the same for any order.' },
+            { text: 'Order does not matter', why: 'A pair cancels however far apart they are.', right: true },
+            { text: 'Only neighbours can cancel', why: 'XOR can be regrouped freely.' }
+          ],
           code: [
             'n = length of nums',
             'ans = n',
@@ -576,8 +716,13 @@ export default {
         },
         {
           label: '6. The edges (0 or n missing)',
-          question: 'What happens if $n$ is missing, or if $0$ is missing?',
-          answer: 'If $n$ is missing, all $0 \\dots n - 1$ cancel and the initial `ans = n` survives. If $0$ is missing, all $1 \\dots n$ cancel leaving $0$.',
+          question: 'What happens if $n$ itself is missing, or if $0$ is?',
+          answer: 'If $n$ is missing, the starting $n$ survives. If $0$ is missing, everything else cancels and $0$ is left.',
+          choices: [
+            { text: 'Both are handled with no extra code', why: 'In each case the right number is what remains.', right: true },
+            { text: '$n$ needs its own check after the loop', why: '`ans` started at $n$, so it is already covered.' },
+            { text: '$0$ cannot be found this way', why: 'When all other numbers pair up, $0$ is what is left.' }
+          ],
           code: [
             'n = length of nums',
             'ans = n',
@@ -593,11 +738,22 @@ export default {
         const n = arr.length;
         const steps = [];
         const snap = () => arr.map((it) => ({ ...it }));
+        const look = asker(steps, () => ({ items: snap(), active: [], sorted: [] }));
         let ans = n;
 
+        look(
+          `Positions run only from 0 to ${n - 1}. What should ans start as?`,
+          [
+            pick('0', false, '', `Then ${n} is never mixed in.`),
+            pick(`The first value, ${arr[0].val}`, false, '', 'That value is mixed in by the loop, so it would cancel itself.'),
+            pick(`${n}`, true, `It is the one number from 0 to ${n} that no position supplies.`, '')
+          ],
+          'Choose the starting value.',
+          { vars: { n } }
+        );
         steps.push({
           items: snap(),
-          say: `Start with $\\text{ans} = n = ${n}$ so that ${n} is included in the XOR.`,
+          say: `Start with $\\text{ans} = n = ${n}$ so that ${n} is part of the XOR.`,
           vars: { n, ans },
           pseudoLine: [0, 1],
           cppLine: [4, 5],
@@ -611,10 +767,23 @@ export default {
 
         for (let i = 0; i < n; i++) {
           const prev = ans;
+          if (i < 2) {
+            const opts = [
+              pick(`Both ${i} and ${arr[i].val}`, true, 'One is the position, one is the value. Each can cancel a twin.', ''),
+              pick(`Only the value ${arr[i].val}`, false, '', 'The positions supply the full range, so they are needed too.'),
+              pick(`Only the position ${i}`, false, '', 'Without the values nothing shows which number is absent.')
+            ];
+            look(
+              `Position ${i} holds ${arr[i].val}. What gets XORed into ans on this turn?`,
+              i === 0 ? [opts[1], opts[0], opts[2]] : [opts[2], opts[1], opts[0]],
+              `Turn for position ${i}.`,
+              { vars: { n, i, ans: prev }, active: [i], sorted: Array.from({ length: i }, (_, k) => k), pointers: { i } }
+            );
+          }
           ans = ans ^ i ^ arr[i].val;
           steps.push({
             items: snap(),
-            say: `Fold index ${i} and nums[${i}] = ${arr[i].val}: $${prev} \\oplus ${i} \\oplus ${arr[i].val} = ${ans}$.`,
+            say: `XOR in position ${i} and nums[${i}] = ${arr[i].val}: $${prev} \\oplus ${i} \\oplus ${arr[i].val} = ${ans}$.`,
             vars: { n, i, 'nums[i]': arr[i].val, ans },
             pseudoLine: [2, 3],
             cppLine: [6, 7],
@@ -630,7 +799,7 @@ export default {
 
         steps.push({
           items: snap(),
-          say: `Every present value cancelled its matching index. Only ${ans} remains!`,
+          say: `Every value in the list has cancelled its twin. Only ${ans} is left.`,
           vars: { n, ans },
           pseudoLine: 4,
           cppLine: 9,
@@ -648,15 +817,71 @@ export default {
     }
   ],
   slips: [
-    'Forgetting to include $n$ in the XOR approach (starting `ans = 0` instead of `ans = n`). The loop indices only run from $0$ to $n - 1$.',
-    'Using 32-bit `int` for `n * (n + 1) / 2` in C++, which overflows when $n > 46{,}340$.',
-    'Looping $x$ from $1$ to $n$ instead of $0$ to $n$, which misses the case where $0$ is the absent number.'
+    'Starting the XOR with $0$ instead of $n$, so $n$ is never included.',
+    'Using a 32-bit `int` for `n * (n + 1)` in C++, which overflows once $n$ is above $46{,}340$.',
+    'Trying candidates from $1$ to $n$, which misses the case where $0$ is absent.'
+  ],
+  quiz: [
+    {
+      q: 'The list is `[0]`. Which number is missing?',
+      choices: [
+        {
+          text: '$0$',
+          why: '$0$ is the one value in the list.'
+        },
+        {
+          text: '$1$',
+          why: 'With one item the full set is $0$ and $1$.',
+          right: true
+        },
+        {
+          text: 'None',
+          why: 'The list has $1$ item but there are $2$ possible numbers.'
+        }
+      ]
+    },
+    {
+      q: 'The list is `[2, 0, 3]`. What is missing?',
+      choices: [
+        {
+          text: '$4$',
+          why: 'With $3$ items the numbers only go up to $3$.'
+        },
+        {
+          text: '$5$',
+          why: '$5$ is the sum of the list, not the gap.'
+        },
+        {
+          text: '$1$',
+          why: 'The full total is $6$ and the list adds to $5$.',
+          right: true
+        }
+      ]
+    },
+    {
+      q: 'Every number from $0$ to $n - 1$ is in the list. What should the answer be?',
+      choices: [
+        {
+          text: '$n$',
+          why: 'The list has $n$ items, so the only number left in the range is $n$.',
+          right: true
+        },
+        {
+          text: '$-1$',
+          why: 'Exactly one number is always missing.'
+        },
+        {
+          text: '$0$',
+          why: '$0$ is in the list.'
+        }
+      ]
+    }
   ],
   cost: {
     time: '$O(n)$',
-    timeExplain: 'Both the sum formula and XOR cancellation visit each array element exactly once.',
+    timeExplain: 'The sum and XOR ways look at each of the $n$ values once. Searching for every candidate takes $O(n^2)$.',
     space: '$O(1)$',
-    spaceExplain: 'Only a single running accumulator (`actualSum` or `ans`) is stored.'
+    spaceExplain: 'Each way keeps only a few numbers, however long the list is.'
   },
   links: {
     practice: 'https://takeuforward.org/practice/dsa/find-missing-number',

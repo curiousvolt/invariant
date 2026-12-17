@@ -4,7 +4,7 @@ export default {
   slug: '4-sum',
   topic: 'arrays',
   title: '4 Sum',
-  summary: 'Find all unique quadruplets `[a, b, c, d]` in an array that add up to `target`, without repeating the same quadruplet twice.',
+  summary: 'Find every different group of four numbers in a list that adds up to a given `target`, and list each group only once.',
   defaultInput: { nums: [1, 0, -1, 0, -2, 2], target: 0 },
   makeInput() {
     const n = 6 + Math.floor(Math.random() * 2);
@@ -122,31 +122,37 @@ export default {
     '}'
   ],
   whyCare: {
-    hook: '4-Sum shows that $k$-Sum is not a new trick each time — you fix $k - 2$ sorted anchors and let the same two-pointer squeeze handle the last two numbers.',
+    hook: 'Once you can find three numbers, four is not a new idea: hold one more number still and use the same two fingers.',
     uses: [
       {
-        title: 'Multi-item bundle matching',
-        detail: 'Finding combinations of four components, weights, or adjustments that hit an exact total without duplicate combinations.'
+        title: 'Exact totals',
+        detail: 'Picking four parts, weights or amounts that add up to exactly the total you need.'
       },
       {
-        title: 'General k-Sum reduction',
-        detail: 'Every extra element adds one outer loop with a neighbor duplicate guard, reducing $O(n^k)$ brute force to $O(n^{k - 1})$.'
+        title: 'Any group size',
+        detail: 'Each extra number adds one more outer loop, and each loop skips repeated values the same way.'
       }
     ]
   },
   story: {
-    title: 'Where this idea lives',
-    text: 'Look closely at 4-Sum next to 3-Sum: the inner `left`/`right` loop is identical! Sorting the array once gives you a clean pattern for any $k$: peel off one anchor at a time (skipping equal neighbors after the anchor\'s starting position), and when only two numbers remain, squeeze `left` and `right` in linear time. The one new hazard is integer overflow — adding four 32-bit integers can exceed $2^{31} - 1$, so summing in 64-bit `long long` keeps comparisons exact.'
+    title: 'The same move, one layer deeper',
+    text: 'Put 4 Sum next to 3 Sum and the inner part is the same: two fingers closing in. Sort once, hold numbers still one at a time, and when only two are left to find, let the fingers do it. There is one new danger. Four large numbers can add up to more than a normal C++ `int` can hold, so the sum is kept in `long long`, a bigger number type.'
   },
   guessFirst: {
-    question: 'On `nums = [2, 2, 2, 2]` with `target = 8`, what happens if your inner anchor skips duplicates with `if j > 0 and nums[j] == nums[j - 1]: continue` instead of `j > i + 1`?',
+    question: 'The list is `[2, 2, 2, 2]` and the target is $8$. A friend skips a second number whenever it equals the number just before it in the list, even if that one is held as the first number. What do they get?',
     choices: [
-      'It skips `j = 1` because `nums[1] == nums[0]`, returning `[]` and missing `[2, 2, 2, 2]`',
-      'It returns `[2, 2, 2, 2]` twice',
-      'It behaves identically because `i` starts at `0`'
+      [
+        'The same group twice',
+        'Skipping too much cannot create extra copies.'
+      ],
+      [
+        'The one correct group',
+        'Every possible second number has a $2$ just before it, so all of them are skipped.'
+      ],
+      'Nothing: they skip the only group there is'
     ],
-    correctIndex: 0,
-    explanation: 'At `i = 0`, the very first valid choice for `j` is `j = i + 1 = 1`. Using `j > 0` compares `nums[1]` against `nums[0]` (which belongs to `i`, not a previous `j`), wrongly skipping `j = 1`. Using `j > i + 1` only skips values that `j` itself has already tried.'
+    correctIndex: 2,
+    explanation: 'The second number starts right after the first. A rule that skips it because it matches the first one throws away real answers. Only compare with values the second spot has already tried.'
   },
   onlyOneNote: null,
   approaches: [
@@ -154,7 +160,7 @@ export default {
       id: 'brute-force',
       name: 'Four nested loops',
       wasteful: null,
-      idea: 'Try every 4-tuple of indices `i < j < k < l`. Whenever their sum equals `target`, sort those four numbers and insert them into a set so duplicate quadruplets are removed.',
+      idea: 'Try every group of four positions. When the four numbers add to the target, put them in order and drop them into a set, which keeps one copy of each group.',
       hasCallStack: false,
       pseudo: [
         'uniq = empty set of sorted quadruplets',
@@ -195,8 +201,13 @@ export default {
       ladder: [
         {
           label: '1. Say it in plain words',
-          question: 'What is the direct brute-force way to find every unique quadruplet summing to `target`?',
-          answer: 'Test every group of four distinct indices, sort any matching group of four values, and keep it in a set.',
+          question: 'You have six price tags and want every set of four that costs exactly the budget. What can never miss one?',
+          answer: 'Try every set of four, and keep the good ones without copies.',
+          choices: [
+            { text: 'Try every set of four', why: 'Every set gets tried, so none can be missed.', right: true },
+            { text: 'Try the four cheapest, then the four dearest', why: 'The right total may sit anywhere in between.' },
+            { text: 'Keep adding tags in list order until the total is reached', why: 'That only ever checks tags that stand next to each other.' }
+          ],
           code: [
             'try every 4-tuple of indices; store each sorted matching quadruplet in a set'
           ],
@@ -204,8 +215,13 @@ export default {
         },
         {
           label: '2. What repeats (four nested loops)',
-          question: 'How do we pick four distinct indices in increasing order?',
-          answer: 'Four nested loops with `0 <= i < j < k < l < n`.',
+          question: 'How do you pick four positions once each? Call them $i$, $j$, $k$ and $l$.',
+          answer: 'Four loops, one inside another, keeping $i$ before $j$ before $k$ before $l$.',
+          choices: [
+            { text: 'Four loops, each starting after the one before', why: 'Each position is used once and each set comes up once.', right: true },
+            { text: 'Four loops, each starting from position $0$', why: 'One position could be used four times.' },
+            { text: 'One loop that takes four neighbours at a time', why: 'The four numbers can be spread out.' }
+          ],
           code: [
             'for i from 0 to n - 4:',
             '  for j from i + 1 to n - 3:',
@@ -217,8 +233,13 @@ export default {
         },
         {
           label: '3. What happens inside one repeat',
-          question: 'What sum do we test inside the innermost loop?',
-          answer: 'Check whether `nums[i] + nums[j] + nums[k] + nums[l] == target` (using 64-bit arithmetic in C++ so large values cannot overflow).',
+          question: 'You hold four numbers. What do you test?',
+          answer: 'Whether they add to `target`. In C++ the sum is kept in `long long` so big numbers fit.',
+          choices: [
+            { text: 'Whether the sum is at least `target`', why: 'The task asks for an exact total.' },
+            { text: 'Whether the four stored numbers add to `target`', why: 'This is exactly what the task asks.', right: true },
+            { text: 'Whether the positions add to `target`', why: 'Positions say where the numbers are, not what they are.' }
+          ],
           code: [
             'for i from 0 to n - 4:',
             '  for j from i + 1 to n - 3:',
@@ -231,8 +252,13 @@ export default {
         },
         {
           label: '4. What must be remembered (variables)',
-          question: 'How do we make sure duplicate quadruplets are only kept once?',
-          answer: 'Keep a set `uniq` and sort `[nums[i], nums[j], nums[k], nums[l]]` before inserting it.',
+          question: 'The same four values can turn up at different positions. How do you keep one copy?',
+          answer: 'Sort the four values and add them to the set `uniq`.',
+          choices: [
+            { text: 'Sort them and add them to a set', why: 'The same values always look the same, so one copy stays.', right: true },
+            { text: 'Add them unsorted to a set', why: 'Two orders of the same values count as different entries.' },
+            { text: 'Keep a list of the sums', why: 'Every good group has the same sum.' }
+          ],
           code: [
             'uniq = empty set of sorted quadruplets',
             'for i from 0 to n - 4:',
@@ -246,8 +272,13 @@ export default {
         },
         {
           label: '5. The decision (why sorting the 4 values matters)',
-          question: 'Why cannot we insert `[nums[i], nums[j], nums[k], nums[l]]` unsorted into `uniq`?',
-          answer: 'Because `[1, 0, -1, 0]` and `[-1, 0, 0, 1]` would look different to the set even though they are the exact same quadruplet.',
+          question: 'You found `[1, 0, -1, 0]` and later `[-1, 0, 0, 1]`. What makes them count once?',
+          answer: 'Sorting turns both into `[-1, 0, 0, 1]`, which the set stores once.',
+          choices: [
+            { text: 'Sorting both before adding them', why: 'They then become the same list.', right: true },
+            { text: 'A set notices it without help', why: 'A set compares lists in order, and these two orders differ.' },
+            { text: 'Comparing their first numbers', why: 'Different groups can start with the same number.' }
+          ],
           code: [
             'uniq = empty set of sorted quadruplets',
             'for i from 0 to n - 4:',
@@ -261,8 +292,13 @@ export default {
         },
         {
           label: '6. The edges (n < 4 or no answer)',
-          question: 'What if `nums` has fewer than 4 elements or no quadruplet matches `target`?',
-          answer: 'The loops never match and `return list(uniq)` returns `[]`.',
+          question: 'The list has only three numbers. What should come back?',
+          answer: 'An empty list. The same happens when no four numbers reach the target.',
+          choices: [
+            { text: 'An error', why: 'The loops just find no set of four to try.' },
+            { text: 'An empty list', why: 'There is no group of four at all.', right: true },
+            { text: 'The three numbers, plus a zero', why: 'You cannot invent a number that is not in the list.' }
+          ],
           code: [
             'uniq = empty set of sorted quadruplets',
             'for i from 0 to n - 4:',
@@ -296,7 +332,7 @@ export default {
         steps.push({
           items: snap(),
           trays: makeTrays(),
-          say: `Check all 4-tuples (i, j, k, l) summing to target = ${target}.`,
+          say: `Try every group of four positions i, j, k, l and see whether the numbers add to ${target}.`,
           vars: { n, target },
           pseudoLine: 0,
           cppLine: 7,
@@ -307,11 +343,39 @@ export default {
           special: {}
         });
 
+        let asked = 0;
         for (let i = 0; i < n - 3; i++) {
           for (let j = i + 1; j < n - 2; j++) {
             for (let k = j + 1; k < n - 1; k++) {
               for (let l = k + 1; l < n; l++) {
                 const s = arr[i].val + arr[j].val + arr[k].val + arr[l].val;
+                if (asked < 3) {
+                  asked++;
+                  const vals = [arr[i].val, arr[j].val, arr[k].val, arr[l].val];
+                  const saved = uniq.has([...vals].sort((x, y) => x - y).join(','));
+                  steps.push({
+                    items: snap(),
+                    trays: makeTrays(),
+                    say: `Look at positions ${i}, ${j}, ${k} and ${l}. The numbers are ${vals.join(', ')}.`,
+                    ask: {
+                      q: `You picked ${vals.join(', ')} and the target is ${target}. What do you do?`,
+                      choices: [
+                        { text: 'Move on: the total is not the target', why: s !== target ? `They add to ${s}.` : 'They do add to the target.', right: s !== target },
+                        { text: 'Save them as a new group', why: s !== target ? `They add to ${s}, not ${target}.` : saved ? 'This group of values is already saved.' : 'The total is right and the group is new.', right: s === target && !saved },
+                        { text: 'Move on: this group is already saved', why: saved ? 'The same four values are already in the set.' : 'The set holds no group with these values yet.', right: saved && s === target }
+                      ]
+                    },
+                    vars: { target, i, j, k, l },
+                    pseudoLine: 5,
+                    cppLine: 12,
+                    active: [i, j, k, l],
+                    compare: [],
+                    swapping: [],
+                    sorted: [],
+                    pointers: { i, j, k, l },
+                    special: {}
+                  });
+                }
                 if (s === target) {
                   const quad = [arr[i].val, arr[j].val, arr[k].val, arr[l].val].sort((x, y) => x - y);
                   const key = quad.join(',');
@@ -321,8 +385,8 @@ export default {
                     items: snap(),
                     trays: makeTrays(key),
                     say: isNew
-                      ? `Hit at (${i}, ${j}, ${k}, ${l})! Sum = ${target}. Add [${quad.join(', ')}].`
-                      : `Hit at (${i}, ${j}, ${k}, ${l}), but [${quad.join(', ')}] is already recorded.`,
+                      ? `Positions ${i}, ${j}, ${k}, ${l} add to ${target}. Save [${quad.join(', ')}].`
+                      : `Positions ${i}, ${j}, ${k}, ${l} add to ${target}, but [${quad.join(', ')}] is already saved.`,
                     vars: { target, i, j, k, l },
                     pseudoLine: [5, 6],
                     cppLine: [13, 16],
@@ -345,7 +409,7 @@ export default {
           items: snap(),
           trays: makeTrays(),
           say: result.length
-            ? `Found ${result.length} unique quadruplet${result.length === 1 ? '' : 's'} summing to ${target}.`
+            ? `Every group has been tried. Different groups that add to ${target}: ${result.length}.`
             : `No quadruplet sums to ${target}. Return [].`,
           vars: { target, count: result.length },
           pseudoLine: 7,
@@ -362,9 +426,9 @@ export default {
     },
     {
       id: 'sort-two-pointers',
-      name: 'Sort & two pointers',
-      wasteful: 'Four nested loops spend $O(n^4)$ time and allocate a deduplication set, whereas sorting once lets two pointers replace the inner two loops in $O(n^3)$ time and $O(1)$ extra space.',
-      idea: 'Sort `nums` ascending. Fix `i` (skipping duplicates) and `j` (skipping duplicates with `j > i + 1`), then squeeze `left = j + 1` and `right = n - 1` inward toward `target`.',
+      name: 'Sort and two pointers',
+      wasteful: 'Four nested loops try every group one by one and need a set to remove repeats.',
+      idea: 'Sort the list. Fix two numbers at $i$ and $j$, then move a finger `left` (just after $j$) and a finger `right` (at the end) towards each other until they hit the target.',
       hasCallStack: false,
       pseudo: [
         'sort nums in ascending order',
@@ -418,8 +482,13 @@ export default {
       ladder: [
         {
           label: '1. Say it in plain words',
-          question: 'How can we reuse the 3-Sum sorted two-pointer idea for 4-Sum?',
-          answer: 'Sort the array, fix two anchors `i` and `j`, then use two inward pointers `left` and `right` to find the remaining pair.',
+          question: 'You already know how to find three numbers in a sorted list. How does that help with four?',
+          answer: 'Hold two numbers still, and let two fingers find the other two.',
+          choices: [
+            { text: 'Hold two still, and close in on the other two', why: 'The last two numbers are found in one pass.', right: true },
+            { text: 'Find three, then search for the fourth', why: 'The first three have no single target to aim at.' },
+            { text: 'Split the list in half and take two from each', why: 'All four numbers could come from the same half.' }
+          ],
           code: [
             'sort nums; fix two anchors i and j, then squeeze left & right to hit target'
           ],
@@ -427,8 +496,13 @@ export default {
         },
         {
           label: '2. What repeats (two anchors + squeeze)',
-          question: 'What loops structure the search?',
-          answer: 'Outer loop over `i`, middle loop over `j > i`, and inner `while left < right` over the remaining suffix.',
+          question: 'What are the loops here?',
+          answer: 'One over $i$, one inside it over $j$, and inside that a loop that moves `left` and `right` while `left` is before `right`.',
+          choices: [
+            { text: 'One loop for $i$ and $j$ moving together', why: 'Each $i$ must be tried with every later $j$.' },
+            { text: 'Two loops for $i$ and $j$, then two closing fingers', why: 'Every pair of fixed numbers gets one sweep.', right: true },
+            { text: 'Four loops, one for each number', why: 'The last two numbers share one loop.' }
+          ],
           code: [
             'sort nums in ascending order',
             'for i from 0 to n - 4:',
@@ -441,8 +515,13 @@ export default {
         },
         {
           label: '3. What happens inside one repeat',
-          question: 'How do `left` and `right` respond to `s = nums[i] + nums[j] + nums[left] + nums[right]`?',
-          answer: 'If `s < target`, advance `left`; if `s > target`, retreat `right`; if `s == target`, record the quadruplet and move both pointers.',
+          question: 'The four numbers add to less than the target. What moves?',
+          answer: 'Too small: move `left` up. Too big: move `right` down. Exactly right: save the group and move both.',
+          choices: [
+            { text: '`left` moves up', why: 'It takes a bigger or equal number, so the sum can rise.', right: true },
+            { text: '`right` moves down', why: 'That takes a smaller number, so the sum drops.' },
+            { text: '`j` moves on at once', why: 'Other pairs for this $j$ may still reach the target.' }
+          ],
           code: [
             'sort nums in ascending order',
             'for i from 0 to n - 4:',
@@ -458,8 +537,13 @@ export default {
         },
         {
           label: '4. What must be remembered (variables)',
-          question: 'What output container do we initialize before the loops?',
-          answer: '`ans = []`, because skipping duplicates in sorted order guarantees every appended quadruplet is already unique.',
+          question: 'Repeats are skipped before anything is saved. So what holds the groups?',
+          answer: 'A plain list `ans`.',
+          choices: [
+            { text: 'A plain list', why: 'Each group arrives only once, so nothing needs removing.', right: true },
+            { text: 'A set, in case of copies', why: 'The skipping rules already stop copies.' },
+            { text: 'Four variables', why: 'There can be many groups.' }
+          ],
           code: [
             'sort nums in ascending order',
             'ans = []',
@@ -476,8 +560,13 @@ export default {
         },
         {
           label: '5. The decision (duplicate guards on i, j, left, right)',
-          question: 'Why must `j` check `j > i + 1` instead of `j > 0` when skipping duplicates?',
-          answer: 'Because `j` starts at `i + 1`; `nums[i + 1]` is allowed to equal `nums[i]`, so `j` should only skip values that an earlier `j` already tried.',
+          question: 'Why is the second number skipped only when `j > i + 1` and it equals `nums[j - 1]`?',
+          answer: 'At `j = i + 1` the number before is the one held at $i$, and using equal values there is allowed.',
+          choices: [
+            { text: 'To save one comparison', why: 'Without it, real groups are lost.' },
+            { text: 'So the first try of $j$ is never skipped', why: 'Only values that $j$ has already tried are skipped.', right: true },
+            { text: 'Because `nums[0]` can never repeat', why: 'It can. The rule is about what $j$ has tried before.' }
+          ],
           code: [
             'sort nums in ascending order',
             'ans = []',
@@ -499,8 +588,13 @@ export default {
         },
         {
           label: '6. The edges (n < 4 & 64-bit sum)',
-          question: 'What happens if `n < 4`, and why use `long long` for `s` in C++?',
-          answer: 'When `n < 4`, `i < n - 3` is false so we return `[]`. Using `long long` prevents four large integers like $10^9$ from overflowing 32-bit `int`.',
+          question: 'Four numbers near one billion are added. What can go wrong in C++?',
+          answer: 'The sum is too big for `int`, so `s` is a `long long`. With fewer than four numbers the loops never run.',
+          choices: [
+            { text: 'The sum overflows an `int`', why: 'An `int` stops at about $2$ billion.', right: true },
+            { text: 'Sorting stops working', why: 'Sorting only compares numbers, it does not add them.' },
+            { text: 'The fingers skip each other', why: 'The loop rule `left < right` handles that.' }
+          ],
           code: [
             'sort nums in ascending order',
             'ans = []',
@@ -540,7 +634,7 @@ export default {
         steps.push({
           items: snap(),
           trays: makeTrays(),
-          say: `Sort ascending. Fix anchors i and j, then squeeze L and R toward target = ${target}.`,
+          say: `Sort from small to large. Hold two numbers at i and j, then close in with fingers L and R. Target: ${target}.`,
           vars: { n, target },
           pseudoLine: [0, 1],
           cppLine: [5, 7],
@@ -551,6 +645,7 @@ export default {
           special: {}
         });
 
+        let asked = 0;
         for (let i = 0; i < n - 3; i++) {
           if (i > 0 && arr[i].val === arr[i - 1].val) continue;
           for (let j = i + 1; j < n - 2; j++) {
@@ -559,11 +654,30 @@ export default {
             let right = n - 1;
             while (left < right) {
               const s = arr[i].val + arr[j].val + arr[left].val + arr[right].val;
+              let look = null;
+              if (asked < 3) {
+                asked++;
+                look = {
+                  say: `Add the four numbers: ${arr[i].val} + ${arr[j].val} + ${arr[left].val} + ${arr[right].val} = ${s}. The target is ${target}.`,
+                  ask: {
+                    q: `The sum is ${s} and you want ${target}. What is your move?`,
+                    choices: [
+                      { text: 'Save these four as a group', why: s === target ? 'They add to exactly the target.' : `They add to ${s}, not ${target}.`, right: s === target },
+                      { text: 'Move the left finger one step right', why: s < target ? 'The sum is too small, so take a bigger number.' : s > target ? 'That would make a sum that is already too big even bigger.' : 'The sum is exactly right, so save this group first.', right: s < target },
+                      { text: 'Move the right finger one step left', why: s > target ? 'The sum is too big, so take a smaller number.' : s < target ? 'That would make a sum that is already too small even smaller.' : 'The sum is exactly right, so save this group first.', right: s > target }
+                    ]
+                  },
+                  trays: makeTrays(),
+                  pseudoLine: 8,
+                  cppLine: 14,
+                  found: []
+                };
+              }
               if (s < target) {
                 steps.push({
                   items: snap(),
                   trays: makeTrays(),
-                  say: `${arr[i].val} + ${arr[j].val} + ${arr[left].val} + ${arr[right].val} = ${s} < ${target}. Move L right.`,
+                  say: `${arr[i].val} + ${arr[j].val} + ${arr[left].val} + ${arr[right].val} = ${s}, too small. Move the left finger right.`,
                   vars: { target, i, j, L: left, R: right, s },
                   pseudoLine: [8, 9],
                   cppLine: [14, 15],
@@ -579,7 +693,7 @@ export default {
                 steps.push({
                   items: snap(),
                   trays: makeTrays(),
-                  say: `${arr[i].val} + ${arr[j].val} + ${arr[left].val} + ${arr[right].val} = ${s} > ${target}. Move R left.`,
+                  say: `${arr[i].val} + ${arr[j].val} + ${arr[left].val} + ${arr[right].val} = ${s}, too big. Move the right finger left.`,
                   vars: { target, i, j, L: left, R: right, s },
                   pseudoLine: [8, 10],
                   cppLine: [14, 16],
@@ -596,7 +710,7 @@ export default {
                 steps.push({
                   items: snap(),
                   trays: makeTrays(true),
-                  say: `Match! ${arr[i].val} + ${arr[j].val} + ${arr[left].val} + ${arr[right].val} = ${target}. Record and skip duplicates.`,
+                  say: `Match! ${arr[i].val} + ${arr[j].val} + ${arr[left].val} + ${arr[right].val} = ${target}. Save the group and step past equal values.`,
                   vars: { target, i, j, L: left, R: right, s },
                   pseudoLine: [12, 13, 14],
                   cppLine: [18, 19, 20],
@@ -610,9 +724,12 @@ export default {
                 });
                 while (left < right && arr[left].val === arr[left + 1].val) left++;
                 while (left < right && arr[right].val === arr[right - 1].val) right--;
+                if (look) Object.assign(steps[steps.length - 1], look);
                 left++;
                 right--;
+                continue;
               }
+              if (look) Object.assign(steps[steps.length - 1], look);
             }
           }
         }
@@ -621,7 +738,7 @@ export default {
           items: snap(),
           trays: makeTrays(),
           say: ans.length
-            ? `Done in $O(n^3)$! Found ${ans.length} unique quadruplet${ans.length === 1 ? '' : 's'}.`
+            ? `Done. Different groups that add to ${target}: ${ans.length}.`
             : `No quadruplet sums to ${target}. Return [].`,
           vars: { target, count: ans.length },
           pseudoLine: 15,
@@ -638,15 +755,41 @@ export default {
     }
   ],
   slips: [
-    'Writing `if (j > 0 && nums[j] == nums[j - 1])` instead of `j > i + 1`, which skips valid quadruplets where `nums[i]` and `nums[j]` share the same value (like `[2, 2, 2, 2]`).',
-    'Adding four 32-bit `int`s in C++ without promoting to `long long`, causing signed integer overflow on large inputs.',
-    'Stopping early when `nums[i] > target` — unlike 3-Sum with target `0`, a negative `target` can be reached by adding more negative numbers, so `nums[i] > target` is NOT safe when `target < 0`.'
+    'Writing `j > 0 && nums[j] == nums[j - 1]` instead of `j > i + 1`. It skips groups where the first two numbers are equal, such as `[2, 2, 2, 2]`.',
+    'Adding four `int` values in C++ without `long long`, so large numbers overflow.',
+    'Stopping as soon as `nums[i] > target`. With a negative target, adding more negative numbers can still bring the sum down to it.'
+  ],
+  quiz: [
+    {
+      q: 'The list is `[2, 2, 2, 2, 2]` and the target is $8$. How many groups are in the answer?',
+      choices: [
+        { text: 'Five, one for each $2$ left out', why: 'Those five groups have identical values.' },
+        { text: 'One', why: 'All the choices of positions give the same four values.', right: true },
+        { text: 'None, since every number repeats', why: 'Equal values may be used when they sit at different positions.' }
+      ]
+    },
+    {
+      q: 'The list is `[1, 2, 3]` and the target is $6$. What is the answer?',
+      choices: [
+        { text: '`[1, 2, 3, 0]`', why: 'There is no $0$ in the list.' },
+        { text: 'An empty list', why: 'A group needs four positions, and there are only three.', right: true },
+        { text: '`[1, 2, 3]`', why: 'The task asks for four numbers.' }
+      ]
+    },
+    {
+      q: 'A friend adds the rule "stop when the first number is bigger than the target". What happens on `[-4, -3, -2, -1]` with target $-10$?',
+      choices: [
+        { text: 'They miss the answer', why: '$-4$ is bigger than $-10$, so they stop, yet all four add to $-10$.', right: true },
+        { text: 'They still find it, only faster', why: 'The rule fires before any group is tried.' },
+        { text: 'They report it twice', why: 'Stopping early cannot add copies.' }
+      ]
+    }
   ],
   cost: {
     time: '$O(n^3)$',
-    timeExplain: 'Two nested anchor loops (`i` and `j`) run $O(n^2)$ times, and each runs an $O(n)$ two-pointer sweep.',
+    timeExplain: '$n$ is how many numbers there are. Two loops choose the first two numbers, about $n^2$ choices, and each needs one pass with the two fingers.',
     space: '$O(1)$ extra',
-    spaceExplain: 'Besides the output list (and in-place sort), only four pointer indices are stored.'
+    spaceExplain: 'Apart from the answer list and what sorting itself uses, you keep only four positions.'
   },
   links: {
     practice: 'https://takeuforward.org/practice/dsa/4-sum',

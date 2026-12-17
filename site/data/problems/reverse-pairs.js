@@ -4,7 +4,7 @@ export default {
   slug: 'reverse-pairs',
   topic: 'arrays',
   title: 'Reverse Pairs',
-  summary: 'Count the number of pairs `(i, j)` in an array where $i < j$ and `nums[i] > 2 * nums[j]`.',
+  summary: 'Count the pairs where an earlier number, at position $i$, is more than twice a later number, at position $j$.',
   defaultNumbers: [6, 4, 1, 2, 7],
   makeInput() {
     const n = 5 + Math.floor(Math.random() * 2);
@@ -42,7 +42,7 @@ export default {
       L('M62 56C62 80 140 80 140 56M62 56C62 84 172 84 172 56') +
       label(110, 102, '6 > 2*1 and 6 > 2*2') +
       label(110, 118, 'right pointer only moves forward'),
-    // Shows: two separate passes over sorted halves — first count pairs, then merge into sorted order
+    // Shows: two separate passes over sorted halves: first count pairs, then merge into sorted order
     story:
       box(22, 20, 76, 28, 'clay') +
       box(122, 20, 76, 28, 'sage') +
@@ -101,31 +101,37 @@ export default {
     '}'
   ],
   whyCare: {
-    hook: 'Decoupling a two-pointer counting sweep from the merge step unlocks $O(n \\log n)$ counting for almost any monotone inequality between left and right halves.',
+    hook: 'Counting pairs across two sorted halves, before joining them, works for many "bigger than" rules.',
     uses: [
       {
-        title: 'Threshold-based drop detection',
-        detail: 'Finding pairs of timestamps where a metric fell by more than half ($a[i] > 2 \\cdot a[j]$) uses this exact divide-and-conquer template.'
+        title: 'Sharp drops',
+        detail: 'In a list of readings over time, count the pairs where a later reading is under half of an earlier one.'
       },
       {
-        title: 'Generalized range-pair counting',
-        detail: 'Any condition of the form `a[i] > k * a[j] + c` (for $k > 0$) can be counted in $O(n \\log n)$ by sweeping a monotone right pointer before each merge.'
+        title: 'Other rules',
+        detail: 'The same method handles "bigger than three times", or "bigger by more than $10$".'
       }
     ]
   },
   story: {
-    title: 'Where this idea lives',
-    text: 'In plain inversion counting, the condition `a[i] > a[j]` is identical to the merge comparison, so counting rides along for free. Once you multiply the right side by $2$, the merge order and the counting condition separate: `3 > 2` triggers a merge swap, yet `3 > 2 * 2` is false. Separating the count into its own linear two-pointer sweep right before merging keeps both halves sorted and the whole level $O(n)$.'
+    title: 'Why counting gets its own pass',
+    text: 'When the rule is just "bigger than", the merge already makes that comparison, so counting comes free. With "more than twice", it does not: $3$ is bigger than $2$, so the merge takes the $2$ first, yet $3$ is not more than twice $2$. So the pairs are counted in a separate sweep, just before merging.'
   },
   guessFirst: {
-    question: 'Consider the two-element array `[-5, -5]`. How many reverse pairs `(i, j)` with $i < j$ and `nums[i] > 2 * nums[j]` does it contain?',
+    question: 'The rule is: count a pair when the earlier number is more than twice the later one. Your two bank balances are $-5$ and then $-5$. Does this pair count?',
     choices: [
-      '$1$ — because `-5 > 2 * (-5) = -10` is true!',
-      '$0$ — because equal elements can never form a reverse pair',
-      '$2$ — because both directions count'
+      'Yes, because twice $-5$ is $-10$',
+      [
+        'No, equal numbers can never count',
+        'That is true for positive numbers, but doubling a negative makes it smaller.'
+      ],
+      [
+        'It counts twice, once each way',
+        'The order is fixed: earlier first, later second.'
+      ]
     ],
     correctIndex: 0,
-    explanation: 'Doubling a negative number makes it smaller, not larger: $2 \\times (-5) = -10$, and $-5 > -10$ holds. So equal negative numbers DO form a reverse pair, while equal non-negative numbers (`[5, 5]` or `[0, 0]`) do not.'
+    explanation: 'Doubling a negative number moves it further below zero: $2 \\times (-5) = -10$, and $-5$ is more than $-10$. Equal numbers such as $5$ and $5$ do not count.'
   },
   onlyOneNote: null,
   approaches: [
@@ -133,7 +139,7 @@ export default {
       id: 'brute',
       name: 'Check every pair',
       wasteful: null,
-      idea: 'Inspect every pair `(i, j)` with $i < j$ and count how many satisfy `nums[i] > 2 * nums[j]`.',
+      idea: 'Look at every pair with the first position $i$ before the second position $j$, and count those where `nums[i]` is more than twice `nums[j]`.',
       hasCallStack: false,
       pseudo: [
         'count = 0',
@@ -163,8 +169,13 @@ export default {
       ladder: [
         {
           label: '1. Say it in plain words',
-          question: 'What is the direct definition of a reverse pair?',
-          answer: 'Check every earlier index `i` with every later index `j`, and count each pair where `nums[i]` exceeds twice `nums[j]`.',
+          question: 'You want every case where an earlier price was more than double a later one. What can never miss one?',
+          answer: 'Compare every earlier price with every later one.',
+          choices: [
+            { text: 'Compare every earlier one with every later one', why: 'Every pair gets checked.', right: true },
+            { text: 'Compare each price with the next one only', why: 'The drop may happen much later.' },
+            { text: 'Compare the highest price with the lowest', why: 'That finds one pair, and the order may be wrong.' }
+          ],
           code: [
             'check every pair (i, j) with i < j and count when nums[i] > 2 * nums[j]'
           ],
@@ -172,8 +183,13 @@ export default {
         },
         {
           label: '2. What repeats (nested loops)',
-          question: 'How do we visit every `(i, j)` pair with $i < j$?',
-          answer: 'Loop `i` from `0` to `n - 2`, and for each `i` loop `j` from `i + 1` to `n - 1`.',
+          question: 'How do you list each pair once?',
+          answer: 'For each $i$, let $j$ run over all the later positions.',
+          choices: [
+            { text: 'For each $i$, every $j$ before it', why: 'Then $i$ would be the later one.' },
+            { text: 'For each $i$, every $j$ after it', why: 'Earlier first, each pair once.', right: true },
+            { text: 'For each $i$, every $j$ including $i$', why: 'A number is not a pair with itself.' }
+          ],
           code: [
             'for i from 0 to n - 2:',
             '  for j from i + 1 to n - 1:',
@@ -183,8 +199,13 @@ export default {
         },
         {
           label: '3. What happens inside one repeat',
-          question: 'What happens when the condition holds?',
-          answer: 'Increment `count` by `1`.',
+          question: 'The earlier number is $7$ and the later one is $3$. What happens?',
+          answer: '$7$ is more than $6$, so the count goes up by $1$.',
+          choices: [
+            { text: 'Add one', why: '$7 > 2 \\times 3$.', right: true },
+            { text: 'Nothing, $7$ is not three times $3$', why: 'The rule is twice.' },
+            { text: 'Add $2$, since $7$ is over twice $3$', why: 'Each pair counts once.' }
+          ],
           code: [
             'for i from 0 to n - 2:',
             '  for j from i + 1 to n - 1:',
@@ -195,8 +216,13 @@ export default {
         },
         {
           label: '4. What must be remembered (variables)',
-          question: 'What variable starts before the loops?',
-          answer: 'Start `count = 0` to accumulate the total number of matching pairs.',
+          question: 'What do you keep while looping?',
+          answer: 'One counter, `count`, starting at $0$.',
+          choices: [
+            { text: 'One running count', why: 'Only the total is asked for.', right: true },
+            { text: 'The doubled list', why: 'Doubling when you compare is enough.' },
+            { text: 'The pairs found so far', why: 'The pairs themselves are not needed.' }
+          ],
           code: [
             'count = 0',
             'for i from 0 to n - 2:',
@@ -208,8 +234,13 @@ export default {
         },
         {
           label: '5. The decision (overflow-safe comparison)',
-          question: 'Why must we compute `2LL * nums[j]` in 64-bit arithmetic in C++?',
-          answer: 'Multiplying a large 32-bit `int` (like `INT_MAX` or `INT_MIN`) by `2` overflows 32-bit `int`; casting to `long long` prevents overflow.',
+          question: '`nums[j]` is about two billion. What can go wrong with `2 * nums[j]` in C++?',
+          answer: 'It overflows a 32-bit `int`, so the comparison is done in `long long`.',
+          choices: [
+            { text: 'Nothing, C++ widens it by itself', why: 'An `int` times an `int` stays an `int`.' },
+            { text: 'The result no longer fits in an `int`', why: 'An `int` stops at about $2.1$ billion.', right: true },
+            { text: 'It becomes a decimal number', why: 'Multiplying whole numbers gives a whole number.' }
+          ],
           code: [
             'count = 0',
             'for i from 0 to n - 2:',
@@ -221,8 +252,13 @@ export default {
         },
         {
           label: '6. The edges (tiny arrays & negatives)',
-          question: 'Does this handle empty arrays, length-1 arrays, and negative numbers?',
-          answer: 'Yes: when `n <= 1` the outer loop runs 0 times and returns `0`, and `nums[i] > 2 * nums[j]` naturally handles negatives such as `-5 > -10`.',
+          question: 'The list has one item. What is returned?',
+          answer: '$0$, since there is no pair. Negative numbers need no special code.',
+          choices: [
+            { text: '$0$', why: 'The loops never run.', right: true },
+            { text: '$1$, the item paired with itself', why: 'The two positions must be different.' },
+            { text: 'An error', why: 'An empty loop is fine.' }
+          ],
           code: [
             'count = 0',
             'for i from 0 to n - 2:',
@@ -243,7 +279,7 @@ export default {
         let count = 0;
         steps.push({
           items: snap(),
-          say: 'Start with count = 0. Test every pair (i, j) with i < j for nums[i] > 2 * nums[j].',
+          say: 'Start with count = 0. For every pair, ask: is the earlier number more than twice the later one?',
           vars: { n, count: 0 },
           pseudoLine: 0,
           cppLine: 5,
@@ -254,15 +290,31 @@ export default {
           special: {}
         });
 
+        let asked = 0;
         for (let i = 0; i < n - 1; i++) {
           for (let j = i + 1; j < n; j++) {
             const ok = arr[i].val > 2 * arr[j].val;
+            const look = asked < 3 ? (asked++, {
+              say: `The earlier number is ${arr[i].val} and the later one is ${arr[j].val}.`,
+              ask: {
+                q: `Earlier: ${arr[i].val}. Later: ${arr[j].val}. Does this pair count?`,
+                choices: [
+                  { text: 'Count it', why: ok ? `${arr[i].val} is more than ${2 * arr[j].val}, twice the later one.` : `${arr[i].val} is not more than ${2 * arr[j].val}.`, right: ok },
+                  { text: 'Do not count it', why: ok ? `${arr[i].val} is more than ${2 * arr[j].val}.` : `${arr[i].val} is not more than ${2 * arr[j].val}.`, right: !ok },
+                  { text: 'Count it twice', why: 'A pair is counted once at most.' }
+                ]
+              },
+              vars: { i, j, count },
+              active: [],
+              pseudoLine: 3,
+              cppLine: 8
+            }) : null;
             if (ok) count++;
             steps.push({
               items: snap(),
               say: ok
-                ? `nums[${i}] (${arr[i].val}) > 2 * nums[${j}] (${2 * arr[j].val}) -> reverse pair! count = ${count}.`
-                : `nums[${i}] (${arr[i].val}) <= 2 * nums[${j}] (${2 * arr[j].val}) -> no.`,
+                ? `${arr[i].val} is more than ${2 * arr[j].val}. count = ${count}.`
+                : `${arr[i].val} is not more than ${2 * arr[j].val}.`,
               vars: { i, j, count },
               pseudoLine: ok ? [3, 4] : 3,
               cppLine: ok ? [8, 9] : 8,
@@ -273,12 +325,13 @@ export default {
               special: {},
               pointers: { i, j }
             });
+            if (look) Object.assign(steps[steps.length - 1], look);
           }
         }
 
         steps.push({
           items: snap(),
-          say: `All pairs checked! Total reverse pairs = ${count}.`,
+          say: `Every pair has been checked. Pairs that count: ${count}.`,
           vars: { n, count },
           pseudoLine: 5,
           cppLine: 13,
@@ -295,9 +348,9 @@ export default {
     },
     {
       id: 'merge-sort',
-      name: 'Two-pointer count + merge',
-      wasteful: 'Checking every pair takes $O(n^2)$ time because it restarts from scratch for every element instead of reusing sorted halves.',
-      idea: 'Recursively sort and count both halves. Before merging `[low..mid]` and `[mid+1..high]`, sweep a single right pointer `right` forward across the sorted right half as `left` moves across the sorted left half; then merge normally.',
+      name: 'Count, then merge',
+      wasteful: 'Checking every pair ignores that sorted halves would let one finger do the work of many comparisons.',
+      idea: 'Sort and count each half. Before merging, walk `left` along the left half while a finger `right` moves forward along the right half, counting the right numbers that are less than half of `a[left]`.',
       hasCallStack: true,
       vizMode: 'merge',
       pseudo: [
@@ -361,8 +414,13 @@ export default {
       ladder: [
         {
           label: '1. Say it in plain words',
-          question: 'When both halves are already sorted, why can we count all cross-half reverse pairs in one linear sweep?',
-          answer: 'As `a[left]` grows from left to right, every `a[right]` that satisfied `a[left] > 2 * a[right]` still satisfies it for all later `left`, so `right` only ever moves forward.',
+          question: 'Left half is `[4, 6, 9]`, right half is `[1, 2, 5]`. $4$ beats the $1$ by the twice rule. What about $6$ and $9$?',
+          answer: 'They are bigger than $4$, so they beat it too. The finger never needs to go back.',
+          choices: [
+            { text: 'They beat the $1$ as well', why: 'So `right` only moves forward.', right: true },
+            { text: 'Each must start again from $1$', why: 'What a smaller number beats, a bigger one beats too.' },
+            { text: 'They can only beat bigger right numbers', why: 'They still beat every small one $4$ beat.' }
+          ],
           code: [
             'sort each half, sweep right forward once per left to count > 2x pairs, then merge'
           ],
@@ -370,8 +428,13 @@ export default {
         },
         {
           label: '2. What repeats (divide, count, merge)',
-          question: 'In what exact order must `countCrossPairs` and `merge` run on `[low..high]`?',
-          answer: 'Count cross pairs FIRST while the two halves are still separate and sorted, THEN merge them into one sorted range.',
+          question: 'In what order do you count across and merge?',
+          answer: 'Count first, while the two halves are still apart. Then merge.',
+          choices: [
+            { text: 'Count first, then merge', why: 'Counting needs to know which side each number is on.', right: true },
+            { text: 'Merge first, then count', why: 'After merging you no longer know which half a number came from.' },
+            { text: 'Merge and count in one pass', why: 'The merge order and the twice rule move at different speeds.' }
+          ],
           code: [
             'procedure sortAndCount(a, low, high):',
             '  mid = floor((low + high) / 2)',
@@ -384,8 +447,13 @@ export default {
         },
         {
           label: '3. What happens inside one repeat',
-          question: 'For a fixed `left` in `low..mid`, how far does `right` advance?',
-          answer: 'Advance `right` while `right <= high` and `a[left] > 2 * a[right]`. Everything in `[mid + 1 .. right - 1]` forms a reverse pair with `a[left]`.',
+          question: 'For one `left`, how far does `right` go?',
+          answer: 'It steps on while `right <= high` and `a[left]` is more than twice `a[right]`.',
+          choices: [
+            { text: 'Just one step', why: 'Several right numbers may pass for the same `left`.' },
+            { text: 'Until the rule first fails', why: 'Later right numbers are even bigger, so they fail too.', right: true },
+            { text: 'All the way to `high`', why: 'Only numbers that pass the rule may be counted.' }
+          ],
           code: [
             'procedure countCrossPairs(a, low, mid, high):',
             '  for left from low to mid:',
@@ -397,8 +465,13 @@ export default {
         },
         {
           label: '4. What must be remembered (variables)',
-          question: 'Why MUST `right = mid + 1` be initialized OUTSIDE the `for left` loop?',
-          answer: 'Keeping `right` outside the `for` loop means `right` moves from `mid + 1` to `high + 1` at most once total, making `countCrossPairs` $O(n)$ instead of $O(n^2)$.',
+          question: 'Where is `right = mid + 1` set?',
+          answer: 'Once, before the loop over `left`. It then moves only forward.',
+          choices: [
+            { text: 'Once, before the loop', why: 'The whole sweep then takes one pass.', right: true },
+            { text: 'Inside the loop, for every `left`', why: 'It would walk the same numbers again and again.' },
+            { text: 'At `low`, before the loop', why: '`low` is in the left half.' }
+          ],
           code: [
             'procedure countCrossPairs(a, low, mid, high):',
             '  right = mid + 1, cnt = 0',
@@ -412,8 +485,13 @@ export default {
         },
         {
           label: '5. The decision (exact count formula & 64-bit check)',
-          question: 'Why is the number of matching right items equal to `right - (mid + 1)`?',
-          answer: 'The right half begins at index `mid + 1`, and `right` stops at the first index that fails `a[left] > 2 * a[right]` (or `high + 1`), so there are `right - (mid + 1)` winners.',
+          question: '`mid` is $2$ and `right` stopped at $5$. How many pairs does this `left` add?',
+          answer: '`right - (mid + 1)`, here $5 - 3 = 2$: the items at positions $3$ and $4$.',
+          choices: [
+            { text: '$2$', why: 'Positions $3$ and $4$ passed the rule.', right: true },
+            { text: '$3$', why: 'Position $5$ is where the rule failed.' },
+            { text: '$5$', why: 'That is a position, not a count.' }
+          ],
           code: [
             'procedure countCrossPairs(a, low, mid, high):',
             '  right = mid + 1, cnt = 0',
@@ -427,8 +505,13 @@ export default {
         },
         {
           label: '6. The edges (base case & negative numbers)',
-          question: 'What stops recursion, and does the monotone sweep still hold for negative numbers?',
-          answer: '`if low >= high: return 0` stops on 0 or 1 items. Multiplying by positive `2` preserves ascending order even for negatives, so `right` stays monotone.',
+          question: 'Do negative numbers break the finger that only moves forward?',
+          answer: 'No. Doubling keeps the order, so bigger left numbers still beat everything smaller ones did. Splitting stops at one item.',
+          choices: [
+            { text: 'Only if the halves hold both signs', why: 'The order is kept for any mix of signs.' },
+            { text: 'No, the order is kept', why: 'Multiplying by a positive number never reorders.', right: true },
+            { text: 'Yes, doubling a negative flips the order', why: '$-6 < -4$ stays true after doubling both.' }
+          ],
           code: [
             'procedure sortAndCount(a, low, high):',
             '  if low >= high: return 0',
@@ -459,7 +542,7 @@ export default {
         if (n <= 1) {
           steps.push({
             items: snap(),
-            say: 'Fewer than 2 elements -> 0 reverse pairs.',
+            say: 'With fewer than two numbers there are no pairs, so the answer is 0.',
             vars: { n, total: 0 },
             pseudoLine: 1,
             cppLine: 28,
@@ -474,6 +557,8 @@ export default {
           return steps;
         }
 
+        let asked = 0;
+
         function countCrossPairs(low, mid, high) {
           let right = mid + 1;
           let cnt = 0;
@@ -484,13 +569,33 @@ export default {
             const add = right - (mid + 1);
             cnt += add;
             total += add;
+            const v = arr[left].val;
+            const half = arr.slice(mid + 1, high + 1).map((it) => it.val);
+            const look = asked < 3 ? (asked++, {
+              say: `Take ${v} from the left half. The right half is [${half.join(', ')}].`,
+              ask: {
+                q: `The left number is ${v} and the right half is [${half.join(', ')}]. How many pairs does ${v} make?`,
+                choices: [add, add + 1, add > 0 ? add - 1 : add + 2].sort((a, b) => a - b).map((c) => ({
+                  text: String(c),
+                  why: c === add ? `That many right numbers, doubled, are still below ${v}.` : `Double each right number and count those below ${v}.`,
+                  right: c === add
+                }))
+              },
+              vars: { left },
+              active: [left],
+              compare: [left],
+              special: {},
+              pointers: { left },
+              pseudoLine: 9,
+              cppLine: 6
+            }) : null;
             const hitIdx = [];
             for (let k = mid + 1; k < right; k++) hitIdx.push(k);
             steps.push({
               items: snap(),
               say: add > 0
-                ? `left = ${left} (${arr[left].val}) beats 2x of ${add} item(s) in [${mid + 1}..${right - 1}]. total = ${total}.`
-                : `left = ${left} (${arr[left].val}) beats 0 items in right half [${mid + 1}..${high}].`,
+                ? `${arr[left].val} is more than twice ${add} item(s), positions ${mid + 1} to ${right - 1}. total = ${total}.`
+                : `${arr[left].val} is not more than twice any item in the right half.`,
               vars: { left, right, added: add, total },
               pseudoLine: add > 0 ? [10, 12] : 12,
               cppLine: add > 0 ? [7, 10] : 10,
@@ -504,6 +609,7 @@ export default {
               split: mid,
               callStack: [...stack]
             });
+            if (look) Object.assign(steps[steps.length - 1], look);
           }
           return cnt;
         }
@@ -524,7 +630,7 @@ export default {
           for (let i = low; i <= high; i++) mergedIdx.push(i);
           steps.push({
             items: snap(),
-            say: `Merged [${low}..${high}] into sorted order (total reverse pairs so far = ${total}).`,
+            say: `Positions ${low} to ${high} are now merged and sorted. Pairs so far: ${total}.`,
             vars: { low, high, total },
             pseudoLine: 5,
             cppLine: 24,
@@ -556,7 +662,7 @@ export default {
         const ans = sortAndCount(0, n - 1);
         steps.push({
           items: snap(),
-          say: `Done! Total reverse pairs = ${ans}.`,
+          say: `Done. Pairs that count: ${ans}.`,
           vars: { total: ans },
           pseudoLine: 6,
           cppLine: 34,
@@ -574,15 +680,41 @@ export default {
     }
   ],
   slips: [
-    'Computing `2 * a[right]` in 32-bit `int`, which overflows when `a[right]` is near `INT_MAX` or `INT_MIN` — always promote to `long long` (`2LL * a[right]`).',
-    'Resetting `right = mid + 1` inside the `for left` loop, which silently degrades the merge level from $O(n)$ back to $O(n^2)$.',
-    'Trying to count `a[left] > 2 * a[right]` directly inside the merge `if/else`, which misses pairs where `a[left] > a[right]` but `a[left] <= 2 * a[right]`.'
+    'Doing `2 * a[right]` in a 32-bit `int`, which overflows for values beyond about one billion either way. Use `2LL * a[right]`.',
+    'Setting `right = mid + 1` again inside the loop over `left`, which makes each merge level slow.',
+    'Counting inside the merge itself. The merge compares plain values, so it gets the twice rule wrong.'
+  ],
+  quiz: [
+    {
+      q: 'How many pairs count in `[5, 2]`?',
+      choices: [
+        { text: '$1$', why: '$5$ is more than $2 \\times 2 = 4$.', right: true },
+        { text: '$0$, since $5$ is not twice $2$', why: 'The rule is more than twice, and $5$ is more than $4$.' },
+        { text: '$2$', why: 'There is only one pair in a list of two.' }
+      ]
+    },
+    {
+      q: 'How many pairs count in `[4, 2]`?',
+      choices: [
+        { text: '$2$', why: 'A list of two holds one pair.' },
+        { text: '$0$', why: '$4$ is not more than $4$.', right: true },
+        { text: '$1$, because $4$ is twice $2$', why: 'Exactly twice is not more than twice.' }
+      ]
+    },
+    {
+      q: 'How many pairs count in `[-3, -3]`?',
+      choices: [
+        { text: '$1$', why: '$-3$ is more than $2 \\times (-3) = -6$.', right: true },
+        { text: '$0$', why: 'Twice a negative number is smaller than the number.' },
+        { text: '$2$', why: 'Only the earlier-then-later order is counted.' }
+      ]
+    }
   ],
   cost: {
     time: '$O(n \\log n)$',
-    timeExplain: 'Each of the $\\log_2 n$ recursion levels does one linear two-pointer count and one linear merge.',
+    timeExplain: '$n$ is the number of items. There are about $\\log_2 n$ levels, and each does one linear count and one linear merge.',
     space: '$O(n)$',
-    spaceExplain: 'A temporary buffer of size up to $n$ is used for merging, plus $O(\\log n)$ recursion stack depth.'
+    spaceExplain: 'Merging uses a spare list of up to $n$ items, and the recursion uses a little stack.'
   },
   links: {
     practice: 'https://takeuforward.org/practice/dsa/reverse-pairs',

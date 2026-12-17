@@ -4,7 +4,7 @@ export default {
   slug: "kadane's-algorithm",
   topic: 'arrays',
   title: "Kadane's Algorithm",
-  summary: 'Find the largest possible sum of any non-empty contiguous subarray in an integer array, including arrays with negative numbers.',
+  summary: 'Find the largest sum you can get from a run of neighbouring numbers in a list (at least one number), even when some are negative.',
   defaultNumbers: [-2, 1, -3, 4, -1, 2, 1],
   makeInput() {
     const n = 5 + Math.floor(Math.random() * 3);
@@ -97,31 +97,37 @@ export default {
     '}'
   ],
   whyCare: {
-    hook: 'Deciding at each step whether past baggage helps or hurts turns a quadratic search into a single linear sweep.',
+    hook: 'At each number you decide one thing: does what came before help me, or drag me down?',
     uses: [
       {
-        title: 'Best winning streak in time-series data',
-        detail: 'Given daily net gains and losses, finding the single contiguous window with the highest total gain uses this exact scan.'
+        title: 'Best stretch over time',
+        detail: 'From daily gains and losses, find the run of days with the highest total.'
       },
       {
-        title: 'Signal and DNA sequence scoring',
-        detail: 'Bioinformatics tools score each base positive or negative and search for the highest-scoring contiguous segment in a long sequence.'
+        title: 'Scoring long sequences',
+        detail: 'Give each letter of a DNA sequence a plus or minus score and look for the stretch with the highest total.'
       }
     ]
   },
   story: {
-    title: 'Where this idea lives',
-    text: 'The problem originally grew out of pattern recognition in digital images: researchers wanted the brightest rectangular patch in a grid of positive and negative pixel scores. Solving the 1D version in linear time was the key breakthrough — because a negative running sum can never help any future element, you can discard it on the spot and start fresh.'
+    title: 'A debt is never worth carrying',
+    text: 'A running total below zero can only pull down whatever you add to it. So the moment the total behind you is negative, you drop it and begin again at the current number. That one rule turns "try every run" into a single walk.'
   },
   guessFirst: {
-    question: 'Suppose the array is all negative: `[-5, -2, -8, -3]`. What should the maximum non-empty subarray sum be, and what breaks if you initialize `best = 0`?',
+    question: 'A game gives you only penalties: `[-5, -2, -8, -3]`. You must play at least one round, and the rounds you play must be next to each other. What is the best total you can end with?',
     choices: [
-      '`-2`, and initializing `best = 0` wrongly returns `0` (an empty subarray)',
-      '`0`, because you can always drop every negative number',
-      '`-18`, because you must include all elements'
+      [
+        '$0$: just play nothing',
+        'You must play at least one round.'
+      ],
+      '$-2$: play only the mildest round',
+      [
+        '$-18$: play all four rounds',
+        'You are free to choose a shorter run.'
+      ]
     ],
-    correctIndex: 0,
-    explanation: 'A non-empty subarray must contain at least one element. The single-element subarray `[-2]` has sum `-2`, which beats every other slice. Starting `best` at `0` would hide `-2` behind `0`.'
+    correctIndex: 1,
+    explanation: 'A run needs at least one number, and `[-2]` alone beats every longer run. Code that starts the best total at $0$ would wrongly answer $0$.'
   },
   onlyOneNote: null,
   approaches: [
@@ -129,7 +135,7 @@ export default {
       id: 'brute',
       name: 'All subarrays',
       wasteful: null,
-      idea: 'Try every possible start index $i$, extend the end index $j$ from $i$ to $n - 1$ while accumulating the running sum, and record the largest sum seen.',
+      idea: 'Try every starting position $i$. Grow the run one number at a time up to the end, keeping its total, and remember the largest total seen.',
       hasCallStack: false,
       pseudo: [
         'best = -infinity',
@@ -163,8 +169,13 @@ export default {
       ladder: [
         {
           label: '1. Say it in plain words',
-          question: 'What is the most direct way to guarantee we find the best contiguous subarray?',
-          answer: 'Compute the sum of every possible contiguous slice `(i..j)` and keep the largest sum.',
+          question: 'Your daily scores go up and down. How can you be sure of finding your best streak?',
+          answer: 'Add up every possible run of neighbouring days and keep the biggest total.',
+          choices: [
+            { text: 'Take the run around the single best day', why: 'A few medium days together can beat it.' },
+            { text: 'Total every run and keep the biggest', why: 'Every run gets counted.', right: true },
+            { text: 'Add up only the positive days', why: 'Those days may not be next to each other.' }
+          ],
           code: [
             'try every contiguous slice from i to j and keep the largest sum'
           ],
@@ -172,8 +183,13 @@ export default {
         },
         {
           label: '2. What repeats (nested loops)',
-          question: 'How do we visit every start-end pair `(i, j)` with $i \\le j$?',
-          answer: 'Use an outer loop for the start index `i` and an inner loop for the end index `j` from `i` to `n - 1`.',
+          question: 'A run is fixed by where it starts, $i$, and where it ends, $j$. How do you visit them all?',
+          answer: 'One loop for the start $i$, and inside it one loop for the end $j$, from $i$ onwards.',
+          choices: [
+            { text: 'A loop for $i$, and inside it one for $j$ from $i$', why: 'Each run is visited exactly once.', right: true },
+            { text: 'One loop, with $j$ always equal to $i + 1$', why: 'Only runs of two numbers would be checked.' },
+            { text: 'A loop for $i$, then a separate one for $j$', why: 'Starts and ends would never be paired up.' }
+          ],
           code: [
             'for i from 0 to n - 1:',
             '  for j from i to n - 1:',
@@ -183,8 +199,13 @@ export default {
         },
         {
           label: '3. What happens inside one repeat',
-          question: 'How do we avoid a third loop to sum `nums[i..j]` from scratch?',
-          answer: 'Carry `sum` forward as `j` moves right: each step just adds `nums[j]` to `sum`.',
+          question: 'You know the total from $i$ to $j - 1$. How do you get the total from $i$ to $j$?',
+          answer: 'Add `nums[j]` to the total you already have.',
+          choices: [
+            { text: 'Add `nums[j]` to the old total', why: 'One addition per new run.', right: true },
+            { text: 'Add the whole run up again from $i$', why: 'It works, but repeats sums you already did.' },
+            { text: 'Add `nums[i]` once more', why: 'The new number is the one at $j$.' }
+          ],
           code: [
             'for i from 0 to n - 1:',
             '  sum = 0',
@@ -196,8 +217,13 @@ export default {
         },
         {
           label: '4. What must be remembered (variables)',
-          question: 'What initial value should `best` have before the loops start?',
-          answer: 'Start `best` at $-\\infty$ (`INT_MIN` in C++) so even an all-negative array updates `best` properly.',
+          question: 'What should `best` be before any run has been checked?',
+          answer: 'Lower than any possible total, written as minus infinity ($-\\infty$).',
+          choices: [
+            { text: 'The length of the list', why: 'That has nothing to do with the totals.' },
+            { text: 'Lower than any total', why: 'The first run checked always replaces it.', right: true },
+            { text: '$0$', why: 'A list of only negative numbers would then answer $0$.' }
+          ],
           code: [
             'best = -infinity',
             'for i from 0 to n - 1:',
@@ -210,8 +236,13 @@ export default {
         },
         {
           label: '5. The decision (update best)',
-          question: 'When should `best` change inside the inner loop?',
-          answer: 'Whenever the current slice sum `sum` exceeds `best`: `best = max(best, sum)`.',
+          question: 'This run totals $3$ and `best` is $5$. What happens?',
+          answer: '`best` stays. It changes only when a run beats it.',
+          choices: [
+            { text: '`best` stays $5$', why: 'A smaller total is not an improvement.', right: true },
+            { text: '`best` becomes $3$', why: 'You would lose a better run you already found.' },
+            { text: '`best` becomes $8$', why: 'Totals of different runs are never added.' }
+          ],
           code: [
             'best = -infinity',
             'for i from 0 to n - 1:',
@@ -224,8 +255,13 @@ export default {
         },
         {
           label: '6. The edges (single-element slices & negatives)',
-          question: 'Does starting `j` at `i` cover single-element subarrays and all-negative inputs?',
-          answer: 'Yes: when `j == i`, `sum` equals `nums[i]`, so every single element is tested before `return best`.',
+          question: 'The list has a single number, $-4$. Does this plan give the right answer?',
+          answer: 'Yes. The run from $0$ to $0$ is checked, so `best` becomes $-4$.',
+          choices: [
+            { text: 'Yes, it gives $-4$', why: 'The one run there is gets checked.', right: true },
+            { text: 'No, it gives $0$', why: '`best` starts below every number, not at $0$.' },
+            { text: 'No, the loops never run', why: 'With $j$ starting at $i$, one run is still tried.' }
+          ],
           code: [
             'best = -infinity',
             'for i from 0 to n - 1:',
@@ -267,7 +303,7 @@ export default {
 
         steps.push({
           items: snap(),
-          say: 'Initialize best = -infinity. We will test every contiguous subarray nums[i..j].',
+          say: 'best starts below every possible total. Try every run from a start i to an end j.',
           vars: { n, best: '-inf' },
           pseudoLine: 0,
           cppLine: 8,
@@ -278,10 +314,38 @@ export default {
           special: {}
         });
 
+        let asked = 0;
         for (let i = 0; i < n; i++) {
           let sum = 0;
           for (let j = i; j < n; j++) {
             sum += arr[j].val;
+            if (asked < 3 && best !== -Infinity) {
+              asked++;
+              const run = [];
+              for (let k = i; k <= j; k++) run.push(k);
+              steps.push({
+                items: snap(),
+                say: `The run from position ${i} to ${j} adds up to ${sum}. The best so far is ${best}.`,
+                ask: {
+                  q: `This run totals ${sum} and the best so far is ${best}. What now?`,
+                  choices: [
+                    { text: `Stop trying runs that start at position ${i}`, why: 'A later big number could still lift this run.' },
+                    { text: `Keep ${best} as the best`, why: sum > best ? `${sum} is higher than ${best}.` : `${sum} does not beat ${best}.`, right: sum <= best },
+                    { text: `Make ${sum} the new best`, why: sum > best ? `${sum} is higher than ${best}.` : `${sum} does not beat ${best}.`, right: sum > best }
+                  ]
+                },
+                vars: { i, j, sum, best },
+                pseudoLine: 4,
+                cppLine: 12,
+                active: run,
+                compare: [],
+                swapping: [],
+                sorted: [],
+                special: {},
+                pointers: { i, j },
+                range: [i, j]
+              });
+            }
             const improved = sum > best;
             if (improved) {
               best = sum;
@@ -293,8 +357,8 @@ export default {
             steps.push({
               items: snap(),
               say: improved
-                ? `Subarray [${i}..${j}] has sum ${sum} — new best!`
-                : `Subarray [${i}..${j}] has sum ${sum} (best stays ${best}).`,
+                ? `The run ${i} to ${j} totals ${sum}. That is a new best.`
+                : `The run ${i} to ${j} totals ${sum}. The best stays ${best}.`,
               vars: { i, j, sum, best },
               pseudoLine: improved ? [4, 5] : 4,
               cppLine: improved ? [12, 13] : 12,
@@ -313,7 +377,7 @@ export default {
         for (let k = bestL; k <= bestR; k++) foundIdx.push(k);
         steps.push({
           items: snap(),
-          say: `All subarrays checked. Maximum subarray sum is ${best} on [${bestL}..${bestR}].`,
+          say: `Every run has been tried. The largest total is ${best}, from position ${bestL} to ${bestR}.`,
           vars: { best },
           pseudoLine: 6,
           cppLine: 16,
@@ -332,9 +396,9 @@ export default {
     },
     {
       id: 'kadane',
-      name: 'Drop negative prefixes',
-      wasteful: 'Testing every `(i, j)` pair takes $O(n^2)$ time because it keeps extending prefixes whose sum is already negative.',
-      idea: 'Walk once from left to right tracking `cur`, the best subarray sum ending at the current index. If `cur` before adding `x` is negative, start fresh at `x`; otherwise extend `cur + x`.',
+      name: 'Drop negative totals',
+      wasteful: 'Trying every run keeps extending totals that are already below zero and can never help.',
+      idea: 'Walk once, keeping `cur`, the best total of a run that ends at the current number. If the old `cur` is negative, start fresh here; otherwise add this number on.',
       hasCallStack: false,
       pseudo: [
         'cur = nums[0]',
@@ -363,8 +427,13 @@ export default {
       ladder: [
         {
           label: '1. Say it in plain words',
-          question: 'When standing at element `x`, when is it better to start a new subarray at `x` instead of extending the previous one?',
-          answer: 'Whenever the running sum before `x` is negative — adding a negative prefix only drags `x` down.',
+          question: 'You walk past one number at a time. When is it better to begin a new run here than to carry on the old one?',
+          answer: 'When the old total is below zero. It would only pull the new number down.',
+          choices: [
+            { text: 'When the old total is below zero', why: 'A negative total makes any number smaller.', right: true },
+            { text: 'When the new number is negative', why: 'A good total can survive one bad number.' },
+            { text: 'When the new number is the biggest yet', why: 'A positive old total still adds to it.' }
+          ],
           code: [
             'walk left to right; either extend the current slice or restart fresh at x'
           ],
@@ -372,8 +441,13 @@ export default {
         },
         {
           label: '2. What repeats (single loop)',
-          question: 'How many passes over `nums` do we need?',
-          answer: 'Just one pass: inspect each index `i` once from left to right.',
+          question: 'How many times do you need to walk the list?',
+          answer: 'Once. Each number is handled a single time.',
+          choices: [
+            { text: 'Once', why: 'Each step only needs the total from the step before.', right: true },
+            { text: 'Twice, once forwards and once backwards', why: 'One direction already sees every possible end.' },
+            { text: 'Once for every starting position', why: 'That is the slow plan again.' }
+          ],
           code: [
             'for i from 1 to n - 1:',
             '  decide whether to extend or restart at nums[i]',
@@ -383,8 +457,13 @@ export default {
         },
         {
           label: '3. What happens inside one repeat',
-          question: 'What two candidate sums compete to be the best subarray ending at `i`?',
-          answer: 'Starting fresh (`nums[i]`) versus extending the previous best ending at `i - 1` (`cur + nums[i]`).',
+          question: 'The old total is `cur` and the next number is `x`. What can the best run ending at `x` be?',
+          answer: 'Either `x` alone, or `cur + x`. Take the bigger one.',
+          choices: [
+            { text: '`best + x`', why: '`best` may belong to a run far back, which does not touch `x`.' },
+            { text: 'The bigger of `x` and `cur + x`', why: 'Those are the only two runs that can end here.', right: true },
+            { text: '`cur` or `x`', why: 'A run ending at `x` must include `x`.' }
+          ],
           code: [
             'for i from 1 to n - 1:',
             '  cur = max(nums[i], cur + nums[i])',
@@ -394,8 +473,13 @@ export default {
         },
         {
           label: '4. What must be remembered (variables)',
-          question: 'What should `cur` and `best` start as before index `1`?',
-          answer: 'Both start at `nums[0]`, representing the single-element subarray `[0..0]`.',
+          question: 'What should `cur` and `best` be before the walk starts at position $1$?',
+          answer: 'Both equal the first number, `nums[0]`.',
+          choices: [
+            { text: 'Both equal `nums[0]`', why: 'The only run so far is that one number.', right: true },
+            { text: 'Both $0$', why: 'An all-negative list would answer $0$.' },
+            { text: '`cur` is $0$ and `best` is the largest number', why: 'Finding the largest number first is extra work and not needed.' }
+          ],
           code: [
             'cur = nums[0]',
             'best = nums[0]',
@@ -407,8 +491,13 @@ export default {
         },
         {
           label: '5. The decision (record best)',
-          question: 'Why do we need `best` in addition to `cur`?',
-          answer: '`cur` only tracks the best subarray ending at the current index `i`, which might shrink later; `best` remembers the overall peak.',
+          question: '`cur` was $7$ and is now $2$. Why is `best` still needed?',
+          answer: '`cur` is only about runs ending here. `best` remembers the highest total seen anywhere.',
+          choices: [
+            { text: '`cur` can fall, and the peak must be kept', why: 'Without `best` the $7$ would be forgotten.', right: true },
+            { text: 'To store the position', why: '`best` holds a total, not a position.' },
+            { text: 'It is not, `cur` is the answer', why: 'The best run may have ended earlier.' }
+          ],
           code: [
             'cur = nums[0]',
             'best = nums[0]',
@@ -420,8 +509,13 @@ export default {
         },
         {
           label: '6. The edges (all negative & length 1)',
-          question: 'What happens if `n == 1` or every element in `nums` is negative?',
-          answer: 'If `n == 1`, the loop runs 0 times and returns `nums[0]`. If all elements are negative, `cur` restarts at each `nums[i]` and `best` captures the least negative element.',
+          question: 'Every number is negative. What does the walk return?',
+          answer: 'The mildest number. With one number only, the loop does not run and `nums[0]` is returned.',
+          choices: [
+            { text: 'The sum of all of them', why: 'Each negative `cur` is dropped, so totals do not pile up.' },
+            { text: 'The number closest to zero', why: 'Each step restarts, and `best` keeps the highest.', right: true },
+            { text: '$0$', why: 'None of the steps ever produces $0$.' }
+          ],
           code: [
             'cur = nums[0]',
             'best = nums[0]',
@@ -464,7 +558,7 @@ export default {
 
         steps.push({
           items: snap(),
-          say: `Start with nums[0] = ${cur}. Both cur and best begin at ${cur}.`,
+          say: `The first number is ${cur}, so cur and best both start at ${cur}.`,
           vars: { i: 0, cur, best },
           pseudoLine: [0, 1],
           cppLine: [6, 7],
@@ -477,8 +571,36 @@ export default {
           range: [0, 0]
         });
 
+        let asked = 0;
         for (let i = 1; i < n; i++) {
           const x = arr[i].val;
+          if (asked < 3 && cur !== 0) {
+            asked++;
+            const run = [];
+            for (let k = curL; k < i; k++) run.push(k);
+            steps.push({
+              items: snap(),
+              say: `The best run ending just before position ${i} totals ${cur}. The next number is ${x}.`,
+              ask: {
+                q: `cur is ${cur} and the next number is ${x}. What should the run do?`,
+                choices: [
+                  { text: `Start fresh from ${x}`, why: cur < 0 ? `${cur} would only drag ${x} down.` : `The old total ${cur} helps, so keep it.`, right: cur < 0 },
+                  { text: `Carry on, adding ${x} to ${cur}`, why: cur < 0 ? `${x} alone is higher than ${cur + x}.` : `${cur + x} is higher than ${x} alone.`, right: cur > 0 },
+                  { text: `Leave ${x} out and keep ${cur}`, why: 'A run has no gaps, so you cannot jump over a number and carry on.' }
+                ]
+              },
+              vars: { i, cur, best },
+              pseudoLine: 2,
+              cppLine: 8,
+              active: run,
+              compare: [],
+              swapping: [],
+              sorted: [],
+              special: {},
+              pointers: { i },
+              range: [curL, i - 1]
+            });
+          }
           const restarted = x > cur + x;
           if (restarted) {
             cur = x;
@@ -497,8 +619,8 @@ export default {
           steps.push({
             items: snap(),
             say: restarted
-              ? `At i = ${i} (${x}): previous sum was negative, so restart at ${x}. ${improved ? `New best = ${best}!` : `best stays ${best}.`}`
-              : `At i = ${i} (${x}): extend slice [${curL}..${i}] to cur = ${cur}. ${improved ? `New best = ${best}!` : `best stays ${best}.`}`,
+              ? `Position ${i}: the old total was negative, so start fresh at ${x}. ${improved ? `New best: ${best}.` : `The best stays ${best}.`}`
+              : `Position ${i}: add ${x} on, so cur = ${cur}. ${improved ? `New best: ${best}.` : `The best stays ${best}.`}`,
             vars: { i, cur, best },
             pseudoLine: improved ? [3, 4] : 3,
             cppLine: improved ? [9, 10] : 9,
@@ -516,7 +638,7 @@ export default {
         for (let k = bestL; k <= bestR; k++) foundIdx.push(k);
         steps.push({
           items: snap(),
-          say: `Done in one pass! Maximum subarray sum is ${best} on [${bestL}..${bestR}].`,
+          say: `Done in one walk. The largest total is ${best}, from position ${bestL} to ${bestR}.`,
           vars: { cur, best },
           pseudoLine: 5,
           cppLine: 12,
@@ -535,15 +657,42 @@ export default {
     }
   ],
   slips: [
-    'Initializing `best = 0` instead of `nums[0]` (or `-infinity`), which returns `0` instead of the largest element when every number is negative.',
-    'Resetting `cur = 0` before updating `best`, which hides negative peaks in an all-negative array.',
-    'Confusing subarray (must be contiguous) with subsequence (can skip elements).'
+    'Starting `best` at $0$ instead of the first number, so a list of only negative numbers answers $0$.',
+    'Setting the running total back to $0$ when it goes negative, before `best` has seen it. An all-negative list then loses its answer.',
+    'Picking numbers that are not neighbours. The run has no gaps.'
   ],
+  quiz: [
+    {
+      q: 'The list is `[-7, -3, -9]`. What should the answer be?',
+      choices: [
+        { text: '$-19$', why: 'You do not have to take the whole list.' },
+        { text: '$-3$', why: 'The single mildest number is the best run.', right: true },
+        { text: '$0$', why: 'That would mean picking no numbers at all.' }
+      ]
+    },
+    {
+      q: 'The list is `[5, -4, 5]`. What is the best run worth?',
+      choices: [
+        { text: '$6$, by taking all three', why: 'Paying $-4$ is worth it to join two fives.', right: true },
+        { text: '$5$, by taking one five', why: 'Crossing the $-4$ gains one more.' },
+        { text: '$10$, by taking both fives', why: 'The fives are not neighbours.' }
+      ]
+    },
+    {
+      q: 'The list is `[4, -9, 6]`. You have just reached $6$, and the best run ending before it totals $-5$. What do you do?',
+      choices: [
+        { text: 'Start fresh at $6$', why: '$6$ alone beats $-5 + 6$.', right: true },
+        { text: 'Add on, giving $1$', why: 'The old total only drags the $6$ down.' },
+        { text: 'Skip the $6$ and keep $4$', why: 'The $6$ makes a better run than the $4$.' }
+      ]
+    }
+  ],
+  history: 'In 1977 Ulf Grenander asked a two-dimensional version of this question while studying patterns in digital pictures. The one-pass method for a single list is due to Jay Kadane of Carnegie Mellon University, and Jon Bentley told the story in his book Programming Pearls.',
   cost: {
     time: '$O(n)$',
-    timeExplain: 'Each element is visited once with two constant-time `max` operations.',
+    timeExplain: '$n$ is how many numbers there are. Each one is visited once, with two quick comparisons.',
     space: '$O(1)$',
-    spaceExplain: 'Only `cur`, `best`, and the loop index are stored.'
+    spaceExplain: 'You only keep `cur`, `best` and the position.'
   },
   links: {
     practice: "https://takeuforward.org/practice/dsa/kadane's-algorithm",

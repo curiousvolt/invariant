@@ -31,7 +31,7 @@ const TOPIC_DEFS = [
   {
     id: 'binary-search',
     name: 'Binary Search',
-    story: 'Cut the search space in half at every step — both on sorted arrays and on monotonic answer ranges.'
+    story: 'Cut the search space in half at every step: both on sorted arrays and on monotonic answer ranges.'
   },
   {
     id: 'strings',
@@ -66,7 +66,7 @@ const TOPIC_DEFS = [
   {
     id: 'stacks-queues',
     name: 'Stacks and Queues',
-    story: 'Control what leaves next — last-in or first-in — and use monotonic stacks to find nearest bounds fast.'
+    story: 'Control what leaves next (last-in or first-in), and use monotonic stacks to find nearest bounds fast.'
   },
   {
     id: 'binary-trees',

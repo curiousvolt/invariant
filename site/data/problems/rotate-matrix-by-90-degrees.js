@@ -4,7 +4,7 @@ export default {
   slug: 'rotate-matrix-by-90-degrees',
   topic: 'arrays',
   title: 'Rotate matrix by 90 degrees',
-  summary: 'Rotate an $n \\times n$ square matrix $90^\\circ$ clockwise in place, without allocating a second matrix.',
+  summary: 'Turn a square grid with $n$ rows and $n$ columns a quarter turn to the right ($90^\\circ$ clockwise) inside the same grid.',
   defaultInput: [
     [1, 2, 3],
     [4, 5, 6],
@@ -109,31 +109,25 @@ export default {
     '}'
   ],
   whyCare: {
-    hook: 'Decomposing a $90^\\circ$ rotation into two simple reflections turns tricky four-way index juggling into two short, in-place loops.',
+    hook: 'Two simple flips, done one after the other, make a quarter turn.',
     uses: [
-      {
-        title: 'Image and camera orientation',
-        detail: 'Rotating photos or sensor buffers by $90^\\circ$ in place avoids allocating a second multi-megabyte pixel buffer.'
-      },
-      {
-        title: 'Geometric transformations',
-        detail: 'Composing reflections (diagonal flip + horizontal flip) is a standard way to build rotations in graphics and linear algebra.'
-      }
+      { title: 'Turning photos', detail: 'A picture is a grid of pixels. Turning it upright is this rotation.' },
+      { title: 'Building turns from flips', detail: 'Graphics and geometry often make a rotation by combining two mirror flips.' }
     ]
   },
   story: {
-    title: 'Where this idea lives',
-    text: 'Every rotation in the plane can be written as two reflections across lines meeting at half the rotation angle. For a $90^\\circ$ clockwise turn, reflect first across the main diagonal (`(r, c) <-> (c, r)` — the transpose) and then across the vertical center line (reversing each row). Together they move `(r, c)` to `(c, r)` and then to `(c, n - 1 - r)` using only pairwise swaps.'
+    title: 'Two mirrors make a turn',
+    text: 'Flipping across one mirror line and then another gives a rotation. For a quarter turn to the right, first flip across the diagonal from top left to bottom right (this is called the transpose). Then flip left to right by reversing each row. Only pairs of cells are swapped.'
   },
   guessFirst: {
-    question: 'During the transpose step, suppose you loop `r` from `0` to `n - 1` and `c` from `0` to `n - 1` (instead of `c` from `r + 1` to `n - 1`) and swap `matrix[r][c]` with `matrix[c][r]`. What does the matrix look like at the end?',
+    question: 'To flip a square photo across its diagonal you swap pixel `(r, c)` with `(c, r)`. You do this for **every** `r` and **every** `c`. What does the photo look like at the end?',
     choices: [
-      'Unchanged — every off-diagonal pair gets swapped twice and lands right back where it started',
-      'Transposed twice into a $180^\\circ$ rotation',
-      'Out-of-bounds crash on the last row'
+      'Turned upside down',
+      'Flipped as you wanted',
+      'Exactly as it started'
     ],
-    correctIndex: 0,
-    explanation: 'Visiting both `(r, c)` and `(c, r)` swaps those two cells once when `r < c` and swaps them right back when `r > c`. Restricting the inner loop to `c` from `r + 1` to `n - 1` touches each off-diagonal pair exactly once.'
+    correctIndex: 2,
+    explanation: 'Each pair is swapped once when the loop reaches `(r, c)` and swapped back when it reaches `(c, r)`. Looping `c` from `r + 1` visits each pair only once.'
   },
   onlyOneNote: null,
   approaches: [
@@ -141,7 +135,7 @@ export default {
       id: 'extra-matrix',
       name: 'Copy to new matrix',
       wasteful: null,
-      idea: 'Allocate a fresh $n \\times n$ matrix `out`. Copy each cell `(r, c)` into `out[c][n - 1 - r]`, then copy `out` back into `matrix`.',
+      idea: 'Make a second empty grid `out`. Copy the value at row `r`, column `c` to row `c`, column `n - 1 - r`, then put `out` back into `matrix`.',
       hasCallStack: false,
       pseudo: [
         'out = n x n grid of zeros',
@@ -168,17 +162,27 @@ export default {
       ladder: [
         {
           label: '1. Say it in plain words',
-          question: 'When a square matrix turns $90^\\circ$ clockwise, where does row `r` go?',
-          answer: 'Row `r` becomes column `n - 1 - r` (top row becomes the rightmost column), reading top to bottom.',
+          question: 'You turn a sheet of squared paper a quarter turn to the right. Where does the top row end up?',
+          answer: 'It becomes the rightmost column, read from top to bottom.',
+          choices: [
+            { text: 'As the left column', why: 'That happens when you turn to the left.' },
+            { text: 'As the bottom row', why: 'That needs a half turn.' },
+            { text: 'As the right column', why: 'The top edge swings round to the right.', right: true }
+          ],
           code: [
             'copy each cell (r, c) into its rotated spot in a new matrix'
           ],
           added: [0]
         },
         {
-          label: '2. What repeats (nested loops)',
-          question: 'How do we visit every cell of the $n \\times n$ matrix?',
-          answer: 'Two nested loops: `r` from `0` to `n - 1` and `c` from `0` to `n - 1`.',
+          label: '2. What repeats (loop)',
+          question: 'Which cells must be copied into the new grid?',
+          answer: 'Every cell: `r` and `c` each run from `0` to `n - 1`.',
+          choices: [
+            { text: 'Only the outer ring', why: 'The inner cells move too.' },
+            { text: 'All $n^2$ cells', why: 'Each cell has one new place.', right: true },
+            { text: 'Only cells above the diagonal', why: 'This way copies, so none can be skipped.' }
+          ],
           code: [
             'for r from 0 to n - 1:',
             '  for c from 0 to n - 1:',
@@ -188,8 +192,13 @@ export default {
         },
         {
           label: '3. What happens inside one repeat',
-          question: 'What are the exact destination row and column for `(r, c)`?',
-          answer: 'Its old column `c` becomes its new row, and `n - 1 - r` becomes its new column: `out[c][n - 1 - r] = matrix[r][c]`.',
+          question: 'In a `3 x 3` grid, where does the value at row `0`, column `1` go?',
+          answer: 'To row `1`, column `2`, by the rule `out[c][n - 1 - r]`.',
+          choices: [
+            { text: 'Row $1$, column $2$', why: 'The old column becomes the new row.', right: true },
+            { text: 'Row $1$, column $0$', why: 'That is where a left turn puts it.' },
+            { text: 'Row $2$, column $1$', why: 'Rows and columns do not move like that.' }
+          ],
           code: [
             'for r from 0 to n - 1:',
             '  for c from 0 to n - 1:',
@@ -199,8 +208,13 @@ export default {
         },
         {
           label: '4. What must be remembered (variables)',
-          question: 'Why do we write into a separate `out` matrix instead of directly into `matrix`?',
-          answer: 'Writing directly into `matrix[c][n - 1 - r]` would overwrite a value we have not read yet, so we allocate `out = n x n grid of zeros` first.',
+          question: 'Why not write the new value straight into `matrix`?',
+          answer: 'It would cover a value you have not read yet, so a second grid `out` is used.',
+          choices: [
+            { text: 'C++ does not allow it', why: 'Writing to the same grid is allowed.' },
+            { text: 'It would change the size of the grid', why: 'The size stays the same.' },
+            { text: 'It would erase a value still needed', why: 'The target cell may not have been copied yet.', right: true }
+          ],
           code: [
             'out = n x n grid of zeros',
             'for r from 0 to n - 1:',
@@ -210,9 +224,14 @@ export default {
           added: [0]
         },
         {
-          label: '5. The decision (copy back)',
-          question: 'After filling every cell of `out`, how do we finish an in-place API?',
-          answer: 'Replace `matrix` with `out` (`matrix = out`).',
+          label: '5. The decision (condition)',
+          question: '`out` is full. What is left to do?',
+          answer: 'Put it back: `matrix = out`, so the caller sees the turned grid.',
+          choices: [
+            { text: 'Nothing, `out` is the answer', why: 'The caller only has matrix.' },
+            { text: 'Copy `out` back into `matrix`', why: 'The task wants matrix itself to change.', right: true },
+            { text: 'Turn `out` once more', why: 'It is already turned once.' }
+          ],
           code: [
             'out = n x n grid of zeros',
             'for r from 0 to n - 1:',
@@ -223,9 +242,14 @@ export default {
           added: [4]
         },
         {
-          label: '6. The edges (0x0 and 1x1)',
-          question: 'What happens if `n = 0` or `n = 1`?',
-          answer: 'For `n = 0`, both loops skip; for `n = 1`, `out[0][0] = matrix[0][0]`, leaving the single cell unchanged.',
+          label: '6. The edges (start, stop, odd cases)',
+          question: 'What happens to a grid with a single cell?',
+          answer: 'It is copied to the same spot, so nothing changes.',
+          choices: [
+            { text: 'It moves to column $1$', why: 'There is no column 1.' },
+            { text: 'The loops never run', why: 'With n = 1 each loop runs once.' },
+            { text: 'It stays the same', why: 'Its new place is row 0, column 0.', right: true }
+          ],
           code: [
             'out = n x n grid of zeros',
             'for r from 0 to n - 1:',
@@ -239,76 +263,46 @@ export default {
       generateSteps(matrix) {
         const n = matrix.length;
         const out = Array.from({ length: n }, () => new Array(n).fill(0));
-        const gridRows = Array.from({ length: n }, (_, r) =>
-          Array.from({ length: n }, (_, c) => ({ id: `o-${r}-${c}`, val: '·' }))
-        );
+        const gridRows = Array.from({ length: n }, (_, r) => Array.from({ length: n }, (_, c) => ({ id: `o-${r}-${c}`, val: '·' })));
         const done = [];
         const steps = [];
-        const snapGrid = () => gridRows.map((row) => row.map((cell) => ({ ...cell })));
-        const snapDone = () => done.map((p) => [...p]);
+        const push = (active, o) => steps.push({ items: [], grid: { rows: gridRows.map((row) => row.map((cell) => ({ ...cell }))), active, done: done.map((p) => [...p]) }, active: [], compare: [], swapping: [], sorted: [], special: {}, ...o });
+        let asks = 0;
 
-        steps.push({
-          items: [],
-          grid: { rows: snapGrid(), active: [], done: [] },
-          say: `Allocate an empty $${n} \\times ${n}$ grid \`out\`. Each cell \`(r, c)\` will land at \`(c, n - 1 - r)\`.`,
-          vars: { n },
-          pseudoLine: 0,
-          cppLine: 5,
-          active: [],
-          compare: [],
-          swapping: [],
-          sorted: [],
-          special: {}
-        });
+        push([], { say: `Make an empty $${n} \\times ${n}$ grid called out. We fill it cell by cell.`, vars: { n }, pseudoLine: 0, cppLine: 5 });
 
         for (let r = 0; r < n; r++) {
           for (let c = 0; c < n; c++) {
             const nr = c;
             const nc = n - 1 - r;
             const val = matrix[r][c];
+            if (asks < 3) {
+              asks++;
+              const wrong = [];
+              for (const [a, b, why] of [[n - 1 - c, r, 'That is where a turn to the left puts it.'], [c, r, 'That only flips across the diagonal.'], [r, n - 1 - c, 'That only mirrors left to right.'], [n - 1 - r, n - 1 - c, 'That is a half turn.'], [r, c, 'That leaves it where it was.']]) {
+                const text = `Row ${a}, column ${b}`;
+                if (wrong.length < 2 && !(a === nr && b === nc) && !wrong.some((w) => w.text === text)) wrong.push({ text, why });
+              }
+              const list = [{ text: `Row ${nr}, column ${nc}`, why: 'The old column becomes the row, and the old row is counted from the right.', right: true }, ...wrong];
+              const k = asks % list.length;
+              push([], { say: `Next is ${val}, from row ${r}, column ${c}.`, ask: { q: `In the turned $${n} \\times ${n}$ grid, where does the value from row ${r}, column ${c} go?`, choices: list.slice(k).concat(list.slice(0, k)) }, vars: { n, r, c }, pseudoLine: 3, cppLine: 8 });
+            }
             out[nr][nc] = val;
             gridRows[nr][nc] = { id: `o-${nr}-${nc}`, val };
-            steps.push({
-              items: [],
-              grid: { rows: snapGrid(), active: [[nr, nc]], done: snapDone() },
-              say: `Place matrix[${r}][${c}] (${val}) into out[${nr}][${nc}].`,
-              vars: { n, r, c, nr, nc },
-              pseudoLine: 3,
-              cppLine: 8,
-              active: [],
-              compare: [],
-              swapping: [],
-              sorted: [],
-              note: `(${r}, ${c}) -> (${nr}, ${nc})`,
-              special: {}
-            });
+            push([[nr, nc]], { say: `${val} from (${r}, ${c}) goes to (${nr}, ${nc}).`, vars: { n, r, c, nr, nc }, pseudoLine: 3, cppLine: 8, note: `(${r}, ${c}) -> (${nr}, ${nc})` });
             done.push([nr, nc]);
           }
         }
 
-        steps.push({
-          items: [],
-          grid: { rows: snapGrid(), active: [], done: snapDone() },
-          say: 'Copy `out` back into `matrix`. Rotation complete!',
-          vars: { n },
-          pseudoLine: 4,
-          cppLine: 11,
-          active: [],
-          compare: [],
-          swapping: [],
-          sorted: [],
-          special: {},
-          result: out
-        });
-
+        push([], { say: 'Copy out back into matrix. The turn is complete.', vars: { n }, pseudoLine: 4, cppLine: 11, result: out });
         return steps;
       }
     },
     {
       id: 'transpose-reverse',
       name: 'Transpose & reverse rows',
-      wasteful: 'Allocating a second $n \\times n$ matrix uses $O(n^2)$ extra memory when two in-place reflections achieve the exact same turn.',
-      idea: 'First transpose the matrix in place by swapping `(r, c)` with `(c, r)` for every `c > r`. Then reverse every row from left to right.',
+      wasteful: 'A second grid takes as much memory as the first, when swapping cells in two passes gives the same turn.',
+      idea: 'First transpose in place: swap row `r`, column `c` with row `c`, column `r` for every `c > r`. Then reverse each row.',
       hasCallStack: false,
       pseudo: [
         'for r from 0 to n - 1:',
@@ -337,17 +331,27 @@ export default {
       ladder: [
         {
           label: '1. Say it in plain words',
-          question: 'How can two simple in-place flips produce a $90^\\circ$ clockwise rotation?',
-          answer: 'Flip across the main diagonal (transpose), then flip each row left-to-right (reverse).',
+          question: 'You may only swap or mirror the grid, never copy it. Which two moves give a quarter turn to the right?',
+          answer: 'Flip across the main diagonal (transpose), then reverse every row.',
+          choices: [
+            { text: 'Transpose, then reverse each row', why: 'Each cell lands exactly where the turn puts it.', right: true },
+            { text: 'Transpose, then reverse each column', why: 'That turns the grid to the left.' },
+            { text: 'Reverse each row, then reverse each column', why: 'That gives a half turn.' }
+          ],
           code: [
             'transpose the matrix across its main diagonal, then reverse every row'
           ],
           added: [0]
         },
         {
-          label: '2. What repeats (two phases)',
-          question: 'What are the two separate loop phases?',
-          answer: 'Phase 1 loops over upper-triangle pairs `(r, c)` to transpose; Phase 2 loops over every row `r` to reverse it.',
+          label: '2. What repeats (loop)',
+          question: 'How many separate passes does the plan need, and what does each do?',
+          answer: 'Two: one swaps pairs across the diagonal, the next reverses row after row.',
+          choices: [
+            { text: 'One pass doing both at once', why: 'A row could be reversed before all its swaps happen.' },
+            { text: 'One pass for every cell pair', why: 'Two loops cover all pairs and rows.' },
+            { text: 'One pass of swaps, one of row reversals', why: 'The second flip needs the first to be complete.', right: true }
+          ],
           code: [
             'for r from 0 to n - 1:',
             '  swap upper-triangle pairs in row r',
@@ -358,8 +362,13 @@ export default {
         },
         {
           label: '3. What happens inside one repeat',
-          question: 'Inside Phase 1, which two cells get swapped?',
-          answer: '`matrix[r][c]` and `matrix[c][r]`, moving each element across the main diagonal.',
+          question: 'In the first pass you stand at row `0`, column `2`. Which cell is its partner?',
+          answer: 'Row `2`, column `0`: the same two numbers swapped round.',
+          choices: [
+            { text: 'Row $2$, column $0$', why: 'It is the mirror cell across the diagonal.', right: true },
+            { text: 'Row $0$, column $0$', why: 'That mirrors left to right, which comes later.' },
+            { text: 'Row $2$, column $2$', why: 'That is a cell on the diagonal.' }
+          ],
           code: [
             'for r from 0 to n - 1:',
             '  for c from r + 1 to n - 1:',
@@ -371,8 +380,13 @@ export default {
         },
         {
           label: '4. What must be remembered (variables)',
-          question: 'Why does the transpose inner loop start at `c = r + 1` instead of `c = 0`?',
-          answer: 'Diagonal cells (`c == r`) stay put, and starting at `r + 1` ensures each off-diagonal pair is swapped once instead of twice.',
+          question: 'Where should the inner loop over `c` begin?',
+          answer: 'At `r + 1`, so each pair is swapped once and the diagonal is left alone.',
+          choices: [
+            { text: 'At $0$', why: 'Every pair would be swapped back again.' },
+            { text: 'At $r + 1$', why: 'Only cells above the diagonal start a swap.', right: true },
+            { text: 'At $1$', why: 'Some pairs would still be swapped twice.' }
+          ],
           code: [
             'for r from 0 to n - 1:',
             '  for c from r + 1 to n - 1:',
@@ -383,9 +397,14 @@ export default {
           added: [1]
         },
         {
-          label: '5. The decision (why order matches 90° clockwise)',
-          question: 'Trace cell `(r, c)` through both phases: where does it end up?',
-          answer: 'Transpose moves `(r, c) -> (c, r)`; reversing row `c` moves column `r` to `n - 1 - r`, landing at `(c, n - 1 - r)` — exact $90^\\circ$ clockwise.',
+          label: '5. The decision (condition)',
+          question: 'A value starts at `(r, c)`. After the transpose and the row reversal, where is it?',
+          answer: 'At `(c, n - 1 - r)`, the right place for a quarter turn to the right.',
+          choices: [
+            { text: '$(c, n - 1 - r)$', why: 'Transpose gives (c, r), and reversing the row moves column r.', right: true },
+            { text: '$(n - 1 - c, r)$', why: 'That is a turn to the left.' },
+            { text: '$(r, n - 1 - c)$', why: 'That skips the transpose.' }
+          ],
           code: [
             'for r from 0 to n - 1:',
             '  for c from r + 1 to n - 1:',
@@ -396,9 +415,14 @@ export default {
           added: [2, 4]
         },
         {
-          label: '6. The edges (0x0 and 1x1)',
-          question: 'Does this work cleanly on $0 \\times 0$ or $1 \\times 1$ matrices?',
-          answer: 'Yes: when $n \\le 1$, `c = r + 1` is never `< n` and reversing a $1$-element row is a no-op.',
+          label: '6. The edges (start, stop, odd cases)',
+          question: 'What do the loops do for a `1 x 1` grid?',
+          answer: 'There is no swap, and reversing a one-cell row changes nothing.',
+          choices: [
+            { text: 'The one cell is swapped out of range', why: 'The inner loop does not run.' },
+            { text: 'Nothing changes', why: 'There is no pair to swap.', right: true },
+            { text: 'The code needs a special case', why: 'The normal loops already work.' }
+          ],
           code: [
             'for r from 0 to n - 1:',
             '  for c from r + 1 to n - 1:',
@@ -411,113 +435,94 @@ export default {
       ],
       generateSteps(matrix) {
         const n = matrix.length;
-        const grid = matrix.map((row, r) =>
-          row.map((val, c) => ({ id: `m-${r}-${c}`, val }))
-        );
+        const grid = matrix.map((row, r) => row.map((val, c) => ({ id: `m-${r}-${c}`, val })));
+        const done = [];
         const steps = [];
-        const snapGrid = () => grid.map((row) => row.map((cell) => ({ ...cell })));
+        const push = (active, o) => steps.push({ items: [], grid: { rows: grid.map((row) => row.map((cell) => ({ ...cell }))), active, done: done.map((p) => [...p]) }, active: [], compare: [], swapping: [], sorted: [], special: {}, ...o });
+        let asks = 0;
 
-        steps.push({
-          items: [],
-          grid: { rows: snapGrid(), active: [], done: [] },
-          say: `Start with a $${n} \\times ${n}$ matrix. Phase 1: transpose across the main diagonal.`,
-          vars: { n, phase: 'transpose' },
-          pseudoLine: 0,
-          cppLine: 6,
-          active: [],
-          compare: [],
-          swapping: [],
-          sorted: [],
-          special: {}
-        });
+        push([], { say: `First step: flip the $${n} \\times ${n}$ grid across its main diagonal.`, vars: { n, phase: 'transpose' }, pseudoLine: 0, cppLine: 6 });
 
         for (let r = 0; r < n; r++) {
           for (let c = r + 1; c < n; c++) {
+            if (asks < 2) {
+              asks++;
+              const list = [
+                { text: `The cell at row ${c}, column ${r}`, why: 'The transpose swaps the row and column numbers.', right: true },
+                { text: `The cell at row ${r}, column ${r}`, why: 'Diagonal cells stay where they are.' },
+                { text: `The cell at row ${c}, column ${c}`, why: 'Diagonal cells stay where they are.' }
+              ];
+              const k = asks % 3;
+              push([[r, c]], { say: `Look at row ${r}, column ${c}.`, ask: { q: `In the diagonal flip, which cell swaps with row ${r}, column ${c}?`, choices: list.slice(k).concat(list.slice(0, k)) }, vars: { n, phase: 'transpose', r, c }, pseudoLine: [1, 2], cppLine: [7, 8] });
+            }
             const tmp = grid[r][c];
             grid[r][c] = grid[c][r];
             grid[c][r] = tmp;
-            steps.push({
-              items: [],
-              grid: { rows: snapGrid(), active: [[r, c], [c, r]], done: [] },
-              say: `Transpose: swap (${r}, ${c}) and (${c}, ${r}) — values ${grid[c][r].val} and ${grid[r][c].val}.`,
-              vars: { n, phase: 'transpose', r, c },
-              pseudoLine: [1, 2],
-              cppLine: [7, 8],
-              active: [],
-              compare: [],
-              swapping: [],
-              sorted: [],
-              note: `swap (${r}, ${c}) <-> (${c}, ${r})`,
-              special: {}
-            });
+            push([[r, c], [c, r]], { say: `Swap (${r}, ${c}) with (${c}, ${r}): ${grid[c][r].val} and ${grid[r][c].val} change places.`, vars: { n, phase: 'transpose', r, c }, pseudoLine: [1, 2], cppLine: [7, 8], note: `swap (${r}, ${c}) <-> (${c}, ${r})` });
           }
         }
 
-        steps.push({
-          items: [],
-          grid: { rows: snapGrid(), active: [], done: [] },
-          say: 'Transpose complete! Phase 2: reverse each row left-to-right.',
-          vars: { n, phase: 'reverse' },
-          pseudoLine: 3,
-          cppLine: 11,
-          active: [],
-          compare: [],
-          swapping: [],
-          sorted: [],
-          special: {}
+        push([], {
+          say: 'The diagonal flip is finished.',
+          ask: {
+            q: 'The grid is now flipped across the diagonal. What finishes a quarter turn to the right?',
+            choices: [
+              { text: 'Reverse the order of the rows', why: 'That turns the grid to the left.' },
+              { text: 'Reverse the numbers in each row', why: 'This puts every value in its turned place.', right: true },
+              { text: 'Flip across the diagonal again', why: 'That gives back the original grid.' }
+            ]
+          },
+          vars: { n, phase: 'reverse' }, pseudoLine: 3, cppLine: 11
         });
 
-        const done = [];
-        const snapDone = () => done.map((p) => [...p]);
         for (let r = 0; r < n; r++) {
           grid[r].reverse();
-          const rowCoords = Array.from({ length: n }, (_, c) => [r, c]);
-          steps.push({
-            items: [],
-            grid: { rows: snapGrid(), active: rowCoords, done: snapDone() },
-            say: `Reverse row ${r}: [${grid[r].map((cell) => cell.val).join(', ')}].`,
-            vars: { n, phase: 'reverse', r },
-            pseudoLine: 4,
-            cppLine: 12,
-            active: [],
-            compare: [],
-            swapping: [],
-            sorted: [],
-            special: {}
-          });
+          push(Array.from({ length: n }, (_, c) => [r, c]), { say: `Reverse row ${r}: [${grid[r].map((cell) => cell.val).join(', ')}].`, vars: { n, phase: 'reverse', r }, pseudoLine: 4, cppLine: 12 });
           for (let c = 0; c < n; c++) done.push([r, c]);
         }
 
         const result = grid.map((row) => row.map((cell) => cell.val));
-        steps.push({
-          items: [],
-          grid: { rows: snapGrid(), active: [], done: snapDone() },
-          say: 'Rotated $90^\\circ$ clockwise in place using $O(1)$ extra space!',
-          vars: { n },
-          pseudoLine: 4,
-          cppLine: 14,
-          active: [],
-          compare: [],
-          swapping: [],
-          sorted: [],
-          special: {},
-          result
-        });
-
+        push([], { say: 'The grid is turned, using no second grid.', vars: { n }, pseudoLine: 4, cppLine: 14, result });
         return steps;
       }
     }
   ],
   slips: [
-    'Looping `c` from `0` to `n - 1` during transpose instead of `c = r + 1`, which swaps every pair twice and leaves the matrix unchanged.',
-    'Reversing columns instead of rows after transposing — that rotates $90^\\circ$ counter-clockwise instead of clockwise.',
-    'Trying to copy `matrix[c][n - 1 - r] = matrix[r][c]` directly in place without a buffer, which overwrites unread cells.'
+    'Looping `c` from `0` in the transpose, which swaps every pair twice and changes nothing.',
+    'Reversing each column after the transpose instead of each row, which turns the grid to the left.',
+    'Writing `matrix[c][n - 1 - r] = matrix[r][c]` straight into the same grid, which overwrites values not yet read.'
+  ],
+  quiz: [
+    {
+      q: 'You turn [[1, 2], [3, 4]] a quarter turn to the right. What do you get?',
+      choices: [
+        { text: '[[3, 1], [4, 2]]', why: 'The bottom-left 3 moves to the top left.', right: true },
+        { text: '[[2, 4], [1, 3]]', why: 'That is a turn to the left.' },
+        { text: '[[1, 3], [2, 4]]', why: 'That is only the transpose.' }
+      ]
+    },
+    {
+      q: 'What does the method do to a $1 \\times 1$ grid such as [[7]]?',
+      choices: [
+        { text: 'Turns it into an empty grid', why: 'The method never removes cells.' },
+        { text: 'Reads outside the grid', why: 'The inner loop starts at 1 and does not run.' },
+        { text: 'Leaves it as [[7]]', why: 'There is no pair to swap, and a one-cell row reverses to itself.', right: true }
+      ]
+    },
+    {
+      q: 'You apply the quarter turn four times in a row. What do you get?',
+      choices: [
+        { text: 'The original grid', why: 'Four quarter turns make a full circle.', right: true },
+        { text: 'The grid upside down', why: 'That is what two turns give.' },
+        { text: 'The transpose of the grid', why: 'A transpose is a flip, not a turn.' }
+      ]
+    }
   ],
   cost: {
     time: '$O(n^2)$',
-    timeExplain: 'Transpose touches half the off-diagonal pairs and row reversal touches each cell once.',
+    timeExplain: 'There are $n^2$ cells, and each is handled a fixed number of times.',
     space: '$O(1)$ extra',
-    spaceExplain: 'Transpose and reverse both swap elements directly inside `matrix`.'
+    spaceExplain: 'The transpose and reverse way swaps inside the grid. The copying way needs a second grid, $O(n^2)$.'
   },
   links: {
     practice: 'https://takeuforward.org/practice/dsa/rotate-matrix-by-90-degrees',

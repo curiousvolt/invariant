@@ -4,7 +4,7 @@ export default {
   slug: 'maximum-product-subarray-in-an-array',
   topic: 'arrays',
   title: 'Maximum Product Subarray in an Array',
-  summary: 'Find the largest possible product of any non-empty contiguous subarray in an integer array containing positives, negatives, and zeros.',
+  summary: 'Find the largest product (all numbers multiplied together) of any run of neighbouring numbers in a list that may hold positives, negatives and zeros.',
   defaultNumbers: [2, -3, 0, -2, -4, 3],
   makeInput() {
     const n = 5 + Math.floor(Math.random() * 3);
@@ -105,31 +105,37 @@ export default {
     '}'
   ],
   whyCare: {
-    hook: 'Multiplication breaks Kadane\'s simple "drop negatives" rule — learning to track both extremes or scan from both ends teaches how sign flips change state design.',
+    hook: 'With multiplying, a very bad running result can turn into the best one in a single step, so you cannot throw it away.',
     uses: [
       {
-        title: 'Compound growth and volatility windows',
-        detail: 'When sequential multipliers can amplify, shrink, or invert a signal, finding the strongest contiguous stretch requires tracking both positive and negative extremes.'
+        title: 'Changes that multiply',
+        detail: 'When each step scales a value up, down or flips its sign, the best stretch needs both extremes to be watched.'
       },
       {
-        title: 'Two-state dynamic programming',
-        detail: 'Keeping `(curMax, curMin)` is the cleanest example of expanding a 1-variable DP state into a 2-variable state when an operation can invert order.'
+        title: 'Keeping two facts',
+        detail: 'It is a clear case where one remembered value is not enough, and two are.'
       }
     ]
   },
   story: {
-    title: 'Where this idea lives',
-    text: 'Addition is monotone: a negative prefix can never help a future sum. Multiplication is not: a huge negative product like `-6` becomes `+24` the moment it meets `-4`. Notice also what happens inside any segment with no zeros: if the count of negatives is even, the entire segment is optimal; if the count is odd, dropping either the leftmost negative (a suffix) or the rightmost negative (a prefix) makes the count even. That single observation explains why a left-to-right prefix pass and a right-to-left suffix pass always catch the answer.'
+    title: 'Why this is not the sum problem',
+    text: 'With sums, a negative total never helps what comes next. With products it can: $-6$ becomes $24$ when it meets $-4$. Inside a stretch with no zeros, an even number of negatives makes the whole stretch positive. With an odd number, you drop one end up to a negative. So the best run starts or ends at an edge of the stretch.'
   },
   guessFirst: {
-    question: 'On `[-2, 3, -4]`, why does a plain Kadane-style rule that only keeps the largest positive product ending at each index fail?',
+    question: 'Your score is multiplied each round: first by $-2$, then by $3$, then by $-4$. You may keep any run of neighbouring rounds. After two rounds you stand at $-6$. Should you give up on it?',
     choices: [
-      'It drops `-6` after `[-2, 3]`, missing the moment `-6 * (-4)` flips into `+24`',
-      'It multiplies by `0` at the start of the array',
-      'It skips single-element subarrays'
+      [
+        'Yes, start again from the $3$',
+        'Then the best you reach is $3$.'
+      ],
+      'No, the next $-4$ turns it into $24$',
+      [
+        'Yes, a negative score can only get worse',
+        'Multiplying by a negative number flips the sign.'
+      ]
     ],
-    correctIndex: 0,
-    explanation: 'After reading `-2` and `3`, the best product ending at index `1` is `3`, while the most negative product is `-6`. Keeping only `3` forgets `-6`, so when `-4` arrives you miss `(-2) * 3 * (-4) = 24`.'
+    correctIndex: 1,
+    explanation: 'All three rounds give $(-2) \\times 3 \\times (-4) = 24$. A method that keeps only the biggest product so far forgets the $-6$ and misses it.'
   },
   onlyOneNote: null,
   approaches: [
@@ -137,7 +143,7 @@ export default {
       id: 'brute',
       name: 'All subarrays',
       wasteful: null,
-      idea: 'Try every start index $i$ and extend $j$ from $i$ to $n - 1$ while multiplying into a running product `prod`, keeping the maximum seen.',
+      idea: 'Try every starting position $i$, grow the run one number at a time while multiplying, and keep the largest product seen.',
       hasCallStack: false,
       pseudo: [
         'best = -infinity',
@@ -171,8 +177,13 @@ export default {
       ladder: [
         {
           label: '1. Say it in plain words',
-          question: 'What is the simplest way to find the maximum subarray product without worrying about sign flips?',
-          answer: 'Multiply out every contiguous slice `(i..j)` and record the largest product.',
+          question: 'Signs can flip your result at any moment. What plan is sure to find the best run anyway?',
+          answer: 'Multiply out every run of neighbours and keep the largest.',
+          choices: [
+            { text: 'Multiply every run and keep the largest', why: 'Every run is checked, so a flip cannot surprise you.', right: true },
+            { text: 'Multiply only the positive numbers', why: 'Two negatives together can be very valuable.' },
+            { text: 'Multiply the whole list', why: 'A zero or a single negative can spoil the whole list.' }
+          ],
           code: [
             'compute the product of every slice nums[i..j] and keep the largest'
           ],
@@ -180,8 +191,13 @@ export default {
         },
         {
           label: '2. What repeats (nested loops)',
-          question: 'How do we visit every contiguous slice `(i..j)`?',
-          answer: 'Outer loop picks start `i` from `0` to `n - 1`; inner loop extends end `j` from `i` to `n - 1`.',
+          question: 'A run goes from position $i$ to position $j$. How do you visit them all?',
+          answer: 'One loop over the start $i$, and inside it one over the end $j$.',
+          choices: [
+            { text: 'Two loops, both starting at $0$', why: 'Many runs would have their end before their start.' },
+            { text: 'A loop for $i$, inside it $j$ from $i$', why: 'Every run comes up exactly once.', right: true },
+            { text: 'One loop with $j = i + 1$', why: 'Only runs of two would be tried.' }
+          ],
           code: [
             'for i from 0 to n - 1:',
             '  for j from i to n - 1:',
@@ -191,8 +207,13 @@ export default {
         },
         {
           label: '3. What happens inside one repeat',
-          question: 'How do we compute the product of `nums[i..j]` without a third loop?',
-          answer: 'Start `prod = 1` for each `i`, then multiply `prod = prod * nums[j]` as `j` moves right.',
+          question: 'You have the product from $i$ to $j - 1$. What is the product from $i$ to $j$?',
+          answer: 'The old product times `nums[j]`. Each new start begins at $1$.',
+          choices: [
+            { text: 'The old product times `nums[j]`', why: 'One multiplication per new run.', right: true },
+            { text: 'The old product plus `nums[j]`', why: 'This task multiplies.' },
+            { text: 'Multiply again from $i$', why: 'Correct, but it repeats work.' }
+          ],
           code: [
             'for i from 0 to n - 1:',
             '  prod = 1',
@@ -204,8 +225,13 @@ export default {
         },
         {
           label: '4. What must be remembered (variables)',
-          question: 'What initial value should `best` start at?',
-          answer: 'Start `best` at $-\\infty$ (`LLONG_MIN` in C++) so arrays whose best product is negative (like `[-5]`) work properly.',
+          question: 'What should `best` start at?',
+          answer: 'Below every possible product, so that a negative answer can still win.',
+          choices: [
+            { text: 'Lower than any product', why: 'The first run always replaces it.', right: true },
+            { text: '$0$', why: 'For `[-5]` you would answer $0$.' },
+            { text: '$1$', why: 'A product smaller than $1$ could be the answer.' }
+          ],
           code: [
             'best = -infinity',
             'for i from 0 to n - 1:',
@@ -218,8 +244,13 @@ export default {
         },
         {
           label: '5. The decision (update best)',
-          question: 'When should `best` change?',
-          answer: 'Whenever `prod > best`, replace `best = max(best, prod)`.',
+          question: 'This run gives $-12$ and `best` is $6$. What happens?',
+          answer: '`best` stays at $6$.',
+          choices: [
+            { text: '`best` stays $6$', why: '$-12$ is smaller.', right: true },
+            { text: '`best` becomes $12$', why: 'The sign matters: this run gives $-12$.' },
+            { text: 'Stop extending this run', why: 'The next negative number could make it $24$ or more.' }
+          ],
           code: [
             'best = -infinity',
             'for i from 0 to n - 1:',
@@ -232,8 +263,13 @@ export default {
         },
         {
           label: '6. The edges (zeros & single negative)',
-          question: 'What happens when `nums` contains `0` or only one negative element?',
-          answer: 'If `nums[j] == 0`, `prod` becomes `0` and updates `best` if `best < 0`; on `[-5]`, `prod = -5` updates `best` before `return best`.',
+          question: 'The list contains a $0$. What happens to the runs that cross it?',
+          answer: 'Their product stays $0$. That $0$ still counts when everything else is negative.',
+          choices: [
+            { text: 'The program fails', why: 'Multiplying by $0$ is fine.' },
+            { text: 'Their product stays $0$', why: 'Anything times $0$ is $0$.', right: true },
+            { text: 'They must be skipped', why: 'A product of $0$ can be the best answer.' }
+          ],
           code: [
             'best = -infinity',
             'for i from 0 to n - 1:',
@@ -275,7 +311,7 @@ export default {
 
         steps.push({
           items: snap(),
-          say: 'Initialize best = -infinity. Test every contiguous slice nums[i..j].',
+          say: 'best starts below every possible product. Try every run from a start i to an end j.',
           vars: { n, best: '-inf' },
           pseudoLine: 0,
           cppLine: 8,
@@ -286,11 +322,39 @@ export default {
           special: {}
         });
 
+        let asked = 0;
         for (let i = 0; i < n; i++) {
           let prod = 1;
           for (let j = i; j < n; j++) {
             prod = prod * arr[j].val;
             if (prod === 0) prod = 0;
+            if (asked < 3 && best !== -Infinity) {
+              asked++;
+              const run = [];
+              for (let k = i; k <= j; k++) run.push(k);
+              steps.push({
+                items: snap(),
+                say: `The run from position ${i} to ${j} multiplies to ${prod}. The best so far is ${best}.`,
+                ask: {
+                  q: `This run gives ${prod} and the best so far is ${best}. What now?`,
+                  choices: [
+                    { text: `Keep ${best} as the best`, why: prod > best ? `${prod} is higher than ${best}.` : `${prod} does not beat ${best}.`, right: prod <= best },
+                    { text: `Make ${prod} the new best`, why: prod > best ? `${prod} is higher than ${best}.` : `${prod} does not beat ${best}.`, right: prod > best },
+                    { text: `Stop trying runs that start at position ${i}`, why: 'A later number could still flip or grow this product.' }
+                  ]
+                },
+                vars: { i, j, prod, best },
+                pseudoLine: 4,
+                cppLine: 12,
+                active: run,
+                compare: [],
+                swapping: [],
+                sorted: [],
+                special: {},
+                pointers: { i, j },
+                range: [i, j]
+              });
+            }
             const improved = prod > best;
             if (improved) {
               best = prod;
@@ -302,8 +366,8 @@ export default {
             steps.push({
               items: snap(),
               say: improved
-                ? `Slice [${i}..${j}] has product ${prod} — new best!`
-                : `Slice [${i}..${j}] has product ${prod} (best stays ${best}).`,
+                ? `The run ${i} to ${j} multiplies to ${prod}. That is a new best.`
+                : `The run ${i} to ${j} multiplies to ${prod}. The best stays ${best}.`,
               vars: { i, j, prod, best },
               pseudoLine: improved ? [4, 5] : 4,
               cppLine: improved ? [12, 13] : 12,
@@ -322,7 +386,7 @@ export default {
         for (let k = bestL; k <= bestR; k++) foundIdx.push(k);
         steps.push({
           items: snap(),
-          say: `All slices checked! Maximum product is ${best} on [${bestL}..${bestR}].`,
+          say: `Every run has been tried. The largest product is ${best}, from position ${bestL} to ${bestR}.`,
           vars: { best },
           pseudoLine: 6,
           cppLine: 16,
@@ -341,9 +405,9 @@ export default {
     },
     {
       id: 'max-min',
-      name: 'Track max & min',
-      wasteful: 'Checking every `(i, j)` pair takes $O(n^2)$ time because it multiplies overlapping slices repeatedly.',
-      idea: 'Carry both `curMax` and `curMin` — the largest and smallest products ending at index $i$. Whenever `nums[i]` is negative, swap `curMax` and `curMin` first so a large negative product can flip into the new maximum.',
+      name: 'Track max and min',
+      wasteful: 'Trying every run multiplies the same numbers over and over.',
+      idea: 'Keep `curMax` and `curMin`, the largest and smallest products of a run ending here. A negative number swaps their roles, so swap them before multiplying.',
       hasCallStack: false,
       pseudo: [
         'curMax = nums[0], curMin = nums[0], best = nums[0]',
@@ -376,8 +440,13 @@ export default {
       ladder: [
         {
           label: '1. Say it in plain words',
-          question: 'Why must we track BOTH the biggest and smallest product ending at each position?',
-          answer: 'Because multiplying by a negative number flips the most negative product into the largest positive product (and vice versa).',
+          question: 'You walk the list once. Why is remembering only the biggest product so far not enough?',
+          answer: 'A negative number can turn the smallest product into the biggest, so keep both.',
+          choices: [
+            { text: 'A negative can turn the smallest into the biggest', why: 'So the smallest must be remembered too.', right: true },
+            { text: 'Zeros would be lost', why: 'Zeros are handled without extra memory.' },
+            { text: 'The biggest product might overflow', why: 'A second variable would not help with that.' }
+          ],
           code: [
             'walk once tracking both max and min product ending here; swap them on negatives'
           ],
@@ -385,8 +454,13 @@ export default {
         },
         {
           label: '2. What repeats (single pass)',
-          question: 'How many times do we walk through `nums`?',
-          answer: 'Once, from index `1` to `n - 1`.',
+          question: 'How many walks over the list are needed?',
+          answer: 'One, from position $1$ to the end.',
+          choices: [
+            { text: 'One', why: 'Each step only needs the two values from the step before.', right: true },
+            { text: 'One for the biggest and one for the smallest', why: 'Each step needs both at once.' },
+            { text: 'One for each start', why: 'That is the slow plan again.' }
+          ],
           code: [
             'for i from 1 to n - 1:',
             '  update curMax and curMin using nums[i]',
@@ -396,8 +470,13 @@ export default {
         },
         {
           label: '3. What happens inside one repeat',
-          question: 'At element `x = nums[i]`, what two choices form the new `curMax` and `curMin`?',
-          answer: 'Either start a new subarray at `x`, or multiply `x` onto the previous extreme (`curMax * x` / `curMin * x`).',
+          question: 'The next number is $x$. What can the best run ending here be?',
+          answer: '$x$ alone, or $x$ times one of the two old extremes.',
+          choices: [
+            { text: 'The old maximum or $x$', why: 'The run must include $x$.' },
+            { text: '$x$ alone, or $x$ times an old extreme', why: 'Those are the only candidates.', right: true },
+            { text: 'Only the old maximum times $x$', why: 'Starting fresh at $x$ may be better, and a negative $x$ needs the minimum.' }
+          ],
           code: [
             'for i from 1 to n - 1:',
             '  x = nums[i]',
@@ -409,8 +488,13 @@ export default {
         },
         {
           label: '4. What must be remembered (variables)',
-          question: 'Where do `curMax`, `curMin`, and `best` begin before index `1`?',
-          answer: 'All three begin at `nums[0]`, representing the single-element subarray `[0..0]`.',
+          question: 'What do `curMax`, `curMin` and `best` start as?',
+          answer: 'All three as the first number, `nums[0]`.',
+          choices: [
+            { text: 'All equal to `nums[0]`', why: 'The only run so far is that one number.', right: true },
+            { text: '$1$, $1$ and $0$', why: 'For `[-5]` the answer would come out as $0$.' },
+            { text: '$0$, $0$ and `nums[0]`', why: 'Multiplying from $0$ loses the first number.' }
+          ],
           code: [
             'curMax = nums[0], curMin = nums[0], best = nums[0]',
             'for i from 1 to n - 1:',
@@ -423,8 +507,13 @@ export default {
         },
         {
           label: '5. The decision (swapping on negative)',
-          question: 'Why does `if x < 0: swap(curMax, curMin)` make the two update lines work cleanly without extra temps?',
-          answer: 'When `x < 0`, multiplying reverses inequality order (`curMin * x >= curMax * x`), so swapping `curMax` and `curMin` beforehand means `curMax` still gets the larger product and `curMin` gets the smaller.',
+          question: '`curMax` is $6$, `curMin` is $-8$ and the next number is $-2$. What is the new `curMax`?',
+          answer: '$16$. Because the number is negative, swap first, then multiply.',
+          choices: [
+            { text: '$16$', why: 'The smallest product, $-8$, becomes $16$.', right: true },
+            { text: '$-2$', why: 'Multiplying $-8$ by $-2$ is far better.' },
+            { text: '$-12$', why: 'That is $6 \\times (-2)$, which is now the smallest.' }
+          ],
           code: [
             'curMax = nums[0], curMin = nums[0], best = nums[0]',
             'for i from 1 to n - 1:',
@@ -438,8 +527,13 @@ export default {
         },
         {
           label: '6. The edges (zeros & length 1)',
-          question: 'What happens automatically when `x == 0`, or when `n == 1`?',
-          answer: 'When `x == 0`, both `curMax` and `curMin` become `0`, and on the next step `max(nextX, 0)` restarts fresh cleanly. When `n == 1`, the loop runs 0 times and returns `nums[0]`.',
+          question: 'A $0$ arrives. What happens to the run?',
+          answer: 'Both extremes become $0$. The next number can then start fresh. With one item the loop never runs.',
+          choices: [
+            { text: 'The walk must stop', why: 'Better runs may come after the zero.' },
+            { text: 'Both become $0$, and later runs restart', why: 'Each step also allows $x$ on its own.', right: true },
+            { text: 'Both stay as they were', why: 'A run ending at a zero has product $0$.' }
+          ],
           code: [
             'curMax = nums[0], curMin = nums[0], best = nums[0]',
             'for i from 1 to n - 1:',
@@ -482,7 +576,7 @@ export default {
 
         steps.push({
           items: snap(),
-          say: `Start at index 0 (${curMax}): curMax = ${curMax}, curMin = ${curMin}, best = ${best}.`,
+          say: `The first number is ${curMax}, so curMax, curMin and best all start there.`,
           vars: { i: 0, curMax, curMin, best },
           pseudoLine: 0,
           cppLine: 6,
@@ -494,9 +588,34 @@ export default {
           pointers: { i: 0 }
         });
 
+        let asked = 0;
         for (let i = 1; i < n; i++) {
           const x = arr[i].val;
           const neg = x < 0;
+          if (asked < 3) {
+            asked++;
+            steps.push({
+              items: snap(),
+              say: `The next number is ${x}. Right now curMax = ${curMax} and curMin = ${curMin}.`,
+              ask: {
+                q: `The next number is ${x}. What should happen before multiplying?`,
+                choices: [
+                  { text: 'Set both back to 1 and start over', why: 'The old products may still be useful.' },
+                  { text: 'Swap curMax and curMin', why: neg ? 'A negative number turns the biggest into the smallest.' : `${x} is not negative, so the order stays.`, right: neg },
+                  { text: 'Nothing, multiply straight away', why: neg ? 'A negative number turns the order upside down.' : `${x} is not negative, so the biggest stays biggest.`, right: !neg }
+                ]
+              },
+              vars: { i, x, curMax, curMin, best },
+              pseudoLine: 2,
+              cppLine: 8,
+              active: [i],
+              compare: [],
+              swapping: [],
+              sorted: [],
+              special: {},
+              pointers: { i }
+            });
+          }
           if (neg) {
             const t = curMax;
             curMax = curMin;
@@ -512,8 +631,8 @@ export default {
           steps.push({
             items: snap(),
             say: neg
-              ? `nums[${i}] = ${x} < 0 -> swap max/min first! curMax = ${curMax}, curMin = ${curMin}, best = ${best}.`
-              : `nums[${i}] = ${x} -> curMax = ${curMax}, curMin = ${curMin}, best = ${best}.`,
+              ? `${x} is negative, so swap first. Now curMax = ${curMax}, curMin = ${curMin}, best = ${best}.`
+              : `Take in ${x}: curMax = ${curMax}, curMin = ${curMin}, best = ${best}.`,
             vars: { i, x, curMax, curMin, best },
             pseudoLine: neg ? [3, 4, 5, 6] : [4, 5, 6],
             cppLine: neg ? [9, 10, 11, 12] : [10, 11, 12],
@@ -528,7 +647,7 @@ export default {
 
         steps.push({
           items: snap(),
-          say: `Done in one pass! Maximum subarray product is ${best}.`,
+          say: `Done in one walk. The largest product is ${best}.`,
           vars: { curMax, curMin, best },
           pseudoLine: 7,
           cppLine: 14,
@@ -545,9 +664,9 @@ export default {
     },
     {
       id: 'prefix-suffix',
-      name: 'Prefix & suffix products',
-      wasteful: 'Tracking `curMax` and `curMin` works well, yet you can get the same $O(n)$ bound without any min/max swaps by noticing the optimal slice is always a prefix or suffix of a zero-free segment.',
-      idea: 'Multiply a running prefix product from the left and a running suffix product from the right in one loop. Whenever either hits `0`, reset it to `1` before the next multiplication, and keep the largest value seen.',
+      name: 'From both ends',
+      wasteful: 'Tracking two extremes is already fast, but it needs a swap rule that is easy to get wrong.',
+      idea: 'Multiply one running product from the left and one from the right. After either hits $0$, start it again at $1$. Keep the largest value seen.',
       hasCallStack: false,
       pseudo: [
         'pref = 1, suff = 1, best = -infinity',
@@ -582,8 +701,13 @@ export default {
       ladder: [
         {
           label: '1. Say it in plain words',
-          question: 'Inside a segment with no zeros, why must the best subarray touch either the left end or the right end of that segment?',
-          answer: 'With an even number of negatives, the whole segment wins; with an odd number of negatives, you drop everything up to the first negative (a suffix) or everything from the last negative onward (a prefix).',
+          question: 'Take a stretch with no zeros and an odd number of negatives. Where does its best run sit?',
+          answer: 'It drops one end up to a negative, so it touches the other edge.',
+          choices: [
+            { text: 'It touches the left or the right edge', why: 'Cutting at one negative leaves an even number of them.', right: true },
+            { text: 'Always in the exact middle', why: 'Cutting both ends throws away more than needed.' },
+            { text: 'Between the first and last negative', why: 'Dropping just one side is enough.' }
+          ],
           code: [
             'scan prefix products from left and suffix products from right, resetting at 0'
           ],
@@ -591,8 +715,13 @@ export default {
         },
         {
           label: '2. What repeats (single two-end loop)',
-          question: 'How can we compute both prefix and suffix products in a single loop?',
-          answer: 'At step `i`, multiply `pref` by `nums[i]` (moving right) and multiply `suff` by `nums[n - 1 - i]` (moving left).',
+          question: 'How can one loop cover runs from both edges?',
+          answer: 'At step $i$, feed `nums[i]` into `pref` and `nums[n - 1 - i]` into `suff`.',
+          choices: [
+            { text: 'Walk from both ends at once', why: 'Each step grows one run from each side.', right: true },
+            { text: 'Walk only from the left', why: 'Runs touching the right edge would be missed.' },
+            { text: 'Start in the middle and go outwards', why: 'Those runs touch neither edge.' }
+          ],
           code: [
             'for i from 0 to n - 1:',
             '  extend pref with nums[i]',
@@ -603,8 +732,13 @@ export default {
         },
         {
           label: '3. What happens inside one repeat',
-          question: 'How do `pref`, `suff`, and `best` update at step `i`?',
-          answer: 'Multiply `pref = pref * nums[i]`, `suff = suff * nums[n - 1 - i]`, and take `best = max(best, pref, suff)`.',
+          question: '`pref` is $-6$, `suff` is $3$ and `best` is $3$. The next numbers are $-4$ from the left and $2$ from the right. What is `best` now?',
+          answer: '$24$, because `pref` becomes $-6 \\times -4$.',
+          choices: [
+            { text: '$3$', why: '`pref` has flipped to a positive number.' },
+            { text: '$24$', why: '`pref` becomes $24$ and `suff` becomes $6$.', right: true },
+            { text: '$6$', why: '`pref` is now $24$, which beats it.' }
+          ],
           code: [
             'for i from 0 to n - 1:',
             '  pref = pref * nums[i]',
@@ -615,8 +749,13 @@ export default {
         },
         {
           label: '4. What must be remembered (variables)',
-          question: 'What initial values do `pref`, `suff`, and `best` start at?',
-          answer: '`pref = 1`, `suff = 1` (multiplicative identity), and `best = -infinity` so negative answers are never hidden.',
+          question: 'What do `pref`, `suff` and `best` start at?',
+          answer: '`pref` and `suff` at $1$, and `best` below every possible product.',
+          choices: [
+            { text: '$1$, $1$ and minus infinity', why: 'Multiplying by $1$ changes nothing, and any product beats `best`.', right: true },
+            { text: '$0$, $0$ and $0$', why: 'Every product would stay $0$.' },
+            { text: '$1$, $1$ and $1$', why: 'A list whose best product is negative would answer $1$.' }
+          ],
           code: [
             'pref = 1, suff = 1, best = -infinity',
             'for i from 0 to n - 1:',
@@ -628,8 +767,13 @@ export default {
         },
         {
           label: '5. The decision (resetting zeros BEFORE multiplying)',
-          question: 'Why do we check `if pref == 0: pref = 1` at the TOP of the loop instead of AFTER updating `best`?',
-          answer: 'If `nums[i] == 0`, `pref` becomes `0` and gets a chance to update `best` (important on `[-2, 0, -1]` where `0` is the answer!), then resets to `1` at the start of the NEXT iteration.',
+          question: 'A $0$ has just made `pref` equal $0$. When should `pref` go back to $1$?',
+          answer: 'At the start of the next step, after `best` has had a look at the $0$.',
+          choices: [
+            { text: 'At the start of the next step', why: '`best` sees the $0$ first.', right: true },
+            { text: 'At once, before updating `best`', why: 'The $0$ might be the answer, as in `[-2, 0, -1]`.' },
+            { text: 'Never', why: 'Every later product would stay $0$.' }
+          ],
           code: [
             'pref = 1, suff = 1, best = -infinity',
             'for i from 0 to n - 1:',
@@ -643,8 +787,13 @@ export default {
         },
         {
           label: '6. The edges (all zeros & single negative)',
-          question: 'Trace `[-2, 0, -1]` and `[-5]`: does `best` capture the right answer in both?',
-          answer: 'On `[-2, 0, -1]`, at `i = 1` both `pref` and `suff` hit `0` so `best` becomes `0`; on `[-5]`, `pref = suff = -5` so `best` becomes `-5`. Return `best`.',
+          question: 'What does this give for `[-5]`?',
+          answer: '$-5$: both `pref` and `suff` become $-5$, and `best` takes it.',
+          choices: [
+            { text: '$0$', why: 'There is no zero and `best` starts below every number.' },
+            { text: '$-5$', why: 'The only run is the number itself.', right: true },
+            { text: '$1$', why: '`best` does not start at $1$.' }
+          ],
           code: [
             'pref = 1, suff = 1, best = -infinity',
             'for i from 0 to n - 1:',
@@ -687,7 +836,7 @@ export default {
 
         steps.push({
           items: snap(),
-          say: 'Initialize pref = 1, suff = 1, best = -infinity. Multiply inward from both ends.',
+          say: 'pref multiplies from the left and suff from the right. Both start at 1, and best starts below everything.',
           vars: { n, pref: 1, suff: 1, best: '-inf' },
           pseudoLine: 0,
           cppLine: 8,
@@ -698,10 +847,36 @@ export default {
           special: {}
         });
 
+        let asked = 0;
         for (let i = 0; i < n; i++) {
           const j = n - 1 - i;
           const resetP = pref === 0;
           const resetS = suff === 0;
+          if (i > 0 && asked < (resetP || resetS ? 3 : 2)) {
+            asked++;
+            const reset = resetP || resetS;
+            steps.push({
+              items: snap(),
+              say: `pref = ${pref} and suff = ${suff}. Next come ${arr[i].val} from the left and ${arr[j].val} from the right.`,
+              ask: {
+                q: `pref is ${pref} and suff is ${suff}. What do you do before multiplying?`,
+                choices: [
+                  { text: 'Restart any product that is 0 at 1', why: reset ? 'A product stuck at 0 can never grow again.' : 'Neither product is 0.', right: reset },
+                  { text: 'Nothing, multiply straight away', why: reset ? 'Anything times 0 stays 0.' : 'Neither product is 0, so both can carry on.', right: !reset },
+                  { text: 'Restart any negative product at 1', why: 'A negative product can turn positive later.' }
+                ]
+              },
+              vars: { i, pref, suff, best },
+              pseudoLine: 1,
+              cppLine: 9,
+              active: i === j ? [i] : [i, j],
+              compare: [],
+              swapping: [],
+              sorted: [],
+              special: {},
+              pointers: i === j ? { 'L/R': i } : { L: i, R: j }
+            });
+          }
           if (resetP) pref = 1;
           if (resetS) suff = 1;
           pref *= arr[i].val;
@@ -714,7 +889,7 @@ export default {
 
           steps.push({
             items: snap(),
-            say: `i = ${i} (left ${arr[i].val}, right ${arr[j].val}): pref = ${pref}, suff = ${suff}.${best > prevBest ? ` New best = ${best}!` : ` best stays ${best}.`}`,
+            say: `Multiply in ${arr[i].val} (left) and ${arr[j].val} (right): pref = ${pref}, suff = ${suff}.${best > prevBest ? ` New best: ${best}.` : ` The best stays ${best}.`}`,
             vars: { i, pref, suff, best },
             pseudoLine: resetP || resetS ? [2, 3, 4, 5, 6] : [4, 5, 6],
             cppLine: resetP || resetS ? [10, 11, 12, 13, 14] : [12, 13, 14],
@@ -729,7 +904,7 @@ export default {
 
         steps.push({
           items: snap(),
-          say: `Both sweeps complete! Maximum subarray product is ${best}.`,
+          say: `Both directions are finished. The largest product is ${best}.`,
           vars: { pref, suff, best },
           pseudoLine: 7,
           cppLine: 16,
@@ -746,15 +921,41 @@ export default {
     }
   ],
   slips: [
-    'Resetting `pref = 1` immediately when `nums[i] == 0` BEFORE updating `best`, which misses `0` as the answer on arrays like `[-2, 0, -1]`.',
-    'Tracking only `curMax` (like Kadane\'s sum) without `curMin`, which forgets a large negative product right before another negative flips its sign.',
-    'Updating `curMax` before computing `curMin` without swapping or saving the old `curMax`, which uses the already-overwritten `curMax` inside `curMin`.'
+    'Setting a running product back to $1$ before `best` has seen the $0$. Lists such as `[-2, 0, -1]` then miss the answer $0$.',
+    'Keeping only the largest product, not the smallest, which forgets a large negative just before another negative arrives.',
+    'Working out `curMin` from a `curMax` that was already overwritten. Swap first, or save the old value.'
+  ],
+  quiz: [
+    {
+      q: 'What is the answer for `[-2, 0, -1]`?',
+      choices: [
+        { text: '$-1$', why: '$0$ is larger, and it is a run of its own.' },
+        { text: '$0$', why: 'Every other run is zero or less.', right: true },
+        { text: '$2$', why: 'The two negatives are not neighbours: a $0$ sits between them.' }
+      ]
+    },
+    {
+      q: 'What is the answer for the one-item list `[-5]`?',
+      choices: [
+        { text: '$-5$', why: 'The run must have at least one number.', right: true },
+        { text: '$0$', why: 'There is no $0$ in the list and you cannot take nothing.' },
+        { text: '$5$', why: 'One negative number has nothing to flip its sign.' }
+      ]
+    },
+    {
+      q: 'What is the answer for `[-2, 3, -4]`?',
+      choices: [
+        { text: '$24$', why: 'The two negatives cancel each other out.', right: true },
+        { text: '$3$', why: 'Taking all three gives much more.' },
+        { text: '$12$', why: 'That leaves out the $-2$, and $3 \\times (-4)$ is negative.' }
+      ]
+    }
   ],
   cost: {
     time: '$O(n)$',
-    timeExplain: 'Both the max/min state pass and the prefix/suffix pass inspect each element once.',
+    timeExplain: '$n$ is the number of items. Both one-pass methods look at each item a fixed number of times.',
     space: '$O(1)$',
-    spaceExplain: 'Only three scalar variables are stored alongside the loop index.'
+    spaceExplain: 'Only a few running numbers are kept.'
   },
   links: {
     practice: 'https://takeuforward.org/practice/dsa/maximum-product-subarray-in-an-array',

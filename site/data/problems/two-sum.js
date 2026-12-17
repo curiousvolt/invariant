@@ -4,7 +4,7 @@ export default {
   slug: 'two-sum',
   topic: 'arrays',
   title: 'Two Sum',
-  summary: 'Find two distinct indices $i < j$ whose values add up to `target`, or return `[-1, -1]` if no such pair exists.',
+  summary: 'Find two different positions $i < j$ whose numbers add up to `target`, or return `[-1, -1]` if there is no such pair.',
   defaultInput: { nums: [2, -3, 11, 7, 15, 4], target: 9 },
   makeInput() {
     for (let attempt = 0; attempt < 30; attempt++) {
@@ -114,31 +114,25 @@ export default {
     '}'
   ],
   whyCare: {
-    hook: 'Turning "search forward for a partner" into "ask a hash map if the complement already passed by" drops $O(n^2)$ work to $O(n)$.',
+    hook: 'Instead of searching ahead for a partner, ask whether the partner has already gone past.',
     uses: [
-      {
-        title: 'Complement lookups in transactions',
-        detail: 'Matching offsetting debits and credits or finding pairs of items that fill a budget uses the exact same complement-table pattern.'
-      },
-      {
-        title: 'Building block for k-Sum problems',
-        detail: 'Reducing a pair search to a single pass is the foundation for solving 3-Sum, 4-Sum, and subarray-sum problems.'
-      }
+      { title: 'Matching amounts', detail: 'Finding two entries that add up to a given total, such as two prices that use up a gift card exactly.' },
+      { title: 'A step towards bigger sums', detail: 'Finding three or four numbers with a given total builds on the same idea of looking for what is missing.' }
     ]
   },
   story: {
-    title: 'Where this idea lives',
-    text: 'Every brute-force pair search asks the same question over and over: "Does the rest of the array contain `target - nums[i]`?" Flipping the direction — remembering everything you have already seen in a hash table and checking whether `target - nums[i]` is already in your notebook — turns an $O(n)$ scan per element into a single $O(1)$ average lookup.'
+    title: 'Remember what went past',
+    text: 'Checking every pair keeps asking "is `target - nums[i]` somewhere else in the list?". A hash map is a notebook where you can look up a number almost instantly. Write down each number as you pass it, and one quick look replaces a whole search.'
   },
   guessFirst: {
-    question: 'In the one-pass hash map approach on `nums = [3, 2, 4]` with `target = 6`, what goes wrong if you insert `nums[i]` into the map **before** checking for `target - nums[i]`?',
+    question: 'You walk down a queue looking for two people whose ages add to $6$. The ages are $3, 2, 4$. You write each age in your notebook **before** looking for its partner. What goes wrong at the first person?',
     choices: [
-      'At `i = 0` (`3`), the map immediately finds the `3` you just inserted and wrongly returns `[0, 0]`',
-      'The map misses the pair `[1, 2]` because `3` is in the way',
-      'Nothing goes wrong because `3 + 3 == 6` is valid'
+      'The pair $2$ and $4$ can no longer be found',
+      'Nothing, since $3 + 3 = 6$',
+      'The person aged $3$ is paired with themselves'
     ],
-    correctIndex: 0,
-    explanation: 'The problem requires two *distinct* indices. Checking `seen` *before* inserting `nums[i]` guarantees you only pair `nums[i]` with an earlier index `j < i` — and still allows `[3, 3]` with `target = 6` to return `[0, 1]` on the second `3`.'
+    correctIndex: 2,
+    explanation: 'You have just written down $3$, so looking for $6 - 3 = 3$ finds it. Look first and write after, and only earlier people can be partners.'
   },
   onlyOneNote: null,
   approaches: [
@@ -146,7 +140,7 @@ export default {
       id: 'brute-force',
       name: 'Check every pair',
       wasteful: null,
-      idea: 'Try every pair of indices `i < j` with two nested loops and return `[i, j]` the moment `nums[i] + nums[j] == target`.',
+      idea: 'Try every pair of positions `i < j` and return `[i, j]` as soon as the two numbers add up to `target`.',
       hasCallStack: false,
       pseudo: [
         'for i from 0 to n - 2:',
@@ -174,17 +168,27 @@ export default {
       ladder: [
         {
           label: '1. Say it in plain words',
-          question: 'What is the simplest way to find two elements that add up to `target`?',
-          answer: 'Test every pair of distinct positions until you find one whose sum equals `target`.',
+          question: 'You have price tags and want two that total exactly your gift card. What plan cannot miss a pair?',
+          answer: 'Try every tag with every other tag.',
+          choices: [
+            { text: 'Try each tag with each later one', why: 'Every pair is tested once.', right: true },
+            { text: 'Try only neighbouring tags', why: 'The two tags may be far apart.' },
+            { text: 'Take the two biggest tags', why: 'The biggest pair need not give the total.' }
+          ],
           code: [
             'try every pair of indices (i, j) and stop when their values sum to target'
           ],
           added: [0]
         },
         {
-          label: '2. What repeats (nested loops)',
-          question: 'How do we visit every unordered pair once without pairing an element with itself?',
-          answer: 'Pick `i` from `0` to `n - 2`, and pair it only with `j` strictly to its right (`i + 1` to `n - 1`).',
+          label: '2. What repeats (loop)',
+          question: 'How do you go through the pairs without testing one twice or pairing a number with itself?',
+          answer: 'Choose `i`, then try only `j` to its right, from `i + 1`.',
+          choices: [
+            { text: 'Let $j$ start at $0$', why: 'Each pair is tested twice, and i pairs with itself.' },
+            { text: 'Let $j$ start at $i$', why: 'The first test would use one number twice.' },
+            { text: 'Let $j$ start at $i + 1$', why: 'Each pair then appears once, with two different positions.', right: true }
+          ],
           code: [
             'for i from 0 to n - 2:',
             '  for j from i + 1 to n - 1:',
@@ -194,8 +198,13 @@ export default {
         },
         {
           label: '3. What happens inside one repeat',
-          question: 'What do we compute for each pair `(i, j)`?',
-          answer: 'Add `nums[i] + nums[j]` and compare it against `target`.',
+          question: 'You are looking at the pair `(i, j)`. What exactly do you test?',
+          answer: 'Whether `nums[i] + nums[j]` equals `target`.',
+          choices: [
+            { text: 'The sum of the two numbers', why: 'That is what has to match the target.', right: true },
+            { text: 'The sum of the two positions', why: 'Positions are not the values.' },
+            { text: 'Whether the two numbers are equal', why: 'Equal numbers need not add to the target.' }
+          ],
           code: [
             'for i from 0 to n - 2:',
             '  for j from i + 1 to n - 1:',
@@ -205,8 +214,13 @@ export default {
         },
         {
           label: '4. What must be remembered (variables)',
-          question: 'Do we need any extra arrays or variables besides `i` and `j`?',
-          answer: 'No — the two loop indices `i` and `j` are all we need to remember.',
+          question: 'Besides the list and the target, what must you keep track of?',
+          answer: 'Only the two positions `i` and `j`.',
+          choices: [
+            { text: 'All the sums tried so far', why: 'A failed sum is never needed again.' },
+            { text: 'The two positions', why: 'They say which pair is being tested.', right: true },
+            { text: 'A copy of the list', why: 'The list is only read.' }
+          ],
           code: [
             'for i from 0 to n - 2:',
             '  for j from i + 1 to n - 1:',
@@ -215,9 +229,14 @@ export default {
           added: [0, 1]
         },
         {
-          label: '5. The decision (match found)',
-          question: 'What do we do as soon as `nums[i] + nums[j] == target`?',
-          answer: 'Return `[i, j]` immediately.',
+          label: '5. The decision (condition)',
+          question: 'The pair at positions `1` and `3` adds up to the target. What do you do?',
+          answer: 'Return `[1, 3]` at once: the positions, not the numbers.',
+          choices: [
+            { text: 'Return the positions $[1, 3]$', why: 'The task asks where the two numbers are.', right: true },
+            { text: 'Return the two numbers', why: 'The caller wants positions.' },
+            { text: 'Note it and keep testing', why: 'One pair is all that is asked for.' }
+          ],
           code: [
             'for i from 0 to n - 2:',
             '  for j from i + 1 to n - 1:',
@@ -227,9 +246,14 @@ export default {
           added: [2, 3]
         },
         {
-          label: '6. The edges (no answer or n < 2)',
-          question: 'What if no pair sums to `target`, or `nums` has fewer than 2 elements?',
-          answer: 'The loops finish without returning, so fall through to `return [-1, -1]`.',
+          label: '6. The edges (start, stop, odd cases)',
+          question: 'Every pair has been tried and none worked. What happens?',
+          answer: 'Return `[-1, -1]`. A list with fewer than two numbers ends up here too.',
+          choices: [
+            { text: 'Return $[0, 0]$', why: 'That claims position 0 is used twice.' },
+            { text: 'Return $[-1, -1]$', why: '-1 is never a real position, so it means no pair.', right: true },
+            { text: 'Return the closest pair', why: 'Only an exact total counts.' }
+          ],
           code: [
             'for i from 0 to n - 2:',
             '  for j from i + 1 to n - 1:',
@@ -244,81 +268,52 @@ export default {
         const arr = nums.map((val, idx) => ({ id: idx, val }));
         const n = arr.length;
         const steps = [];
-        const snap = () => arr.map((it) => ({ ...it }));
+        const push = (o) => steps.push({ items: arr.map((it) => ({ ...it })), active: [], compare: [], swapping: [], sorted: [], special: {}, ...o });
+        let asks = 0;
 
-        steps.push({
-          items: snap(),
-          say: `Search for two indices whose values sum to target = ${target}.`,
-          vars: { n, target },
-          pseudoLine: 0,
-          cppLine: 5,
-          active: [],
-          compare: [],
-          swapping: [],
-          sorted: [],
-          special: {}
-        });
+        push({ say: `Find two positions whose numbers add up to ${target}.`, vars: { n, target }, pseudoLine: 0, cppLine: 5 });
 
         for (let i = 0; i < n; i++) {
           for (let j = i + 1; j < n; j++) {
-            const sum = arr[i].val + arr[j].val;
+            const a = arr[i].val;
+            const b = arr[j].val;
+            const sum = a + b;
             const hit = sum === target;
-            steps.push({
-              items: snap(),
-              say: hit
-                ? `nums[${i}] (${arr[i].val}) + nums[${j}] (${arr[j].val}) = ${sum} == ${target}. Match!`
-                : `Check (${i}, ${j}): ${arr[i].val} + ${arr[j].val} = ${sum} != ${target}.`,
-              vars: { target, i, j, sum },
-              pseudoLine: 2,
-              cppLine: 7,
-              active: [i, j],
-              compare: [i, j],
-              swapping: [],
-              sorted: [],
-              pointers: { i, j },
-              special: {}
-            });
+            const lastPair = i === n - 2 && j === n - 1;
+            const asked = asks < 3;
+            const step = {
+              say: asked ? `Look at positions ${i} and ${j}: the numbers are ${a} and ${b}.` : `${a} + (${b}) = ${sum}, ${hit ? 'which is the target.' : `not ${target}.`}`,
+              vars: asked ? { target, i, j } : { target, i, j, sum },
+              pseudoLine: 2, cppLine: 7, active: [i, j], compare: [i, j], pointers: { i, j }
+            };
+            if (asked) {
+              asks++;
+              step.ask = {
+                q: `The numbers are ${a} and ${b}, and you want a total of ${target}. What now?`,
+                choices: [
+                  { text: `Return [${i}, ${j}]`, why: hit ? 'They add up to the target.' : `They add up to ${sum}, not ${target}.`, right: hit },
+                  { text: 'Try the next pair', why: hit ? 'This pair already works.' : lastPair ? 'There is no pair left.' : `${sum} is not ${target}, and pairs remain.`, right: !hit && !lastPair },
+                  { text: 'Return [-1, -1]', why: hit ? 'This pair works.' : lastPair ? 'This was the last pair and none worked.' : 'There are still pairs to try.', right: !hit && lastPair }
+                ]
+              };
+            }
+            push(step);
             if (hit) {
-              steps.push({
-                items: snap(),
-                say: `Return indices [${i}, ${j}].`,
-                vars: { target, i, j },
-                pseudoLine: 3,
-                cppLine: 8,
-                active: [],
-                compare: [],
-                swapping: [],
-                sorted: [],
-                found: [i, j],
-                special: { [i]: 'i', [j]: 'j' },
-                result: [i, j]
-              });
+              push({ say: `Return the positions [${i}, ${j}].`, vars: { target, i, j }, pseudoLine: 3, cppLine: 8, found: [i, j], special: { [i]: 'i', [j]: 'j' }, result: [i, j] });
               return steps;
             }
           }
         }
 
-        steps.push({
-          items: snap(),
-          say: `No pair sums to ${target}. Return [-1, -1].`,
-          vars: { n, target },
-          pseudoLine: 4,
-          cppLine: 12,
-          active: [],
-          compare: [],
-          swapping: [],
-          sorted: [],
-          special: {},
-          result: [-1, -1]
-        });
+        push({ say: `No pair adds up to ${target}, so return [-1, -1].`, vars: { n, target }, pseudoLine: 4, cppLine: 12, result: [-1, -1] });
         return steps;
       }
     },
     {
       id: 'hash-map',
       name: 'Complement hash map',
-      wasteful: 'Checking every pair re-scans the rest of the array for each `i`, spending $O(n^2)$ time just to ask whether `target - nums[i]` exists.',
-      idea: 'Walk the array once while storing each seen value\'s index in a hash map. At index `i`, check whether `need = target - nums[i]` is already in `seen`; if so, return `[seen[need], i]`.',
+      wasteful: 'Checking every pair searches the rest of the list again for each number, just to find one particular partner.',
+      idea: 'Walk the list once, keeping a map `seen` from each number to its position. At each number, first check whether `target - nums[i]` is in `seen`.',
       hasCallStack: false,
       pseudo: [
         'seen = empty map (value -> index)',
@@ -351,17 +346,27 @@ export default {
       ladder: [
         {
           label: '1. Say it in plain words',
-          question: 'When looking at `nums[i]`, what exact partner value would complete `target`?',
-          answer: 'Its complement `target - nums[i]`. If we remember every value we already passed, we can check for that partner in one lookup.',
+          question: 'You hold a tag worth `4` and your card is `10`. Which other tag are you looking for, and how can you know if you have passed it?',
+          answer: 'The `6` tag. Keep a note of every tag passed and look it up.',
+          choices: [
+            { text: 'Try every earlier tag again', why: 'That repeats the slow search.' },
+            { text: 'Look up another $4$', why: '4 + 4 does not make 10.' },
+            { text: 'Look up $6$ among the tags already noted', why: 'Only one partner can complete the total.', right: true }
+          ],
           code: [
             'walk once; for each number check if (target - number) was seen earlier'
           ],
           added: [0]
         },
         {
-          label: '2. What repeats (single pass)',
-          question: 'How many times do we walk through `nums`?',
-          answer: 'Just one pass: `i` from `0` to `n - 1`.',
+          label: '2. What repeats (loop)',
+          question: 'How many times do you walk along the list?',
+          answer: 'Once. At each number you look up its partner, then note the number.',
+          choices: [
+            { text: 'Two walks, one per number of the pair', why: 'The partner is found from the notes.' },
+            { text: 'One walk', why: 'A pair is found when you reach its second member.', right: true },
+            { text: 'One walk for each number', why: 'The map replaces those repeated walks.' }
+          ],
           code: [
             'for i from 0 to n - 1:',
             '  check if partner of nums[i] is already recorded, then record nums[i]'
@@ -370,8 +375,13 @@ export default {
         },
         {
           label: '3. What happens inside one repeat',
-          question: 'What value do we look up in our map at index `i`?',
-          answer: 'Compute `need = target - nums[i]` and check whether `need` is already a key in `seen`.',
+          question: 'The target is `9` and you are at a `7`. What do you look up?',
+          answer: '`need = 9 - 7 = 2`, to see if `2` is already in `seen`.',
+          choices: [
+            { text: '$2$', why: 'It is exactly what is missing.', right: true },
+            { text: '$7$', why: 'That asks for another copy of the number itself.' },
+            { text: '$16$', why: 'Subtract the number from the target, do not add.' }
+          ],
           code: [
             'for i from 0 to n - 1:',
             '  need = target - nums[i]',
@@ -382,8 +392,13 @@ export default {
         },
         {
           label: '4. What must be remembered (variables)',
-          question: 'What key and value should our hash map store?',
-          answer: 'Map each visited number to its index (`seen[value] = index`) so we can immediately return the index when matched.',
+          question: 'What should the map store for each number you pass?',
+          answer: 'The number as the key and its position as the value.',
+          choices: [
+            { text: 'The number only', why: 'You could not say where the partner was.' },
+            { text: 'The running sum', why: 'A running sum does not identify a partner.' },
+            { text: 'The number and its position', why: 'You search by number and must answer with a position.', right: true }
+          ],
           code: [
             'seen = empty map (value -> index)',
             'for i from 0 to n - 1:',
@@ -394,9 +409,14 @@ export default {
           added: [0]
         },
         {
-          label: '5. The decision (check before insert)',
-          question: 'Why must `if need is in seen` come BEFORE `seen[nums[i]] = i`?',
-          answer: 'So an element can never pair with itself (like `3 + 3 = 6` using index `0` twice), while two separate `3`s at indices `0` and `1` still match cleanly.',
+          label: '5. The decision (condition)',
+          question: 'At each number, do you first look or first write it into the map?',
+          answer: 'Look first, so a number can never pair with itself.',
+          choices: [
+            { text: 'Write first, then look', why: 'A number could find itself.' },
+            { text: 'Look first, then write', why: 'Only earlier positions can be found.', right: true },
+            { text: 'The order does not matter', why: 'With target 6, a single 3 would match itself.' }
+          ],
           code: [
             'seen = empty map (value -> index)',
             'for i from 0 to n - 1:',
@@ -408,9 +428,14 @@ export default {
           added: [3, 4]
         },
         {
-          label: '6. The edges (no answer & negative values)',
-          question: 'Does the hash map handle negative numbers, duplicates, and no-answer arrays?',
-          answer: 'Yes: hash maps store negative keys natively, checking before inserting handles duplicates, and if the loop finishes we return `[-1, -1]`.',
+          label: '6. The edges (start, stop, odd cases)',
+          question: 'The walk ends without a match. What do you return?',
+          answer: '`[-1, -1]`. Negative numbers need no special care.',
+          choices: [
+            { text: 'The last two positions', why: 'Their total was not the target.' },
+            { text: 'An empty map', why: 'The answer is a pair of positions.' },
+            { text: '$[-1, -1]$', why: 'There is no such pair.', right: true }
+          ],
           code: [
             'seen = empty map (value -> index)',
             'for i from 0 to n - 1:',
@@ -429,103 +454,85 @@ export default {
         const seen = new Map();
         const mapItems = [];
         const steps = [];
-        const snap = () => arr.map((it) => ({ ...it }));
-        const snapMap = (activeIdx = []) => [
-          { label: 'seen (val->idx)', items: mapItems.map((it) => ({ ...it })), active: activeIdx }
-        ];
+        const tray = (act = []) => [{ label: 'seen (val->idx)', items: mapItems.map((it) => ({ ...it })), active: act }];
+        const push = (o) => steps.push({ items: arr.map((it) => ({ ...it })), trays: tray(), active: [], compare: [], swapping: [], sorted: [], special: {}, ...o });
+        let asks = 0;
 
-        steps.push({
-          items: snap(),
-          trays: snapMap(),
-          say: `Target is ${target}. Start with an empty \`seen\` map.`,
-          vars: { n, target },
-          pseudoLine: 0,
-          cppLine: 5,
-          active: [],
-          compare: [],
-          swapping: [],
-          sorted: [],
-          special: {}
-        });
+        push({ say: `The target is ${target}. The map seen starts empty.`, vars: { n, target }, pseudoLine: 0, cppLine: 5 });
 
         for (let i = 0; i < n; i++) {
           const x = arr[i].val;
           const need = target - x;
-          if (seen.has(need)) {
+          const hit = seen.has(need);
+          if (asks < 3) {
+            asks++;
+            push({
+              say: `Position ${i} holds ${x}.`,
+              ask: {
+                q: `You are at ${x} and want a total of ${target}. Check the seen row. What now?`,
+                choices: [
+                  { text: `Note ${x} and move on`, why: hit ? `The partner ${need} is already in seen.` : `The partner ${need} is not in seen yet.`, right: !hit },
+                  { text: 'Answer now with a pair', why: hit ? `The partner ${need} is in seen.` : `The partner ${need} is not in seen.`, right: hit },
+                  { text: 'Search ahead for the partner', why: 'A later partner will find this number in seen, so there is no need.' }
+                ]
+              },
+              vars: { target, i, x }, pseudoLine: 3, cppLine: 10, active: [i], pointers: { i }
+            });
+          }
+          if (hit) {
             const j = seen.get(need);
             const trayIdx = mapItems.findIndex((it) => it.key === need);
-            steps.push({
-              items: snap(),
-              trays: snapMap(trayIdx >= 0 ? [trayIdx] : []),
-              say: `At index ${i} (${x}), need = ${target} - (${x}) = ${need}. Found ${need} in \`seen\` at index ${j}!`,
-              vars: { target, i, x, need },
-              pseudoLine: [2, 3, 4],
-              cppLine: [8, 10, 11],
-              active: [i],
-              compare: [j, i],
-              swapping: [],
-              sorted: [],
-              found: [j, i],
-              pointers: { i },
-              special: { [j]: 'seen', [i]: 'match' },
-              result: [j, i]
-            });
+            push({ trays: tray(trayIdx >= 0 ? [trayIdx] : []), say: `The partner of ${x} is ${need}, and it is in seen at position ${j}. Return [${j}, ${i}].`, vars: { target, i, x, need }, pseudoLine: [2, 3, 4], cppLine: [8, 10, 11], active: [i], compare: [j, i], found: [j, i], pointers: { i }, special: { [j]: 'seen', [i]: 'match' }, result: [j, i] });
             return steps;
           }
-
-          const existingIdx = mapItems.findIndex((it) => it.key === x);
-          if (existingIdx >= 0) {
-            mapItems[existingIdx] = { id: mapItems[existingIdx].id, key: x, val: `${x}->${i}` };
-          } else {
-            mapItems.push({ id: `m-${x}`, key: x, val: `${x}->${i}` });
-          }
+          const at = mapItems.findIndex((it) => it.key === x);
+          if (at >= 0) mapItems[at] = { id: mapItems[at].id, key: x, val: `${x}->${i}` };
+          else mapItems.push({ id: `m-${x}`, key: x, val: `${x}->${i}` });
           seen.set(x, i);
-          const actTray = mapItems.findIndex((it) => it.key === x);
-
-          steps.push({
-            items: snap(),
-            trays: snapMap([actTray]),
-            say: `At index ${i} (${x}), need = ${need} is not in \`seen\`. Record ${x} -> ${i}.`,
-            vars: { target, i, x, need },
-            pseudoLine: [2, 5],
-            cppLine: [8, 13],
-            active: [i],
-            compare: [],
-            swapping: [],
-            sorted: [],
-            pointers: { i },
-            special: {}
-          });
+          push({ trays: tray([mapItems.findIndex((it) => it.key === x)]), say: `${need} is not in seen. Note that ${x} is at position ${i}.`, vars: { target, i, x, need }, pseudoLine: [2, 5], cppLine: [8, 13], active: [i], pointers: { i } });
         }
 
-        steps.push({
-          items: snap(),
-          trays: snapMap(),
-          say: `Reached the end without finding a pair summing to ${target}. Return [-1, -1].`,
-          vars: { n, target },
-          pseudoLine: 6,
-          cppLine: 15,
-          active: [],
-          compare: [],
-          swapping: [],
-          sorted: [],
-          special: {},
-          result: [-1, -1]
-        });
+        push({ say: `No pair adds up to ${target}, so return [-1, -1].`, vars: { n, target }, pseudoLine: 6, cppLine: 15, result: [-1, -1] });
         return steps;
       }
     }
   ],
   slips: [
-    'Inserting `nums[i]` into `seen` before checking for `target - nums[i]`, which lets an element pair with itself when `2 * nums[i] == target`.',
-    'Sorting `nums` in place before searching — sorting scrambles the original indices, which this problem asks you to return.',
-    'Forgetting to return `[-1, -1]` (or a sentinel) when no pair adds up to `target`.'
+    'Writing `nums[i]` into `seen` before looking for `target - nums[i]`, so a number can pair with itself.',
+    'Sorting the list first. The positions change, and the task asks for the original positions.',
+    'Forgetting to return `[-1, -1]` when no pair exists.'
+  ],
+  quiz: [
+    {
+      q: 'What is the answer for `nums = [3, 3]` and `target = 6`?',
+      choices: [
+        { text: '[0, 0]', why: 'One position cannot be used twice.' },
+        { text: '[-1, -1]', why: 'There are two separate 3s, and they add to 6.' },
+        { text: '[0, 1]', why: 'The second 3 finds the first one in the map.', right: true }
+      ]
+    },
+    {
+      q: 'What is the answer for `nums = [5]` and `target = 10`?',
+      choices: [
+        { text: '[0, 0]', why: 'The same number cannot be used twice.' },
+        { text: '[-1, -1]', why: 'There is only one position, and a pair needs two.', right: true },
+        { text: '[0]', why: 'The answer must be two positions.' }
+      ]
+    },
+    {
+      q: 'For `nums = [4, 1, 5]` and `target = 8`, what comes back?',
+      choices: [
+        { text: '[-1, -1]', why: '4 + 4 would reuse one position, and no other pair makes 8.', right: true },
+        { text: '[0, 0]', why: 'The same position cannot be used twice.' },
+        { text: '[1, 2]', why: '1 + 5 is 6, not 8.' }
+      ]
+    }
   ],
   cost: {
     time: '$O(n)$ average',
-    timeExplain: 'Each element does one hash lookup and one hash insertion in $O(1)$ average time.',
+    timeExplain: 'With the hash map, each of the $n$ numbers needs one look-up and one insert, each quick on average. Checking every pair takes $O(n^2)$.',
     space: '$O(n)$',
-    spaceExplain: 'In the worst case, the `seen` hash map stores up to $n$ value-to-index entries.'
+    spaceExplain: 'The map may end up holding every number. Checking pairs needs only $O(1)$ memory.'
   },
   links: {
     practice: 'https://takeuforward.org/practice/dsa/two-sum',

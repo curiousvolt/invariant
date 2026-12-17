@@ -1,0 +1,513 @@
+/* ==========================================================================
+   Topic page: editorial header, readable problem list with solved / ready /
+   not-written states, optional card drawings, Sorting Race, and The Wall.
+   ========================================================================== */
+
+.topic-header {
+  margin-bottom: 36px;
+}
+
+.topic-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 500 13.5px/1.3 var(--sans);
+  color: var(--mute);
+  text-decoration: none;
+  margin-bottom: 18px;
+  transition: color 160ms ease;
+}
+
+.topic-back:hover {
+  color: var(--ink);
+}
+
+.topic-back svg.i {
+  width: 15px;
+  height: 15px;
+}
+
+.topic-header h1 {
+  margin: 0 0 12px;
+}
+
+.topic-story {
+  font-size: 16.5px;
+  line-height: 1.65;
+  color: var(--ink-2);
+  max-width: 64ch;
+}
+
+.topic-progress {
+  margin-top: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 460px;
+}
+
+.topic-progress-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  font: 500 12.5px/1.4 var(--mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--mute);
+}
+
+.topic-progress-ready {
+  color: var(--sage-ink);
+}
+
+.progress-bar {
+  height: 5px;
+  width: 100%;
+  background: var(--line);
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--sage-ink);
+  border-radius: 99px;
+  transition: width 320ms ease;
+}
+
+/* ==========================================================================
+   Grouped problem list
+   ========================================================================== */
+
+.topic-group {
+  margin-top: 40px;
+}
+
+.topic-group:first-of-type {
+  margin-top: 0;
+}
+
+.group-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 4px;
+
+}
+
+.group-heading {
+  font: 500 1.25rem/1.25 var(--serif);
+  color: var(--ink);
+  margin: 0;
+}
+
+.group-count {
+  font: 500 12px/1.3 var(--mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--mute);
+}
+
+.problem-list {
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+
+.topic-group.has-head .problem-list {
+  border-top: 0;
+}
+
+.problem-list > li {
+  border-bottom: 1px solid var(--line);
+}
+
+.problem-row {
+  display: flex;
+  align-items: center;
+  gap: 14px 18px;
+  padding: 15px 10px;
+  margin: 0 -10px;
+  border-radius: var(--radius);
+  text-decoration: none;
+  color: var(--ink);
+  transition: background-color 160ms ease;
+}
+
+.problem-row:hover {
+  background: var(--wash);
+}
+
+.problem-row.is-unwritten:hover {
+  background: var(--bg-2);
+}
+
+.problem-row.is-solved {
+  background: color-mix(in srgb, var(--sage) 10%, transparent);
+}
+
+.problem-row.is-solved:hover {
+  background: var(--wash);
+}
+
+.problem-index {
+  font: 500 12.5px/1.4 var(--mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--mute);
+  min-width: 26px;
+  flex: none;
+}
+
+.problem-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.problem-title {
+  font: 500 1.15rem/1.3 var(--serif);
+  color: var(--ink);
+}
+
+.problem-tagline {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--mute);
+  max-width: 60ch;
+}
+
+.problem-status {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 500 12px/1.2 var(--mono);
+  padding: 4px 10px;
+  border-radius: 99px;
+  white-space: nowrap;
+}
+
+.problem-status svg.i {
+  width: 14px;
+  height: 14px;
+}
+
+.problem-status.is-solved {
+  color: var(--sage-ink);
+  background: var(--wash);
+  border: 1px solid var(--wash-line);
+}
+
+.problem-status.is-ready {
+  color: var(--ink-2);
+  background: var(--card);
+  border: 1px solid var(--line-2);
+}
+
+.state-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--sage-ink);
+  flex: none;
+}
+
+.problem-status.is-unwritten {
+  color: var(--mute);
+  background: transparent;
+  border: 1px solid var(--line);
+}
+
+/* Unwritten rows are visibly quieter while keeping AA contrast */
+.problem-row.is-unwritten .problem-title {
+  color: var(--mute);
+  font-weight: 400;
+}
+
+.problem-row.is-unwritten .problem-index {
+  font-weight: 400;
+}
+
+.problem-row.is-unwritten:hover .problem-title {
+  color: var(--ink);
+}
+
+/* ==========================================================================
+   Sorting Race (on the Sorting topic page)
+   ========================================================================== */
+
+.race-intro {
+  margin-bottom: 4px;
+}
+
+.race-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  flex-wrap: wrap;
+  margin: 18px 0 12px;
+}
+
+.race-presets,
+.race-controls {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.race-preset-btn {
+  padding: 6px 12px;
+  font-size: 13px;
+}
+
+.race-reduced-note,
+.race-note {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--mute);
+  margin-bottom: 14px;
+}
+
+.race-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+  gap: 12px;
+}
+
+.race-lane {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 13px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: border-color 180ms ease, background-color 180ms ease;
+}
+
+.race-lane.is-done {
+  border-color: var(--wash-line);
+  background: color-mix(in srgb, var(--sage) 10%, var(--card));
+}
+
+.race-lane-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.race-lane-title {
+  font: 500 15px/1.25 var(--serif);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.race-lane-title:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.race-rank {
+  font: 600 11px/1 var(--mono);
+  font-variant-numeric: tabular-nums;
+  padding: 3px 7px;
+  border-radius: 99px;
+  border: 1px solid var(--wash-line);
+  background: var(--wash);
+  color: var(--sage-ink);
+  flex: none;
+}
+
+.race-bars {
+  height: 68px;
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  padding-top: 4px;
+}
+
+.race-bar {
+  flex: 1;
+  min-width: 3px;
+  border-radius: 2px 2px 0 0;
+  background: var(--line-2);
+  transition: height 80ms linear, background-color 120ms ease;
+}
+
+.race-bar.is-compare { background: var(--blue); }
+.race-bar.is-swap { background: var(--clay); }
+.race-bar.is-pivot { background: var(--sand); }
+.race-bar.is-sorted { background: var(--sage); }
+
+.race-lane-meta {
+  font: 400 12px/1.3 var(--mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--mute);
+}
+
+/* ==========================================================================
+   The Wall no sort can break (on the Sorting topic page)
+   ========================================================================== */
+
+.wall-control {
+  margin: 20px 0 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 520px;
+}
+
+.wall-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14.5px;
+  color: var(--ink);
+}
+
+.wall-n-val {
+  font: 600 16px/1.2 var(--mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.wall-slider {
+  width: 100%;
+  accent-color: var(--sage-ink);
+  cursor: pointer;
+}
+
+.wall-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.wall-stat {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 13px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.wall-stat-label {
+  font-size: 12.5px;
+  color: var(--mute);
+}
+
+.wall-stat-val {
+  font: 600 16px/1.3 var(--mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  word-break: break-word;
+}
+
+/* ==========================================================================
+   Responsive & Reduced Motion
+   ========================================================================== */
+
+@media (max-width: 640px) {
+  .wall-stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 520px) {
+  .problem-row {
+    padding: 13px 6px;
+    margin: 0 -6px;
+    gap: 8px 12px;
+    flex-wrap: wrap;
+  }
+
+  .problem-status {
+    margin-left: 38px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progress-fill,
+  .race-bar {
+    transition: none !important;
+  }
+}
+
+/* Sections are separated by space, not by heavy rules */
+.group-head {
+  justify-content: flex-start;
+  gap: 10px;
+}
+
+.group-count {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--bg-2);
+}
+
+.problem-list > li:last-child {
+  border-bottom: 0;
+}
+
+/* Go further: two boxes at the end, one open at a time */
+.further {
+  margin-top: 72px;
+}
+
+.further-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  gap: 16px;
+  margin-top: 18px;
+}
+
+.further-box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 18px 20px;
+  text-align: left;
+  font: inherit;
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.further-box:hover,
+.further-box[aria-expanded="true"] {
+  background: var(--wash);
+  border-color: var(--wash-line);
+}
+
+.further-icon {
+  color: var(--sage-ink);
+}
+
+.further-name {
+  font: 500 1.1rem/1.3 var(--serif);
+}
+
+.further-note {
+  font-size: 14px;
+  color: var(--mute);
+}
+
+.further-panel {
+  margin-top: 32px;
+}
+
+.further-panel .info-card {
+  border-top: 0;
+  padding-top: 0;
+}

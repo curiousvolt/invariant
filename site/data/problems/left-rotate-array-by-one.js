@@ -1,10 +1,23 @@
 import { L, box, dot, travel, label } from '../../js/art.js';
 
+// A choice whose correctness depends on the data: one reason when right, one when wrong.
+const pick = (text, right, yes, no) => ({ text, why: right ? yes : no, right });
+
+// Adds a "what happens next?" step before the first few decisions of a run.
+const asker = (steps, base, max = 3) => {
+  let used = 0;
+  return (q, choices, say, extra = {}) => {
+    if (used >= max) return;
+    used += 1;
+    steps.push({ ...base(), say, ask: { q, choices }, pseudoLine: -1, cppLine: -1, compare: [], swapping: [], special: {}, ...extra });
+  };
+};
+
 export default {
   slug: 'left-rotate-array-by-one',
   topic: 'arrays',
   title: 'Left Rotate Array by One',
-  summary: 'Shift every element one index to the left in place and wrap the first element into the last slot.',
+  summary: 'Move every item one place to the left, in the same list, and put the old first item at the end.',
   defaultNumbers: [10, 20, 30, 40, 50],
   makeInput() {
     const n = 5 + Math.floor(Math.random() * 2);
@@ -74,39 +87,39 @@ export default {
     '}'
   ],
   whyCare: {
-    hook: 'Moving every item one step left while wrapping the front to the back is the simplest circular-queue step.',
+    hook: 'Sending the front item to the back is how things take turns.',
     uses: [
       {
-        title: 'Round-robin turn order',
-        detail: 'Schedulers and multiplayer turn lists move the active participant from the front of the queue to the back after each turn.'
+        title: 'Taking turns',
+        detail: 'A turn list can move the current player from the front to the back after each go.'
       },
       {
-        title: 'Fixed-size sliding buffers',
-        detail: 'Small sensor histories shift older samples left by one slot whenever a new reading arrives.'
+        title: 'Small histories',
+        detail: 'A short list of recent readings can shift older ones left when a new one arrives.'
       }
     ]
   },
   story: {
-    title: 'Where this idea lives',
-    text: 'At the hardware level, many CPUs include a dedicated bit-rotate instruction (such as `ROL` on x86) that feeds the leftmost bit straight back into the rightmost bit. In higher-level software, `std::rotate` in the C++ Standard Library generalizes this exact wrap-around shift and is one of the core building blocks of in-place algorithms.'
+    title: 'Wrapping around',
+    text: 'Many processors have a rotate instruction, such as `ROL` on x86, that moves the bits of a number left and feeds the leftmost bit back in on the right. For lists, the C++ standard library has `std::rotate`, which does the same wrap-around for any number of places.'
   },
   guessFirst: {
-    question: 'Suppose you try to shift `[10, 20, 30, 40, 50]` left by running `nums[i] = nums[i + 1]` in **reverse** order (`i = 3` down to `0`). What does the array turn into?',
+    question: 'You try to shift `[10, 20, 30, 40, 50]` by doing `nums[i] = nums[i + 1]`, but starting at the right: `i = 3`, then `2`, `1`, `0`. What is the list afterwards?',
     choices: [
       '`[20, 30, 40, 50, 50]`',
       '`[50, 50, 50, 50, 50]`',
       '`[10, 10, 10, 10, 10]`'
     ],
     correctIndex: 1,
-    explanation: 'Going right-to-left copies `50` into index `3`, then copies that `50` into index `2`, then `1`, then `0` — cascading `50` across the entire array! Reading left-to-right ensures each slot is copied before it is overwritten.'
+    explanation: 'First $50$ is copied into position $3$. The next step copies that new $50$ into position $2$, and so on to the front. Going left to right reads each value before it is replaced.'
   },
-  onlyOneNote: 'Saving `nums[0]` in one variable and shifting left-to-right already achieves the optimal $O(n)$ time and $O(1)$ extra space.',
+  onlyOneNote: 'Every item has to move, so one pass is as good as it gets. Saving the first item in one variable means no second list is needed.',
   approaches: [
     {
       id: 'shift',
       name: 'Save & shift',
       wasteful: null,
-      idea: 'Save `nums[0]` in `first`, copy each `nums[i]` into `nums[i - 1]` from left to right, and place `first` at `nums[n - 1]`.',
+      idea: 'Set the first item aside, move each other item one place left, then put the saved item at the end.',
       hasCallStack: false,
       vizMode: 'standard',
       pseudo: [
@@ -134,8 +147,13 @@ export default {
       ladder: [
         {
           label: '1. Say it in plain words',
-          question: 'What needs to happen to every element in a left rotation by one?',
-          answer: 'Save the first element, shift every other element one slot to the left, and place the saved element at the back.',
+          question: 'Five people sit in a row. The one at the left end gets up and everyone else slides one seat left. Where does that person sit?',
+          answer: 'In the empty seat at the right end. So: save the first item, slide the rest left, put the saved item last.',
+          choices: [
+            { text: 'Back in the left seat', why: 'Someone else has moved into it.' },
+            { text: 'In the seat at the right end', why: 'Sliding left frees exactly that seat.', right: true },
+            { text: 'Nowhere, they leave the row', why: 'Rotating keeps every item. Only the order changes.' }
+          ],
           code: [
             'save the first element, shift everything left by one, put the saved element at the end'
           ],
@@ -143,8 +161,13 @@ export default {
         },
         {
           label: '2. What repeats (loop)',
-          question: 'Which part of the rotation repeats across the array?',
-          answer: 'Moving each element after index $0$ one step to the left.',
+          question: 'Which small move happens again and again?',
+          answer: 'Moving an item one place to the left, for every item after the first.',
+          choices: [
+            { text: 'Sliding the next item one place left', why: 'Every item after the first does the same move.', right: true },
+            { text: 'Swapping the two end items', why: 'That does not shift the middle ones.' },
+            { text: 'Saving the first item', why: 'That is done once, before the moves begin.' }
+          ],
           code: [
             'save the first element',
             'for each remaining index i:',
@@ -155,8 +178,13 @@ export default {
         },
         {
           label: '3. What happens inside one repeat',
-          question: 'When index $i$ moves one slot left, which slot does it land in?',
-          answer: 'Copy `nums[i]` into `nums[i - 1]`.',
+          question: 'The item at position $i$ moves one place left. Which position receives it?',
+          answer: 'Position $i - 1$, so the copy is `nums[i - 1] = nums[i]`.',
+          choices: [
+            { text: 'Position $i + 1$', why: 'That is a move to the right.' },
+            { text: 'Position $0$', why: 'Only the item at position $1$ lands there.' },
+            { text: 'Position $i - 1$', why: 'One place left means one less in the position number.', right: true }
+          ],
           code: [
             'save the first element',
             'for each remaining index i:',
@@ -167,8 +195,13 @@ export default {
         },
         {
           label: '4. What must be remembered (variables)',
-          question: 'Why must we store `nums[0]` in a variable before the loop starts?',
-          answer: 'The very first copy writes `nums[1]` into `nums[0]`, so saving `first = nums[0]` (and length `n`) keeps the original front value safe for `nums[n - 1]`.',
+          question: 'The very first copy writes `nums[1]` over `nums[0]`. What must you do before that?',
+          answer: 'Keep `nums[0]` in a variable, here called `first`. Also note the length $n$.',
+          choices: [
+            { text: 'Save the old value of `nums[0]`', why: 'It is needed at the end and the copy would destroy it.', right: true },
+            { text: 'Save the value of `nums[1]`', why: '`nums[1]` is copied to the left, so it is not lost.' },
+            { text: 'Nothing, the old value stays somewhere', why: 'Writing into a slot replaces what was there.' }
+          ],
           code: [
             'n = length of nums',
             'first = nums[0]',
@@ -180,8 +213,13 @@ export default {
         },
         {
           label: '5. The decision (loop direction)',
-          question: 'Why must the loop run left to right (`1` up to `n - 1`) instead of right to left?',
-          answer: 'Running left to right reads `nums[i]` before slot `i` gets overwritten on the next step; going right to left would smear `nums[n - 1]` across the whole array.',
+          question: 'Should the loop go from left to right, or from right to left?',
+          answer: 'Left to right: each item is read before anything is written over it.',
+          choices: [
+            { text: 'Left to right, from position $1$', why: 'Each slot is read before the next step overwrites it.', right: true },
+            { text: 'Either way gives the same list', why: 'The order decides whether a value is read before it is replaced.' },
+            { text: 'Right to left, from the end', why: 'The last value would be copied into every slot.' }
+          ],
           code: [
             'n = length of nums',
             'first = nums[0]',
@@ -193,8 +231,13 @@ export default {
         },
         {
           label: '6. The edges (empty or single item)',
-          question: 'What if the array has $0$ or $1$ elements?',
-          answer: 'Rotating $0$ or $1$ items changes nothing, and reading `nums[0]` on an empty array would crash, so return immediately when `n <= 1`.',
+          question: 'The list is empty, or has one item. What should the code do?',
+          answer: 'Return at once when `n <= 1`. Nothing can change, and an empty list has no `nums[0]`.',
+          choices: [
+            { text: 'Return at once', why: 'Rotating nothing, or one item, changes nothing.', right: true },
+            { text: 'Read `nums[0]` as usual', why: 'An empty list has no first item to read.' },
+            { text: 'Add a $0$ to the end', why: 'Rotating must not add items.' }
+          ],
           code: [
             'n = length of nums',
             'if n <= 1: return',
@@ -211,6 +254,7 @@ export default {
         const n = arr.length;
         const steps = [];
         const snap = () => arr.map((it) => ({ ...it }));
+        const look = asker(steps, () => ({ items: snap(), active: [], sorted: [] }));
 
         steps.push({
           items: snap(),
@@ -228,7 +272,7 @@ export default {
         if (n <= 1) {
           steps.push({
             items: snap(),
-            say: 'Array has at most 1 element, so nothing moves.',
+            say: 'With at most one item, nothing moves.',
             vars: { n },
             pseudoLine: 1,
             cppLine: 5,
@@ -243,9 +287,19 @@ export default {
         }
 
         const firstItem = arr[0];
+        look(
+          'You are about to move everything one place left. What comes first?',
+          [
+            pick(`Copy ${arr[1].val} over ${arr[0].val} straight away`, false, '', `${arr[0].val} would be gone for good.`),
+            pick(`Save the first value, ${arr[0].val}, on the side`, true, 'It is about to be overwritten and is needed at the end.', ''),
+            pick(`Save the last value, ${arr[n - 1].val}, on the side`, false, '', 'The last item is copied left before anything is written over it.')
+          ],
+          'Nothing has moved yet.',
+          { vars: { n } }
+        );
         steps.push({
           items: snap(),
-          say: `Save first = nums[0] (${firstItem.val}) before index 0 is overwritten.`,
+          say: `Save ${firstItem.val} as first, before position 0 is written over.`,
           vars: { n, first: firstItem.val },
           pseudoLine: 2,
           cppLine: 6,
@@ -258,10 +312,20 @@ export default {
         });
 
         for (let i = 1; i < n; i++) {
+          look(
+            `Where does the ${arr[i].val} at position ${i} go?`,
+            [
+              pick(`To position ${i - 1}`, true, 'One place to the left.', ''),
+              pick(`It stays at position ${i}`, false, '', 'Every item after the first moves left.'),
+              pick(`To position ${n}`, false, '', 'That is past the end of the list.')
+            ],
+            `Now look at position ${i}.`,
+            { vars: { n, first: firstItem.val, i }, active: [i], sorted: Array.from({ length: i - 1 }, (_, k) => k), pointers: { i } }
+          );
           arr[i - 1] = { id: arr[i - 1].id, val: arr[i].val };
           steps.push({
             items: snap(),
-            say: `Shift ${arr[i - 1].val} from index ${i} left into index ${i - 1}.`,
+            say: `Move ${arr[i - 1].val} from position ${i} to position ${i - 1}.`,
             vars: { n, first: firstItem.val, i },
             pseudoLine: 4,
             cppLine: 8,
@@ -278,7 +342,7 @@ export default {
         const allSorted = Array.from({ length: n }, (_, k) => k);
         steps.push({
           items: snap(),
-          say: `Place saved value ${firstItem.val} into the last slot nums[${n - 1}].`,
+          say: `Put the saved ${firstItem.val} in the last place.`,
           vars: { n, first: firstItem.val },
           pseudoLine: 5,
           cppLine: 10,
@@ -295,15 +359,71 @@ export default {
     }
   ],
   slips: [
-    'Looping from right to left (`i = n - 2` down to `0`), which overwrites the whole array with the last element.',
-    'Forgetting to save `nums[0]` before the loop, so the original first element is lost permanently.',
-    'Reading `nums[0]` without checking `n <= 1`, which crashes on an empty array.'
+    'Looping from right to left, which fills the list with copies of the last item.',
+    'Not saving `nums[0]` first, so the old first item is lost.',
+    'Reading `nums[0]` without checking for an empty list.'
+  ],
+  quiz: [
+    {
+      q: 'What does one left rotation do to `[7]`?',
+      choices: [
+        {
+          text: 'It becomes empty',
+          why: 'Rotating never removes items.'
+        },
+        {
+          text: 'It becomes `[7, 7]`',
+          why: 'The length stays the same.'
+        },
+        {
+          text: 'It stays `[7]`',
+          why: 'The first item is also the last, so it goes back to where it was.',
+          right: true
+        }
+      ]
+    },
+    {
+      q: 'You forget to save the first item and only shift. What does `[1, 2, 3]` become?',
+      choices: [
+        {
+          text: '`[2, 3, 3]`',
+          why: 'The last slot keeps its old value and the $1$ is gone.',
+          right: true
+        },
+        {
+          text: '`[2, 3, 1]`',
+          why: 'The $1$ was overwritten by the first copy, so it cannot come back.'
+        },
+        {
+          text: '`[2, 3, 0]`',
+          why: 'Nothing writes a $0$. The last slot is left as it was.'
+        }
+      ]
+    },
+    {
+      q: 'You rotate `[4, 5, 6, 7]` left by one, four times in a row. What do you get?',
+      choices: [
+        {
+          text: '`[7, 4, 5, 6]`',
+          why: 'That is the result after three rotations.'
+        },
+        {
+          text: '`[4, 5, 6, 7]`',
+          why: 'As many rotations as there are items brings every item home.',
+          right: true
+        },
+        {
+          text: '`[5, 6, 7, 4]`',
+          why: 'That is the result after one rotation.'
+        }
+      ]
+    }
   ],
   cost: {
     time: '$O(n)$',
-    timeExplain: 'Each of the $n - 1$ remaining elements is shifted once.',
+    timeExplain: 'Each of the other $n - 1$ items is moved once.',
     space: '$O(1)$',
-    spaceExplain: 'Only one temporary variable `first` is needed.'
+    spaceExplain: 'One spare variable, `first`, is enough however long the list is.'
   },
   links: {
     practice: 'https://takeuforward.org/practice/dsa/left-rotate-array-by-one',

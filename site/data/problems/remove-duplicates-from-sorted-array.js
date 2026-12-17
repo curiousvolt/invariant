@@ -1,10 +1,23 @@
 import { L, box, dot, travel, label } from '../../js/art.js';
 
+// A choice whose correctness depends on the data: one reason when right, one when wrong.
+const pick = (text, right, yes, no) => ({ text, why: right ? yes : no, right });
+
+// Adds a "what happens next?" step before the first few decisions of a run.
+const asker = (steps, base, max = 3) => {
+  let used = 0;
+  return (q, choices, say, extra = {}) => {
+    if (used >= max) return;
+    used += 1;
+    steps.push({ ...base(), say, ask: { q, choices }, pseudoLine: -1, cppLine: -1, compare: [], swapping: [], special: {}, ...extra });
+  };
+};
+
 export default {
   slug: 'remove-duplicates-from-sorted-array',
   topic: 'arrays',
   title: 'Remove duplicates from sorted array',
-  summary: 'Pack the unique elements of a sorted array into the front in place and return the count k of unique values.',
+  summary: 'In a sorted list, move one copy of each value to the front, in the same list, and return how many different values there are.',
   defaultNumbers: [1, 1, 2, 2, 2, 3, 4, 4],
   makeInput() {
     const n = 7 + Math.floor(Math.random() * 2);
@@ -84,31 +97,31 @@ export default {
     '}'
   ],
   whyCare: {
-    hook: 'Because equal values sit side by side in a sorted array, two index pointers can deduplicate in place without any hash table.',
+    hook: 'Sorting puts equal values side by side, so two position markers can remove repeats with no extra storage.',
     uses: [
       {
-        title: 'Sorted index and log deduplication',
-        detail: 'Search engines and time-series stores merge sorted key lists and collapse adjacent duplicates in a single streaming pass.'
+        title: 'Cleaning sorted records',
+        detail: 'A sorted list of ids can be thinned to one of each in a single pass.'
       },
       {
-        title: 'The sort + unique idiom',
-        detail: 'Sorting followed by in-place duplicate packing uses $O(1)$ extra memory instead of allocating a separate set.'
+        title: 'Sort, then remove repeats',
+        detail: 'This is a common way to get the different values of a list without building a set.'
       }
     ]
   },
   story: {
-    title: 'Where this idea lives',
-    text: 'This exact two-pointer scan is what `std::unique` does in the C++ Standard Library. Rather than shrinking the underlying array in memory, it packs unique elements into the front `[0, k)` in one $O(n)$ pass and returns an iterator to the new logical end, leaving the caller to ignore or `erase` the leftover tail.'
+    title: 'The same idea in C++',
+    text: 'The C++ standard library has `std::unique`, which removes repeats that sit next to each other. It does not shrink the list. It packs the kept values at the front and returns where they end, so you can ignore or erase the rest.'
   },
   guessFirst: {
-    question: 'You run the in-place two-pointer algorithm on `[1, 1, 2, 2, 3]`, which returns `k = 3` and packs `[1, 2, 3]` into the front. What sits in the last two slots `nums[3..4]`?',
+    question: 'You run the two-marker method on `[1, 1, 2, 2, 3]`. It returns $3$ and the front is `[1, 2, 3]`. What is left in the last two slots?',
     choices: [
-      'Zeros: `[1, 2, 3, 0, 0]`',
-      'The leftover original values `[2, 3]`',
-      'The deleted duplicates `[1, 2]`'
+      '`0, 0`',
+      '`2, 3`',
+      '`1, 2`'
     ],
     correctIndex: 1,
-    explanation: 'The algorithm only overwrites `nums[0..2]` with `[1, 2, 3]`. Slots `nums[3]` and `nums[4]` are never touched, so they still hold their original `[2, 3]` values.'
+    explanation: 'Only the first three slots are ever written. Slots $3$ and $4$ are never touched, so they still hold $2$ and $3$.'
   },
   onlyOneNote: null,
   approaches: [
@@ -116,7 +129,7 @@ export default {
       id: 'set-copy',
       name: 'Set & copy back',
       wasteful: null,
-      idea: 'Insert every element into an ordered set (or a unique list), then copy the unique values back into the front of `nums` and return the count.',
+      idea: 'Put every value into an ordered set, which keeps one copy of each in sorted order. Then copy them back to the front.',
       hasCallStack: false,
       vizMode: 'standard',
       pseudo: [
@@ -146,8 +159,13 @@ export default {
       ladder: [
         {
           label: '1. Say it in plain words',
-          question: 'What is the most direct way to remove duplicates using a helper container?',
-          answer: 'Put all elements into an ordered set so duplicates disappear, then copy the set back into the front of `nums`.',
+          question: 'You have a club list with repeated names and a box that refuses a name it already holds. How do you get each name once?',
+          answer: 'Put everything into an ordered set, then copy the set back to the front of `nums`.',
+          choices: [
+            { text: 'Cross out every name that appears twice', why: 'That removes both copies, so the name disappears.' },
+            { text: 'Drop every item into the box, then copy the box out', why: 'The box throws away repeats for you.', right: true },
+            { text: 'Keep only the first and last items', why: 'The values in between would be lost.' }
+          ],
           code: [
             'insert all elements into a set, copy them back to nums, return the count'
           ],
@@ -155,8 +173,13 @@ export default {
         },
         {
           label: '2. What repeats (two loops)',
-          question: 'What two loops move values into the set and then back into `nums`?',
-          answer: 'First loop over every item in `nums` to fill `uniq`; then loop over every item in `uniq` to write it back.',
+          question: 'Which two walks are needed?',
+          answer: 'One over `nums` to fill `uniq`, then one over `uniq` to write back.',
+          choices: [
+            { text: 'Fill the set, then write it back', why: 'The set must be complete before it is copied.', right: true },
+            { text: 'Compare each item with every other item', why: 'The set already checks for repeats.' },
+            { text: 'Write back first, then fill the set', why: 'There is nothing to write yet.' }
+          ],
           code: [
             'for each x in nums:',
             '  add x to uniq',
@@ -167,8 +190,13 @@ export default {
         },
         {
           label: '3. What happens inside one repeat',
-          question: 'Inside the second loop, how do we place each unique value in the next front slot?',
-          answer: 'Write `nums[i] = x` and increment `i = i + 1` so the next unique value lands right after it.',
+          question: 'In the second loop, how does each value find the next front slot?',
+          answer: 'Write `nums[i] = x`, then add one to `i`.',
+          choices: [
+            { text: 'Advance `i`, then write at `i`', why: 'With `i` starting at $0$, slot $0$ would be skipped.' },
+            { text: 'Write at `i`, then advance `i`', why: 'Each value lands right after the one before.', right: true },
+            { text: 'Write every value at slot $0$', why: 'Each value would replace the last one.' }
+          ],
           code: [
             'for each x in nums:',
             '  insert x into uniq',
@@ -180,8 +208,13 @@ export default {
         },
         {
           label: '4. What must be remembered (the set)',
-          question: 'Why use an ordered set instead of a plain list or unsorted set?',
-          answer: 'An ordered set automatically drops duplicates on insert and keeps the remaining values in sorted order.',
+          question: 'Why use an **ordered** set and not one in random order?',
+          answer: 'It drops repeats and also keeps the values sorted.',
+          choices: [
+            { text: 'It keeps one copy of each, in sorted order', why: 'Both things the answer needs are handled at once.', right: true },
+            { text: 'It counts how often each value appears', why: 'A set only says whether a value is there.' },
+            { text: 'It gives the values back in any order, which is fine', why: 'The answer must be in sorted order.' }
+          ],
           code: [
             'uniq = empty ordered set',
             'for each x in nums:',
@@ -194,8 +227,13 @@ export default {
         },
         {
           label: '5. The decision (where writing starts)',
-          question: 'Where should write index `i` start before copying `uniq` back into `nums`?',
-          answer: 'Start `i = 0` so unique values overwrite the front of `nums` starting at slot `0`.',
+          question: 'Where should the writing position `i` start?',
+          answer: 'At $0$, so the values overwrite the front of the list.',
+          choices: [
+            { text: 'After the last item', why: 'That would write past the end of the list.' },
+            { text: 'At $1$, leaving the first item', why: 'The first slot would not be filled from the set.' },
+            { text: 'At position $0$', why: 'The answer starts at the very front.', right: true }
+          ],
           code: [
             'uniq = empty ordered set',
             'for each x in nums:',
@@ -209,8 +247,13 @@ export default {
         },
         {
           label: '6. The edges (return count & empty input)',
-          question: 'What should we return, and does it still work if `nums` is empty?',
-          answer: 'Return `i`: after writing `k` items at `0 .. k - 1`, `i` equals `k`. When `nums` is empty, `uniq` is empty and `return i` gives `0`.',
+          question: 'What should be returned, and what if the list is empty?',
+          answer: 'Return `i`, which by then equals the number of different values. For an empty list it is $0$.',
+          choices: [
+            { text: 'Return `i - 1`, the last slot used', why: 'The count is one more than the last position.' },
+            { text: 'Return the length of `nums`', why: 'That still counts the repeats.' },
+            { text: 'Return `i`, the number written', why: 'It counts exactly the different values.', right: true }
+          ],
           code: [
             'uniq = empty ordered set',
             'for each x in nums:',
@@ -229,12 +272,13 @@ export default {
         const n = arr.length;
         const steps = [];
         const snap = () => arr.map((it) => ({ ...it }));
+        const look = asker(steps, () => ({ items: snap(), active: [], sorted: [] }));
 
         const seen = new Set();
         const uniqItems = [];
         steps.push({
           items: snap(),
-          say: `Start with ${n} sorted numbers. Collect unique values into a set.`,
+          say: `Start with ${n} sorted numbers. Put each value into a set called uniq.`,
           vars: { n },
           pseudoLine: 0,
           cppLine: 5,
@@ -248,6 +292,18 @@ export default {
         for (let idx = 0; idx < n; idx++) {
           const v = arr[idx].val;
           const isNew = !seen.has(v);
+          if (idx > 0) {
+            look(
+              `The set holds {${[...seen].join(', ')}} and the next value is ${v}. What happens to the set?`,
+              [
+                pick(`It gains ${v}`, isNew, `${v} is not in it yet.`, `${v} is there already.`),
+                pick('It stays the same', !isNew, 'A set holds one copy of each value.', `${v} is new to the set.`),
+                pick(`It holds a second copy of ${v}`, false, '', 'A set never holds two copies.')
+              ],
+              `Next is position ${idx}.`,
+              { vars: { n, uniqSize: seen.size }, active: [idx] }
+            );
+          }
           if (isNew) {
             seen.add(v);
             uniqItems.push(arr[idx]);
@@ -255,8 +311,8 @@ export default {
           steps.push({
             items: snap(),
             say: isNew
-              ? `Insert ${v} into uniq (unique count = ${uniqItems.length}).`
-              : `${v} is already in uniq; ignore duplicate.`,
+              ? `Add ${v} to uniq. It now holds ${uniqItems.length}.`
+              : `${v} is already in uniq, so nothing changes.`,
             vars: { n, uniqSize: uniqItems.length },
             pseudoLine: 2,
             cppLine: 5,
@@ -272,7 +328,7 @@ export default {
           arr[i] = { id: arr[i].id, val: uniqItems[i].val };
           steps.push({
             items: snap(),
-            say: `Write unique value ${arr[i].val} into nums[${i}].`,
+            say: `Write ${arr[i].val} at position ${i}.`,
             vars: { n, i },
             pseudoLine: 5,
             cppLine: 8,
@@ -288,7 +344,7 @@ export default {
         const k = uniqItems.length;
         steps.push({
           items: snap(),
-          say: `Done! Return k = ${k} unique elements packed in nums[0..${Math.max(0, k - 1)}].`,
+          say: `Done. There are ${k} different values, now at the front.`,
           vars: { n, k },
           pseudoLine: 7,
           cppLine: 10,
@@ -307,8 +363,8 @@ export default {
     {
       id: 'two-pointers',
       name: 'Two pointers',
-      wasteful: 'The set approach uses $O(n)$ extra memory and ignores the fact that duplicates are already adjacent in a sorted array.',
-      idea: 'Keep slow pointer `i` at the last unique item placed (`0`). Scan `j` from `1` to `n - 1`; whenever `nums[j] != nums[i]`, advance `i` and write `nums[i] = nums[j]`.',
+      wasteful: 'The set takes extra memory, and ignores that equal values already sit next to each other in a sorted list.',
+      idea: 'Keep `i` on the last different value kept. Walk `j` forward, and when `nums[j]` differs, move `i` on and copy it there.',
       hasCallStack: false,
       vizMode: 'standard',
       pseudo: [
@@ -341,8 +397,13 @@ export default {
       ladder: [
         {
           label: '1. Say it in plain words',
-          question: 'How does sorted order let us spot duplicates without a set?',
-          answer: 'Equal values always sit side by side in a sorted array, so we scan forward until we see a value different from the last unique one we kept.',
+          question: 'The cards are already sorted, so equal ones are touching. How do you spot a new value?',
+          answer: 'Scan forward until you see a value different from the last one you kept.',
+          choices: [
+            { text: 'Compare with every value kept so far', why: 'Older values are smaller and cannot show up again.' },
+            { text: 'Compare with the first value only', why: 'Later repeats of other values would slip through.' },
+            { text: 'Compare with the last value kept', why: 'Sorted order means a repeat can only match that one.', right: true }
+          ],
           code: [
             'keep slow pointer i on the last unique value; advance j until a new value appears'
           ],
@@ -350,8 +411,13 @@ export default {
         },
         {
           label: '2. What repeats (loop)',
-          question: 'Which pointer scans across the rest of the array?',
-          answer: 'Fast pointer `j` walks across every remaining position from left to right.',
+          question: 'Which marker walks across the rest of the list?',
+          answer: 'A fast marker `j`, visiting every later position.',
+          choices: [
+            { text: 'The fast marker `j`', why: 'Every item has to be looked at once.', right: true },
+            { text: 'The slow marker `i`', why: '`i` moves only when a new value is kept.' },
+            { text: 'A marker from the back', why: 'That would meet the values in falling order.' }
+          ],
           code: [
             'for each remaining index j:',
             '  compare nums[j] against nums[i]'
@@ -360,8 +426,13 @@ export default {
         },
         {
           label: '3. What happens inside one repeat',
-          question: 'When `j` spots a new unique value, what two steps pack it into the front?',
-          answer: 'First advance `i` to the next slot, then copy `nums[j]` into `nums[i]` (advancing first avoids overwriting the previous unique value).',
+          question: '`j` finds a new value. Which two steps pack it in?',
+          answer: 'Move `i` on first, then copy `nums[j]` into `nums[i]`.',
+          choices: [
+            { text: 'Move `i` on, then copy the value there', why: 'The kept values stay safe.', right: true },
+            { text: 'Swap it with the first item', why: 'The front would no longer be sorted.' },
+            { text: 'Copy to `nums[i]`, then move `i`', why: 'That writes over the last value you kept.' }
+          ],
           code: [
             'for each remaining index j:',
             '  when nums[j] is new: advance i and copy nums[j] into nums[i]'
@@ -370,8 +441,13 @@ export default {
         },
         {
           label: '4. What must be remembered (variables)',
-          question: 'Where does slow pointer `i` start, and what else do we store?',
-          answer: 'Store length `n`, and start `i = 0` because `nums[0]` is always the first unique value.',
+          question: 'Where does `i` start, and what else do you store?',
+          answer: 'Store the length `n`, and start `i = 0`, since `nums[0]` is always kept.',
+          choices: [
+            { text: 'Start `i` at $1$', why: 'Position $1$ may be a repeat of the first value.' },
+            { text: 'Start `i` at the end', why: 'Kept values belong at the front.' },
+            { text: 'Start `i` at $0$', why: 'The first value can never be a repeat.', right: true }
+          ],
           code: [
             'n = length of nums',
             'i = 0',
@@ -382,8 +458,13 @@ export default {
         },
         {
           label: '5. The decision (condition)',
-          question: 'What exact check tells us `nums[j]` is a new unique value?',
-          answer: 'Check `nums[j] != nums[i]`. When true, set `i = i + 1` and then `nums[i] = nums[j]`; when equal, skip it.',
+          question: '`nums[i]` is $2$ and `nums[j]` is $2$. What is the test for a new value?',
+          answer: '`nums[j] != nums[i]`, meaning they are not equal. Here they are equal, so skip.',
+          choices: [
+            { text: 'Keep it when the two differ', why: 'A different value in a sorted list has not been seen before.', right: true },
+            { text: 'Keep it when `nums[j] == nums[i]`', why: 'That keeps the repeats and drops the new values.' },
+            { text: 'Keep it when `j` differs from `i`', why: 'Positions differ almost always, even for equal values.' }
+          ],
           code: [
             'n = length of nums',
             'i = 0',
@@ -396,8 +477,13 @@ export default {
         },
         {
           label: '6. The edges (empty array, bounds & off by one)',
-          question: 'What if `nums` is empty, where does `j` run, and why return `i + 1` instead of `i`?',
-          answer: 'Guard `if n == 0: return 0`. Run `j` from `1` to `n - 1`, and return `i + 1` because `i` is the 0-based index of the last unique item.',
+          question: 'What about an empty list, where does `j` run, and why return `i + 1`?',
+          answer: 'Return $0$ if `n == 0`. Run `j` from `1` to `n - 1`, and return `i + 1`, since positions start at $0$.',
+          choices: [
+            { text: 'Return `j`, the last one read', why: '`j` counts everything read, repeats included.' },
+            { text: 'Return `i`, the last position', why: 'With one kept value `i` is $0$ but the count is $1$.' },
+            { text: 'Return `i + 1`, after guarding the empty list', why: 'Positions $0$ to `i` hold `i + 1` values.', right: true }
+          ],
           code: [
             'n = length of nums',
             'if n == 0: return 0',
@@ -416,11 +502,12 @@ export default {
         const n = arr.length;
         const steps = [];
         const snap = () => arr.map((it) => ({ ...it }));
+        const look = asker(steps, () => ({ items: snap(), active: [], sorted: [] }));
 
         if (n === 0) {
           steps.push({
             items: snap(),
-            say: 'Empty array has 0 unique elements. Return 0.',
+            say: 'The list is empty. Return 0.',
             vars: { n: 0 },
             pseudoLine: 1,
             cppLine: 5,
@@ -437,7 +524,7 @@ export default {
         let i = 0;
         steps.push({
           items: snap(),
-          say: `nums[0] (${arr[0].val}) is the first unique value, so set i = 0.`,
+          say: `The first value, ${arr[0].val}, is always kept, so i = 0.`,
           vars: { n, i },
           pseudoLine: 2,
           cppLine: 6,
@@ -451,11 +538,21 @@ export default {
 
         for (let j = 1; j < n; j++) {
           const diff = arr[j].val !== arr[i].val;
+          look(
+            `The last kept value is ${arr[i].val} and j reads ${arr[j].val}. What do you do?`,
+            [
+              pick(`Skip it, leaving i alone`, !diff, 'It is a repeat of the value just kept.', 'This value has not been kept yet.'),
+              pick(`Move i on and write ${arr[j].val} there`, diff, 'It is new, so it takes the next front slot.', 'It is already kept, so this would keep it twice.'),
+              pick('Move i on but write nothing', false, '', 'That would count a slot that was never given a new value.')
+            ],
+            `Now look at position ${j}.`,
+            { vars: { n, i, j }, active: [j], sorted: Array.from({ length: i + 1 }, (_, k) => k), pointers: { i, j } }
+          );
           steps.push({
             items: snap(),
             say: diff
-              ? `nums[${j}] (${arr[j].val}) != nums[${i}] (${arr[i].val}). Found a new unique value!`
-              : `nums[${j}] (${arr[j].val}) == nums[${i}] (${arr[i].val}). Skip duplicate.`,
+              ? `${arr[j].val} differs from the last kept value, ${arr[i].val}. It is new.`
+              : `${arr[j].val} equals the last kept value. Skip it.`,
             vars: { n, i, j },
             pseudoLine: 4,
             cppLine: 8,
@@ -472,7 +569,7 @@ export default {
             arr[i] = { id: arr[i].id, val: arr[j].val };
             steps.push({
               items: snap(),
-              say: `Advance i to ${i} and copy ${arr[i].val} into nums[${i}].`,
+              say: `Move i to ${i} and write ${arr[i].val} there.`,
               vars: { n, i, j },
               pseudoLine: [5, 6],
               cppLine: [9, 10],
@@ -489,7 +586,7 @@ export default {
         const k = i + 1;
         steps.push({
           items: snap(),
-          say: `Scan complete! Return k = i + 1 = ${k} unique elements in nums[0..${i}].`,
+          say: `Done. Return i + 1 = ${k}.`,
           vars: { n, i, k },
           pseudoLine: 7,
           cppLine: 13,
@@ -507,15 +604,71 @@ export default {
     }
   ],
   slips: [
-    'Returning `i` instead of `i + 1` (off by one, since `i` is the 0-based index of the last unique item).',
-    'Writing `nums[i] = nums[j]` before incrementing `i`, which overwrites the previous unique value.',
-    'Forgetting the `n == 0` guard before setting `i = 0` and returning `i + 1` (which would return `1` on an empty array).'
+    'Returning `i` instead of `i + 1`, which is one short.',
+    'Writing `nums[i] = nums[j]` before moving `i`, which overwrites a kept value.',
+    'Forgetting the empty-list check, so the code returns $1$ for a list with nothing in it.'
+  ],
+  quiz: [
+    {
+      q: 'Every item is the same, $[5, 5, 5, 5]$. What is returned?',
+      choices: [
+        {
+          text: '$0$',
+          why: 'There is one value in the list, and it counts.'
+        },
+        {
+          text: '$4$',
+          why: 'That counts every copy.'
+        },
+        {
+          text: '$1$',
+          why: 'There is one different value, kept in slot $0$.',
+          right: true
+        }
+      ]
+    },
+    {
+      q: 'Why does this method need the list to be sorted? Think of $[1, 2, 1]$.',
+      choices: [
+        {
+          text: 'It would report $3$ instead of $2$',
+          why: 'The two $1$s are apart, and only the last kept value is compared.',
+          right: true
+        },
+        {
+          text: 'It would report $1$',
+          why: 'The $2$ differs from $1$, so more than one value is kept.'
+        },
+        {
+          text: 'It would still report $2$',
+          why: 'The second $1$ is compared with $2$ and looks new.'
+        }
+      ]
+    },
+    {
+      q: 'What comes back for an empty list?',
+      choices: [
+        {
+          text: '$1$',
+          why: 'That happens only if the empty check is left out.'
+        },
+        {
+          text: '$0$',
+          why: 'There are no values, so there are no different values.',
+          right: true
+        },
+        {
+          text: '$-1$',
+          why: 'The task returns a count, and a count of nothing is $0$.'
+        }
+      ]
+    }
   ],
   cost: {
     time: '$O(n)$',
-    timeExplain: 'Fast pointer `j` visits each element once, and `i` only moves forward.',
+    timeExplain: 'The two-marker way reads each of the $n$ items once. The ordered-set way takes $O(n \\log n)$.',
     space: '$O(1)$',
-    spaceExplain: 'Unique values are packed in place using only `i` and `j`.'
+    spaceExplain: 'The two-marker way keeps only `i` and `j`. The set can grow to $O(n)$.'
   },
   links: {
     practice: 'https://takeuforward.org/practice/dsa/remove-duplicates-from-sorted-array',

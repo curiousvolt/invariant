@@ -34,6 +34,11 @@ export function initSearch(button) {
       <kbd>Esc</kbd>
     </div>
     <ul class="search-results"></ul>
+    <div class="search-foot" aria-hidden="true">
+      <span><kbd>↑</kbd><kbd>↓</kbd> move</span>
+      <span><kbd>Enter</kbd> open</span>
+      <span><kbd>Esc</kbd> close</span>
+    </div>
   `;
   document.body.appendChild(dialog);
   button.innerHTML = `${icon('search')}<span>Search</span><kbd>/</kbd>`;
@@ -46,13 +51,19 @@ export function initSearch(button) {
   function paint() {
     list.innerHTML = results.length
       ? results
-          .map(
-            (r, i) => `
-          <li><a class="search-hit${i === active ? ' is-active' : ''}${isWritten(r.slug) ? '' : ' is-unwritten'}" data-i="${i}" href="#/p/${encodeURIComponent(r.slug)}">
-            <span class="search-title">${esc(r.title)}</span>
-            <span class="search-topic">${isSolved(r.slug) ? 'Solved · ' : ''}${esc(r.topic)}${isWritten(r.slug) ? '' : ' · not written yet'}</span>
-          </a></li>`
-          )
+          .map((r, i) => {
+            const written = isWritten(r.slug);
+            const solved = isSolved(r.slug);
+            const badge = solved ? 'Solved' : written ? 'Ready' : '';
+            return `
+          <li><a class="search-hit${i === active ? ' is-active' : ''}${written ? '' : ' is-unwritten'}" data-i="${i}" href="#/p/${encodeURIComponent(r.slug)}">
+            <span class="search-hit-top">
+              <span class="search-title">${esc(r.title)}</span>
+              ${badge ? `<span class="search-badge">${badge}</span>` : ''}
+            </span>
+            <span class="search-topic">${esc(r.topic)}${written ? '' : ' · not written yet'}</span>
+          </a></li>`;
+          })
           .join('')
       : input.value.trim()
         ? '<li class="search-empty">Nothing matches that.</li>'

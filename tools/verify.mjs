@@ -10,17 +10,59 @@ const dir = path.resolve(import.meta.dirname, '../site/data/problems');
 const writtenPath = path.resolve(import.meta.dirname, '../site/data/written.js');
 const { WRITTEN } = await import(pathToFileURL(writtenPath).href);
 
-const { buildTree, grade } = await import(pathToFileURL(path.resolve(import.meta.dirname, '../site/js/blocks-core.js')).href);
+const { grade, verifyLines, slotKeysFor } = await import(
+  pathToFileURL(path.resolve(import.meta.dirname, '../site/js/blocks-core.js')).href
+);
 
-// The block builder must accept its own solution and reject a shuffled one.
-function checkBlocks(id, lines) {
-  const tree = buildTree(lines);
-  let n = 0;
-  const place = (node) => ({ ...node, id: `n${n++}`, children: node.children.map(place) });
+let totalBlockNodes = 0;
+let totalFallbackNodes = 0;
+
+// The block builder must round-trip every line, accept its own template-built solution,
+// reject a missing piece, and reject an empty blank.
+function checkBlocks(id, lines, lang) {
+  const report = verifyLines(lines, lang);
+  totalBlockNodes += report.totalNodes;
+  totalFallbackNodes += report.fallbackCount;
+  for (const err of report.failures) fails.push(`${id}: ${err}`);
+
+  const tree = report.tree;
   if (!tree.length) return fails.push(`${id}: no blocks`);
+
+  let n = 0;
+  const place = (node) => ({
+    id: `n${n++}`,
+    templateId: node.templateId,
+    kind: node.kind,
+    container: node.container,
+    slots: { ...(node.slots || {}) },
+    ...(node.fixedText !== undefined ? { fixedText: node.fixedText } : {}),
+    lang: node.lang,
+    children: node.children.map(place)
+  });
+
   const built = tree.map(place);
   if (!grade(tree, built).solved) fails.push(`${id}: blocks reject their own solution`);
   if (grade(tree, built.slice(0, -1)).solved) fails.push(`${id}: blocks accept a missing piece`);
+
+  // Blank out the first available slot and verify grading rejects it.
+  let blanked = false;
+  const cloneWithEmpty = (list) =>
+    list.map((node) => {
+      const slots = { ...(node.slots || {}) };
+      if (!blanked) {
+        const keys = slotKeysFor(node.templateId, node.lang);
+        if (keys.length) {
+          slots[keys[0]] = '';
+          blanked = true;
+        }
+      }
+      return { ...node, slots, children: cloneWithEmpty(node.children) };
+    });
+
+  const withEmpty = cloneWithEmpty(built);
+  if (blanked && grade(tree, withEmpty).solved) {
+    fails.push(`${id}: blocks accept an empty blank`);
+  }
 }
 
 const { strayDots } = await import(pathToFileURL(path.resolve(import.meta.dirname, '../site/js/art.js')).href);
@@ -135,8 +177,18 @@ for (const file of files) {
       }
     }
 
-    checkBlocks(`${id} pseudo`, a.pseudo);
-    checkBlocks(`${id} cpp`, a.cpp);
+    checkBlocks(`${id} pseudo`, a.pseudo, 'pseudo');
+    checkBlocks(`${id} cpp`, a.cpp, 'cpp');
+
+    const checkChoices = (where, choices) => {
+      if (!choices) return;
+      if (choices.length < 2 || choices.filter((c) => c.right).length !== 1 || choices.some((c) => !c.text || !c.why)) {
+        fails.push(`${id}: ${where} needs 2+ choices, each with text and why, exactly one right`);
+      }
+    };
+    for (const r of a.ladder || []) checkChoices(`ladder "${r.label}"`, r.choices);
+    for (const [i, t] of (p.quiz || []).entries()) checkChoices(`quiz ${i + 1}`, t.choices);
+    for (const s of a.generateSteps(p.makeInput())) if (s.ask) checkChoices('step ask', s.ask.choices);
 
     if ((a.ladder || []).length !== 6) fails.push(`${id}: ladder has ${(a.ladder || []).length} rungs, needs 6`);
     for (const r of a.ladder || []) {
@@ -165,5 +217,6 @@ for (const slug of WRITTEN) {
   if (!files.includes(`${slug}.js`)) fails.push(`${slug}: listed in written.js but has no data file`);
 }
 
+console.log(`blocks: ${totalBlockNodes} lines parsed, ${totalFallbackNodes} fell back to generic do block`);
 console.log(fails.length ? fails.join('\n') : 'ALL PASS');
 process.exit(fails.length ? 1 : 0);

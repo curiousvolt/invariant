@@ -4,7 +4,7 @@ export default {
   slug: 'pascals-triangle-i',
   topic: 'arrays',
   title: "Pascal's Triangle I",
-  summary: 'Generate the first $n$ rows of Pascal\'s triangle, where each border entry is $1$ and every interior entry is the sum of the two entries directly above it.',
+  summary: 'Build the first $n$ rows of Pascal\'s triangle. Each row starts and ends with $1$, and every number inside is the sum of the two just above it.',
   defaultInput: 5,
   makeInput() {
     return 3 + Math.floor(Math.random() * 4);
@@ -71,7 +71,7 @@ export default {
       box(138, 38, 66, 32, 'sand') +
       label(171, 58, 'row 10: ?') +
       dot(114, 54, 'blue') +
-      label(110, 114, 'each row doubles the last')
+      label(110, 114, 'look at the pattern')
   },
   cppTest: [
     '#include <cstdlib>',
@@ -92,31 +92,25 @@ export default {
     '}'
   ],
   whyCare: {
-    hook: 'Each entry in Pascal\'s triangle counts how many ways you can choose $c$ items out of $r$, turning combinatorics into simple addition.',
+    hook: 'Simple addition builds a table that answers "how many ways can I choose?".',
     uses: [
-      {
-        title: 'Counting combinations and paths',
-        detail: 'Entry $(r, c)$ equals $\\binom{r}{c}$ — the number of ways to pick $c$ steps right out of $r$ total steps on a grid.'
-      },
-      {
-        title: 'Binomial expansion coefficients',
-        detail: 'Row $r$ gives the exact coefficients of $(a + b)^r$: for example, row $4$ is $1, 4, 6, 4, 1$.'
-      }
+      { title: 'Counting choices and routes', detail: 'Row $r$, place $c$ (both counted from $0$) is the number of ways to choose $c$ things out of $r$. It is written $\\binom{r}{c}$.' },
+      { title: 'Expanding brackets', detail: 'Row $4$ is $1, 4, 6, 4, 1$. These are the numbers you get when you multiply out $(a + b)^4$.' }
     ]
   },
   story: {
-    title: 'Where this idea lives',
-    text: 'The triangle of binomial coefficients was studied independently in India, Persia, China, and Europe centuries before it became known in the West as Pascal\'s triangle. Its central rule — adding two neighbors above to form the number below — is the exact identity $\\binom{r}{c} = \\binom{r-1}{c-1} + \\binom{r-1}{c}$: to choose $c$ items from $r$, either include the last item (and choose $c - 1$ from the rest) or skip it (and choose $c$ from the rest).'
+    title: 'Why the adding works',
+    text: 'To choose $c$ things from $r$, look at the last thing. Either you take it, and choose $c - 1$ from the others, or you leave it, and choose all $c$ from the others. Adding those two counts is exactly adding the two numbers above.'
   },
   guessFirst: {
-    question: 'Row $0$ is `[1]` (sum $1$), row $1$ is `[1, 1]` (sum $2$), row $2$ is `[1, 2, 1]` (sum $4$). What is the sum of all numbers in row $10$?',
+    question: 'In Pascal\'s triangle, rows $0$, $1$ and $2$ are [1], [1, 1] and [1, 2, 1]. Their totals are $1$, $2$ and $4$. A friend bets you the total of row $10$. What should you say?',
     choices: [
-      '$1{,}024$ ($2^{10}$)',
-      '$100$ ($10^2$)',
-      '$55$ ($1 + 2 + \\dots + 10$)'
+      '$100$',
+      '$1{,}024$',
+      '$55$'
     ],
-    correctIndex: 0,
-    explanation: 'Every number in row $r$ contributes once to the cell down-left and once to the cell down-right in row $r + 1$, so each row\'s sum is exactly double the previous row\'s sum. Starting at $1 = 2^0$, row $10$ sums to $2^{10} = 1{,}024$.'
+    correctIndex: 1,
+    explanation: 'Every number is used twice in the row below: once on the left and once on the right. So each total is double the one before, and row $10$ totals $2^{10} = 1{,}024$.'
   },
   onlyOneNote: null,
   approaches: [
@@ -124,7 +118,7 @@ export default {
       id: 'row-addition',
       name: 'Add previous row',
       wasteful: null,
-      idea: 'Build the triangle from row $0$ to row $n - 1$. Fill each row with $r + 1$ ones, then set every interior slot `c` ($1 \\le c < r$) to `tri[r - 1][c - 1] + tri[r - 1][c]`.',
+      idea: 'Build the rows from the top. Start each row as all ones, then set every inside place `c` to the sum of the two numbers above it in the previous row.',
       hasCallStack: false,
       pseudo: [
         'tri = []',
@@ -154,17 +148,27 @@ export default {
       ladder: [
         {
           label: '1. Say it in plain words',
-          question: 'How is each new row built from the row right above it?',
-          answer: 'Put `1` at both ends, and fill every middle spot by adding the two numbers directly above it.',
+          question: 'You have written a row of the triangle on paper. How do you get the next one without any formula?',
+          answer: 'Put a `1` at each end, and add each pair of neighbours from the row above.',
+          choices: [
+            { text: 'Double every number of the row above', why: 'The row would not get any longer.' },
+            { text: 'Add neighbouring pairs, with $1$ at the ends', why: 'Each new number comes from the two above it.', right: true },
+            { text: 'Add $1$ to each number above', why: 'That does not give the triangle.' }
+          ],
           code: [
             'build each row with 1s on the edges and sums of upper pairs inside'
           ],
           added: [0]
         },
         {
-          label: '2. What repeats (outer loop)',
-          question: 'How many rows do we construct?',
-          answer: 'One iteration per row `r` from `0` to `numRows - 1`.',
+          label: '2. What repeats (loop)',
+          question: 'How many rows do you make if `numRows` is `5`?',
+          answer: 'Five rows, `r` from `0` to `4`.',
+          choices: [
+            { text: 'Rows $0$ to $5$', why: 'That makes six rows.' },
+            { text: 'Rows $1$ to $4$', why: 'The top row would be missing.' },
+            { text: 'Rows $0$ to $4$', why: 'That is five rows, counting from 0.', right: true }
+          ],
           code: [
             'for r from 0 to numRows - 1:',
             '  build row r with r + 1 entries',
@@ -174,8 +178,13 @@ export default {
         },
         {
           label: '3. What happens inside one repeat',
-          question: 'Which columns in row `r` are interior cells (not the `1`s on the edges)?',
-          answer: 'Columns `c` from `1` to `r - 1` inclusive.',
+          question: 'Row `r` has places `0` to `r`. Which of them need adding up?',
+          answer: 'Only the inside ones: `c` from `1` to `r - 1`. The ends stay `1`.',
+          choices: [
+            { text: 'Places $0$ to $r$', why: 'The end places have only one number above them.' },
+            { text: 'Places $1$ to $r - 1$', why: 'The two ends already hold 1.', right: true },
+            { text: 'Places $1$ to $r$', why: 'Place r has nothing directly above it on the right.' }
+          ],
           code: [
             'for r from 0 to numRows - 1:',
             '  row = array of (r + 1) ones',
@@ -187,8 +196,13 @@ export default {
         },
         {
           label: '4. What must be remembered (variables)',
-          question: 'Where do we keep earlier rows so row `r` can read `tri[r - 1]`?',
-          answer: 'Start with `tri = []` before the outer loop and append each finished `row` to `tri`.',
+          question: 'To build row `r`, what must you still have?',
+          answer: 'The rows made so far, in `tri`, so that row `r - 1` can be read.',
+          choices: [
+            { text: 'The finished rows, starting with `tri = []`', why: 'The row above is needed for every new number.', right: true },
+            { text: 'Only the number just written', why: 'Two numbers from the row above are needed.' },
+            { text: 'Only the value of `r`', why: 'That tells the length, not the numbers above.' }
+          ],
           code: [
             'tri = []',
             'for r from 0 to numRows - 1:',
@@ -200,9 +214,14 @@ export default {
           added: [0]
         },
         {
-          label: '5. The decision (recurrence formula)',
-          question: 'Which two indices in `tri[r - 1]` sit directly above column `c`?',
-          answer: 'Column `c - 1` (up-left) and column `c` (up-right): `row[c] = tri[r - 1][c - 1] + tri[r - 1][c]`.',
+          label: '5. The decision (condition)',
+          question: 'You want `row[c]`. Which two numbers of the row above make it?',
+          answer: 'Those at `c - 1` and `c`: `row[c] = tri[r - 1][c - 1] + tri[r - 1][c]`.',
+          choices: [
+            { text: 'Places $c$ and $c + 1$', why: 'That pair sits one step too far right.' },
+            { text: 'Places $c - 1$ and $c + 1$', why: 'Those two skip the number in between.' },
+            { text: 'Places $c - 1$ and $c$', why: 'These are the two just above, on the left and right.', right: true }
+          ],
           code: [
             'tri = []',
             'for r from 0 to numRows - 1:',
@@ -214,9 +233,14 @@ export default {
           added: [4]
         },
         {
-          label: '6. The edges (rows 0, 1 & numRows = 0)',
-          question: 'Why does the inner loop never read `tri[-1]` on row $0$ or row $1$?',
-          answer: 'For `r = 0` and `r = 1`, `c` starts at `1` which is already not `< r`, so the inner loop runs zero times and leaves `[1]` and `[1, 1]` untouched.',
+          label: '6. The edges (start, stop, odd cases)',
+          question: 'Rows `0` and `1` have no inside places. How does the code cope?',
+          answer: 'The inner loop from `1` to `r - 1` runs zero times, so nothing above is read.',
+          choices: [
+            { text: 'They need a special `if` of their own', why: 'The loop bounds already handle them.' },
+            { text: 'The inner loop simply does not run', why: 'Its start is already past its end.', right: true },
+            { text: 'They read from the last row instead', why: 'The loop body never runs for them.' }
+          ],
           code: [
             'tri = []',
             'for r from 0 to numRows - 1:',
@@ -234,105 +258,49 @@ export default {
         const gridRows = [];
         const done = [];
         const steps = [];
+        const push = (rows, active, o) => steps.push({ items: [], grid: { rows: rows.map((row) => row.map((cell) => ({ ...cell }))), active, done: done.map((p) => [...p]) }, active: [], compare: [], swapping: [], sorted: [], special: {}, ...o });
+        let asks = 0;
 
-        const snapGrid = () => gridRows.map((row) => row.map((cell) => ({ ...cell })));
-        const snapDone = () => done.map((p) => [...p]);
-
-        steps.push({
-          items: [],
-          grid: { rows: [], active: [], done: [] },
-          say: `Build the first ${numRows} rows of Pascal's triangle, starting from row 0.`,
-          vars: { numRows },
-          pseudoLine: 0,
-          cppLine: 4,
-          active: [],
-          compare: [],
-          swapping: [],
-          sorted: [],
-          special: {}
-        });
+        push([], [], { say: `Build the first ${numRows} rows, starting from row 0.`, vars: { numRows }, pseudoLine: 0, cppLine: 4 });
 
         for (let r = 0; r < numRows; r++) {
           const row = new Array(r + 1).fill(1);
           const gRow = row.map((val, c) => ({ id: `p-${r}-${c}`, val }));
           gridRows.push(gRow);
-
-          steps.push({
-            items: [],
-            grid: {
-              rows: snapGrid(),
-              active: r === 0 ? [[0, 0]] : [[r, 0], [r, r]],
-              done: snapDone()
-            },
-            say: r === 0
-              ? 'Row 0 has a single 1.'
-              : `Start row ${r} with ${r + 1} slots (1 at both borders).`,
-            vars: { numRows, r },
-            pseudoLine: [1, 2],
-            cppLine: [5, 6],
-            active: [],
-            compare: [],
-            swapping: [],
-            sorted: [],
-            special: {}
-          });
-
+          push(gridRows, r === 0 ? [[0, 0]] : [[r, 0], [r, r]], { say: r === 0 ? 'Row 0 is a single 1.' : `Row ${r} starts as ${r + 1} ones. The two ends are final.`, vars: { numRows, r }, pseudoLine: [1, 2], cppLine: [5, 6] });
           done.push([r, 0]);
           if (r > 0) done.push([r, r]);
 
           for (let c = 1; c < r; c++) {
-            const left = tri[r - 1][c - 1];
-            const right = tri[r - 1][c];
-            row[c] = left + right;
+            const a = tri[r - 1][c - 1];
+            const b = tri[r - 1][c];
+            if (asks < 3) {
+              asks++;
+              const k = asks % 3;
+              const list = [
+                { text: `Add the two numbers just above: ${a} and ${b}`, why: 'Every inside number is the sum of its two upper neighbours.', right: true },
+                { text: `Copy the number up and to the right: ${b}`, why: 'One parent is not enough. Both are added.' },
+                { text: `Add the place number ${c} to the row number ${r}`, why: 'The triangle is built from numbers above, not from positions.' }
+              ];
+              push(gridRows, [[r, c]], { say: `Row ${r}, place ${c} still shows its starting 1.`, ask: { q: `How do you get the real number for row ${r}, place ${c}?`, choices: list.slice(k).concat(list.slice(0, k)) }, vars: { numRows, r, c }, pseudoLine: 3, cppLine: 7 });
+            }
+            row[c] = a + b;
             gRow[c] = { id: `p-${r}-${c}`, val: row[c] };
-
-            steps.push({
-              items: [],
-              grid: {
-                rows: snapGrid(),
-                active: [[r - 1, c - 1], [r - 1, c], [r, c]],
-                done: snapDone()
-              },
-              say: `Row ${r}, col ${c}: add upper neighbors $${left} + ${right} = ${row[c]}$.`,
-              vars: { numRows, r, c, val: row[c] },
-              pseudoLine: [3, 4],
-              cppLine: [7, 8],
-              active: [],
-              compare: [],
-              swapping: [],
-              sorted: [],
-              note: `tri[${r}][${c}] = ${left} + ${right} = ${row[c]}`,
-              special: {}
-            });
+            push(gridRows, [[r - 1, c - 1], [r - 1, c], [r, c]], { say: `Row ${r}, place ${c}: $${a} + ${b} = ${row[c]}$.`, vars: { numRows, r, c, val: row[c] }, pseudoLine: [3, 4], cppLine: [7, 8], note: `tri[${r}][${c}] = ${a} + ${b} = ${row[c]}` });
             done.push([r, c]);
           }
-
           tri.push(row);
         }
 
-        steps.push({
-          items: [],
-          grid: { rows: snapGrid(), active: [], done: snapDone() },
-          say: `All ${numRows} rows of Pascal's triangle are complete!`,
-          vars: { numRows },
-          pseudoLine: 6,
-          cppLine: 12,
-          active: [],
-          compare: [],
-          swapping: [],
-          sorted: [],
-          special: {},
-          result: tri
-        });
-
+        push(gridRows, [], { say: `All ${numRows} rows are ready.`, vars: { numRows }, pseudoLine: 6, cppLine: 12, result: tri });
         return steps;
       }
     },
     {
       id: 'binomial-formula',
       name: 'Row-by-row multiplier',
-      wasteful: 'Adding pairs from the previous row forces you to store and read row $r - 1$ before computing row $r$, whereas the binomial multiplier generates any row directly on its own.',
-      idea: 'Generate each row $r$ independently: start `val = 1`, and for each column `c` from `1` to `r`, update `val = val * (r - c + 1) / c` using $\\binom{r}{c} = \\binom{r}{c-1} \\cdot \\frac{r - c + 1}{c}$.',
+      wasteful: 'The adding way cannot start row r until row r - 1 is finished, while each row can be worked out from its row number alone.',
+      idea: 'Make each row on its own. Start with `val = 1`, and for each place `c` from `1` to `r`, multiply `val` by `(r - c + 1)` and then divide by `c`.',
       hasCallStack: false,
       pseudo: [
         'tri = []',
@@ -366,17 +334,27 @@ export default {
       ladder: [
         {
           label: '1. Say it in plain words',
-          question: 'How can you generate row $r$ from left to right without looking at row $r - 1$?',
-          answer: 'Start at `1` and multiply by the shrinking fraction `(r - c + 1) / c` at each step across the row.',
+          question: 'Someone asks for row $20$ only. Can you write it from left to right without the rows above?',
+          answer: 'You can: each number is the one before it, times a fraction that changes along the row.',
+          choices: [
+            { text: 'Guess it from the length of the row', why: 'The length alone does not give the numbers.' },
+            { text: 'Copy it from the middle outwards', why: 'You still need the values themselves.' },
+            { text: 'Get each number from the one on its left', why: 'A simple multiply and divide links neighbours in a row.', right: true }
+          ],
           code: [
             'for each row r, start at 1 and step across using val = val * (r - c + 1) / c'
           ],
           added: [0]
         },
         {
-          label: '2. What repeats (outer loop)',
-          question: 'Which rows do we generate?',
-          answer: 'Every row `r` from `0` to `numRows - 1`.',
+          label: '2. What repeats (loop)',
+          question: 'Using this method, which rows do you have to make for the triangle?',
+          answer: 'All of `r = 0` to `numRows - 1`, each one by itself.',
+          choices: [
+            { text: 'Every row, each on its own', why: 'The answer needs all rows, but none depends on another.', right: true },
+            { text: 'Only the last row', why: 'The task asks for the whole triangle.' },
+            { text: 'Every second row', why: 'Each row is part of the answer.' }
+          ],
           code: [
             'for r from 0 to numRows - 1:',
             '  generate row r independently',
@@ -386,8 +364,13 @@ export default {
         },
         {
           label: '3. What happens inside one repeat',
-          question: 'After placing the opening `1`, which columns do we compute?',
-          answer: 'Columns `c` from `1` to `r` inclusive, appending each new `val` to `row`.',
+          question: 'Row `r` starts with `1`. For which places `c` do you compute a new value?',
+          answer: 'From `1` to `r`, including the last place.',
+          choices: [
+            { text: 'Places $1$ to $r - 1$', why: 'The closing 1 would be missing.' },
+            { text: 'Places $0$ to $r$', why: 'Place 0 is already set, and dividing by 0 fails.' },
+            { text: 'Places $1$ to $r$', why: 'The formula also produces the closing 1.', right: true }
+          ],
           code: [
             'for r from 0 to numRows - 1:',
             '  for c from 1 to r:',
@@ -399,8 +382,13 @@ export default {
         },
         {
           label: '4. What must be remembered (variables)',
-          question: 'What do we reset at the start of every row `r`?',
-          answer: 'Start `tri = []` once, and reset `row = [1]` and `val = 1` at the start of each row `r`.',
+          question: 'What gets reset at the start of each row?',
+          answer: '`row = [1]` and `val = 1`. The list `tri` is created once.',
+          choices: [
+            { text: '`row` and `val`', why: 'Each row begins again at 1.', right: true },
+            { text: '`tri`, `row` and `val`', why: 'Resetting tri would throw away finished rows.' },
+            { text: '`val` only', why: 'Each row needs its own new list.' }
+          ],
           code: [
             'tri = []',
             'for r from 0 to numRows - 1:',
@@ -414,9 +402,14 @@ export default {
           added: [0, 2, 3]
         },
         {
-          label: '5. The decision (multiply before divide)',
-          question: 'Why must we compute `val * (r - c + 1)` BEFORE dividing by `c`?',
-          answer: 'Because `(r - c + 1) / c` may not be an integer on its own, whereas `val * (r - c + 1)` is always an exact multiple of `c` (it equals $c \\cdot \\binom{r}{c}$).',
+          label: '5. The decision (condition)',
+          question: 'Why is it `val * (r - c + 1) / c` and not `val * ((r - c + 1) / c)`?',
+          answer: 'Dividing first can leave a fraction that integer division cuts off. Multiplying first always divides exactly.',
+          choices: [
+            { text: 'Both give the same in C++', why: 'Integer division drops the remainder, so they differ.' },
+            { text: 'Multiplying first divides exactly', why: 'The result is the next number in the row, which is whole.', right: true },
+            { text: 'It only matters for speed', why: 'The values themselves would be wrong.' }
+          ],
           code: [
             'tri = []',
             'for r from 0 to numRows - 1:',
@@ -430,9 +423,14 @@ export default {
           added: [5]
         },
         {
-          label: '6. The edges (row 0 & overflow)',
-          question: 'What happens on row `0`, and why use `long long` for `val` in C++?',
-          answer: 'On row `0`, `c` starts at `1 > 0` so the inner loop skips and `row` stays `[1]`. Using `long long` prevents `val * (r - c + 1)` from overflowing before the division by `c`.',
+          label: '6. The edges (start, stop, odd cases)',
+          question: 'What can go wrong in the middle of the calculation for large rows?',
+          answer: '`val * (r - c + 1)` can pass the `int` limit before the division, so `val` is `long long`.',
+          choices: [
+            { text: 'The product can overflow an `int`', why: 'It is bigger than the final number until you divide.', right: true },
+            { text: 'The loop divides by zero', why: 'c starts at 1.' },
+            { text: 'Row $0$ reads outside the list', why: 'The loop does not run for row 0.' }
+          ],
           code: [
             'tri = []',
             'for r from 0 to numRows - 1:',
@@ -452,100 +450,83 @@ export default {
         const gridRows = [];
         const done = [];
         const steps = [];
+        const push = (rows, active, o) => steps.push({ items: [], grid: { rows: rows.map((row) => row.map((cell) => ({ ...cell }))), active, done: done.map((p) => [...p]) }, active: [], compare: [], swapping: [], sorted: [], special: {}, ...o });
+        let asks = 0;
 
-        const snapGrid = () => gridRows.map((row) => row.map((cell) => ({ ...cell })));
-        const snapDone = () => done.map((p) => [...p]);
-
-        steps.push({
-          items: [],
-          grid: { rows: [], active: [], done: [] },
-          say: `Generate ${numRows} rows directly using $\\binom{r}{c} = \\binom{r}{c-1} \\cdot \\frac{r - c + 1}{c}$.`,
-          vars: { numRows },
-          pseudoLine: 0,
-          cppLine: 4,
-          active: [],
-          compare: [],
-          swapping: [],
-          sorted: [],
-          special: {}
-        });
+        push([], [], { say: `Make ${numRows} rows. In each row, every number comes from the one on its left.`, vars: { numRows }, pseudoLine: 0, cppLine: 4 });
 
         for (let r = 0; r < numRows; r++) {
           const row = [1];
           let val = 1;
           const gRow = [{ id: `b-${r}-0`, val: 1 }];
           gridRows.push(gRow);
-
-          steps.push({
-            items: [],
-            grid: { rows: snapGrid(), active: [[r, 0]], done: snapDone() },
-            say: `Row ${r}: start with val = 1 at col 0.`,
-            vars: { numRows, r, c: 0, val: 1 },
-            pseudoLine: [2, 3],
-            cppLine: [6, 7],
-            active: [],
-            compare: [],
-            swapping: [],
-            sorted: [],
-            special: {}
-          });
+          push(gridRows, [[r, 0]], { say: `Row ${r} starts with 1.`, vars: { numRows, r, c: 0, val: 1 }, pseudoLine: [2, 3], cppLine: [6, 7] });
           done.push([r, 0]);
 
           for (let c = 1; c <= r; c++) {
             const prev = val;
-            val = Math.round((val * (r - c + 1)) / c);
+            const top = r - c + 1;
+            if (asks < 3 && r >= 2) {
+              asks++;
+              const k = asks % 3;
+              const list = [
+                { text: `Multiply by r − c + 1 (${top}), then divide by c (${c})`, why: 'This is the step that links neighbours in a row.', right: true },
+                { text: `Multiply by c (${c}), then divide by r − c + 1 (${top})`, why: 'The fraction is upside down.' },
+                { text: 'Add the number on the left to itself', why: 'Doubling does not follow the row.' }
+              ];
+              push(gridRows, [[r, c - 1]], { say: `Row ${r} so far ends in ${prev}. Next is place ${c}.`, ask: { q: `Which rule takes you from ${prev} to the next number in row ${r}?`, choices: list.slice(k).concat(list.slice(0, k)) }, vars: { numRows, r, c, val: prev }, pseudoLine: 4, cppLine: 8 });
+            }
+            val = Math.round((val * top) / c);
             row.push(val);
             gRow.push({ id: `b-${r}-${c}`, val });
-
-            steps.push({
-              items: [],
-              grid: { rows: snapGrid(), active: [[r, c]], done: snapDone() },
-              say: `Row ${r}, col ${c}: $${prev} \\times \\frac{${r - c + 1}}{${c}} = ${val}$.`,
-              vars: { numRows, r, c, val },
-              pseudoLine: [5, 6],
-              cppLine: [9, 10],
-              active: [],
-              compare: [],
-              swapping: [],
-              sorted: [],
-              note: `${prev} * (${r} - ${c} + 1) / ${c} = ${val}`,
-              special: {}
-            });
+            push(gridRows, [[r, c]], { say: `Row ${r}, place ${c}: $${prev} \\times \\frac{${top}}{${c}} = ${val}$.`, vars: { numRows, r, c, val }, pseudoLine: [5, 6], cppLine: [9, 10], note: `${prev} * ${top} / ${c} = ${val}` });
             done.push([r, c]);
           }
-
           tri.push(row);
         }
 
-        steps.push({
-          items: [],
-          grid: { rows: snapGrid(), active: [], done: snapDone() },
-          say: `Done! Generated all ${numRows} rows directly with the binomial multiplier.`,
-          vars: { numRows },
-          pseudoLine: 8,
-          cppLine: 14,
-          active: [],
-          compare: [],
-          swapping: [],
-          sorted: [],
-          special: {},
-          result: tri
-        });
-
+        push(gridRows, [], { say: `All ${numRows} rows are ready.`, vars: { numRows }, pseudoLine: 8, cppLine: 14, result: tri });
         return steps;
       }
     }
   ],
   slips: [
-    'Writing `val *= (r - c + 1) / c` in C++ — integer division truncates `(r - c + 1) / c` to $0$ whenever $c > r - c + 1$. Always multiply first: `val = val * (r - c + 1) / c`.',
-    'Starting the interior loop at `c = 0` instead of `c = 1`, which accesses `tri[r - 1][-1]` out of bounds.',
-    'Using `c <= r` instead of `c < r` in the row-addition loop, which reads past the end of `tri[r - 1]`.'
+    'In the multiplier way, writing `val *= (r - c + 1) / c` in C++. The division happens first and drops the remainder. Multiply first.',
+    'Starting the inner loop at `c = 0` instead of `c = 1`, which reads outside the row above.',
+    'Using `c <= r` instead of `c < r` in the adding way, which reads past the end of the row above.'
   ],
+  quiz: [
+    {
+      q: 'Row $3$ is [1, 3, 3, 1]. What is row $4$?',
+      choices: [
+        { text: '$[1, 4, 4, 1]$', why: 'There must be five numbers, with 3 + 3 in the middle.' },
+        { text: '$[1, 6, 6, 6, 1]$', why: 'Each inside number uses its own pair above.' },
+        { text: '$[1, 4, 6, 4, 1]$', why: 'Add each neighbouring pair and put a 1 at both ends.', right: true }
+      ]
+    },
+    {
+      q: 'You ask for `numRows = 0`. What comes back?',
+      choices: [
+        { text: 'An empty list of rows', why: 'The outer loop runs zero times.', right: true },
+        { text: 'A list holding the row [1]', why: 'That is the answer for numRows = 1.' },
+        { text: 'A crash from reading row $-1$', why: 'The loop never starts, so nothing is read.' }
+      ]
+    },
+    {
+      q: 'How many numbers are there in the first $6$ rows altogether?',
+      choices: [
+        { text: '$36$', why: 'That counts every row as 6 numbers long.' },
+        { text: '$32$', why: 'That is the total of the values in row 5, not how many numbers there are.' },
+        { text: '$21$', why: 'The rows hold 1, 2, 3, 4, 5 and 6 numbers.', right: true }
+      ]
+    }
+  ],
+  history: 'This triangle was known long before Blaise Pascal, in India, Persia and China. In China it is often named after Yang Hui, a mathematician of the 13th century. Pascal wrote a whole treatise about it, printed in 1665.',
   cost: {
     time: '$O(n^2)$',
-    timeExplain: 'The first $n$ rows contain $1 + 2 + \\dots + n = \\frac{n(n + 1)}{2}$ entries, and each entry is computed in $O(1)$ time.',
+    timeExplain: 'There are about $\\frac{n^2}{2}$ numbers in $n$ rows, and each takes one small calculation.',
     space: '$O(1)$ extra',
-    spaceExplain: 'Besides the triangle returned as output, only a few loop variables are needed.'
+    spaceExplain: 'Apart from the triangle you return, only a few loop variables are kept.'
   },
   links: {
     practice: 'https://takeuforward.org/practice/dsa/pascals-triangle-i',

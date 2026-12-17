@@ -18,7 +18,7 @@ Finish the whole section. If only part of it fits in your session, commit and pu
 
 ## Fixed, do not redesign
 
-Design and page structure are settled: see `docs/DESIGN.md`. Do not edit the engine (`site/js/`, `site/styles.css`, `site/index.html`) to add a problem. Never edit `site/data/sheet.js`.
+Design and page structure are settled: see `docs/DESIGN.md`. Do not edit the engine (`site/js/`, `site/css/`, `site/index.html`) to add a problem. Never edit `site/data/sheet.js`.
 
 The step fields already cover rows, extra rows (`trays`), grids, call stacks, and nodes with edges (`graph`).
 
@@ -30,6 +30,7 @@ Plain English, only facts you are certain of, curious rather than exam-like. Do 
 
 | Path | What it holds |
 | --- | --- |
+| `site/css/` | styles: `base.css` holds the variables, then one file per area |
 | `site/js/app.js` | routes, home, topic pages |
 | `site/js/problem.js` | problem page layout |
 | `site/js/player.js` | animation engine |

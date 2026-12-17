@@ -110,16 +110,24 @@ export function createBreakIt(container, problem, approach) {
         : problem.title;
     const picture = orderBars(base);
     container.innerHTML = `
-      <div class="info-card breakit-card has-art">
-        ${picture.markup(`any order: ${maxComps} comparisons`)}
-        <div class="card-head">
-          <span class="card-icon">${icon('shield')}</span>
-          <h3 class="card-title">Why you can't break ${esc(label)}</h3>
+      <div class="breakit-card is-steady">
+        <div class="breakit-layout">
+          <div class="breakit-main">
+            <div class="breakit-head">
+              <span class="card-icon">${icon('shield')}</span>
+              <h3 class="breakit-title">Why you can't break ${esc(label)}</h3>
+            </div>
+            <p class="breakit-body">
+              No matter how you reorder these ${base.length} numbers, this algorithm always makes exactly
+              <strong>${maxComps}</strong> comparisons. Its cost stays completely predictable: there is no unlucky worst-case order, though it also cannot take a shortcut when the list is already sorted.
+            </p>
+            <div class="breakit-steady-pill">
+              <span>Fixed cost</span>
+              <strong>${maxComps} comparisons</strong>
+            </div>
+          </div>
+          <div class="breakit-art">${picture.markup(`any order: ${maxComps} comparisons`)}</div>
         </div>
-        <p class="card-body">
-          No matter how you reorder these ${base.length} numbers, this algorithm always makes exactly
-          <strong>${maxComps}</strong> comparisons. That makes its cost completely predictable — there is no unlucky worst-case order, though it also cannot take a shortcut when the list is already sorted.
-        </p>
       </div>
     `;
     const card = container.querySelector('.breakit-card');
@@ -151,30 +159,34 @@ export function createBreakIt(container, problem, approach) {
 
   const picture = orderBars(base);
   container.innerHTML = `
-    <div class="info-card breakit-card has-art">
-      ${picture.markup('height = value, left to right = your order')}
-      <div class="card-head">
-        <span class="card-icon">${icon('flag')}</span>
-        <h3 class="card-title">Break it: force the worst case</h3>
-      </div>
-      <p class="card-body">
-        Reorder these ${base.length} numbers to make the algorithm do as many comparisons as possible.
-        Tap two cards to swap them (or use Tab, Enter/Space, or Alt + Arrow keys).
-      </p>
-      <div class="breakit-tiles" role="group" aria-label="Reorder numbers to maximize comparisons"></div>
-      <div class="breakit-stats">
-        <span>Comparisons: <strong data-bi="cur">0</strong></span>
-        <span>Your best: <strong data-bi="best">0</strong></span>
-        <span>True max: <strong data-bi="max">${maxComps}</strong></span>
-      </div>
-      <div class="breakit-meter" aria-hidden="true">
-        <div class="breakit-meter-fill" style="width:0%"></div>
-      </div>
-      <div class="breakit-actions">
-        <button type="button" data-bi-action="reset">${icon('rotateCcw')}<span>Reset order</span></button>
-      </div>
-      <div class="breakit-win" hidden aria-live="polite">
-        ${icon('check')}<span>You broke it! You found a worst-case order with ${maxComps} comparisons.</span>
+    <div class="breakit-card">
+      <div class="breakit-layout">
+        <div class="breakit-main">
+          <div class="breakit-head">
+            <span class="card-icon">${icon('flag')}</span>
+            <h3 class="breakit-title">Break it: force the worst case</h3>
+          </div>
+          <p class="breakit-body">
+            Reorder these ${base.length} numbers to make the algorithm do as many comparisons as possible.
+            Tap two cards to swap them, or use Tab, Enter/Space, or Alt + Arrow keys.
+          </p>
+          <div class="breakit-tiles" role="group" aria-label="Reorder numbers to maximize comparisons"></div>
+          <div class="breakit-stats">
+            <span>Comparisons <strong data-bi="cur">0</strong></span>
+            <span>Your best <strong data-bi="best">0</strong></span>
+            <span>True max <strong data-bi="max">${maxComps}</strong></span>
+          </div>
+          <div class="breakit-meter" aria-hidden="true">
+            <div class="breakit-meter-fill" style="width:0%"></div>
+          </div>
+          <div class="breakit-actions">
+            <button type="button" data-bi-action="reset">${icon('rotateCcw')}<span>Reset order</span></button>
+          </div>
+          <div class="breakit-win" hidden aria-live="polite">
+            ${icon('check')}<span>You broke it! You found a worst-case order with ${maxComps} comparisons.</span>
+          </div>
+        </div>
+        <div class="breakit-art">${picture.markup('height = value, left to right = your order')}</div>
       </div>
     </div>
   `;

@@ -1,6 +1,7 @@
 import { createGraphView } from './graph-view.js';
 import { icon } from './icons.js';
-import { renderMath } from './math.js';
+import { esc, renderMath } from './math.js';
+import { renderChoices } from './choices.js';
 
 const SPEEDS = [0.5, 1, 1.5, 2];
 const BASE_INTERVAL_MS = 1050;
@@ -19,6 +20,35 @@ function hasIndex(collection, idx) {
   if (Array.isArray(collection)) return collection.includes(idx);
   if (collection instanceof Set) return collection.has(idx);
   return false;
+}
+
+function computeSettledRuns(collection, n) {
+  if (collection == null || n <= 0) return [];
+  const raw =
+    typeof collection === 'number'
+      ? [collection]
+      : Array.isArray(collection)
+        ? collection
+        : collection instanceof Set
+          ? [...collection]
+          : [];
+  const unique = [...new Set(raw.filter((i) => typeof i === 'number' && i >= 0 && i < n))].sort((a, b) => a - b);
+  if (unique.length === 0) return [];
+
+  const runs = [];
+  let start = unique[0];
+  let end = unique[0];
+  for (let k = 1; k < unique.length; k++) {
+    if (unique[k] === end + 1) {
+      end = unique[k];
+    } else {
+      runs.push({ start, end });
+      start = unique[k];
+      end = unique[k];
+    }
+  }
+  runs.push({ start, end });
+  return runs;
 }
 
 function cloneInput(val) {
@@ -109,23 +139,23 @@ function buildHint(cur, next, challenge) {
   if (challenge.type === 'swap') {
     if (Array.isArray(cur.compare) && cur.compare.length === 2) {
       const [a, b] = cur.compare;
-      return `Not quite — look at the two cards being compared (${valOf(a)} and ${valOf(b)}). Check if they are out of order.`;
+      return `Not quite: look at the two cards being compared (${valOf(a)} and ${valOf(b)}). Check if they are out of order.`;
     }
     if (cur.special && Object.keys(cur.special).length > 0) {
       const [k, tag] = Object.entries(cur.special)[0];
-      return `Not quite — watch the card marked "${tag}" (${valOf(Number(k))}) and the slot waiting to be filled.`;
+      return `Not quite: watch the card marked "${tag}" (${valOf(Number(k))}) and the slot waiting to be filled.`;
     }
     if (cur.say) {
-      return `Not quite — re-read the step above to see which two slots trade places next.`;
+      return `Not quite: re-read the step above to see which two slots trade places next.`;
     }
-    return 'Not quite — check the highlighted slots and try again.';
+    return 'Not quite: check the highlighted slots and try again.';
   }
 
   if (Array.isArray(cur.compare) && cur.compare.length >= 2) {
     const [a, b] = cur.compare;
-    return `Not quite — compare ${valOf(a)} and ${valOf(b)} carefully and pick the one the rule chooses.`;
+    return `Not quite: compare ${valOf(a)} and ${valOf(b)} carefully and pick the one the rule chooses.`;
   }
-  return 'Not quite — look at the highlighted cards and the rule in the step above, then try again.';
+  return 'Not quite: look at the highlighted cards and the rule in the step above, then try again.';
 }
 
 export function createPlayer(container, options) {
@@ -149,6 +179,7 @@ export function createPlayer(container, options) {
   let lastSay = '';
   let fadeTimeout = null;
   let destroyed = false;
+  let needsLayout = false;
 
   // "Be the computer" state
   let btcEnabled = false;
@@ -159,9 +190,17 @@ export function createPlayer(container, options) {
   let btcFeedback = '';
   let btcFeedbackKind = ''; // '' | 'ok' | 'err'
 
+  // Predictions written into the lesson (step.ask): asked once each, skippable
+  let asked = new Set();
+  let askPicked = new Set();
+  let askOpen = -1;
+  let askResume = false;
+  let askOff = false;
+
   // Map from item.id -> { el, valEl, tagEl, ptrEl }
   const tileMap = new Map();
   let idxNodes = [];
+  let washNodes = [];
   const trayTileMaps = [];
   const gridCellMap = new Map();
 
@@ -170,36 +209,41 @@ export function createPlayer(container, options) {
       <span class="stack-label">Call stack</span>
       <div class="stack-frames"></div>
     </div>
-    <div class="stage-wrap" aria-label="Algorithm animation stage">
-      <div class="stage-range" aria-hidden="true" style="opacity:0"></div>
-      <div class="stage-split" aria-hidden="true" style="opacity:0"></div>
-    </div>
-    <div class="stage-indices" aria-hidden="true"></div>
-    <div class="stage-graph" hidden aria-label="Linked list, tree or graph"></div>
-    <div class="stage-grid" hidden aria-label="Matrix or triangle grid"></div>
-    <div class="stage-trays" hidden aria-label="Additional arrays"></div>
-    <div class="player-note" hidden></div>
-    <p class="player-say" aria-live="polite"></p>
-    <div class="player-vars" aria-label="Current variables"></div>
-    <div class="player-controls">
-      <button type="button" data-action="prev" aria-label="Previous step">${icon('prev')}</button>
-      <button type="button" class="pill-primary" data-action="play" aria-label="Play animation">${icon('play')}</button>
-      <button type="button" data-action="next" aria-label="Next step">${icon('next')}</button>
-      <div class="prog-track" role="slider" tabindex="0" aria-label="Animation progress" aria-valuemin="1" aria-valuemax="1" aria-valuenow="1">
-        <div class="prog-rail">
-          <span class="prog-fill"></span>
-        </div>
+    <div class="stage-card">
+      <div class="stage-topline" hidden>
+        <div class="stage-status player-vars" aria-label="Current variables"></div>
       </div>
-      <span class="step-counter">1 / 1</span>
-      <button type="button" class="speed-btn" data-action="speed" aria-label="Playback speed 1x">1x</button>
-      <button type="button" class="new-nums-btn" data-action="shuffle" aria-label="Generate new input">${icon('shuffle')}<span>New input</span></button>
+      <div class="stage-wrap" aria-label="Algorithm animation stage">
+        <div class="stage-washes" aria-hidden="true"></div>
+        <div class="stage-range" aria-hidden="true" style="opacity:0"></div>
+        <div class="stage-split" aria-hidden="true" style="opacity:0"></div>
+      </div>
+      <div class="stage-indices" aria-hidden="true"></div>
+      <div class="stage-graph" hidden aria-label="Linked list, tree or graph"></div>
+      <div class="stage-grid" hidden aria-label="Matrix or triangle grid"></div>
+      <div class="stage-trays" hidden aria-label="Additional arrays"></div>
+      <div class="player-note" hidden></div>
+      <p class="player-say" aria-live="polite"></p>
     </div>
-    <div class="btc-bar">
-      <div class="btc-left">
+    <div class="player-controls">
+      <div class="controls-transport">
+        <button type="button" data-action="prev" aria-label="Previous step">${icon('prev')}</button>
+        <button type="button" class="pill-primary" data-action="play" aria-label="Play animation">${icon('play')}</button>
+        <button type="button" data-action="next" aria-label="Next step">${icon('next')}</button>
+        <span class="step-counter">1 / 1</span>
+      </div>
+      <div class="controls-end">
+        <button type="button" class="speed-btn" data-action="speed" aria-label="Playback speed 1x">1x</button>
+        <button type="button" class="new-nums-btn" data-action="shuffle" aria-label="Generate new input">${icon('shuffle')}<span>New input</span></button>
         <button type="button" class="btc-toggle" data-action="btc-toggle" aria-pressed="false">
           ${icon('cpu')}<span>Be the computer</span>
         </button>
         <span class="btc-streak" hidden>Streak: 0</span>
+      </div>
+      <div class="prog-track" role="slider" tabindex="0" aria-label="Animation progress" aria-valuemin="1" aria-valuemax="1" aria-valuenow="1">
+        <div class="prog-rail">
+          <span class="prog-fill"></span>
+        </div>
       </div>
     </div>
     <div class="btc-prompt" hidden aria-live="polite">
@@ -210,7 +254,9 @@ export function createPlayer(container, options) {
 
   const stackWrap = container.querySelector('.call-stack');
   const stackFramesEl = container.querySelector('.stack-frames');
+  const toplineEl = container.querySelector('.stage-topline');
   const stageWrap = container.querySelector('.stage-wrap');
+  const washesEl = container.querySelector('.stage-washes');
   const rangeEl = container.querySelector('.stage-range');
   const splitEl = container.querySelector('.stage-split');
   const indicesEl = container.querySelector('.stage-indices');
@@ -231,6 +277,28 @@ export function createPlayer(container, options) {
   const btcToggleBtn = container.querySelector('[data-action="btc-toggle"]');
   const btcStreakEl = container.querySelector('.btc-streak');
   const btcPromptEl = container.querySelector('.btc-prompt');
+  const askEl = document.createElement('div');
+  askEl.className = 'ask-box';
+  askEl.setAttribute('aria-live', 'polite');
+  askEl.hidden = true;
+  btcPromptEl.after(askEl);
+  askEl.addEventListener('click', (e) => {
+    const choice = e.target.closest('[data-choice]');
+    if (choice) {
+      askPicked.add(Number(choice.dataset.choice));
+      renderAsk();
+      askEl.querySelector(`[data-choice="${choice.dataset.choice}"]`).focus({ preventScroll: true });
+      return;
+    }
+    const act = e.target.closest('[data-ask]')?.dataset.ask;
+    if (!act) return;
+    if (act === 'off') askOff = true;
+    else asked.add(askOpen);
+    const resume = askResume;
+    closeAsk();
+    goToStep(stepIdx + 1);
+    if (resume) setPlaying(true);
+  });
   const btcPromptText = container.querySelector('.btc-prompt-text');
   const btcSkipBtn = container.querySelector('[data-action="btc-skip"]');
 
@@ -239,6 +307,31 @@ export function createPlayer(container, options) {
       window.clearTimeout(timerId);
       timerId = null;
     }
+  }
+
+  function renderAsk() {
+    const ask = askOpen >= 0 ? steps[askOpen]?.ask : null;
+    askEl.hidden = !ask;
+    if (!ask) {
+      askEl.innerHTML = '';
+      return;
+    }
+    const solved = ask.choices.some((c, i) => c.right && askPicked.has(i));
+    askEl.innerHTML = `
+      <p class="ask-q">${renderMath(ask.q)}</p>
+      ${renderChoices(ask.choices, askPicked)}
+      <div class="ask-actions">
+        ${
+          solved
+            ? '<button type="button" class="pill pill-primary" data-ask="go">Continue</button>'
+            : '<button type="button" class="pill" data-ask="off">Just play it</button>'
+        }
+      </div>`;
+  }
+
+  function closeAsk() {
+    askOpen = -1;
+    renderAsk();
   }
 
   function clearBtcChallenge() {
@@ -252,7 +345,7 @@ export function createPlayer(container, options) {
 
   function syncBtcUI() {
     btcToggleBtn.setAttribute('aria-pressed', String(btcEnabled));
-    btcStreakEl.hidden = !btcEnabled;
+    btcStreakEl.hidden = !btcEnabled || btcToggleBtn.hidden;
     btcStreakEl.textContent = `Streak: ${btcStreak}`;
 
     if (btcChallenge) {
@@ -306,7 +399,17 @@ export function createPlayer(container, options) {
       setPlaying(false);
       return;
     }
-    if (btcEnabled && !btcChallenge) {
+    if (askOpen === stepIdx) return;
+    if (steps[stepIdx].ask && !askOff && !asked.has(stepIdx)) {
+      askOpen = stepIdx;
+      askPicked = new Set();
+      askResume = Boolean(fromPlay);
+      if (playing) setPlaying(false);
+      renderAsk();
+      askEl.scrollIntoView({ block: 'nearest' });
+      return;
+    }
+    if (btcEnabled && !btcChallenge && !steps[stepIdx].ask) {
       const ch = detectChallenge(steps[stepIdx], steps[stepIdx + 1]);
       if (ch) {
         btcChallenge = ch;
@@ -487,9 +590,14 @@ export function createPlayer(container, options) {
   }
 
   function updateVars(vars) {
-    varsEl.innerHTML = '';
-    if (!vars) return;
+    if (!varsEl) return;
+    if (!vars) {
+      varsEl.innerHTML = '';
+      if (toplineEl) toplineEl.hidden = true;
+      return;
+    }
     const entries = Array.isArray(vars) ? vars : Object.entries(vars);
+    const chips = [];
     for (const entry of entries) {
       let k;
       let v;
@@ -502,11 +610,12 @@ export function createPlayer(container, options) {
         continue;
       }
       if (v === undefined || v === null || v === '') continue;
-      const chip = document.createElement('span');
-      chip.className = 'var-chip';
-      chip.textContent = `${k} = ${v}`;
-      varsEl.appendChild(chip);
+      chips.push(
+        `<span class="var-chip"><span class="var-k">${esc(k)}</span><span class="var-eq">=</span><span class="var-v">${esc(v)}</span></span>`
+      );
     }
+    varsEl.innerHTML = chips.join('');
+    if (toplineEl) toplineEl.hidden = chips.length === 0;
   }
 
   function updateCallStack(step) {
@@ -714,7 +823,14 @@ export function createPlayer(container, options) {
     indicesEl.hidden = !showStage;
     if (n === 0) return;
 
-    const stageWidth = Math.max(260, stageWrap.clientWidth || 560);
+    const measuredWidth = stageWrap.clientWidth;
+    if (!measuredWidth) {
+      needsLayout = true;
+      return;
+    }
+    needsLayout = false;
+
+    const stageWidth = Math.max(260, measuredWidth);
     const compact = stageWidth < 460;
     const padX = compact ? 4 : 16;
     const gap = compact ? 6 : 12;
@@ -723,12 +839,51 @@ export function createPlayer(container, options) {
 
     const avail = stageWidth - padX * 2 - gap * (n - 1) - splitGap;
     const tileW = Math.max(32, Math.min(72, Math.floor(avail / n)));
-    const tileH = Math.max(54, Math.min(72, tileW + 4));
+    const tileH = Math.max(54, Math.min(70, tileW + 4));
     const totalW = n * tileW + (n - 1) * gap + splitGap;
     const startX = Math.max(padX, Math.round((stageWidth - totalW) / 2));
-    const baseY = Math.max(28, Math.round((148 - tileH) / 2) + 8);
+    const stageH = stageWrap.clientHeight || 168;
+    const baseY = Math.max(48, Math.round((stageH - tileH) / 2) + 8);
 
     const xOf = (idx) => startX + idx * (tileW + gap) + (hasSplit && idx > step.split ? splitGap : 0);
+
+    // Signature sage wash on contiguous settled / sorted runs (derived strictly from step.sorted)
+    const runs = computeSettledRuns(step.sorted, n);
+    const washPadX = compact ? 4 : 6;
+    const washTop = 8;
+    const washH = Math.max(tileH + 28, baseY + tileH - washTop + 12);
+
+    while (washNodes.length < runs.length) {
+      const el = document.createElement('div');
+      el.className = 'stage-wash';
+      const labelEl = document.createElement('span');
+      labelEl.className = 'stage-wash-label';
+      el.appendChild(labelEl);
+      washesEl.appendChild(el);
+      washNodes.push({ el, labelEl });
+    }
+
+    washNodes.forEach((node, idx) => {
+      const run = runs[idx];
+      if (!run) {
+        node.el.style.opacity = '0';
+        node.el.classList.remove('is-visible');
+        return;
+      }
+      const wx = xOf(run.start) - washPadX;
+      const ww = xOf(run.end) + tileW - xOf(run.start) + washPadX * 2;
+      const allSettled = run.start === 0 && run.end === n - 1 && n > 1;
+      const labelText = allSettled && ww >= 96 ? 'all settled' : ww >= 58 ? 'settled' : 'done';
+      node.el.style.left = `${wx}px`;
+      node.el.style.top = `${washTop}px`;
+      node.el.style.width = `${ww}px`;
+      node.el.style.height = `${washH}px`;
+      node.el.style.opacity = '1';
+      node.el.classList.add('is-visible');
+      if (node.labelEl.textContent !== labelText) {
+        node.labelEl.textContent = labelText;
+      }
+    });
 
     // Group pointers by index: { name: index } -> Map(index -> [names])
     const ptrByIdx = new Map();
@@ -852,7 +1007,7 @@ export function createPlayer(container, options) {
     positionStage(step);
     graphView.update(step.graph);
     // "Be the computer" asks about items in a row, so it needs a row
-    btcToggleBtn.closest('.btc-bar').hidden = !(step.items && step.items.length);
+    btcToggleBtn.hidden = !(step.items && step.items.length);
     updateGrid(step);
     updateTrays(step);
     updateNote(step.note);
@@ -868,6 +1023,7 @@ export function createPlayer(container, options) {
 
   function goToStep(nextIdx) {
     stepIdx = Math.max(0, Math.min(steps.length - 1, nextIdx));
+    if (askOpen >= 0 && askOpen !== stepIdx) closeAsk();
     renderCurrentStep();
   }
 
@@ -883,12 +1039,17 @@ export function createPlayer(container, options) {
     }
     steps = currentApproach.generateSteps(cloneInput(currentInput)) || [];
     stepIdx = 0;
+    asked = new Set();
+    askOff = false;
+    closeAsk();
     lastSay = '';
     if (steps.length > 0 && Array.isArray(steps[0].items)) {
       rebuildTiles(steps[0].items);
     } else {
       rebuildTiles([]);
     }
+    washesEl.innerHTML = '';
+    washNodes = [];
     graphView.clear();
     gridEl.innerHTML = '';
     gridCellMap.clear();
@@ -1027,10 +1188,27 @@ export function createPlayer(container, options) {
     }
   });
 
+  function pause() {
+    setPlaying(false);
+  }
+
+  function relayout(instant = false) {
+    if (destroyed || steps.length === 0) return;
+    if (!stageWrap.clientWidth) return;
+    const snap = instant || needsLayout;
+    needsLayout = false;
+    if (snap) stageWrap.classList.add('is-instant');
+    positionStage(steps[stepIdx]);
+    if (snap) {
+      void stageWrap.offsetWidth;
+      stageWrap.classList.remove('is-instant');
+    }
+  }
+
   let resizeObserver = null;
   const onResize = () => {
-    if (!destroyed && steps.length > 0) {
-      positionStage(steps[stepIdx]);
+    if (!destroyed && steps.length > 0 && stageWrap.clientWidth > 0) {
+      relayout(needsLayout);
     }
   };
   if (typeof ResizeObserver !== 'undefined') {
@@ -1060,5 +1238,5 @@ export function createPlayer(container, options) {
     trayTileMaps.length = 0;
   }
 
-  return { destroy, loadApproach, goToStep };
+  return { destroy, loadApproach, goToStep, pause, relayout };
 }

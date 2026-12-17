@@ -4,7 +4,7 @@ export default {
   slug: 'merge-sorting',
   topic: 'sorting',
   title: 'Merge Sort',
-  summary: 'Split the list in half until single items remain, then zip the sorted halves back together in order.',
+  summary: 'Split the list in half until only single items are left, then merge the sorted halves back together in order.',
   defaultNumbers: [38, 27, 43, 10, 27, 15],
   makeInput() {
     const nums = Array.from({ length: 6 }, () => 2 + Math.floor(Math.random() * 48));
@@ -67,39 +67,39 @@ export default {
     '}'
   ],
   whyCare: {
-    hook: 'Some sorting methods slow down badly on unlucky input, but Merge Sort keeps the same steady speed on every list.',
+    hook: 'Some sorting methods get very slow on an unlucky list. Merge sort does about the same amount of work whatever order the list starts in.',
     uses: [
       {
-        title: 'Sorting huge files on disk',
-        detail: 'Databases sort chunks that fit in memory and merge them sequentially, because merging only reads each chunk from left to right.'
+        title: 'Files too big for memory',
+        detail: 'Sort pieces that fit, then merge them. Merging reads each piece from start to end, which suits files on disk.'
       },
       {
-        title: 'Keeping equal items in order',
-        detail: 'Because it picks the left item on ties, equal values keep their original order, which matters when sorting tables by multiple columns.'
+        title: 'Keeping ties in order',
+        detail: 'On a tie it takes the left item first, so equal items stay in their original order. This helps when you sort a table by one column and then by another.'
       }
     ]
   },
   story: {
     title: 'Where this idea lives',
-    text: 'John von Neumann wrote a Merge Sort program in 1945 for the EDVAC computer — one of the earliest computer programs ever written. The same idea still runs in databases and distributed systems today: when a dataset is too big for RAM, you sort chunks in memory, write them to disk, and merge them in a single sequential stream.'
+    text: 'What if the data does not fit in the computer\'s memory at all? Sort one memory-sized chunk at a time and save each to disk. Then merge the sorted chunks by reading only the front of each one. Databases use this idea for large sorts.'
   },
   guessFirst: {
-    question: 'If you give Merge Sort a list of $1{,}024$ numbers, how many times can the list be cut in half before every piece has size $1$?',
+    question: 'You have a pile of $1{,}024$ exam papers. You split it in two, then split every pile in two again, and so on. How many rounds of splitting until each pile has one paper?',
     choices: [
-      '$10$ times',
-      '$32$ times',
-      '$512$ times'
+      '$10$ rounds',
+      '$32$ rounds',
+      '$512$ rounds'
     ],
     correctIndex: 0,
-    explanation: 'Since $1{,}024 = 2^{10}$, halving ten times shrinks $1{,}024$ all the way down to $1$. That is why Merge Sort only needs $\\log_2 n$ merge levels, keeping its total work at $O(n \\log n)$.'
+    explanation: 'Each round halves the pile size, and $1{,}024 = 2^{10}$, so ten rounds are enough. That is why merge sort has only about $\\log_2 n$ levels of merging, where $\\log_2 n$ means how many times you can halve $n$.'
   },
-  onlyOneNote: 'Merge Sort has one core divide-and-conquer method: split to single items, then merge pairs of sorted halves. Variations only change whether you split top-down with recursion or bottom-up with loops.',
+  onlyOneNote: 'Merge sort has one basic method: split down to single items, then merge sorted halves. Some versions split with recursion (a function calling itself), others build up with loops.',
   approaches: [
     {
       id: 'standard',
       name: 'Standard',
       wasteful: null,
-      idea: 'Cut the range in two at mid, let recursion sort each half, then merge the two sorted halves into a temporary list and copy it back.',
+      idea: 'Cut the list in two at the middle, sort each half the same way, then merge the two sorted halves into a spare list and copy it back.',
       hasCallStack: true,
       vizMode: 'merge',
       pseudo: [
@@ -156,8 +156,13 @@ export default {
       ladder: [
         {
           label: '1. Say it in plain words',
-          question: 'How would you explain Merge Sort to a friend without code?',
-          answer: 'Keep splitting the list in half until each piece has one item. A single item is already sorted, so now merge pairs of sorted pieces back together.',
+          question: 'You and friends must sort a big pile of papers. Merging two already sorted piles is easy. How can you use that?',
+          answer: 'Keep splitting until each pile has one paper, which is already sorted. Then merge piles in pairs.',
+          choices: [
+            { text: 'Split in half, sort each half, then stack one on top', why: 'The halves can have values that overlap, so stacking is not enough.' },
+            { text: 'Split in half, sort each half, then merge them', why: 'Small piles are easy, and merging sorted piles is quick.', right: true },
+            { text: 'Merge the two halves first, then sort the result', why: 'Merging only works on halves that are already sorted.' }
+          ],
           code: [
             'split the array into two halves',
             'sort each half, then merge them in order'
@@ -166,8 +171,13 @@ export default {
         },
         {
           label: '2. What repeats (outer recursion)',
-          question: 'What smaller subproblems does each call create?',
-          answer: 'Each call sorts the left half from $\\text{low}$ to $\\text{mid}$, sorts the right half from $\\text{mid} + 1$ to $\\text{high}$, and then merges those two halves.',
+          question: 'You are asked to sort positions $\\text{low}$ to $\\text{high}$. What smaller jobs do you hand out first?',
+          answer: 'Sort $\\text{low}$ to $\\text{mid}$, sort $\\text{mid} + 1$ to $\\text{high}$, then merge. $\\text{mid}$ is the middle position.',
+          choices: [
+            { text: 'Sort everything except the last item', why: 'That shrinks the job by just one each time and loses the speed.' },
+            { text: 'Sort each half, using the same method again', why: 'The same rule works on any piece, however small.', right: true },
+            { text: 'Sort only the left half, then merge', why: 'The right half would still be mixed up.' }
+          ],
           code: [
             'procedure mergeSort(a, low, high)',
             '  mergeSort(a, low, mid)',
@@ -178,8 +188,13 @@ export default {
         },
         {
           label: '3. What repeats inside (work per call)',
-          question: 'What work happens inside merge?',
-          answer: 'Walk through both sorted halves at the same time, repeatedly picking the smaller front item into a temporary list, then copy it back.',
+          question: 'Two sorted piles lie face up: $2, 9$ and $4, 5$. How do you make one sorted pile?',
+          answer: 'Keep taking the smaller of the two front items into a spare list, then copy it back.',
+          choices: [
+            { text: 'Keep taking the smaller of the two front items', why: 'The smallest item left is always at the front of one pile.', right: true },
+            { text: 'Take one from each pile in turn', why: 'That gives $2, 4, 9, 5$, which is not sorted.' },
+            { text: 'Take all of one pile, then all of the other', why: 'The piles overlap, so the result is not sorted.' }
+          ],
           code: [
             'procedure mergeSort(a, low, high)',
             '  mergeSort(a, low, mid)',
@@ -194,8 +209,13 @@ export default {
         },
         {
           label: '4. What must be remembered (variables)',
-          question: 'Which indices and buffers do we need to track?',
-          answer: 'We need mid to split the range, left and right to mark the front of each half, and temp to hold the merged items safely.',
+          question: 'While merging, what must you keep track of?',
+          answer: 'The front of each half ($\\text{left}$ and $\\text{right}$), the split point $\\text{mid}$, and a spare list $\\text{temp}$.',
+          choices: [
+            { text: 'The front of each half and a spare list', why: 'The spare list means no unread item gets written over.', right: true },
+            { text: 'Only the last item you took', why: 'It does not say where each half has got to.' },
+            { text: 'One position that walks across both halves', why: 'The two halves move at different speeds, so each needs its own.' }
+          ],
           code: [
             'procedure mergeSort(a, low, high)',
             '  mid = (low + high) / 2',
@@ -212,8 +232,13 @@ export default {
         },
         {
           label: '5. The decision (condition)',
-          question: 'How do we choose which item goes into temp next?',
-          answer: 'Compare $a[\\text{left}]$ and $a[\\text{right}]$. If $a[\\text{left}] \\le a[\\text{right}]$, take the left item (using $\\le$ keeps ties in original order); otherwise take the right item.',
+          question: 'The front items are both $27$, one in each half. Which do you take?',
+          answer: 'The left one. The rule is: if $a[\\text{left}] \\le a[\\text{right}]$ take left, else take right. ($a$ is the list.)',
+          choices: [
+            { text: 'Both at once, in either order', why: 'Taking one at a time keeps the rule simple and the order fixed.' },
+            { text: 'The left one', why: 'It came first in the list, so it stays first.', right: true },
+            { text: 'The right one', why: 'It would jump ahead of an equal item that came earlier.' }
+          ],
           code: [
             'procedure mergeSort(a, low, high)',
             '  mid = (low + high) / 2',
@@ -233,8 +258,13 @@ export default {
         },
         {
           label: '6. The edges (base case, start, stop)',
-          question: 'When does recursion stop, and what if one half runs out early?',
-          answer: 'Stop splitting when $\\text{low} \\ge \\text{high}$ (zero or one item). After the merge loop ends, copy any leftover items from whichever half still has some.',
+          question: 'One half is used up but the other still has items. And when should splitting stop?',
+          answer: 'Copy the leftover items across. Stop splitting when $\\text{low} \\ge \\text{high}$, which means one item or none.',
+          choices: [
+            { text: 'Copy the leftovers, and stop splitting at one item', why: 'The leftovers are already in order, and one item needs no sorting.', right: true },
+            { text: 'Drop the leftovers, and stop splitting at two items', why: 'Items would be lost, and two items can be the wrong way round.' },
+            { text: 'Sort the leftovers again, and stop at one item', why: 'They come from a sorted half, so they are already in order.' }
+          ],
           code: [
             'procedure mergeSort(a, low, high)',
             '  if low >= high: return',
@@ -261,6 +291,7 @@ export default {
         const n = arr.length;
         const steps = [];
         const stack = [];
+        let asks = 0;
 
         const pushStep = (extra) => {
           steps.push({
@@ -320,8 +351,21 @@ export default {
             const leftVal = leftSlice[li].val;
             const rightVal = rightSlice[ri].val;
 
+            const asked = asks++ < 3;
+            const takeLeft = leftVal <= rightVal;
+
             pushStep({
               say: `Compare ${leftVal} (left) and ${rightVal} (right).`,
+              ...(asked && {
+                ask: {
+                  q: `The front of the left half is ${leftVal} and the front of the right half is ${rightVal}. Which goes into temp next?`,
+                  choices: [
+                    { text: `Take ${leftVal} from the left half`, why: takeLeft ? (leftVal === rightVal ? 'On a tie the left one goes first.' : `${leftVal} is the smaller one.`) : `${rightVal} is smaller.`, right: takeLeft },
+                    { text: `Take ${rightVal} from the right half`, why: !takeLeft ? `${rightVal} is the smaller one.` : leftVal === rightVal ? 'On a tie the left one goes first.' : `${leftVal} is smaller.`, right: !takeLeft },
+                    { text: 'Take both now and order them later', why: 'temp has to be filled in order, one item at a time.' }
+                  ]
+                }
+              }),
               vars: { low, mid, high, left: leftIdx, right: rightIdx, temp: tempText() },
               pseudoLine: 9,
               cppLine: 7,
@@ -367,7 +411,7 @@ export default {
               li++;
             }
             pushStep({
-              say: `Append remaining left-half items into temp.`,
+              say: `The right half is used up, so add the rest of the left half to temp.`,
               vars: { low, mid, high, left: mid + 1, right: mid + 1 + ri, temp: tempText() },
               pseudoLine: 13,
               cppLine: 13,
@@ -386,7 +430,7 @@ export default {
               ri++;
             }
             pushStep({
-              say: `Append remaining right-half items into temp.`,
+              say: `The left half is used up, so add the rest of the right half to temp.`,
               vars: { low, mid, high, left: low + li, right: high + 1, temp: tempText() },
               pseudoLine: 14,
               cppLine: 14,
@@ -405,7 +449,7 @@ export default {
           for (let k = low; k <= high; k++) mergedIndices.push(k);
 
           pushStep({
-            say: `Copy temp back into slots ${low}..${high}. This range is now sorted.`,
+            say: `Copy temp back into positions ${low} to ${high}. This part is now sorted.`,
             vars: { low, mid, high, temp: tempText() },
             pseudoLine: 15,
             cppLine: 16,
@@ -423,7 +467,7 @@ export default {
 
           if (low >= high) {
             pushStep({
-              say: `Range [${low}..${high}] has 1 item (${arr[low].val}), so return.`,
+              say: `Positions ${low} to ${high} hold just one item (${arr[low].val}), so return.`,
               vars: { low, high },
               pseudoLine: 1,
               cppLine: 21,
@@ -437,7 +481,7 @@ export default {
 
           const mid = Math.floor((low + high) / 2);
           pushStep({
-            say: `Split range [${low}..${high}] at mid = ${mid} into [${low}..${mid}] and [${mid + 1}..${high}].`,
+            say: `Split positions ${low} to ${high} at mid = ${mid}: ${low} to ${mid}, and ${mid + 1} to ${high}.`,
             vars: { low, mid, high },
             pseudoLine: 2,
             cppLine: 22,
@@ -471,16 +515,43 @@ export default {
     }
   ],
   slips: [
-    'Using $\\text{mid} = (\\text{low} + \\text{high}) / 2$ in C++ can overflow for very large indices; writing $\\text{low} + (\\text{high} - \\text{low}) / 2$ avoids that.',
-    'Forgetting the two leftover loops after the main merge while-loop drops the largest items from whichever half finished last.',
-    'Writing $a[\\text{left}] < a[\\text{right}]$ instead of $\\le$ breaks stability when equal numbers appear in both halves.',
-    'Writing $a[i] = \\text{temp}[i]$ instead of $a[\\text{low} + i] = \\text{temp}[i]$ overwrites the start of the whole array instead of the current slice.'
+    'Writing $\\text{mid} = (\\text{low} + \\text{high}) / 2$ in C++ can go past the largest int for huge positions. $\\text{low} + (\\text{high} - \\text{low}) / 2$ avoids that.',
+    'Forgetting the two leftover loops. The items still waiting in one half never reach temp, so they are not copied back properly.',
+    'Using $<$ instead of $\\le$. Equal items from the right half then jump ahead of those from the left.',
+    'Writing $a[i] = \\text{temp}[i]$ instead of $a[\\text{low} + i] = \\text{temp}[i]$. That writes over the start of the list, not the part being merged.'
   ],
+  quiz: [
+    {
+      q: 'You merge the sorted halves $2, 9$ and $4, 5$. How many times do you compare two front items?',
+      choices: [
+        { text: '$4$', why: 'The last item has nothing left to be compared with.' },
+        { text: '$3$', why: '$2$ with $4$, $9$ with $4$, $9$ with $5$. The $9$ is then copied without a comparison.', right: true },
+        { text: '$2$', why: 'After taking $2$ and $4$, the $9$ still has to meet the $5$.' }
+      ]
+    },
+    {
+      q: 'You ask merge sort to sort an empty list. What happens with this code?',
+      choices: [
+        { text: 'It returns at once and the list stays empty', why: 'sortArray checks for an empty list before calling mergeSort.', right: true },
+        { text: 'It splits forever', why: 'With nothing to sort, no splitting is started.' },
+        { text: 'It reads position $0$ and crashes', why: 'The empty check stops it from reading anything.' }
+      ]
+    },
+    {
+      q: 'A red $7$ is in the left half and a blue $7$ in the right half. What is the order after merging?',
+      choices: [
+        { text: 'It depends on the other numbers', why: 'The tie rule is the same every time.' },
+        { text: 'Red then blue', why: 'On a tie the left item is taken first.', right: true },
+        { text: 'Blue then red', why: 'That would happen if ties took the right item.' }
+      ]
+    }
+  ],
+  history: 'John von Neumann wrote out a merge sort program in 1945 for the EDVAC, a computer that was still being designed. Donald Knuth later studied the manuscript. It is one of the earliest programs written for a computer that stores its program in memory.',
   cost: {
     time: '$O(n \\log n)$',
-    timeExplain: 'The list splits in half $\\log_2 n$ times, and each level merges all $n$ items in one linear pass.',
+    timeExplain: 'There are about $\\log_2 n$ levels of halving (how many times $n$ can be halved), and each level merges all $n$ items once.',
     space: '$O(n)$',
-    spaceExplain: 'Merging needs a temporary buffer of up to $n$ items, plus $O(\\log n)$ stack frames for recursion.'
+    spaceExplain: 'Merging needs a spare list of up to $n$ items. The unfinished calls add only about $\\log_2 n$ more.'
   },
   links: {
     practice: 'https://takeuforward.org/practice/dsa/merge-sorting',

@@ -20,9 +20,15 @@ function write(key, value) {
   }
 }
 
-export function getTheme() {
+// The theme the visitor chose themselves, or null while we follow the system.
+export function getSavedTheme() {
   const saved = read(THEME_KEY);
-  if (saved === 'light' || saved === 'dark') return saved;
+  return saved === 'light' || saved === 'dark' ? saved : null;
+}
+
+export function getTheme() {
+  const saved = getSavedTheme();
+  if (saved) return saved;
   try {
     return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   } catch {

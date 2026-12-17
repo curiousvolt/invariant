@@ -4,7 +4,7 @@ export default {
   slug: "sort-an-array-of-0's-1's-and-2's",
   topic: 'arrays',
   title: "Sort an array of 0's 1's and 2's",
-  summary: 'Sort an array containing only `0`, `1`, and `2` in a single in-place pass by partitioning it into three regions.',
+  summary: 'Put a list made only of `0`, `1` and `2` in order, moving the items around inside the same list.',
   defaultInput: [2, 0, 2, 1, 1, 0],
   makeInput() {
     const n = 6 + Math.floor(Math.random() * 3);
@@ -18,7 +18,7 @@ export default {
     return [...nums].sort((a, b) => a - b);
   },
   art: {
-    // Shows: four contiguous zones on a bar — 0s (sage), 1s (blue), unknown (sand), 2s (clay) — with low, mid, high markers
+    // Shows: four contiguous zones on a bar (0s (sage), 1s (blue), unknown (sand), 2s (clay)), with low, mid, high markers
     why:
       box(14, 46, 44, 28, 'sage') +
       box(62, 46, 44, 28, 'blue') +
@@ -96,39 +96,45 @@ export default {
     '}'
   ],
   whyCare: {
-    hook: 'Maintaining three clean region boundaries lets you partition an array into low, middle, and high bands in one pass — the same core move behind fast 3-way quicksort.',
+    hook: 'With only three kinds of item you do not need a full sort. You can push each one to its own side as you walk past it.',
     uses: [
       {
-        title: '3-way quicksort for duplicate-heavy data',
-        detail: 'Partitioning into `< pivot`, `== pivot`, and `> pivot` in one pass keeps quicksort fast even when most keys are equal.'
+        title: 'Sorting with many repeats',
+        detail: 'Quick sort can split a list into smaller than, equal to and bigger than a chosen value in the same way, so repeats cost little.'
       },
       {
-        title: 'Streaming three-bucket classification',
-        detail: 'Separating items into low, medium, and high priority in place without extra buffers uses the exact same three-pointer invariant.'
+        title: 'Three priority levels',
+        detail: 'Tasks marked low, medium or high can be grouped inside one list, without a second one.'
       }
     ]
   },
   story: {
-    title: 'Where this idea lives',
-    text: 'This three-band partition is often pictured as arranging colored pebbles into three stripes in one pass. Everything hinges on a four-zone loop invariant: indices `0..low - 1` hold `0`s, `low..mid - 1` hold `1`s, `mid..high` are unexplored, and `high + 1..n - 1` hold `2`s. Every iteration shrinks the unexplored band `mid..high` by $1$, so the loop is guaranteed to finish in at most $n$ steps.'
+    title: 'Four zones',
+    text: 'Think of the list as four zones: `0`s on the left, then `1`s, then items nobody has looked at, then `2`s on the right. Every turn takes one item out of the unknown zone. So with $n$ items, the work is over after exactly $n$ turns.'
   },
   guessFirst: {
-    question: 'In the three-pointer partition, when `nums[mid] == 2`, we swap `nums[mid]` with `nums[high]` and decrement `high`. Why must we **not** increment `mid` in that branch?',
+    question: 'You are tidying red, white and blue marbles in a row, looking at one spot. You find a blue one, so you swap it with a marble at the far end that you have never looked at. What should you do next?',
     choices: [
-      'Because the value that just arrived from `nums[high]` was unexplored — it might be a `0` or another `2` that still needs to be placed',
-      'Because `nums[mid]` is guaranteed to be `1` after the swap',
-      'Because incrementing `mid` would skip `nums[low]`'
+      'Look at the same spot again',
+      [
+        'Step on to the next spot',
+        'The marble that just arrived has not been checked. It could belong on the left.'
+      ],
+      [
+        'Go back to the start of the row',
+        'Everything behind you is already in place.'
+      ]
     ],
     correctIndex: 0,
-    explanation: 'Unlike `nums[low]` (which sits inside the already-inspected `1`s region, or equals `mid` itself), `nums[high]` came from the unexplored band. Keeping `mid` fixed lets the next iteration inspect the newcomer.'
+    explanation: 'The marble that came from the far end is unknown. You have to look at it before moving on. In the code, `mid` stays where it is after a swap with `high`.'
   },
   onlyOneNote: null,
   approaches: [
     {
       id: 'count-overwrite',
-      name: 'Count & overwrite',
+      name: 'Count and rewrite',
       wasteful: null,
-      idea: 'Pass 1 counts how many `0`s, `1`s, and `2`s appear. Pass 2 overwrites the array with `c0` zeros, then `c1` ones, then `c2` twos.',
+      idea: 'First count how many `0`s, `1`s and `2`s there are. Then write over the list: all the zeros, then all the ones, then all the twos.',
       hasCallStack: false,
       pseudo: [
         'c0 = 0, c1 = 0, c2 = 0',
@@ -159,8 +165,13 @@ export default {
       ladder: [
         {
           label: '1. Say it in plain words',
-          question: 'When there are only three possible values (`0`, `1`, `2`), why do we not even need a general $O(n \\log n)$ sort?',
-          answer: 'We can just count how many of each value exist, then fill the array with all the `0`s, followed by all the `1`s, followed by all the `2`s.',
+          question: 'A jar holds only red, white and blue beads and you must line them up by colour. What is the laziest plan that works?',
+          answer: 'Count each colour, then lay out that many of each, one colour after another.',
+          choices: [
+            { text: 'Count each colour, then lay them out', why: 'The three counts are all you need to know.', right: true },
+            { text: 'Compare neighbours and swap until nothing moves', why: 'It works, but with only three colours it is far more effort than needed.' },
+            { text: 'Move every red bead to the front, one at a time', why: 'That keeps shifting the other beads around.' }
+          ],
           code: [
             'count how many 0s, 1s, and 2s exist, then overwrite the array in order'
           ],
@@ -168,8 +179,13 @@ export default {
         },
         {
           label: '2. What repeats (counting pass)',
-          question: 'How do we collect the three counts?',
-          answer: 'Loop once over every element `x` in `nums` and increment the matching counter.',
+          question: 'What do you do over and over while counting?',
+          answer: 'Read the next item `x` and add $1$ to the counter for its value.',
+          choices: [
+            { text: 'Read the next item and add to its counter', why: 'Each item is looked at once.', right: true },
+            { text: 'Read the whole list again for each item', why: 'Every item would be read many times over.' },
+            { text: 'Compare the item with the one before it', why: 'Neighbours do not tell you how many of each there are.' }
+          ],
           code: [
             'for each x in nums:',
             '  increment counter for x',
@@ -179,8 +195,13 @@ export default {
         },
         {
           label: '3. What happens inside one repeat',
-          question: 'How does the counting loop decide which counter to increment?',
-          answer: 'Use a three-way branch: `0 -> c0`, `1 -> c1`, otherwise `c2`.',
+          question: 'The next item is a `2`. What changes?',
+          answer: 'Only `c2` grows. `c0` counts zeros, `c1` counts ones and `c2` counts twos.',
+          choices: [
+            { text: 'All three counters grow', why: 'One item belongs to one colour only.' },
+            { text: '`c2` goes up by one', why: 'One more two has been seen.', right: true },
+            { text: '`c2` is set to $2$', why: 'The counter counts items. It does not store the value.' }
+          ],
           code: [
             'for each x in nums:',
             '  if x == 0: c0 = c0 + 1',
@@ -192,8 +213,13 @@ export default {
         },
         {
           label: '4. What must be remembered (variables)',
-          question: 'What counters and write cursor do we initialize?',
-          answer: '`c0 = 0, c1 = 0, c2 = 0` before Pass 1, and a write index `i = 0` before Pass 2.',
+          question: 'What must you set up before the two passes?',
+          answer: 'Three counters starting at $0$, and a write position `i` starting at $0$.',
+          choices: [
+            { text: 'Three counters and a write position', why: 'The counters fill up first, then the position walks the list.', right: true },
+            { text: 'A second list as long as the first', why: 'You can write straight over the old list.' },
+            { text: 'Only one counter', why: 'One total cannot tell the three values apart.' }
+          ],
           code: [
             'c0 = 0, c1 = 0, c2 = 0',
             'for each x in nums:',
@@ -207,8 +233,13 @@ export default {
         },
         {
           label: '5. The decision (writing back in order)',
-          question: 'In what order do we write the values back using cursor `i`?',
-          answer: 'Write `0` exactly `c0` times, then `1` exactly `c1` times, then `2` exactly `c2` times, advancing `i` after each write.',
+          question: 'Counting is done: two zeros, one one, two twos. What do you write?',
+          answer: 'The zeros first, then the ones, then the twos, moving `i` on after each write.',
+          choices: [
+            { text: '`0, 0, 1, 2, 2`', why: 'This is the counts laid out from smallest value to largest.', right: true },
+            { text: 'The most common value first', why: 'The order is fixed by the values, not by their counts.' },
+            { text: '`2, 1, 2`', why: 'Those are the counts, not the items.' }
+          ],
           code: [
             'c0 = 0, c1 = 0, c2 = 0',
             'for each x in nums:',
@@ -222,8 +253,13 @@ export default {
         },
         {
           label: '6. The edges (empty or missing colors)',
-          question: 'What if the array is empty or contains no `1`s at all?',
-          answer: 'If `c1 == 0`, the `1`s loop runs zero times; if `nums` is empty, all counters stay `0` and nothing is written.',
+          question: 'There are no ones at all. What happens to the loop that writes ones?',
+          answer: 'It runs zero times. With an empty list, all three counts stay $0$ and nothing is written.',
+          choices: [
+            { text: 'It crashes', why: 'A loop that runs zero times is perfectly fine.' },
+            { text: 'It does nothing, and the twos follow', why: 'The write position simply stays put for the next colour.', right: true },
+            { text: 'It writes a single `1`', why: 'A count of $0$ means zero writes.' }
+          ],
           code: [
             'c0 = 0, c1 = 0, c2 = 0',
             'for each x in nums:',
@@ -247,7 +283,7 @@ export default {
 
         steps.push({
           items: snap(),
-          say: 'Pass 1: count how many 0s, 1s, and 2s appear in the array.',
+          say: 'First pass: count the zeros (c0), the ones (c1) and the twos (c2).',
           vars: { n, c0, c1, c2 },
           pseudoLine: 0,
           cppLine: 4,
@@ -258,14 +294,35 @@ export default {
           special: {}
         });
 
+        let asked = 0;
         for (let i = 0; i < n; i++) {
           const x = arr[i].val;
+          if (asked < 3) {
+            asked++;
+            steps.push({
+              items: snap(),
+              say: `The item at position ${i} is ${x}.`,
+              ask: {
+                q: `You read a ${x}. Which counter goes up?`,
+                choices: [0, 1, 2].map((v) => ({ text: `c${v}`, why: v === x ? `c${v} counts the ${v}s.` : `c${v} counts the ${v}s, and this is a ${x}.`, right: v === x }))
+              },
+              vars: { i, c0, c1, c2 },
+              pseudoLine: 1,
+              cppLine: 5,
+              active: [i],
+              compare: [],
+              swapping: [],
+              sorted: [],
+              pointers: { i },
+              special: {}
+            });
+          }
           if (x === 0) c0++;
           else if (x === 1) c1++;
           else c2++;
           steps.push({
             items: snap(),
-            say: `Read nums[${i}] = ${x}. Counts: c0=${c0}, c1=${c1}, c2=${c2}.`,
+            say: `Count the ${x}. Now c0 = ${c0}, c1 = ${c1}, c2 = ${c2}.`,
             vars: { i, c0, c1, c2 },
             pseudoLine: x === 0 ? 2 : x === 1 ? 3 : 4,
             cppLine: x === 0 ? 6 : x === 1 ? 7 : 8,
@@ -284,7 +341,7 @@ export default {
             arr[w] = { id: arr[w].id, val };
             steps.push({
               items: snap(),
-              say: `Pass 2: write ${val} at index ${w}.`,
+              say: `Second pass: write ${val} at position ${w}.`,
               vars: { i: w, c0, c1, c2 },
               pseudoLine: 6,
               cppLine: cppL,
@@ -306,7 +363,7 @@ export default {
         const result = arr.map((it) => it.val);
         steps.push({
           items: snap(),
-          say: `Sorted in two passes: [${result.join(', ')}].`,
+          say: `Sorted after two passes: [${result.join(', ')}].`,
           vars: { n },
           pseudoLine: 6,
           cppLine: 14,
@@ -323,8 +380,8 @@ export default {
     {
       id: 'three-way-partition',
       name: 'Three pointers (one pass)',
-      wasteful: 'Counting and overwriting scans the array twice and destroys the original objects instead of swapping items into place in one pass.',
-      idea: 'Keep `low = 0`, `mid = 0`, `high = n - 1` so `[0..low - 1]` are `0`s, `[low..mid - 1]` are `1`s, `[mid..high]` are unknown, and `[high + 1..n - 1]` are `2`s. Inspect `nums[mid]` and swap `0`s left, leave `1`s in place, and swap `2`s right.',
+      wasteful: 'Counting and rewriting walks the list twice and writes new values over the old items instead of moving the items.',
+      idea: 'Keep three positions: `low` (where the next `0` goes), `mid` (the item being checked) and `high` (where the next `2` goes). A `0` is swapped to `low`, a `1` stays, a `2` is swapped to `high`.',
       hasCallStack: false,
       pseudo: [
         'low = 0, mid = 0, high = n - 1',
@@ -363,8 +420,13 @@ export default {
       ladder: [
         {
           label: '1. Say it in plain words',
-          question: 'How can we sort `0`s, `1`s, and `2`s in a single pass using only swaps?',
-          answer: 'Grow a zone of `0`s from the left, a zone of `2`s from the right, and let `1`s stay in the middle as we shrink the unknown region.',
+          question: 'Can you tidy the three colours in a single walk, only by swapping?',
+          answer: 'Yes. Push zeros to the left end and twos to the right end, and the ones are left in the middle.',
+          choices: [
+            { text: 'Send zeros left and twos right as you go', why: 'Each item is dealt with when you meet it.', right: true },
+            { text: 'Walk once for zeros, then again for ones', why: 'That is two walks.' },
+            { text: 'Swap any neighbours that are out of order', why: 'One walk of neighbour swaps does not finish the job.' }
+          ],
           code: [
             'keep 0s on the left, 1s in the middle, 2s on the right, shrinking the unknown band'
           ],
@@ -372,8 +434,13 @@ export default {
         },
         {
           label: '2. What repeats (shrinking unknown band)',
-          question: 'When are there still unexplored elements left between `mid` and `high`?',
-          answer: 'Whenever `mid <= high` (even when `mid == high`, that last single element has not been checked yet).',
+          question: 'When is there still work to do?',
+          answer: 'While `mid <= high`, because everything from `mid` to `high` is still unknown.',
+          choices: [
+            { text: 'While `low < high`', why: '`low` marks where zeros go, not what is still unknown.' },
+            { text: 'While `mid` has not passed `high`', why: 'Even a single item left between them is unchecked.', right: true },
+            { text: 'While `mid < n`', why: 'Items past `high` are twos that are already in place.' }
+          ],
           code: [
             'while mid <= high:',
             '  inspect nums[mid] and place it into its region'
@@ -382,8 +449,13 @@ export default {
         },
         {
           label: '3. What happens inside one repeat',
-          question: 'What are the three possible values of `nums[mid]`, and where does each belong?',
-          answer: '`0` swaps with `low` (left band); `1` stays put; `2` swaps with `high` (right band).',
+          question: '`mid` is on a `1`. What should happen?',
+          answer: 'A `1` is already in the middle zone, so just move `mid` on. A `0` swaps with `low`, a `2` swaps with `high`.',
+          choices: [
+            { text: 'Move `mid` on', why: 'Ones belong exactly where `mid` leaves them.', right: true },
+            { text: 'Swap it with the item at `low`', why: 'That is the move for a `0`.' },
+            { text: 'Swap it with the item at `high`', why: 'That would send a one into the twos.' }
+          ],
           code: [
             'while mid <= high:',
             '  if nums[mid] == 0: swap with low, advance low and mid',
@@ -394,8 +466,13 @@ export default {
         },
         {
           label: '4. What must be remembered (variables)',
-          question: 'Where do `low`, `mid`, and `high` start so the unknown band covers the whole array?',
-          answer: '`low = 0`, `mid = 0`, and `high = n - 1` (all three placed zones start empty).',
+          question: 'Where do `low`, `mid` and `high` start?',
+          answer: '`low` and `mid` at $0$, `high` at the last position $n - 1$. Every item starts as unknown.',
+          choices: [
+            { text: '$0$, $0$ and $n - 1$', why: 'All three finished zones start empty.', right: true },
+            { text: '$0$, the middle and $n - 1$', why: 'The items before the middle would never be checked.' },
+            { text: '$0$, $1$ and $n$', why: 'Position $0$ would be skipped, and position $n$ does not exist.' }
+          ],
           code: [
             'low = 0, mid = 0, high = n - 1',
             'while mid <= high:',
@@ -407,8 +484,13 @@ export default {
         },
         {
           label: '5. The decision (why mid advances on 0 but NOT on 2)',
-          question: 'Why is it safe to increment `mid` after swapping with `low`, but NOT after swapping with `high`?',
-          answer: 'Because `nums[low]` came from the already-scanned `1`s band (or `low == mid`), so we already know its value. `nums[high]` came from the unexplored band and must be checked next.',
+          question: 'After a swap with `low`, `mid` moves on. After a swap with `high`, it stays. Why the difference?',
+          answer: 'The item from `low` has been looked at already. The item from `high` has not.',
+          choices: [
+            { text: 'Moving `mid` would make `high` wrong', why: '`high` is moved back on its own.' },
+            { text: 'Only the item from `high` is still unknown', why: 'An unknown item must be checked before `mid` moves.', right: true },
+            { text: 'Zeros matter more than twos', why: 'The rule is about what is already known.' }
+          ],
           code: [
             'low = 0, mid = 0, high = n - 1',
             'while mid <= high:',
@@ -425,8 +507,13 @@ export default {
         },
         {
           label: '6. The edges (empty, single element, mid == high)',
-          question: 'Why must the loop condition be `mid <= high` instead of `mid < high`?',
-          answer: 'When `mid == high`, that last element is still unexplored (for example a `0` sitting right after `1`s); using `<=` processes it, while an empty array starts with `0 <= -1` (false) and exits immediately.',
+          question: '`mid` and `high` point at the same item. Should the loop run once more?',
+          answer: 'Yes. That item is still unknown. With an empty list `high` is $-1$, so the loop never runs.',
+          choices: [
+            { text: 'Yes, that item has not been checked', why: 'That is why the test is `mid <= high`.', right: true },
+            { text: 'No, the list must be done by now', why: 'If that item is a `0`, it still has to move left.' },
+            { text: 'Only if the item is a `2`', why: 'You cannot know what it is until you check it.' }
+          ],
           code: [
             'low = 0, mid = 0, high = n - 1',
             'while mid <= high:',
@@ -460,7 +547,7 @@ export default {
 
         steps.push({
           items: snap(),
-          say: `Start with low = 0, mid = 0, high = ${high}. Unknown band is [0..${high}].`,
+          say: `Start with low = 0, mid = 0 and high = ${high}. Everything from mid to high is still unknown.`,
           vars: { low, mid, high },
           pseudoLine: 0,
           cppLine: [5, 6],
@@ -472,15 +559,40 @@ export default {
           special: {}
         });
 
+        let asked = 0;
         while (mid <= high) {
           const x = arr[mid].val;
+          if (asked < 3) {
+            asked++;
+            steps.push({
+              items: snap(),
+              say: `mid is at position ${mid} and sees a ${x}.`,
+              ask: {
+                q: `mid sees a ${x}. What should happen?`,
+                choices: [
+                  { text: 'Just move mid on', why: x === 1 ? 'A 1 already belongs in the middle.' : `A ${x} does not belong in the middle zone.`, right: x === 1 },
+                  { text: 'Swap it with the item at high', why: x === 2 ? 'Twos belong at the right end.' : `Only a 2 goes to the right end.`, right: x === 2 },
+                  { text: 'Swap it with the item at low', why: x === 0 ? 'Zeros belong at the left end.' : `Only a 0 goes to the left end.`, right: x === 0 }
+                ]
+              },
+              vars: { low, mid, high },
+              pseudoLine: 1,
+              cppLine: 7,
+              active: [mid],
+              compare: [],
+              swapping: [],
+              sorted: placedIndices(),
+              pointers: { low, mid, high },
+              special: {}
+            });
+          }
           if (x === 0) {
             const tmp = arr[low];
             arr[low] = arr[mid];
             arr[mid] = tmp;
             steps.push({
               items: snap(),
-              say: `nums[${mid}] == 0: swap with low (${low}), then advance low and mid.`,
+              say: `It is a 0: swap it to position low (${low}), then move low and mid on.`,
               vars: { low, mid, high },
               pseudoLine: [2, 3, 4],
               cppLine: [8, 9, 10, 11],
@@ -496,7 +608,7 @@ export default {
           } else if (x === 1) {
             steps.push({
               items: snap(),
-              say: `nums[${mid}] == 1: already belongs in the middle band. Advance mid.`,
+              say: `It is a 1: it is already in the middle. Move mid on.`,
               vars: { low, mid, high },
               pseudoLine: [5, 6],
               cppLine: [12, 13],
@@ -514,7 +626,7 @@ export default {
             arr[high] = tmp;
             steps.push({
               items: snap(),
-              say: `nums[${mid}] == 2: swap with high (${high}) and decrement high (keep mid to inspect newcomer).`,
+              say: `It is a 2: swap it to position high (${high}) and move high back. mid stays, to check the new item.`,
               vars: { low, mid, high },
               pseudoLine: [7, 8, 9],
               cppLine: [14, 15, 16],
@@ -532,7 +644,7 @@ export default {
         const result = arr.map((it) => it.val);
         steps.push({
           items: snap(),
-          say: `Done in a single pass! Sorted array: [${result.join(', ')}].`,
+          say: `Nothing is unknown any more. Sorted in one pass: [${result.join(', ')}].`,
           vars: { low, mid, high },
           pseudoLine: 1,
           cppLine: 19,
@@ -548,15 +660,42 @@ export default {
     }
   ],
   slips: [
-    'Incrementing `mid` after swapping `nums[mid] == 2` with `nums[high]`, which skips inspecting the unknown element that just moved into `mid`.',
-    'Using `while (mid < high)` instead of `while (mid <= high)`, leaving the final element at `mid == high` unsorted when it is a `0`.',
-    'Forgetting that `high` can become `-1` on an empty array (avoid unsigned `size_t` for `high`).'
+    'Moving `mid` on after swapping a `2` to the end. The item that just arrived is never checked.',
+    'Writing `while (mid < high)` instead of `mid <= high`, so the last unknown item is never checked.',
+    'Using an unsigned type such as `size_t` for `high`. On an empty list `high` has to be $-1$.'
   ],
+  quiz: [
+    {
+      q: '`mid` is looking at a `2`. You swap it with the item at `high`, and a `0` arrives. What happens on the next turn?',
+      choices: [
+        { text: 'The `0` is swapped back to the right', why: 'A `0` belongs on the left.' },
+        { text: 'The `0` is swapped over to the left side', why: '`mid` is still on it, so it goes to `low`.', right: true },
+        { text: 'The `0` is skipped', why: '`mid` did not move, so the new item gets looked at.' }
+      ]
+    },
+    {
+      q: 'The list is `[1, 1, 1]`. How many swaps does the one-pass method make?',
+      choices: [
+        { text: 'None', why: 'Only `0`s and `2`s are ever swapped.', right: true },
+        { text: 'Three', why: 'A `1` is already where it belongs, so `mid` just walks on.' },
+        { text: 'One', why: 'Every item is already in place.' }
+      ]
+    },
+    {
+      q: 'A friend writes `while (mid < high)`. What do they get for `[1, 0]`?',
+      choices: [
+        { text: '`[1, 0]`, still out of order', why: 'After the `1`, `mid` equals `high`, so the loop ends before the `0` is checked.', right: true },
+        { text: '`[0, 1]`, as it should be', why: 'The last item is never looked at.' },
+        { text: 'A loop that never ends', why: '`mid` moves up once and the condition becomes false.' }
+      ]
+    }
+  ],
+  history: 'Edsger Dijkstra made this puzzle famous as the Dutch national flag problem, in his 1976 book A Discipline of Programming. The three colours of the flag, red, white and blue, play the part of $0$, $1$ and $2$.',
   cost: {
     time: '$O(n)$',
-    timeExplain: 'Each iteration either advances `mid` or decrements `high`, shrinking the unexplored band by $1$ until it is empty.',
+    timeExplain: '$n$ is the number of items. Every turn either moves `mid` on or moves `high` back, so there are at most $n$ turns.',
     space: '$O(1)$',
-    spaceExplain: 'Only `low`, `mid`, and `high` are stored; all swaps happen in place.'
+    spaceExplain: 'You only keep the three positions `low`, `mid` and `high`.'
   },
   links: {
     practice: "https://takeuforward.org/practice/dsa/sort-an-array-of-0's-1's-and-2's",

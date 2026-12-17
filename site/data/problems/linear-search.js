@@ -4,7 +4,7 @@ export default {
   slug: 'linear-search',
   topic: 'arrays',
   title: 'Linear Search',
-  summary: 'Scan an array from left to right and return the first index where the target value appears, or -1 if it is absent.',
+  summary: 'Look through a list one item at a time and return the position of the value you want, or -1 if it is not there.',
   defaultInput: {
     nums: [14, 5, 29, 8, 29, 3],
     target: 29
@@ -83,31 +83,31 @@ export default {
     '}'
   ],
   whyCare: {
-    hook: 'When data has no order and no index, checking one item at a time is the fastest anyone can do.',
+    hook: 'If a list is in no particular order, you have no shortcut. You look at one item, then the next, until you find it.',
     uses: [
       {
-        title: 'Unsorted or streaming lists',
-        detail: 'Log entries, freshly arrived packets, or small unsortable records have no shortcut until you build an index.'
+        title: 'Lists in no order',
+        detail: 'A pile of new messages or log lines is not sorted, so you check them one by one.'
       },
       {
-        title: 'Tiny arrays beat clever structures',
-        detail: 'For a handful of items, a straight loop stays cache-friendly and finishes before a hash lookup even computes a hash.'
+        title: 'Very short lists',
+        detail: 'With only a few items, a plain loop is quick and there is nothing to set up first.'
       }
     ]
   },
   story: {
-    title: 'Where this idea lives',
-    text: 'Even a plain loop has a neat systems trick: sentinel linear search. By temporarily placing a copy of the target at the end of the array, the loop is guaranteed to find a match, so it can drop the bounds check $i < n$ from every iteration and only check whether it stopped at the real data or the sentinel.'
+    title: 'A neat trick',
+    text: 'There is a neat trick called sentinel search. Put an extra copy of the target at the very end of the list. Now the loop is sure to find it, so it no longer has to ask "am I past the end?" on every turn. When it stops, check whether it stopped on a real item or on the extra copy.'
   },
   guessFirst: {
-    question: 'You run Linear Search on a shuffled list of $1{,}000$ distinct numbers, and the target is guaranteed to be inside. On average, how many items do you inspect?',
+    question: 'You look for your friend in a queue of $1{,}000$ people standing in random order, checking faces from the front. You do this on many different days. Where does your friend usually turn up?',
     choices: [
-      'About $100$ items',
-      'About $500$ items',
-      'All $1{,}000$ items'
+      'Near the front, so the search is quick',
+      'Anywhere, so halfway along on average',
+      'Near the back, so you check almost everyone'
     ],
     correctIndex: 1,
-    explanation: 'Because every position from $1$ to $1{,}000$ is equally likely, the average number of checks is $\\frac{1 + 1{,}000}{2} = 500.5$ — roughly half the list.'
+    explanation: 'Every place in the queue is equally likely. Some days you are lucky and some days you are not, and it averages out to about halfway: around $500$ checks.'
   },
   onlyOneNote: 'Without sorting or extra memory like a hash table, every unseen slot could hold the target, so a left-to-right scan is the only exact approach.',
   approaches: [
@@ -142,8 +142,13 @@ export default {
       ladder: [
         {
           label: '1. Say it in plain words',
-          question: 'How do you find a target value in an unsorted list?',
-          answer: 'Check each slot from left to right and stop as soon as you see the target.',
+          question: 'Your friend hides one number under one of six cups, in no order. What is a plan that can never miss it?',
+          answer: 'Lift the cups one by one, from the left, and stop when you see the number.',
+          choices: [
+            { text: 'Lift the middle cup, then ignore one half', why: 'The cups are in no order, so the middle one tells you nothing about which side to drop.' },
+            { text: 'Lift them one by one until you see it', why: 'Every cup gets lifted in turn, so the number cannot slip past you.', right: true },
+            { text: 'Keep lifting random cups until you get lucky', why: 'You may lift the same cup again and again, and never know when to give up.' }
+          ],
           code: [
             'walk from left to right and stop at the first match'
           ],
@@ -151,8 +156,13 @@ export default {
         },
         {
           label: '2. What repeats (loop)',
-          question: 'What action repeats across the array?',
-          answer: 'Walk an index $i$ across every position in `nums` from left to right.',
+          question: 'You will do the same small action over and over. Which one, when the list has $6$ items or $6$ million?',
+          answer: 'Step to the next position and look. We call the position $i$.',
+          choices: [
+            { text: 'Step to the next position and look', why: 'It is the same action however long the list is, so it becomes the loop.', right: true },
+            { text: 'Write one line of code for every position', why: 'That only works if you know the length in advance.' },
+            { text: 'Put the list in order before every look', why: 'That is far more work than looking.' }
+          ],
           code: [
             'for each index i in nums:',
             '  inspect the current slot'
@@ -161,8 +171,13 @@ export default {
         },
         {
           label: '3. What happens inside one repeat',
-          question: 'What do we check at each position $i$?',
-          answer: 'Compare the value `nums[i]` against `target`.',
+          question: 'You are at position $3$, and you want $29$. Which comparison tells you that you have found it?',
+          answer: 'Compare what is stored there, `nums[i]`, with the `target`.',
+          choices: [
+            { text: '$3$ against $29$', why: 'That compares the position with the number you want. You need what is stored at position $3$.' },
+            { text: 'The item here against the item before it', why: 'Neighbours tell you about order, not about whether you found $29$.' },
+            { text: 'The item stored at position $3$ against $29$', why: 'The value at the position is what has to match.', right: true }
+          ],
           code: [
             'for each index i in nums:',
             '  check if nums[i] matches target'
@@ -171,8 +186,13 @@ export default {
         },
         {
           label: '4. What must be remembered (variables)',
-          question: 'What values do we need to track so the loop knows when to stop?',
-          answer: 'Store the array length $n$ alongside the current index $i$ and the given `target`.',
+          question: 'You have to stop halfway and hand the search to a friend. What is the least they need to carry on?',
+          answer: 'The number you want (`target`), where you are ($i$), and how long the list is ($n$).',
+          choices: [
+            { text: 'Every item you have already looked at', why: 'Those are ruled out. Knowing where you are is enough.' },
+            { text: 'The target, your position, and the length', why: 'With these your friend knows what to look for, where to go on and when to stop.', right: true },
+            { text: 'Only the number you want', why: 'Without your position they would have to start again.' }
+          ],
           code: [
             'n = length of nums',
             'for each index i in nums:',
@@ -182,8 +202,13 @@ export default {
         },
         {
           label: '5. The decision (condition)',
-          question: 'What happens the moment a slot matches `target`?',
-          answer: 'Return $i$ immediately so we give back the first matching index without scanning further.',
+          question: 'The number $29$ is at positions $2$ and $4$. You have just reached position $2$. What should happen?',
+          answer: 'Return $2$ at once. The task asks for the first place it appears.',
+          choices: [
+            { text: 'Answer $2$ and stop', why: 'This is the first place it appears, so nothing further can change the answer.', right: true },
+            { text: 'Keep going in case there is another', why: 'You would end up answering $4$, which is not the first.' },
+            { text: 'Answer $29$', why: 'You were asked where it is, and you already knew its value.' }
+          ],
           code: [
             'n = length of nums',
             'for each index i in nums:',
@@ -194,8 +219,13 @@ export default {
         },
         {
           label: '6. The edges (bounds & not found)',
-          question: 'Where does $i$ start and stop, and what if `nums` is empty or has no match?',
-          answer: 'Run $i$ from $0$ to $n - 1$. If the loop finishes without a match (including when $n = 0$), return $-1$.',
+          question: 'Someone gets back the answer $0$ and another person gets $-1$. What should each of them believe?',
+          answer: '$0$ means it is at the very first position. $-1$ means it is nowhere, and you can only say that after the loop has finished.',
+          choices: [
+            { text: 'Both mean it was not found', why: '$0$ is a real position, the first one.' },
+            { text: '$0$ means found at the start, $-1$ means not there at all', why: '$-1$ can never be a position, so it is safe to use for "nowhere".', right: true },
+            { text: '$-1$ means it was not at the current position', why: 'You do not return for one miss. You return $-1$ only after checking everything.' }
+          ],
           code: [
             'n = length of nums',
             'for i from 0 to n - 1:',
@@ -229,11 +259,31 @@ export default {
 
         for (let i = 0; i < n; i++) {
           const match = arr[i].val === target;
+          const last = i === n - 1;
+          const moveOn = !match && !last;
           steps.push({
             items: snap(),
-            say: match
-              ? `Check nums[${i}] (${arr[i].val}) == ${target}. Match!`
-              : `Check nums[${i}] (${arr[i].val}) != ${target}. Keep scanning.`,
+            say: `Look at position ${i}: the value is ${arr[i].val}. You want ${target}.`,
+            ask: i < 3 ? {
+              q: `You are looking at ${arr[i].val} and you want ${target}. What is the sensible move?`,
+              choices: [
+                {
+                  text: 'Move to the next position',
+                  why: moveOn ? `${arr[i].val} is not ${target}, and there are items left.` : match ? 'This one matches, so there is nothing left to look for.' : 'This was the last item. There is no next position.',
+                  right: moveOn
+                },
+                {
+                  text: `Return ${i}`,
+                  why: match ? `${arr[i].val} is what you want, so give back its position.` : `${arr[i].val} is not ${target}.`,
+                  right: match
+                },
+                {
+                  text: 'Return -1',
+                  why: !match && last ? 'Every item has been checked and none matched.' : match ? 'You just found it.' : 'There are still items you have not looked at.',
+                  right: !match && last
+                }
+              ]
+            } : undefined,
             vars: { n, target, i },
             pseudoLine: 2,
             cppLine: 6,
@@ -284,15 +334,42 @@ export default {
     }
   ],
   slips: [
-    'Returning the value nums[i] instead of its index $i$.',
-    'Returning $-1$ inside the else branch of the loop, which quits after checking only index $0$.',
-    'Continuing the scan after finding a match, which returns the last occurrence instead of the first.'
+    'Giving back the value instead of its position $i$.',
+    'Returning $-1$ inside the loop, which gives up after one item.',
+    'Carrying on after a match, which finds the last copy instead of the first.'
   ],
+  quiz: [
+    {
+      q: 'You and a friend search the same list for $9$. You start from the left, they start from the right. The list is [4, 9, 2, 9]. What happens?',
+      choices: [
+        { text: 'You both give the same position', why: 'There are two 9s, and each of you meets a different one first.' },
+        { text: 'You say position $1$, they say position $3$', why: 'Each search stops at the first 9 it meets, so the direction matters.', right: true },
+        { text: 'Only you find it', why: 'Starting from the right still looks at every item if it has to.' }
+      ]
+    },
+    {
+      q: 'You are handed an empty list and asked to find $7$. What is the honest answer, and why?',
+      choices: [
+        { text: '$0$, because nothing was checked', why: '$0$ claims that 7 is in the first position.' },
+        { text: 'It cannot be answered', why: 'It can: 7 is clearly not in an empty list.' },
+        { text: '$-1$, because it is not there', why: 'There is nothing to look at, so the loop is skipped and $-1$ is returned.', right: true }
+      ]
+    },
+    {
+      q: 'A list grows from $50$ items to $5000$. In the worst case, what happens to the work?',
+      choices: [
+        { text: 'It grows about $100$ times', why: 'You may have to look at every item, so the work grows with the list.', right: true },
+        { text: 'It stays about the same', why: 'Every new item is one more place the target could be hiding.' },
+        { text: 'It only doubles', why: 'That would mean skipping most of the items.' }
+      ]
+    }
+  ],
+  history: 'Nobody is known as the inventor of linear search. It is how people have always looked through an unsorted pile, long before computers. Programmers usually call it sequential search. Donald Knuth describes it under that name in volume 3 of The Art of Computer Programming, first published in 1973, including the extra-copy trick.',
   cost: {
     time: '$O(n)$ worst, $O(1)$ best',
-    timeExplain: 'If the target sits at index $0$, we stop in $1$ step. If it is at the end or missing, we check all $n$ elements.',
+    timeExplain: 'Best case, the first item matches and you stop after $1$ look. Worst case, you look at all $n$ items.',
     space: '$O(1)$',
-    spaceExplain: 'Only the loop index $i$ and length $n$ are stored.'
+    spaceExplain: 'You only keep the position $i$ and the length $n$, however long the list is.'
   },
   links: {
     practice: 'https://takeuforward.org/practice/dsa/linear-search',

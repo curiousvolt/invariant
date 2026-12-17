@@ -1,10 +1,23 @@
 import { L, box, dot, travel, label } from '../../js/art.js';
 
+// A choice whose correctness depends on the data: one reason when right, one when wrong.
+const pick = (text, right, yes, no) => ({ text, why: right ? yes : no, right });
+
+// Adds a "what happens next?" step before the first few decisions of a run.
+const asker = (steps, base, max = 3) => {
+  let used = 0;
+  return (q, choices, say, extra = {}) => {
+    if (used >= max) return;
+    used += 1;
+    steps.push({ ...base(), say, ask: { q, choices }, pseudoLine: -1, cppLine: -1, compare: [], swapping: [], special: {}, ...extra });
+  };
+};
+
 export default {
   slug: 'union-of-two-sorted-arrays',
   topic: 'arrays',
   title: 'Union of two sorted arrays',
-  summary: 'Combine two sorted arrays into one sorted list containing every distinct value that appears in either array.',
+  summary: 'Given two sorted lists, build one sorted list of every value that appears in either, each only once.',
   defaultInput: { a: [1, 2, 2, 4, 6], b: [2, 3, 5, 6] },
   makeInput() {
     const makeSorted = (len) => {
@@ -93,31 +106,31 @@ export default {
     '}'
   ],
   whyCare: {
-    hook: 'Merging two sorted lists without duplicates is the exact engine behind database joins, search-engine OR queries, and external merge steps.',
+    hook: 'Walking two sorted lists side by side combines them without sorting again.',
     uses: [
       {
-        title: 'Search engine OR queries',
-        detail: 'Each word stores a sorted list of document IDs; finding documents with word A OR word B walks both lists once in lockstep.'
+        title: 'Either-word searches',
+        detail: 'With a sorted list of page numbers for each word, one walk gives the pages that have either word.'
       },
       {
-        title: 'Combining sorted log files',
-        detail: 'When two servers emit timestamped events in order, a two-pointer merge produces one clean timeline without re-sorting.'
+        title: 'Combining sorted logs',
+        detail: 'The same walk, keeping repeats, turns two time-ordered logs into one timeline.'
       }
     ]
   },
   story: {
-    title: 'Where this idea lives',
-    text: 'Inverted indexes in full-text search engines store sorted lists of document IDs for every word. Answering an OR query like "cat OR dog" uses this exact two-pointer union walk: both lists are scanned once from left to right, advancing whichever pointer sits on the smaller document ID and deduplicating documents that contain both words.'
+    title: 'Search with OR',
+    text: 'A text search index keeps, for each word, a sorted list of the documents that contain it. To answer "cat OR dog" it can walk both lists together, taking the smaller document number each time and listing a document with both words once.'
   },
   guessFirst: {
-    question: 'When building the sorted union with two pointers, how many elements already inside `ans` do you need to check before appending a new value `x` to guarantee no duplicates?',
+    question: 'You build the union in order. Before adding a new value, how much of the answer so far must you check to avoid a repeat?',
     choices: [
-      'Only the very last element `ans.back()` (just $1$ comparison)',
-      'A binary search over all of `ans` ($O(\\log k)$ comparisons)',
-      'Every element already in `ans` ($O(k)$ comparisons)'
+      'Only the last value',
+      'About half of them',
+      'All of them'
     ],
     correctIndex: 0,
-    explanation: 'Because we always pick the smallest remaining element from two sorted arrays, the candidate `x` can never be smaller than `ans.back()`. Therefore, if `x` already appeared in `ans`, it can only be equal to `ans.back()`.'
+    explanation: 'You always take the smallest value left, so a new value is never smaller than the last one added. If it is a repeat, it equals that last value.'
   },
   onlyOneNote: null,
   approaches: [
@@ -125,7 +138,7 @@ export default {
       id: 'ordered-set',
       name: 'Ordered set',
       wasteful: null,
-      idea: 'Insert every element from `nums1` and `nums2` into an ordered set, which automatically removes duplicates and keeps everything sorted, then copy the set into an output array.',
+      idea: 'Put every value from both lists into an ordered set, which keeps one copy of each in sorted order. Then copy the set out.',
       hasCallStack: false,
       pseudo: [
         'seen = empty ordered set',
@@ -155,8 +168,13 @@ export default {
       ladder: [
         {
           label: '1. Say it in plain words',
-          question: 'What data structure removes duplicates and keeps items sorted for us automatically?',
-          answer: 'An ordered set — drop every value from both arrays into it, then read the set out in order.',
+          question: 'Two friends each hand you a sorted guest list, and you want every name once, in order. What can do that for you?',
+          answer: 'An ordered set: drop every value from both lists into it, then read it out.',
+          choices: [
+            { text: 'Join the two lists end to end', why: 'Names on both lists appear twice and the order breaks.' },
+            { text: 'Drop both lists into an ordered set', why: 'It removes repeats and keeps the order by itself.', right: true },
+            { text: 'Keep only names on both lists', why: 'That is the overlap, not everything.' }
+          ],
           code: [
             'put all elements of both arrays into an ordered set, then return its items'
           ],
@@ -164,8 +182,13 @@ export default {
         },
         {
           label: '2. What repeats (two loops)',
-          question: 'How do we feed both input arrays into the set?',
-          answer: 'Walk once through `nums1`, then walk once through `nums2`.',
+          question: 'How do both lists get into the set?',
+          answer: 'Walk once through `nums1`, then once through `nums2`.',
+          choices: [
+            { text: 'One walk through each list', why: 'Every value is offered to the set once.', right: true },
+            { text: 'Walk the longer list only', why: 'Values found only in the other list would be missed.' },
+            { text: 'Walk `nums2` once for every item of `nums1`', why: 'Adding does not need pairs of items.' }
+          ],
           code: [
             'for each x in nums1:',
             '  add x to the set',
@@ -176,8 +199,13 @@ export default {
         },
         {
           label: '3. What happens inside one repeat',
-          question: 'What operation runs on each item `x`?',
-          answer: 'Call `insert x into seen`; if `x` is already present, the set ignores the duplicate.',
+          question: 'What happens to one item `x`?',
+          answer: '`insert x into seen`. If it is already there, nothing changes.',
+          choices: [
+            { text: 'Add it only if the other list has it too', why: 'The union includes values from either list.' },
+            { text: 'Add it to the set', why: 'The set ignores a value it already has.', right: true },
+            { text: 'Add it to the end of a plain list', why: 'Repeats would stay in.' }
+          ],
           code: [
             'for each x in nums1:',
             '  insert x into seen',
@@ -188,8 +216,13 @@ export default {
         },
         {
           label: '4. What must be remembered (variables)',
-          question: 'What container holds the unique sorted values as we scan?',
-          answer: 'Create `seen = empty ordered set` before the loops, and collect `ans` at the end.',
+          question: 'What do you need before the loops and after them?',
+          answer: '`seen = empty ordered set` before, and `ans` copied from it at the end.',
+          choices: [
+            { text: 'A separate set for each list', why: 'The two sets would still have to be combined.' },
+            { text: 'A count of the items', why: 'A count does not keep the values.' },
+            { text: 'One shared set, then a list copy of it', why: 'One set collects both lists.', right: true }
+          ],
           code: [
             'seen = empty ordered set',
             'for each x in nums1:',
@@ -202,8 +235,13 @@ export default {
         },
         {
           label: '5. The decision (automatic deduplication)',
-          question: 'Do we need an `if` check before inserting into `seen`?',
-          answer: 'No — the ordered set handles both uniqueness and sorting internally on every insertion.',
+          question: 'Do you need an `if` check before adding to the set?',
+          answer: 'No. An ordered set handles repeats and order on every add.',
+          choices: [
+            { text: 'Yes, or it will hold repeats', why: 'A set cannot hold the same value twice.' },
+            { text: 'No, the set sorts that out', why: 'Adding a value twice has no effect.', right: true },
+            { text: 'Yes, or the order will break', why: 'The set keeps itself in order.' }
+          ],
           code: [
             'seen = empty ordered set',
             'for each x in nums1:',
@@ -217,8 +255,13 @@ export default {
         },
         {
           label: '6. The edges (empty inputs)',
-          question: 'What if `nums1` or `nums2` (or both) are empty?',
-          answer: 'The empty loop simply runs zero times, and returning the set contents produces the right list (or an empty list).',
+          question: '`nums1` is empty, or both are. What happens?',
+          answer: 'That loop runs zero times, and the set holds whatever the other list gave.',
+          choices: [
+            { text: 'The other list still comes through', why: 'Both empty gives an empty answer.', right: true },
+            { text: 'The answer is always empty', why: 'Values in the other list still count.' },
+            { text: 'The code fails on the empty list', why: 'A loop over nothing simply does nothing.' }
+          ],
           code: [
             'seen = empty ordered set',
             'for each x in nums1:',
@@ -239,6 +282,21 @@ export default {
 
         const snapA = () => a.map((it) => ({ ...it }));
         const snapB = () => b.map((it) => ({ ...it }));
+        const look = asker(steps, () => ({ items: snapA(), active: [], sorted: [] }));
+        const askAdd = (val, extra) => {
+          const has = seen.has(val);
+          look(
+            `The set holds {${[...seen].sort((x, y) => x - y).join(', ')}} and the next value is ${val}. What happens?`,
+            [
+              pick(`The set gains ${val}`, !has, `${val} is not in it yet.`, `${val} is there already.`),
+              pick('The set stays the same', has, 'A set holds one copy of each value.', `${val} is new to the set.`),
+              pick(`The set holds ${val} twice`, false, '', 'A set never holds two copies.')
+            ],
+            `Next value: ${val}.`,
+            { vars: { size: seen.size }, ...extra }
+          );
+        };
+
         const snapSet = () =>
           Array.from(seen)
             .sort((x, y) => x - y)
@@ -263,6 +321,16 @@ export default {
 
         for (let i = 0; i < a.length; i++) {
           const val = a[i].val;
+          if (i === 1 || i === 2) {
+            askAdd(val, {
+              trays: [
+                { label: 'nums2', items: snapB(), active: [] },
+                { label: 'seen', items: snapSet(), active: [] }
+              ],
+              active: [i],
+              pointers: { i }
+            });
+          }
           const isNew = !seen.has(val);
           seen.add(val);
           const setItems = snapSet();
@@ -275,7 +343,7 @@ export default {
             ],
             say: isNew
               ? `Insert nums1[${i}] = ${val} into seen.`
-              : `nums1[${i}] = ${val} is already in seen — duplicate ignored.`,
+              : `nums1[${i}] = ${val} is already in seen, so nothing changes.`,
             vars: { i, x: val, size: seen.size },
             pseudoLine: [1, 2],
             cppLine: [6, 7],
@@ -290,6 +358,14 @@ export default {
 
         for (let j = 0; j < b.length; j++) {
           const val = b[j].val;
+          if (j === 0) {
+            askAdd(val, {
+              trays: [
+                { label: 'nums2', items: snapB(), active: [j] },
+                { label: 'seen', items: snapSet(), active: [] }
+              ]
+            });
+          }
           const isNew = !seen.has(val);
           seen.add(val);
           const setItems = snapSet();
@@ -302,7 +378,7 @@ export default {
             ],
             say: isNew
               ? `Insert nums2[${j}] = ${val} into seen.`
-              : `nums2[${j}] = ${val} is already in seen — duplicate ignored.`,
+              : `nums2[${j}] = ${val} is already in seen, so nothing changes.`,
             vars: { j, x: val, size: seen.size },
             pseudoLine: [3, 4],
             cppLine: [9, 10],
@@ -339,8 +415,8 @@ export default {
     {
       id: 'two-pointers',
       name: 'Two pointers',
-      wasteful: 'Inserting into an ordered set pays $O(\\log(n + m))$ per item and ignores that both input arrays are already sorted.',
-      idea: 'Walk pointer `i` on `nums1` and pointer `j` on `nums2`. At each step take the smaller front value and append it to `ans` only if `ans` is empty or its last value differs.',
+      wasteful: 'Each add to an ordered set costs about $\\log$ of its size, and it ignores that both lists are already sorted.',
+      idea: 'Keep a marker on each list. Take the smaller front value each time, and add it only if it differs from the last value added.',
       hasCallStack: false,
       pseudo: [
         'i = 0, j = 0, ans = []',
@@ -393,8 +469,13 @@ export default {
       ladder: [
         {
           label: '1. Say it in plain words',
-          question: 'Since both arrays are already sorted, how can we build the union in one sweep?',
-          answer: 'Always take the smaller front value from the two arrays, skipping it if it matches the last value we appended.',
+          question: 'Two sorted queues of numbered tickets. How do you make one sorted list in a single pass?',
+          answer: 'Keep taking the smaller front value, and skip it if it matches the last one you added.',
+          choices: [
+            { text: 'Take from each queue in turn', why: 'Taking in turns can put a big number before a small one.' },
+            { text: 'Always take the smaller front one', why: 'The output then only ever goes up.', right: true },
+            { text: 'Empty the first queue, then the second', why: 'The result would not be sorted.' }
+          ],
           code: [
             'walk both sorted arrays together, taking the smaller front value without repeats'
           ],
@@ -402,8 +483,13 @@ export default {
         },
         {
           label: '2. What repeats (main loop)',
-          question: 'When can we compare a front element from `nums1` with a front element from `nums2`?',
-          answer: 'While both arrays still have unvisited elements (`i < n and j < m`).',
+          question: 'When can you compare a front value from each list?',
+          answer: 'While both still have values: `i < n and j < m`, where $n$ and $m$ are the lengths.',
+          choices: [
+            { text: 'While either list still has values', why: 'If one list has run out it has no front value to read.' },
+            { text: 'For as many turns as the longer list', why: 'The number of turns depends on both lists.' },
+            { text: 'While both lists still have values', why: 'A comparison needs two fronts.', right: true }
+          ],
           code: [
             'while i < n and j < m:',
             '  pick the smaller of nums1[i] and nums2[j]',
@@ -413,8 +499,13 @@ export default {
         },
         {
           label: '3. What happens inside one repeat',
-          question: 'Which pointer advances after we compare `nums1[i]` and `nums2[j]`?',
-          answer: 'If `nums1[i] <= nums2[j]`, take `nums1[i]` and advance `i`; otherwise take `nums2[j]` and advance `j`.',
+          question: '`nums1[i]` is $2$ and `nums2[j]` is $3$. What happens?',
+          answer: 'Take `nums1[i]` and move `i` on. In general take `nums1[i]` if it is not bigger, else take `nums2[j]`.',
+          choices: [
+            { text: 'Take both and move both', why: 'A value from the list with the $2$ could still come before $3$.' },
+            { text: 'Take $2$ and move only `i`', why: 'The $3$ stays in line for a later turn.', right: true },
+            { text: 'Take $3$ and move `j`', why: '$2$ is smaller and would then come out of order.' }
+          ],
           code: [
             'while i < n and j < m:',
             '  if nums1[i] <= nums2[j]:',
@@ -427,8 +518,13 @@ export default {
         },
         {
           label: '4. What must be remembered (variables)',
-          question: 'What pointers and output list do we initialize before the loop?',
-          answer: 'Start `i = 0`, `j = 0`, and an empty list `ans = []`.',
+          question: 'What do you set up before the loop?',
+          answer: '`i = 0`, `j = 0` and an empty list `ans`.',
+          choices: [
+            { text: 'Both markers at the end', why: 'Then the values would come out in falling order.' },
+            { text: 'Two markers at the start and an empty `ans`', why: 'Sorted lists are read from their smallest values.', right: true },
+            { text: 'One marker shared by both lists', why: 'The lists move forward at different speeds.' }
+          ],
           code: [
             'i = 0, j = 0, ans = []',
             'while i < n and j < m:',
@@ -442,8 +538,13 @@ export default {
         },
         {
           label: '5. The decision (deduplicating in $O(1)$)',
-          question: 'How do we check if `val` is already in `ans` without scanning all of `ans`?',
-          answer: 'Because `ans` is built in non-decreasing order, `val` can only match `ans.back()`. Append only if `ans` is empty or `ans.back() != val`.',
+          question: 'The next value is $2$ and `ans` already holds $[1, 2]$. How much of `ans` must you check?',
+          answer: 'Only the last value, `ans.back()`. The list never goes down, so a repeat can only be there.',
+          choices: [
+            { text: 'Just the last value', why: 'An equal value can only be at the end.', right: true },
+            { text: 'The first value', why: 'The first value is the smallest.' },
+            { text: 'Every value in `ans`', why: 'Earlier values are smaller, so this wastes time.' }
+          ],
           code: [
             'i = 0, j = 0, ans = []',
             'while i < n and j < m:',
@@ -458,8 +559,13 @@ export default {
         },
         {
           label: '6. The edges (leftover tails)',
-          question: 'What happens when one array finishes before the other?',
-          answer: 'Run two small cleanup loops to drain any remaining elements from `nums1` or `nums2`, still checking `ans.back()` to skip duplicates.',
+          question: 'One list runs out while the other still has values. What now?',
+          answer: 'Two short loops take the rest, still comparing with `ans.back()` to skip repeats.',
+          choices: [
+            { text: 'Stop at once', why: 'The remaining values belong in the union.' },
+            { text: 'Copy the rest without checking', why: 'The rest can still contain repeats.' },
+            { text: 'Take the rest, still skipping repeats', why: 'Nothing is lost and nothing is doubled.', right: true }
+          ],
           code: [
             'i = 0, j = 0, ans = []',
             'while i < n and j < m:',
@@ -493,6 +599,7 @@ export default {
         const snapAns = () => ans.map((it) => ({ ...it }));
 
         let i = 0;
+        const look = asker(steps, () => ({ items: snapA(), active: [], sorted: [] }));
         let j = 0;
 
         steps.push({
@@ -501,7 +608,7 @@ export default {
             { label: 'nums2', items: snapB(), active: m > 0 ? [0] : [] },
             { label: 'ans', items: [], active: [] }
           ],
-          say: 'Start pointers `i = 0` on `nums1` and `j = 0` on `nums2`, with an empty `ans`.',
+          say: 'Start a marker on each list, `i = 0` and `j = 0`, with an empty `ans`.',
           vars: { i, j },
           pseudoLine: 0,
           cppLine: [6, 7],
@@ -518,6 +625,26 @@ export default {
           const curI = i;
           const curJ = j;
           const val = fromA ? a[i].val : b[j].val;
+          const tail = ans.length ? ans[ans.length - 1].val : null;
+          look(
+            `The front values are ${a[i].val} and ${b[j].val}, and ans ${tail === null ? 'is empty' : 'ends in ' + tail}. What does this turn add?`,
+            [
+              pick(`Just ${val}`, val !== tail, 'The smaller front value goes in, one copy only.', `ans already ends in ${val}.`),
+              pick('Nothing, it is a repeat', val === tail, `The smaller front value is ${val}, which is already at the end of ans.`, `${val} is not in ans yet.`),
+              pick(`Both ${a[i].val} and ${b[j].val}`, false, '', 'One turn takes only one front value, or a smaller one could be passed over.')
+            ],
+            'Compare the two fronts.',
+            {
+              trays: [
+                { label: 'nums2', items: snapB(), active: [j] },
+                { label: 'ans', items: snapAns(), active: [] }
+              ],
+              vars: { i, j },
+              active: [i],
+              sorted: Array.from({ length: i }, (_, k) => k),
+              pointers: { i }
+            }
+          );
           if (fromA) i++;
           else j++;
 
@@ -534,11 +661,11 @@ export default {
             ],
             say: fromA
               ? (added
-                  ? `nums1[${curI}] (${val}) <= nums2[${curJ}] (${b[curJ].val}). Append ${val} and advance i.`
-                  : `nums1[${curI}] (${val}) <= nums2[${curJ}] (${b[curJ].val}), but ${val} equals ans.back(). Skip and advance i.`)
+                  ? `${val} from nums1 is not bigger than ${b[curJ].val}. Add ${val} and move i.`
+                  : `${val} from nums1 is taken, but ans already ends in ${val}. Just move i.`)
               : (added
-                  ? `nums2[${curJ}] (${val}) < nums1[${curI}] (${a[curI].val}). Append ${val} and advance j.`
-                  : `nums2[${curJ}] (${val}) < nums1[${curI}] (${a[curI].val}), but ${val} equals ans.back(). Skip and advance j.`),
+                  ? `${val} from nums2 is smaller than ${a[curI].val}. Add ${val} and move j.`
+                  : `${val} from nums2 is taken, but ans already ends in ${val}. Just move j.`),
             vars: { i, j, val },
             pseudoLine: added ? [fromA ? 3 : 5, 7] : [fromA ? 3 : 5, 6],
             cppLine: added ? [fromA ? 11 : 13, 16] : [fromA ? 11 : 13, 15],
@@ -564,8 +691,8 @@ export default {
               { label: 'ans', items: snapAns(), active: added ? [ans.length - 1] : [] }
             ],
             say: added
-              ? `Drain leftover nums1[${curI}] = ${val} into ans.`
-              : `Leftover nums1[${curI}] = ${val} matches ans.back(). Skip.`,
+              ? `Only nums1 is left. Add ${val} to ans.`
+              : `The leftover ${val} is already at the end of ans. Skip it.`,
             vars: { i, j },
             pseudoLine: [8, 9, 10],
             cppLine: [19, 20, 21],
@@ -591,8 +718,8 @@ export default {
               { label: 'ans', items: snapAns(), active: added ? [ans.length - 1] : [] }
             ],
             say: added
-              ? `Drain leftover nums2[${curJ}] = ${val} into ans.`
-              : `Leftover nums2[${curJ}] = ${val} matches ans.back(). Skip.`,
+              ? `Only nums2 is left. Add ${val} to ans.`
+              : `The leftover ${val} is already at the end of ans. Skip it.`,
             vars: { i, j },
             pseudoLine: [11, 12, 13],
             cppLine: [23, 24, 25],
@@ -628,15 +755,71 @@ export default {
     }
   ],
   slips: [
-    'Calling `ans.back()` before checking `ans.empty()`, which crashes on the very first insertion.',
-    'Forgetting the duplicate check inside the two leftover-tail `while` loops, letting repeated tail values slip into `ans`.',
-    'Advancing both `i` and `j` when `nums1[i] == nums2[j]` is fine, but advancing only one works too — just make sure both branches advance at least one pointer to avoid an infinite loop.'
+    'Reading `ans.back()` before checking `ans.empty()`, which is not allowed on an empty list.',
+    'Forgetting the repeat check in the two loops for the leftovers.',
+    'Writing branches where no marker moves when the values are equal, so the loop never ends.'
+  ],
+  quiz: [
+    {
+      q: 'What is the union of `[1, 1, 2]` and `[2, 2, 3]`?',
+      choices: [
+        {
+          text: '`[1, 2, 3]`',
+          why: 'Every value that appears anywhere is listed once.',
+          right: true
+        },
+        {
+          text: '`[2]`',
+          why: 'That is only what the lists share.'
+        },
+        {
+          text: '`[1, 1, 2, 2, 3]`',
+          why: 'The union keeps one copy of each value.'
+        }
+      ]
+    },
+    {
+      q: 'The first list is empty and the second is `[4, 4, 6]`. What comes out?',
+      choices: [
+        {
+          text: '`[]`',
+          why: 'Values from either list count.'
+        },
+        {
+          text: '`[4, 6]`',
+          why: 'The leftover loop adds them and skips the second $4$.',
+          right: true
+        },
+        {
+          text: '`[4, 4, 6]`',
+          why: 'The repeat check applies to leftovers too.'
+        }
+      ]
+    },
+    {
+      q: 'You leave out the two leftover loops. What happens on `[1, 2]` and `[5, 6]`?',
+      choices: [
+        {
+          text: 'You get `[1, 2, 5, 6]` anyway',
+          why: 'The main loop ends as soon as the first list is used up.'
+        },
+        {
+          text: 'You get `[5, 6]`',
+          why: 'The smaller values are taken first.'
+        },
+        {
+          text: 'You get `[1, 2]`',
+          why: 'The main loop stops once one list runs out, so $5$ and $6$ are never taken.',
+          right: true
+        }
+      ]
+    }
   ],
   cost: {
     time: '$O(n + m)$',
-    timeExplain: 'Each step of the two-pointer scan advances either `i` or `j` by $1$, visiting every element of both arrays once.',
+    timeExplain: '$n$ and $m$ are the two lengths. Each turn of the two-marker way moves one marker on. The ordered-set way takes $O((n + m) \\log(n + m))$.',
     space: '$O(1)$ extra',
-    spaceExplain: 'Besides the output array itself, only two index pointers `i` and `j` are stored.'
+    spaceExplain: 'Apart from the answer itself, the two-marker way keeps only a few variables. The ordered-set way needs $O(n + m)$.'
   },
   links: {
     practice: 'https://takeuforward.org/practice/dsa/union-of-two-sorted-arrays',

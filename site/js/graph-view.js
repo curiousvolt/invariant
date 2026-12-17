@@ -110,6 +110,7 @@ function edgeSvg(edge, graph, pos) {
 export function createGraphView(host) {
   const NS = 'http://www.w3.org/2000/svg';
   let svg = null;
+  let washesEl = null;
   let edgesEl = null;
   let nodesEl = null;
   const nodeEls = new Map();
@@ -119,6 +120,42 @@ export function createGraphView(host) {
     host.hidden = true;
     nodeEls.clear();
     svg = null;
+    washesEl = null;
+    edgesEl = null;
+    nodesEl = null;
+  }
+
+  function buildListWashes(graph, pos, doneSet) {
+    if (graph.layout === 'tree' || graph.layout === 'free' || !doneSet.size) return '';
+    const nodes = graph.nodes || [];
+    const runs = [];
+    let runStart = -1;
+    for (let i = 0; i < nodes.length; i++) {
+      if (doneSet.has(nodes[i].id)) {
+        if (runStart < 0) runStart = i;
+      } else if (runStart >= 0) {
+        runs.push([runStart, i - 1]);
+        runStart = -1;
+      }
+    }
+    if (runStart >= 0) runs.push([runStart, nodes.length - 1]);
+
+    return runs
+      .map(([start, end]) => {
+        const a = pos.get(nodes[start].id);
+        const b = pos.get(nodes[end].id);
+        if (!a || !b) return '';
+        const x0 = Math.min(a[0], b[0]) - R - 10;
+        const x1 = Math.max(a[0], b[0]) + R + 10;
+        const y = a[1];
+        const top = y - R - 34;
+        const h = R * 2 + 56;
+        const w = x1 - x0;
+        const allSettled = start === 0 && end === nodes.length - 1 && nodes.length > 1;
+        const text = allSettled && w >= 92 ? 'all settled' : 'settled';
+        return `<g class="gv-wash-group"><rect class="gv-wash" x="${x0.toFixed(1)}" y="${top.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="10"/><text class="gv-wash-label" x="${(x0 + 8).toFixed(1)}" y="${(top + 12).toFixed(1)}">${text}</text></g>`;
+      })
+      .join('');
   }
 
   function update(graph) {
@@ -128,12 +165,16 @@ export function createGraphView(host) {
     }
     host.hidden = false;
     if (!svg) {
-      host.innerHTML = '<svg class="gv-svg"><g></g><g></g></svg>';
+      host.innerHTML = '<svg class="gv-svg"><g class="gv-washes"></g><g class="gv-edges"></g><g class="gv-nodes"></g></svg>';
       svg = host.firstElementChild;
-      [edgesEl, nodesEl] = svg.children;
+      [washesEl, edgesEl, nodesEl] = svg.children;
     }
 
     const pos = layoutGraph(graph);
+    const doneSet = new Set(graph.done || []);
+    const washSvg = buildListWashes(graph, pos, doneSet);
+    washesEl.innerHTML = washSvg;
+
     const edges = (graph.edges || []).map((e) => edgeSvg(e, graph, pos));
     edgesEl.innerHTML = edges.map((e) => e.svg).join('');
 
@@ -141,7 +182,8 @@ export function createGraphView(host) {
     const ys = [...pos.values()].map((p) => p[1]);
     const width = Math.max(0, ...xs) + PAD;
     const height = Math.max(0, ...ys.map((y) => y + PAD), ...edges.map((e) => e.low + 18));
-    svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+    const topPad = washSvg ? 6 : 0;
+    svg.setAttribute('viewBox', `0 ${-topPad} ${width} ${height + topPad * 2}`);
     svg.style.maxWidth = `${width * 1.15}px`;
 
     const names = new Map();
@@ -149,7 +191,11 @@ export function createGraphView(host) {
       if (id === null || id === undefined) continue;
       names.set(id, names.has(id) ? `${names.get(id)}, ${name}` : name);
     }
-    const marks = ['active', 'done', 'found'].map((k) => [k, new Set(graph[k] || [])]);
+    const marks = [
+      ['active', new Set(graph.active || [])],
+      ['done', doneSet],
+      ['found', new Set(graph.found || [])]
+    ];
 
     const used = new Set();
     for (const node of graph.nodes) {

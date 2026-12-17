@@ -4,13 +4,25 @@
 
 **Purpose:** for a curious learner who understands algorithms on paper but struggles to turn them into code. Logic building (idea, then pseudocode, then C++) comes first. A brain exercise, never interview or placement prep.
 
-**Look:** clean, minimal, generous space. Muted sage and clay with sand and blue support, light and dark, no bright or shiny colour. Space Grotesk, Inter, JetBrains Mono (ligatures off). Colours are variables at the top of `site/styles.css`.
+**Look ("a working notebook"):** editorial and calm, with warm paper in light mode and deep warm charcoal in dark mode (theme is applied before first paint in `site/index.html`). Ink typography carries the hierarchy; fewer boxes and generous space separate sections (the owner removed the heavy rules above headings; faint dividers stay between list rows). Muted sage, clay, blue, and sand only, with darker ink variants for text contrast on paper; nothing bright, shiny, gradient, or glassy.
+
+**Typography:** Space Grotesk for headings, Inter for body copy, JetBrains Mono (ligatures off) for code, indices and counters. The owner rejected a serif display face.
+
+**Signature element:** the invariant made visible. Settled or sorted regions sit on a calm sage wash (`--wash`, `--wash-line`) with a plain short label (`settled` / `all settled`), derived strictly from existing step data (`step.sorted` in array stages, `graph.done` in linked-list layouts, and the live selection-sort hero on the home page).
+
+**Stylesheet split:** tokens and shared shell live in `site/css/base.css`, alongside page and component sheets (`home.css`, `topic.css`, `problem.css`, `player.css`, `blocks.css`), linked directly from `site/index.html`.
+
+**Page structure:**
+- **Home:** editorial hero with a live looping selection-sort demonstration (`site/js/hero.js`) showing the sage settled wash and one updating line stating what stays true (pauses off-screen and on hidden tabs, shows a still frame with a Next step control under reduced motion); "Continue where you left off" bookmark strip; numbered two-column table of contents for the 19 topics, with unwritten topics visibly quieter.
+- **Topic page:** editorial header with progress bar, readable problem rows with solved / ready (a play mark) / not written states and no drawings in the list. The Sorting topic ends with "Go further": two boxes that open the Sorting Race and The Wall.
+- **Problem page:** five calm chapters shown one at a time under a slim chapter bar (Idea, Watch, Steps, Build, Wrap up), with the approach switcher appearing where it applies (Watch, Steps, Build). Idea and Wrap up use two columns on wide screens (guess first, then cost and practice, on the right); Watch pairs the animation stage beside synced Pseudocode/C++; Steps is a guided six-step climb showing one large question at a time beside growing pseudocode under a row of six named step tabs (the owner rejected a staircase and numbering); Build opens a full-screen workspace (statement and examples on the left, blocks on the right) with the Scratch-style block builder (reusable categorized command blocks with fillable blanks and chip pickers) and Break it where applicable. Workspace panels resize by dragging the dividers. A lesson with a quick test shows it as a second card in Build, opening full screen one question at a time. Lessons with choices ask before they tell (see AUTHORING.md section 8). Practice sits centred across the bottom of Wrap up. Focus mode (`site/js/focus.js`) shows the chapters as full-screen slides.
+
+**Page order for a problem:** Idea (why care, story, guess first), Watch (animation beside code), Steps (guided six-step climb), Build (build with blocks, quick test where written, then "Break it" where it applies), Wrap up (slips, cost, practise links, mark solved, prev/next).
 
 **The owner has rejected these:**
 - Left accent bars on callouts (only the highlighted code line has one).
-- Connector lines between cards on the home page.
+- Connector lines between cards or items on the home page.
 - Drawings that do not show the idea beside them, or that only fill space.
 - Moving dots that do not follow a visible line.
-- Line-ordering puzzles and type-the-code exercises. Coding practice is the snap-together block builder.
-
-**Page order for a problem:** why care, story, guess first, watch it work (animation beside code), the six-rung ladder, build it with blocks (then "Break it" where it applies), slips and cost, practise link.
+- Line-ordering puzzles and type-the-code exercises. Coding practice is the Scratch-style block builder with reusable command blocks and fillable blanks.
+- Em dashes in interface text.

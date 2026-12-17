@@ -4,13 +4,30 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Invariant — from idea to code</title>
+<title>Invariant · from idea to code</title>
+<script>
+  // Apply the theme before the stylesheet paints, so dark-mode visitors never see a light flash.
+  (function () {
+    try {
+      var saved = localStorage.getItem('dsa:theme');
+      var theme = saved === 'light' || saved === 'dark'
+        ? saved
+        : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      document.documentElement.dataset.theme = theme;
+    } catch (e) {}
+  })();
+</script>
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
-<link rel="stylesheet" href="./styles.css">
+<link rel="stylesheet" href="./css/base.css">
+<link rel="stylesheet" href="./css/home.css">
+<link rel="stylesheet" href="./css/topic.css">
+<link rel="stylesheet" href="./css/problem.css">
+<link rel="stylesheet" href="./css/player.css">
+<link rel="stylesheet" href="./css/blocks.css">
 </head>
 <body>
 <div class="shell" id="shell">
@@ -20,15 +37,17 @@
       <span>Invariant</span>
     </a>
     <nav class="topbar-nav" id="topbar-nav" aria-label="Breadcrumb"></nav>
-    <button class="pill" id="search-open" type="button" aria-label="Search problems"></button>
-    <button class="pill" id="theme-toggle" type="button" aria-label="Toggle colour theme">
+    <button class="pill tb-btn" id="search-open" type="button" aria-label="Search problems"></button>
+    <button class="pill tb-btn" id="theme-toggle" type="button" aria-label="Toggle colour theme">
       <span id="theme-icon"></span>
       <span id="theme-label">Theme</span>
     </button>
   </header>
   <main id="app" tabindex="-1"></main>
-  <footer class="site-foot">Problem list follows Striver's A2Z sheet on <a href="https://takeuforward.org/" target="_blank" rel="noopener">takeUforward</a>. Your progress stays in this browser.
-    <span class="made-by">Made by <a href="https://curiousvolt.com/" target="_blank" rel="noopener">CuriousVolt</a></span></footer>
+  <footer class="site-foot">
+    <p>Problem list follows Striver's A2Z sheet on <a href="https://takeuforward.org/" target="_blank" rel="noopener">takeUforward</a>. Your progress stays in this browser.</p>
+    <p class="made-by">Made by <a href="https://curiousvolt.com/" target="_blank" rel="noopener">CuriousVolt</a></p>
+  </footer>
 </div>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
 <script type="module" src="./js/app.js"></script>

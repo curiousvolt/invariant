@@ -4,7 +4,7 @@ export default {
   slug: 'quick-sorting',
   topic: 'sorting',
   title: 'Quick Sort',
-  summary: 'Pick a pivot, move smaller items to its left and larger ones to its right, then recursively sort both sides.',
+  summary: 'Pick one item (the pivot), move smaller ones to its left and bigger ones to its right, then sort both sides the same way.',
   defaultNumbers: [24, 15, 38, 15, 42, 19],
   makeInput() {
     const nums = Array.from({ length: 6 }, () => 2 + Math.floor(Math.random() * 48));
@@ -74,39 +74,39 @@ export default {
     '}'
   ],
   whyCare: {
-    hook: 'Quick Sort sorts right inside the original array without a big temporary buffer, which makes it very fast in practice.',
+    hook: 'Quick sort works inside the list itself, with no spare copy, and is very fast on typical data.',
     uses: [
       {
-        title: 'Standard library sorting',
-        detail: 'Many language runtimes use Quick Sort (often paired with Heap Sort and Insertion Sort in introsort) as their default in-memory sort.'
+        title: 'Library sorting',
+        detail: 'Many C++ libraries build std::sort as introsort: quick sort that switches to heap sort if the splits go badly, and to insertion sort for small pieces.'
       },
       {
         title: 'Finding the $k$-th smallest item',
-        detail: 'Its partition step powers Quickselect, which finds medians or top-$k$ cutoffs in linear average time without sorting the whole array.'
+        detail: 'The same splitting step gives quickselect, which finds for example the middle value without sorting everything. On average its work grows in step with the list length.'
       }
     ]
   },
   story: {
     title: 'Where this idea lives',
-    text: 'Tony Hoare invented Quick Sort in 1959 while working on a machine-translation project, needing to sort words before looking them up in a dictionary stored on magnetic tape. Because it partitions in place with great CPU cache locality, variants of Quick Sort became the backbone of many standard library sorters.'
+    text: 'One reason quick sort is fast: it mostly reads items that sit next to each other in memory. A processor keeps a small, very quick memory called a cache, and neighbouring items tend to be loaded into it together.'
   },
   guessFirst: {
-    question: 'For the version of Quick Sort on this page (which always picks the last item as the pivot), which input triggers its slowest $O(n^2)$ behaviour?',
+    question: 'This page\'s quick sort always uses the last item as the pivot, the item that the others are compared with. Which friend hands it the slowest job?',
     choices: [
-      'A completely random list',
-      'A list that is already sorted',
-      'A list with an odd number of items'
+      'One who hands over a well shuffled list',
+      'One who hands over a list already in order',
+      'One who hands over an odd number of items'
     ],
     correctIndex: 1,
-    explanation: 'When the list is already sorted, the last item is always the largest. Every partition splits off just one item instead of cutting the list in half, forcing $\\frac{n(n - 1)}{2}$ comparisons — $O(n^2)$ time.'
+    explanation: 'In a sorted list the last item is the biggest. Every split peels off just that one item and does not halve anything. For $n$ items that is $\\frac{n(n - 1)}{2}$ comparisons, which grows with the square of $n$.'
   },
-  onlyOneNote: 'Quick Sort always follows the same idea: partition around a pivot, then recurse on the left and right sides. Different versions only change how you pick the pivot or scan the pointers (here we use Lomuto partition with the last item as pivot).',
+  onlyOneNote: 'Quick sort always follows one idea: split around a pivot, then sort both sides. Versions differ in how they pick the pivot and how they split. This page uses the Lomuto split with the last item as pivot.',
   approaches: [
     {
       id: 'standard',
       name: 'Standard',
       wasteful: null,
-      idea: 'Choose the last item as the pivot, walk left to right collecting smaller-or-equal items at the front, swap the pivot into its final spot, and recurse on both sides.',
+      idea: 'Take the last item as the pivot. Walk from left to right, gathering smaller or equal items at the front. Swap the pivot in after them, then sort both sides the same way.',
       hasCallStack: true,
       vizMode: 'quick',
       pseudo: [
@@ -156,8 +156,13 @@ export default {
       ladder: [
         {
           label: '1. Say it in plain words',
-          question: 'What is the core move of Quick Sort?',
-          answer: 'Pick one item as the pivot, put everything smaller on its left and everything bigger on its right, then repeat the same trick on both sides.',
+          question: 'You want to put one student, Sam, in exactly the right place in a height line without sorting anyone else. What do you do?',
+          answer: 'Send everyone shorter or equal to the left and everyone taller to the right. Sam, the pivot, is now in place. Then repeat on both sides.',
+          choices: [
+            { text: 'Sort the whole line first, then place Sam', why: 'That is the job you were trying to avoid.' },
+            { text: 'Swap Sam with the shortest person', why: 'That puts Sam at the front, which is right only if Sam is shortest.' },
+            { text: 'Put shorter ones left of Sam and taller ones right', why: 'Sam now stands exactly where he would in the sorted line.', right: true }
+          ],
           code: [
             'pick one item as the pivot and put it in its final spot',
             'put smaller items on its left, larger on its right, then repeat on both sides'
@@ -166,8 +171,13 @@ export default {
         },
         {
           label: '2. What repeats (outer recursion)',
-          question: 'After placing the pivot at index $p$, what subproblems remain?',
-          answer: 'The pivot is already in its final place, so recurse on $\\text{low}..p - 1$ and $p + 1..\\text{high}$.',
+          question: 'The pivot has landed at position $p$. What is left to sort?',
+          answer: 'The part before it, $\\text{low}$ to $p - 1$, and the part after it, $p + 1$ to $\\text{high}$.',
+          choices: [
+            { text: 'Positions $\\text{low}$ to $p - 1$, and $p + 1$ to $\\text{high}$', why: 'The pivot is already final, so it is left out.', right: true },
+            { text: 'Positions $\\text{low}$ to $p$, and $p + 1$ to $\\text{high}$', why: 'The pivot is finished. Including it can repeat the same job forever.' },
+            { text: 'Only the side with more items', why: 'The smaller side is not sorted either.' }
+          ],
           code: [
             'procedure quickSort(a, low, high)',
             '  p = partition(a, low, high)',
@@ -178,8 +188,13 @@ export default {
         },
         {
           label: '3. What repeats inside (work per call)',
-          question: 'How does partition separate small items from large ones?',
-          answer: 'Scan $j$ from $\\text{low}$ to $\\text{high} - 1$, sweeping small items to the left side. When the scan ends, drop the pivot right after the small items.',
+          question: 'You must split the items around the pivot using no spare list. How?',
+          answer: 'Walk a position $j$ over the items and gather the small ones at the front. Then drop the pivot just after them.',
+          choices: [
+            { text: 'Gather small items at the front, then place the pivot', why: 'One walk is enough, and only swaps are needed.', right: true },
+            { text: 'Copy small items to one list and big ones to another', why: 'That works but uses extra memory.' },
+            { text: 'Swap the first and last items until it looks split', why: 'There is no rule that says when the split is done.' }
+          ],
           code: [
             'procedure quickSort(a, low, high)',
             '  p = partition(a, low, high)',
@@ -194,8 +209,13 @@ export default {
         },
         {
           label: '4. What must be remembered (variables)',
-          question: 'What variables track the pivot and the boundary of small items?',
-          answer: 'Store $\\text{pivot} = a[\\text{high}]$ and let $i$ mark the end of the small-items zone (starting at $\\text{low} - 1$, empty). At the end, swap $a[i + 1]$ with $a[\\text{high}]$ and return $i + 1$.',
+          question: 'During the walk, how do you remember where the small items end?',
+          answer: 'With a position $i$, starting at $\\text{low} - 1$ (no small items yet). The pivot value is $a[\\text{high}]$, the last item. At the end swap $a[i + 1]$ with it and return $i + 1$.',
+          choices: [
+            { text: 'Remember the last small value', why: 'A value does not tell you which position to swap into.' },
+            { text: 'Keep $i$, the position of the last small item', why: 'The next small item goes right after it.', right: true },
+            { text: 'Count the big items', why: 'You need the spot where the next small item goes.' }
+          ],
           code: [
             'procedure quickSort(a, low, high)',
             '  p = partition(a, low, high)',
@@ -212,8 +232,13 @@ export default {
         },
         {
           label: '5. The decision (condition)',
-          question: 'When should we grow the small-items zone?',
-          answer: 'Whenever $a[j] \\le \\text{pivot}$, increment $i$ by $1$ and swap $a[i]$ with $a[j]$ so the small item joins the left zone.',
+          question: 'The pivot is $19$ and you read $a[j] = 19$. What do you do?',
+          answer: 'If $a[j] \\le \\text{pivot}$, move $i$ up by one and swap $a[i]$ with $a[j]$. So an equal item joins the small side.',
+          choices: [
+            { text: 'Treat it as small: grow $i$ and swap it in', why: 'The test is "smaller or equal".', right: true },
+            { text: 'Skip it, because it is not smaller', why: 'The test in this code includes equal values.' },
+            { text: 'Make it the new pivot', why: 'The pivot stays the same for the whole walk.' }
+          ],
           code: [
             'procedure quickSort(a, low, high)',
             '  p = partition(a, low, high)',
@@ -232,8 +257,13 @@ export default {
         },
         {
           label: '6. The edges (base case, start, stop)',
-          question: 'When does recursion stop?',
-          answer: 'When $\\text{low} \\ge \\text{high}$, the slice has zero or one item and is already sorted, so return right away.',
+          question: 'When should the function return without doing anything?',
+          answer: 'When $\\text{low} \\ge \\text{high}$: the part has one item or none.',
+          choices: [
+            { text: 'When $\\text{low} \\ge \\text{high}$', why: 'Nothing that small needs sorting.', right: true },
+            { text: 'When $\\text{low} = 0$', why: 'Position $0$ is just the start of the list.' },
+            { text: 'When the part has two items', why: 'Two items can still be the wrong way round.' }
+          ],
           code: [
             'procedure quickSort(a, low, high)',
             '  if low >= high: return',
@@ -258,6 +288,7 @@ export default {
         const steps = [];
         const stack = [];
         const sortedSet = new Set();
+        let asks = 0;
 
         const pushStep = (extra) => {
           steps.push({
@@ -298,7 +329,7 @@ export default {
           let i = low - 1;
 
           pushStep({
-            say: `Pick last item a[${high}] = ${pivotVal} as pivot. Small-zone boundary i starts at ${i}.`,
+            say: `Use the last item, a[${high}] = ${pivotVal}, as the pivot. No small items yet, so i starts at ${i}.`,
             vars: { low, high, pivot: pivotVal, i },
             pseudoLine: 6,
             cppLine: 5,
@@ -309,8 +340,20 @@ export default {
 
           for (let j = low; j < high; j++) {
             const curVal = arr[j].val;
+            const asked = asks++ < 3;
+            const small = curVal <= pivotVal;
             pushStep({
               say: `Compare a[${j}] = ${curVal} with pivot ${pivotVal}.`,
+              ...(asked && {
+                ask: {
+                  q: `The pivot is ${pivotVal}. You are reading ${curVal}. What do you do with it?`,
+                  choices: [
+                    { text: 'Add it to the small group on the left', why: small ? `${curVal} is not bigger than ${pivotVal}.` : `${curVal} is bigger than ${pivotVal}.`, right: small },
+                    { text: 'Leave it where it is and move on', why: small ? `${curVal} is not bigger than ${pivotVal}, so it belongs with the small ones.` : `${curVal} is bigger than ${pivotVal}, so it can wait on the big side.`, right: !small },
+                    { text: 'Make it the new pivot', why: 'The pivot stays the same until this split is done.' }
+                  ]
+                }
+              }),
               vars: { low, high, pivot: pivotVal, i, j },
               pseudoLine: 8,
               cppLine: 8,
@@ -328,7 +371,7 @@ export default {
 
               pushStep({
                 say: i === j
-                  ? `${curVal} <= ${pivotVal}, so move i to ${i} (${curVal} stays in the small zone).`
+                  ? `${curVal} <= ${pivotVal}, so move i to ${i}. ${curVal} is already in the small group.`
                   : `${curVal} <= ${pivotVal}, so move i to ${i} and swap ${arr[j].val} and ${arr[i].val}.`,
                 vars: { low, high, pivot: pivotVal, i, j },
                 pseudoLine: 10,
@@ -350,8 +393,8 @@ export default {
 
           pushStep({
             say: p === high
-              ? `Pivot ${pivotVal} is already in its final spot at index ${p}.`
-              : `Swap pivot ${pivotVal} into its final spot at index ${p}.`,
+              ? `Pivot ${pivotVal} is already in its final place at position ${p}.`
+              : `Swap pivot ${pivotVal} into its final place at position ${p}.`,
             vars: { low, high, pivot: pivotVal, p },
             pseudoLine: 11,
             cppLine: 13,
@@ -372,7 +415,7 @@ export default {
             if (low === high && low >= 0 && low < n) {
               sortedSet.add(low);
               pushStep({
-                say: `Range [${low}..${high}] has 1 item (${arr[low].val}), so it is in its final spot.`,
+                say: `Positions ${low} to ${high} hold one item (${arr[low].val}), so it is in its final place.`,
                 vars: { low, high },
                 pseudoLine: 1,
                 cppLine: 18,
@@ -381,7 +424,7 @@ export default {
               });
             } else {
               pushStep({
-                say: `Range [${low}..${high}] is empty, so return.`,
+                say: 'This side has no items, so return.',
                 vars: { low, high },
                 pseudoLine: 1,
                 cppLine: 18,
@@ -393,7 +436,7 @@ export default {
           }
 
           pushStep({
-            say: `Partition range [${low}..${high}] around its last element.`,
+            say: `Split positions ${low} to ${high} around the last item there.`,
             vars: { low, high },
             pseudoLine: 2,
             cppLine: 19,
@@ -411,7 +454,7 @@ export default {
 
         for (let idx = 0; idx < n; idx++) sortedSet.add(idx);
         pushStep({
-          say: 'Every pivot and subarray is placed. The entire list is sorted!',
+          say: 'Every part has been handled. The list is sorted.',
           vars: { low: 0, high: n - 1 },
           pseudoLine: 0,
           cppLine: 25,
@@ -425,16 +468,43 @@ export default {
     }
   ],
   slips: [
-    'Starting $i$ at $\\text{low}$ instead of $\\text{low} - 1$ leaves the first slot untouched or swaps past the pivot.',
-    'Recursing on quickSort(a, low, p) instead of $p - 1$ can loop forever because the pivot stays inside the range.',
-    'Always picking the last item as pivot hits $O(n^2)$ time on already-sorted or reverse-sorted arrays.',
-    'Forgetting the final swap of $a[i + 1]$ and $a[\\text{high}]$ leaves the pivot stuck at the end instead of between the two halves.'
+    'Starting $i$ at $\\text{low}$ instead of $\\text{low} - 1$. The first place is skipped, and the pivot position can end up past the part being split.',
+    'Calling quickSort(a, low, p) instead of using $p - 1$. The pivot stays in the range, which can repeat the same call forever.',
+    'Always using the last item as pivot takes $O(n^2)$ time on lists already in order or in reverse order.',
+    'Forgetting the final swap of $a[i + 1]$ and $a[\\text{high}]$. The pivot stays at the end instead of between the two sides.'
   ],
+  quiz: [
+    {
+      q: 'You split $4, 9, 2, 5$ once, with $5$ as pivot. What does the list look like right after?',
+      choices: [
+        { text: '$4, 2, 5, 9$', why: '$4$ and $2$ gather at the front, then $5$ is swapped in after them.', right: true },
+        { text: '$2, 4, 5, 9$', why: 'One split does not sort the sides. $4$ and $2$ are handled later.' },
+        { text: '$5, 4, 2, 9$', why: 'The pivot goes after the small items, not to the front.' }
+      ]
+    },
+    {
+      q: 'Every item is $7$. How does this page\'s quick sort do?',
+      choices: [
+        { text: 'Slowly, peeling off one item per split', why: 'Every $7$ counts as small, so the pivot always lands at the end.', right: true },
+        { text: 'Quickly, since nothing needs to move', why: 'It does not notice that they are equal and still splits again and again.' },
+        { text: 'It never finishes', why: 'Each call is one item shorter, so it does end.' }
+      ]
+    },
+    {
+      q: 'One split has just finished. What can you say for certain?',
+      choices: [
+        { text: 'Both sides are the same size', why: 'The sizes depend on the pivot value.' },
+        { text: 'The pivot is where it will end up', why: 'Nothing bigger is before it and nothing smaller or equal is after it.', right: true },
+        { text: 'The left side is sorted', why: 'It only holds the right items, in any order.' }
+      ]
+    }
+  ],
+  history: 'Tony Hoare came up with quick sort in 1959, while he was a visiting student in Moscow working on machine translation. He published it in 1961.',
   cost: {
-    time: '$O(n \\log n)$ avg, $O(n^2)$ worst',
-    timeExplain: 'Balanced splits give $\\log_2 n$ levels of linear scans; already-sorted input with a last-element pivot shrinks by only $1$ per call.',
-    space: '$O(\\log n)$ avg, $O(n)$ worst',
-    spaceExplain: 'Partitioning works in place with no temp array, so only the recursion call stack uses extra memory.'
+    time: '$O(n \\log n)$ average, $O(n^2)$ worst',
+    timeExplain: 'When splits are fairly even there are about $\\log_2 n$ levels of splitting, each looking at up to $n$ items. On a sorted list with this pivot, each call shrinks by only one item.',
+    space: '$O(\\log n)$ average, $O(n)$ worst',
+    spaceExplain: 'No spare list is used. The memory goes on calls still waiting to finish.'
   },
   links: {
     practice: 'https://takeuforward.org/practice/dsa/quick-sorting',

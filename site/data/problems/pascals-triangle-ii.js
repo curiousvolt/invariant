@@ -4,7 +4,7 @@ export default {
   slug: 'pascals-triangle-ii',
   topic: 'arrays',
   title: "Pascal's Triangle II",
-  summary: "Return only the $r$-th row ($0$-indexed) of Pascal's triangle as a single array, without storing the entire triangle.",
+  summary: 'Return just one row of Pascal\'s triangle, row number `rowIndex` (counting from $0$), without storing the whole triangle.',
   defaultInput: 4,
   makeInput() {
     return Math.floor(Math.random() * 7);
@@ -83,31 +83,25 @@ export default {
     '}'
   ],
   whyCare: {
-    hook: 'When you only need one row of a table, you can either reuse a single array in place or jump straight to the row with a multiplier.',
+    hook: 'When you need one row of a table, you may not need to keep the rows above it.',
     uses: [
-      {
-        title: 'Binomial probability distributions',
-        detail: 'Computing the probability of $0, 1, \\dots, r$ heads in $r$ coin flips only needs row $r$, not all earlier rows.'
-      },
-      {
-        title: 'Space-saving dynamic programming',
-        detail: 'Updating a 1D array from right to left so each cell still sees the previous row\'s value is a core trick for shrinking 2D DP tables to 1D.'
-      }
+      { title: 'Coin flips', detail: 'The chances of getting $0, 1, \\dots, r$ heads in $r$ flips come from row $r$ alone.' },
+      { title: 'Saving memory in table methods', detail: 'Reusing one row, filled from right to left, is a common way to shrink a two-row table into one.' }
     ]
   },
   story: {
-    title: 'Where this idea lives',
-    text: 'Updating a single array right to left lets one row act as both the "previous row" (to the left of the cursor) and the "current row" (to the right of the cursor). Even better, the multiplicative ratio between neighbors in row $r$ — $\\binom{r}{c} = \\binom{r}{c-1} \\cdot \\frac{r - c + 1}{c}$ — skips all earlier rows completely and builds row $r$ in a single left-to-right sweep.'
+    title: 'One row playing two parts',
+    text: 'Fill a single row from right to left. Everything to the left of where you are still holds the old row. Everything to the right already holds the new one. No second row is needed.'
   },
   guessFirst: {
-    question: 'Suppose `row = [1, 2, 1, 0]` holds row $2$ (with room for row $3$) and you try to update `row[c] += row[c - 1]` from **left to right** (`c = 1`, then `c = 2`). What does `row` become?',
+    question: 'You have `row = [1, 2, 1, 1]`, ready to become row $3$. A friend adds each left neighbour in, going **left to right** (place $1$, then place $2$). What does the friend get?',
     choices: [
-      '`[1, 3, 4, 1]` — `row[2]` accidentally uses the new `3` instead of the old `2`',
-      '`[1, 3, 3, 1]` — the correct row $3$',
-      '`[1, 2, 3, 1]` — `row[1]` never changes'
+      '[1, 3, 3, 1]',
+      '[1, 3, 4, 1]',
+      '[1, 2, 3, 1]'
     ],
-    correctIndex: 0,
-    explanation: 'At `c = 1`, `row[1]` changes from `2` to `2 + 1 = 3`. Then at `c = 2`, `row[2] += row[1]` reads the already-overwritten `3` instead of the old `2`, producing `1 + 3 = 4` instead of `3`. Walking right to left avoids this because `row[c - 1]` has not been touched yet.'
+    correctIndex: 1,
+    explanation: 'Place $1$ becomes $2 + 1 = 3$. Then place $2$ adds this new $3$ instead of the old $2$, giving $4$. Going right to left uses the old value in time.'
   },
   onlyOneNote: null,
   approaches: [
@@ -115,7 +109,7 @@ export default {
       id: 'in-place-backward',
       name: 'One row, right-to-left',
       wasteful: null,
-      idea: 'Keep a single array of size `rowIndex + 1` filled with `1`s. For each row `i` from `2` to `rowIndex`, update `row[c] = row[c] + row[c - 1]` from right to left (`c` from `i - 1` down to `1`).',
+      idea: 'Keep one list of `rowIndex + 1` ones. For each row `i` from `2` up, add to every inside place its left neighbour, going from right to left.',
       hasCallStack: false,
       pseudo: [
         'row = array of (rowIndex + 1) ones',
@@ -141,17 +135,27 @@ export default {
       ladder: [
         {
           label: '1. Say it in plain words',
-          question: 'How can one single array evolve from row $0$ up to row `rowIndex`?',
-          answer: 'Start with `1`s, and for each new row add every entry\'s left neighbor into it while walking backward.',
+          question: 'You have only one line of paper boxes to work in. How can it turn from one row into the next?',
+          answer: 'Add each box\'s left neighbour into it, starting from the right.',
+          choices: [
+            { text: 'Add left neighbours, starting from the right', why: 'Each sum uses values that have not changed yet.', right: true },
+            { text: 'Add left neighbours, starting from the left', why: 'A changed value would be used by the next box.' },
+            { text: 'Double every box', why: 'Doubling does not give the next row.' }
+          ],
           code: [
             'keep one row of 1s and update each interior slot from right to left'
           ],
           added: [0]
         },
         {
-          label: '2. What repeats (row loop)',
-          question: 'Which rows actually have interior entries that need updating?',
-          answer: 'Rows `i` from `2` up to `rowIndex` — rows `0` (`[1]`) and `1` (`[1, 1]`) are already all `1`s.',
+          label: '2. What repeats (loop)',
+          question: 'For which rows does the list need any adding?',
+          answer: 'Rows `2` to `rowIndex`. Rows `0` and `1` are all ones already.',
+          choices: [
+            { text: 'Rows $0$ to `rowIndex` $- 1$', why: 'That stops one row short.' },
+            { text: 'Only the row `rowIndex`', why: 'It depends on the rows before it.' },
+            { text: 'Rows $2$ to `rowIndex`', why: 'Only from row 2 is there an inside place.', right: true }
+          ],
           code: [
             'for i from 2 to rowIndex:',
             '  update interior entries of row i'
@@ -160,8 +164,13 @@ export default {
         },
         {
           label: '3. What happens inside one repeat',
-          question: 'Why must the inner loop walk `c` from `i - 1` down to `1` instead of `1` up to `i - 1`?',
-          answer: 'Walking right to left guarantees `row[c - 1]` still holds its value from row `i - 1` when we add it into `row[c]`.',
+          question: 'You are turning `[1, 2, 1, 1]` into row `3`. Which inside place do you update first?',
+          answer: 'Place `2`, then place `1`: walk `c` from `i - 1` down to `1`.',
+          choices: [
+            { text: 'Place $1$, the leftmost inside one', why: 'Place 2 would then add the new value.' },
+            { text: 'Place $2$, the rightmost inside one', why: 'Place 1 then still holds its old value when needed.', right: true },
+            { text: 'Place $3$, the last one', why: 'The last place is always 1.' }
+          ],
           code: [
             'for i from 2 to rowIndex:',
             '  for c from i - 1 down to 1:',
@@ -171,8 +180,13 @@ export default {
         },
         {
           label: '4. What must be remembered (variables)',
-          question: 'What size and initial value should `row` have before the loops start?',
-          answer: 'An array of `rowIndex + 1` ones, so every row\'s leading `1` and trailing `1` are already in place.',
+          question: 'How long is the list, and what is in it at the start?',
+          answer: '`rowIndex + 1` places, all holding `1`.',
+          choices: [
+            { text: '`rowIndex` ones', why: 'Row number r has r + 1 numbers.' },
+            { text: '`rowIndex + 1` zeros', why: 'Adding zeros never produces anything.' },
+            { text: '`rowIndex + 1` ones', why: 'Both ends are then already correct.', right: true }
+          ],
           code: [
             'row = array of (rowIndex + 1) ones',
             'for i from 2 to rowIndex:',
@@ -182,9 +196,14 @@ export default {
           added: [0]
         },
         {
-          label: '5. The decision (in-place recurrence)',
-          question: 'What exact assignment updates `row[c]`?',
-          answer: '`row[c] = row[c] + row[c - 1]`, which adds the old up-right value (`row[c]`) and old up-left value (`row[c - 1]`).',
+          label: '5. The decision (condition)',
+          question: 'Which line updates place `c`?',
+          answer: '`row[c] = row[c] + row[c - 1]`: the old value here plus the old value on the left.',
+          choices: [
+            { text: 'Add `row[c - 1]` to `row[c]`', why: 'These are the two numbers that sat above.', right: true },
+            { text: 'Add `row[c + 1]` to `row[c]`', why: 'The right neighbour has already been updated.' },
+            { text: 'Set `row[c]` to `row[c - 1]`', why: 'That copies and loses the old value.' }
+          ],
           code: [
             'row = array of (rowIndex + 1) ones',
             'for i from 2 to rowIndex:',
@@ -194,9 +213,14 @@ export default {
           added: [3]
         },
         {
-          label: '6. The edges (rowIndex 0 and 1)',
-          question: 'What happens when `rowIndex` is `0` or `1`?',
-          answer: 'The outer loop `for i from 2 to rowIndex` runs zero times, so `row` is returned immediately as `[1]` or `[1, 1]`.',
+          label: '6. The edges (start, stop, odd cases)',
+          question: 'What comes out for `rowIndex = 1`?',
+          answer: '`[1, 1]`. The outer loop from `2` does not run.',
+          choices: [
+            { text: '$[1, 2, 1]$', why: 'That is row 2.' },
+            { text: 'An error, as the loop never runs', why: 'A loop that does not run is fine.' },
+            { text: '$[1, 1]$, untouched', why: 'The starting list is already the answer.', right: true }
+          ],
           code: [
             'row = array of (rowIndex + 1) ones',
             'for i from 2 to rowIndex:',
@@ -210,66 +234,54 @@ export default {
       generateSteps(rowIndex) {
         const arr = Array.from({ length: rowIndex + 1 }, (_, idx) => ({ id: idx, val: 1 }));
         const steps = [];
-        const snap = () => arr.map((it) => ({ ...it }));
+        const push = (o) => steps.push({ items: arr.map((it) => ({ ...it })), active: [], compare: [], swapping: [], sorted: [], special: {}, ...o });
+        let asks = 0;
 
-        steps.push({
-          items: snap(),
-          say: `Start with ${rowIndex + 1} ones in a single array. We will evolve it up to row ${rowIndex}.`,
-          vars: { rowIndex },
-          pseudoLine: 0,
-          cppLine: 4,
-          active: [],
-          compare: [],
-          swapping: [],
-          sorted: [],
-          special: {}
-        });
+        push({ say: `Start with ${rowIndex + 1} ones. They will grow into row ${rowIndex}.`, vars: { rowIndex }, pseudoLine: 0, cppLine: 4 });
 
         for (let i = 2; i <= rowIndex; i++) {
+          if (i === 3) {
+            push({
+              say: 'The list now shows row 2, with ones after it. Row 3 is next.',
+              ask: {
+                q: 'To build row 3 in this same list, where do you start?',
+                choices: [
+                  { text: 'At place 1, walking right', why: 'Place 2 would add a value that had already changed.' },
+                  { text: 'At place 2, walking left', why: 'The values on the left are still old when you need them.', right: true },
+                  { text: 'Either way gives the same row', why: 'Going right uses changed values and gives wrong sums.' }
+                ]
+              },
+              vars: { rowIndex, i }, pseudoLine: 2, cppLine: 6
+            });
+          }
           for (let c = i - 1; c >= 1; c--) {
             const leftVal = arr[c - 1].val;
             const curVal = arr[c].val;
+            if (asks < 2) {
+              asks++;
+              const k = asks % 3;
+              const list = [
+                { text: `Add them: ${curVal} + ${leftVal}`, why: 'The old value plus the old left neighbour.', right: true },
+                { text: `Copy the left neighbour: ${leftVal}`, why: 'That throws away the value already here.' },
+                { text: `Leave it as ${curVal}`, why: 'Inside places must change from row to row.' }
+              ];
+              push({ say: `Building row ${i}. Place ${c} holds ${curVal}, and its left neighbour holds ${leftVal}.`, ask: { q: `What should go into place ${c}?`, choices: list.slice(k).concat(list.slice(0, k)) }, vars: { rowIndex, i, c }, pseudoLine: 3, cppLine: 7, active: [c], pointers: { c } });
+            }
             arr[c] = { id: arr[c].id, val: curVal + leftVal };
-            steps.push({
-              items: snap(),
-              say: `Building row ${i}: update index ${c} to $${curVal} + ${leftVal} = ${arr[c].val}$ (walking right to left).`,
-              vars: { rowIndex, i, c },
-              pseudoLine: [2, 3],
-              cppLine: [6, 7],
-              active: [c],
-              compare: [c - 1, c],
-              swapping: [],
-              sorted: [],
-              pointers: { c },
-              note: `row[${c}] = ${curVal} + ${leftVal} = ${arr[c].val}`,
-              special: { [c - 1]: 'left' }
-            });
+            push({ say: `Row ${i}, place ${c}: $${curVal} + ${leftVal} = ${arr[c].val}$.`, vars: { rowIndex, i, c }, pseudoLine: [2, 3], cppLine: [6, 7], active: [c], compare: [c - 1, c], pointers: { c }, note: `row[${c}] = ${curVal} + ${leftVal} = ${arr[c].val}`, special: { [c - 1]: 'left' } });
           }
         }
 
         const result = arr.map((it) => it.val);
-        steps.push({
-          items: snap(),
-          say: `Row ${rowIndex} complete: [${result.join(', ')}].`,
-          vars: { rowIndex },
-          pseudoLine: 4,
-          cppLine: 10,
-          active: [],
-          compare: [],
-          swapping: [],
-          sorted: arr.map((_, idx) => idx),
-          special: {},
-          result
-        });
-
+        push({ say: `Row ${rowIndex} is ready: [${result.join(', ')}].`, vars: { rowIndex }, pseudoLine: 4, cppLine: 10, sorted: arr.map((_, idx) => idx), result });
         return steps;
       }
     },
     {
       id: 'binomial-direct',
       name: 'Direct binomial multiplier',
-      wasteful: 'Updating one row in place still builds every earlier row from $2$ to $r$, taking $O(r^2)$ additions instead of computing row $r$ directly.',
-      idea: 'Start with `val = 1` at column $0$. Step left to right from `c = 1` to `rowIndex`, multiplying by `(rowIndex - c + 1) / c` at each step to get row $r$ directly in $O(r)$ time.',
+      wasteful: 'Adding in place still builds every row on the way, which is about r × r / 2 additions, when row r can be written directly.',
+      idea: 'Start with `1`. Go left to right from `c = 1` to `rowIndex`, each time multiplying by `(rowIndex - c + 1)` and dividing by `c`.',
       hasCallStack: false,
       pseudo: [
         'row = [1]',
@@ -296,17 +308,27 @@ export default {
       ladder: [
         {
           label: '1. Say it in plain words',
-          question: 'How can we jump straight to row `rowIndex` without computing any earlier row?',
-          answer: 'Start at `1` and multiply by the next ratio `(rowIndex - c + 1) / c` as we move across the row.',
+          question: 'You are asked for row $30$ and nothing else. Do you have to build rows $0$ to $29$?',
+          answer: 'You do not: each number in the row can be made from the one on its left.',
+          choices: [
+            { text: 'Make each number from the one before it', why: 'Neighbours in a row are linked by a fraction.', right: true },
+            { text: 'Build every row first, then keep the last', why: 'That works, but does far more than asked.' },
+            { text: 'Write ones and double the middle', why: 'That does not give the row.' }
+          ],
           code: [
             'start with 1, then step across rowIndex using the binomial ratio'
           ],
           added: [0]
         },
         {
-          label: '2. What repeats (column loop)',
-          question: 'Which column indices do we need to generate after placing column `0`?',
-          answer: 'Columns `c` from `1` to `rowIndex` inclusive.',
+          label: '2. What repeats (loop)',
+          question: 'After the first `1`, which places are still to be made?',
+          answer: 'Places `1` to `rowIndex`.',
+          choices: [
+            { text: '$1$ to `rowIndex` $- 1$', why: 'The final 1 would be missing.' },
+            { text: '$1$ to `rowIndex`', why: 'The row has rowIndex + 1 numbers in all.', right: true },
+            { text: '$0$ to `rowIndex`', why: 'Place 0 is done, and dividing by 0 fails.' }
+          ],
           code: [
             'for c from 1 to rowIndex:',
             '  compute next entry and append to row'
@@ -315,8 +337,13 @@ export default {
         },
         {
           label: '3. What happens inside one repeat',
-          question: 'How does entry `c` relate to entry `c - 1` in row `rowIndex`?',
-          answer: 'Since $\\binom{r}{c} = \\binom{r}{c-1} \\cdot \\frac{r - c + 1}{c}$, multiply `val` by `rowIndex - c + 1`, divide by `c`, and append `val`.',
+          question: 'In row `4` you have `1, 4`. What gives place `2`?',
+          answer: 'Multiply `4` by `3` and divide by `2`, which is `6`.',
+          choices: [
+            { text: '$4 \\times 3 / 2$', why: 'The top is rowIndex − c + 1 = 3 and the bottom is c = 2.', right: true },
+            { text: '$4 \\times 2 / 3$', why: 'The fraction is upside down.' },
+            { text: '$4 + 4$', why: 'Adding the number to itself is not the rule.' }
+          ],
           code: [
             'for c from 1 to rowIndex:',
             '  val = val * (rowIndex - c + 1) / c',
@@ -326,8 +353,13 @@ export default {
         },
         {
           label: '4. What must be remembered (variables)',
-          question: 'What two variables do we initialize before the loop?',
-          answer: '`row = [1]` (already containing column `0`) and `val = 1` (the most recent entry).',
+          question: 'What two things do you keep during the loop?',
+          answer: 'The row built so far (`row = [1]` at first) and the latest value `val = 1`.',
+          choices: [
+            { text: 'The previous row and the new one', why: 'The previous row is never needed.' },
+            { text: 'The row and its latest number', why: 'The next number comes from the latest one.', right: true },
+            { text: 'Only the place number `c`', why: 'The last value is needed too.' }
+          ],
           code: [
             'row = [1]',
             'val = 1',
@@ -338,9 +370,14 @@ export default {
           added: [0, 1]
         },
         {
-          label: '5. The decision (multiply before divide)',
-          question: 'Why must we multiply `val * (rowIndex - c + 1)` before dividing by `c`?',
-          answer: 'Because `(rowIndex - c + 1) / c` can be a fraction (which integer division would truncate), while `val * (rowIndex - c + 1)` is always an exact multiple of `c`.',
+          label: '5. The decision (condition)',
+          question: 'Why multiply before dividing?',
+          answer: 'The fraction alone may not be whole, but the product always divides exactly by `c`.',
+          choices: [
+            { text: 'To keep the numbers as small as possible', why: 'Multiplying first makes the middle value bigger.' },
+            { text: 'It makes no difference in C++', why: 'Integer division drops remainders.' },
+            { text: 'The division is then always exact', why: 'The result is the next whole number in the row.', right: true }
+          ],
           code: [
             'row = [1]',
             'val = 1',
@@ -351,9 +388,14 @@ export default {
           added: [3]
         },
         {
-          label: '6. The edges (rowIndex = 0 & 64-bit intermediate)',
-          question: 'What happens when `rowIndex = 0`, and why should `val` be `long long` in C++?',
-          answer: 'When `rowIndex = 0`, the loop skips and returns `[1]`. Using `long long` prevents `val * (rowIndex - c + 1)` from overflowing 32-bit `int` before dividing by `c`.',
+          label: '6. The edges (start, stop, odd cases)',
+          question: 'What happens for `rowIndex = 0`?',
+          answer: 'The loop does not run and `[1]` is returned.',
+          choices: [
+            { text: 'It returns an empty list', why: 'The list starts with a 1.' },
+            { text: 'It returns $[1]$', why: 'The list already holds the only number.', right: true },
+            { text: 'It divides by zero', why: 'c would start at 1, and the loop never starts.' }
+          ],
           code: [
             'row = [1]',
             'val = 1',
@@ -368,71 +410,72 @@ export default {
       generateSteps(rowIndex) {
         const items = [{ id: 0, val: 1 }];
         const steps = [];
-        const snap = () => items.map((it) => ({ ...it }));
+        const push = (o) => steps.push({ items: items.map((it) => ({ ...it })), active: [], compare: [], swapping: [], sorted: items.map((_, idx) => idx), special: {}, ...o });
+        let asks = 0;
         let val = 1;
 
-        steps.push({
-          items: snap(),
-          say: `Start row ${rowIndex} directly with col 0 = 1.`,
-          vars: { rowIndex, c: 0, val: 1 },
-          pseudoLine: [0, 1],
-          cppLine: [4, 5],
-          active: [0],
-          compare: [],
-          swapping: [],
-          sorted: [0],
-          special: {}
-        });
+        push({ say: `Row ${rowIndex} starts with 1.`, vars: { rowIndex, c: 0, val: 1 }, pseudoLine: [0, 1], cppLine: [4, 5], active: [0] });
 
         for (let c = 1; c <= rowIndex; c++) {
           const prev = val;
-          val = Math.round((val * (rowIndex - c + 1)) / c);
+          const top = rowIndex - c + 1;
+          if (asks < 3 && rowIndex >= 2) {
+            asks++;
+            const k = asks % 3;
+            const list = [
+              { text: `Multiply by rowIndex − c + 1 (${top}), divide by c (${c})`, why: 'This is the step that links neighbours in a row.', right: true },
+              { text: `Multiply by c (${c}), divide by rowIndex − c + 1 (${top})`, why: 'The fraction is upside down.' },
+              { text: 'Add the previous number to itself', why: 'Doubling does not follow the row.' }
+            ];
+            push({ say: `The latest number is ${prev}. Next is place ${c}.`, ask: { q: `Which rule takes you from ${prev} to the next number?`, choices: list.slice(k).concat(list.slice(0, k)) }, vars: { rowIndex, c, val: prev }, pseudoLine: 2, cppLine: 6 });
+          }
+          val = Math.round((val * top) / c);
           items.push({ id: c, val });
-          steps.push({
-            items: snap(),
-            say: `Col ${c}: $${prev} \\times \\frac{${rowIndex - c + 1}}{${c}} = ${val}$.`,
-            vars: { rowIndex, c, val },
-            pseudoLine: [3, 4],
-            cppLine: [7, 8],
-            active: [c],
-            compare: [],
-            swapping: [],
-            sorted: Array.from({ length: c + 1 }, (_, k) => k),
-            pointers: { c },
-            note: `${prev} * (${rowIndex} - ${c} + 1) / ${c} = ${val}`,
-            special: {}
-          });
+          push({ say: `Place ${c}: $${prev} \\times \\frac{${top}}{${c}} = ${val}$.`, vars: { rowIndex, c, val }, pseudoLine: [3, 4], cppLine: [7, 8], active: [c], pointers: { c }, note: `${prev} * ${top} / ${c} = ${val}` });
         }
 
         const result = items.map((it) => it.val);
-        steps.push({
-          items: snap(),
-          say: `Done in $O(r)$ time! Row ${rowIndex} is [${result.join(', ')}].`,
-          vars: { rowIndex },
-          pseudoLine: 5,
-          cppLine: 10,
-          active: [],
-          compare: [],
-          swapping: [],
-          sorted: items.map((_, idx) => idx),
-          special: {},
-          result
-        });
-
+        push({ say: `Row ${rowIndex} is [${result.join(', ')}].`, vars: { rowIndex }, pseudoLine: 5, cppLine: 10, result });
         return steps;
       }
     }
   ],
   slips: [
-    'Updating `row[c] += row[c - 1]` from left to right in the in-place approach, which corrupts `row[c - 1]` before the next cell reads it.',
-    'Writing `val *= (rowIndex - c + 1) / c` in C++, where integer division truncates the fraction before multiplying.',
-    'Using 32-bit `int` for `val` in the direct multiplier, which overflows during `val * (rowIndex - c + 1)` around row $30$.'
+    'Adding from left to right in the one-row method, which changes a value before the next place has used it.',
+    'Writing `val *= (rowIndex - c + 1) / c` in C++. The division happens first and drops the remainder.',
+    'Using `int` for `val` in the multiplier method. `val * (rowIndex - c + 1)` overflows at about row $30$.'
+  ],
+  quiz: [
+    {
+      q: 'What does `getRow(3)` return? Rows are counted from $0$.',
+      choices: [
+        { text: '$[1, 3, 3, 1]$', why: 'Row 3 has four numbers.', right: true },
+        { text: '$[1, 2, 1]$', why: 'That is row 2.' },
+        { text: '$[1, 4, 6, 4, 1]$', why: 'That is row 4.' }
+      ]
+    },
+    {
+      q: 'What does `getRow(0)` return?',
+      choices: [
+        { text: 'An empty list', why: 'Row 0 is not empty. It holds one 1.' },
+        { text: '$[1]$', why: 'The row has one place, and no loop changes it.', right: true },
+        { text: '$[1, 1]$', why: 'That is row 1.' }
+      ]
+    },
+    {
+      q: 'You have row $4$, [1, 4, 6, 4, 1]. What is row $5$?',
+      choices: [
+        { text: '$[1, 5, 10, 10, 5, 1]$', why: 'Each inside number is the sum of a neighbouring pair.', right: true },
+        { text: '$[1, 5, 10, 5, 1]$', why: 'Row 5 has six numbers.' },
+        { text: '$[1, 8, 12, 8, 1]$', why: 'That doubles row 4 instead of adding neighbours.' }
+      ]
+    }
   ],
   cost: {
     time: '$O(r)$',
-    timeExplain: 'The direct binomial multiplier computes each of the $r + 1$ entries in row $r$ in $O(1)$ time.',
+    timeExplain: 'The multiplier method makes each of the $r + 1$ numbers in row $r$ with one step. The one-row adding method takes $O(r^2)$.',
     space: '$O(1)$ extra',
-    spaceExplain: 'Only `val` and the loop index `c` are kept besides the returned row of size $r + 1$.'
+    spaceExplain: 'Besides the row you return, only a number or two is kept.'
   },
   links: {
     practice: 'https://takeuforward.org/practice/dsa/pascals-triangle-ii',

@@ -1,10 +1,23 @@
 import { L, box, dot, travel, label } from '../../js/art.js';
 
+// A choice whose correctness depends on the data: one reason when right, one when wrong.
+const pick = (text, right, yes, no) => ({ text, why: right ? yes : no, right });
+
+// Adds a "what happens next?" step before the first few decisions of a run.
+const asker = (steps, base, max = 3) => {
+  let used = 0;
+  return (q, choices, say, extra = {}) => {
+    if (used >= max) return;
+    used += 1;
+    steps.push({ ...base(), say, ask: { q, choices }, pseudoLine: -1, cppLine: -1, compare: [], swapping: [], special: {}, ...extra });
+  };
+};
+
 export default {
   slug: 'intersection-of-two-sorted-arrays',
   topic: 'arrays',
   title: 'Intersection of two sorted arrays',
-  summary: 'Find all elements shared by two sorted arrays, matching duplicates one-to-one in sorted order.',
+  summary: 'Given two sorted lists, list the values they share. A value shared twice is listed twice.',
   defaultInput: { a: [1, 2, 2, 3, 5], b: [2, 2, 3, 4, 5] },
   makeInput() {
     const makeSorted = (len) => {
@@ -119,31 +132,31 @@ export default {
     '}'
   ],
   whyCare: {
-    hook: 'Walking two sorted lists in lockstep lets you find shared items in linear time without building a hash table.',
+    hook: 'Walking two sorted lists side by side finds what they share without building a lookup table.',
     uses: [
       {
-        title: 'Multi-word search queries (AND)',
-        detail: 'To find pages containing both "solar" and "eclipse", a search engine intersects two sorted lists of document IDs using two pointers.'
+        title: 'Both-word searches',
+        detail: 'With a sorted list of page numbers for each word, one walk gives the pages that have both.'
       },
       {
-        title: 'Database sort-merge joins',
-        detail: 'When two tables are already sorted on a join key, matching rows are paired in a single linear sweep.'
+        title: 'Matching database rows',
+        detail: 'A sort-merge join pairs rows from two tables that are sorted on the same column.'
       }
     ]
   },
   story: {
-    title: 'Where this idea lives',
-    text: 'Whenever you type a two-word search query, the engine looks up a sorted list of document IDs for each word and runs a sorted intersection. Because both lists are ordered, whichever pointer sits on the smaller ID can never match anything left in the other list — so it safely steps forward, skipping non-matching documents in one pass.'
+    title: 'Search with AND',
+    text: 'A text search index keeps, for each word, a sorted list of the documents that contain it. To answer a search for both words it can walk the two lists together. The smaller document number cannot appear later in the other list, so its marker moves on.'
   },
   guessFirst: {
-    question: 'In the two-pointer scan, suppose `nums1[i] = 2` and `nums2[j] = 5`. Why is it safe to advance `i` and never look at `nums1[i]` again?',
+    question: 'Both lists are sorted. Your marker in the first is on a $2$ and your marker in the second is on a $5$. What can you safely do?',
     choices: [
-      'Everything left in `nums2` is $\\ge 5$, so `2` can never match any later element in `nums2`',
-      'Because `nums1` is always shorter than `nums2`',
-      'We only advance `i` temporarily and come back to `2` later'
+      'Move past the $2$ for good',
+      'Move past the $5$ for good',
+      'Keep both and look further ahead'
     ],
     correctIndex: 0,
-    explanation: 'Since `nums2` is sorted in non-decreasing order, every element from index `j` onward is at least `5`. The value `2` is strictly smaller than all of them, so it can safely be discarded.'
+    explanation: 'Everything from here on in the second list is at least $5$, so the $2$ can never find a partner. The $5$ might still match a later value in the first list.'
   },
   onlyOneNote: null,
   approaches: [
@@ -151,7 +164,7 @@ export default {
       id: 'brute-visited',
       name: 'Nested scan + visited',
       wasteful: null,
-      idea: 'For each item in `nums1`, scan `nums2` for an unused matching item. Mark matched slots in a `visited` array so each element of `nums2` is paired at most once.',
+      idea: 'For each value in `nums1`, search `nums2` for an equal value that has not been used yet, and mark it as used.',
       hasCallStack: false,
       pseudo: [
         'visited = array of m false values',
@@ -193,8 +206,13 @@ export default {
       ladder: [
         {
           label: '1. Say it in plain words',
-          question: 'How can we match elements of `nums1` with `nums2` without reusing the same slot of `nums2` twice?',
-          answer: 'For each item in `nums1`, look for an unused equal item in `nums2` and mark that slot as used.',
+          question: 'You and a friend each hold cards, and you pair up equal ones. How do you stop one card being paired twice?',
+          answer: 'For each item in `nums1`, find an unused equal item in `nums2` and mark it as used.',
+          choices: [
+            { text: 'Pair each card with an unused equal one', why: 'A marked card cannot be taken again.', right: true },
+            { text: 'Count any card you can see in both hands', why: 'One card could then be matched again and again.' },
+            { text: 'Pair cards that sit at the same position', why: 'Equal values are often at different positions.' }
+          ],
           code: [
             'for each item in nums1, match it with one unused equal item in nums2'
           ],
@@ -202,8 +220,13 @@ export default {
         },
         {
           label: '2. What repeats (nested loops)',
-          question: 'What two loops drive the search?',
-          answer: 'An outer loop over `i` in `nums1` and an inner loop over `j` in `nums2`.',
+          question: 'Which loops do the searching?',
+          answer: 'An outer loop over $i$ in `nums1`, and inside it a loop over $j$ in `nums2`.',
+          choices: [
+            { text: 'Two separate loops, one per list', why: 'Each item of the first list needs its own search.' },
+            { text: 'One loop over both lists at once', why: 'That only compares items at the same position.' },
+            { text: 'A search of `nums2` for each item of `nums1`', why: 'That is one loop inside another.', right: true }
+          ],
           code: [
             'for i from 0 to n - 1:',
             '  for j from 0 to m - 1:',
@@ -213,8 +236,13 @@ export default {
         },
         {
           label: '3. What happens inside one repeat',
-          question: 'When `nums1[i]` matches an unused `nums2[j]`, what three things happen?',
-          answer: 'Append `nums1[i]` to `ans`, mark `visited[j] = true`, and `break` to move on to the next `i`.',
+          question: '`nums1[i]` equals an unused `nums2[j]`. What three things happen?',
+          answer: 'Add the value to `ans`, set `visited[j] = true`, and `break` to move to the next $i$.',
+          choices: [
+            { text: 'Record it and keep searching `nums2`', why: 'The same item could then pair twice.' },
+            { text: 'Record it without marking the slot', why: 'The next equal item would take the same partner.' },
+            { text: 'Record it, mark slot $j$, stop searching', why: 'One item of `nums1` makes at most one pair.', right: true }
+          ],
           code: [
             'for i from 0 to n - 1:',
             '  for j from 0 to m - 1:',
@@ -227,8 +255,13 @@ export default {
         },
         {
           label: '4. What must be remembered (variables)',
-          question: 'What arrays do we create before the loops begin?',
-          answer: 'Create `visited` of length $m$ filled with `false`, and an empty list `ans = []`.',
+          question: 'What do you create before the loops?',
+          answer: '`visited`, with $m$ entries all `false` where $m$ is the length of `nums2`, and an empty list `ans`.',
+          choices: [
+            { text: 'One `visited` flag per item of `nums1`', why: 'The flags must show which slots of `nums2` are used.' },
+            { text: 'A single flag for the whole list', why: 'You need to know which slot was used.' },
+            { text: 'A flag per slot of `nums2`, and `ans`', why: 'Both are needed by the loops.', right: true }
+          ],
           code: [
             'visited = array of m false values',
             'ans = []',
@@ -243,8 +276,13 @@ export default {
         },
         {
           label: '5. The decision (early exit)',
-          question: 'Because `nums2` is sorted, when can the inner loop stop early even without a match?',
-          answer: 'The moment `nums2[j] > nums1[i]`, every later element in `nums2` is even larger, so `break` immediately.',
+          question: 'You want a $3$ and you reach a $5$ in `nums2`. What can you conclude?',
+          answer: 'Every later value is at least as big, so stop with `break`.',
+          choices: [
+            { text: 'Stop this search', why: 'The list is sorted, so no $3$ can follow.', right: true },
+            { text: 'Keep going to the end', why: 'Values only go up, so this finds nothing.' },
+            { text: 'Stop the whole program', why: 'Later values of `nums1` may still match.' }
+          ],
           code: [
             'visited = array of m false values',
             'ans = []',
@@ -261,8 +299,13 @@ export default {
         },
         {
           label: '6. The edges (empty or disjoint)',
-          question: 'What happens if either array is empty or they share no elements?',
-          answer: 'Nothing is appended to `ans`, so returning `ans` at the end cleanly gives `[]`.',
+          question: 'One list is empty, or they share nothing. What comes out?',
+          answer: 'Nothing is added, so `ans` is returned empty.',
+          choices: [
+            { text: 'The shorter list', why: 'Its values are not shared.' },
+            { text: 'A list holding $-1$', why: 'The task returns the shared values, and there are none.' },
+            { text: 'An empty list', why: 'A pair was never found.', right: true }
+          ],
           code: [
             'visited = array of m false values',
             'ans = []',
@@ -288,6 +331,7 @@ export default {
         const ans = [];
         const steps = [];
 
+        const look = asker(steps, () => ({ items: snapA(), active: [], sorted: [] }));
         const snapA = () => a.map((it) => ({ ...it }));
         const snapB = () =>
           b.map((it, idx) => ({
@@ -302,7 +346,7 @@ export default {
             { label: 'nums2', items: snapB(), active: [] },
             { label: 'ans', items: [], active: [] }
           ],
-          say: 'Initialize `visited` to all false (* marks a used slot in `nums2`) and `ans = []`.',
+          say: 'No slot of `nums2` is used yet (a * will mark a used one), and `ans` is empty.',
           vars: { n, m },
           pseudoLine: [0, 1],
           cppLine: [6, 7],
@@ -315,7 +359,27 @@ export default {
 
         for (let i = 0; i < n; i++) {
           for (let j = 0; j < m; j++) {
-            if (a[i].val === b[j].val && !visited[j]) {
+            const take = a[i].val === b[j].val && !visited[j];
+            const stop = !take && b[j].val > a[i].val;
+            look(
+              `You want a partner for ${a[i].val} and you reach ${b[j].val}${visited[j] ? ', already used' : ''}. What now?`,
+              [
+                pick('Pair them and mark that slot used', take, 'The values are equal and the slot is free.', visited[j] ? 'That slot already has a partner.' : 'The values are different.'),
+                pick('Stop searching for this item', stop, `The list only goes up from ${b[j].val}, so no ${a[i].val} can follow.`, take ? 'This is a match.' : `A later slot could still hold ${a[i].val}.`),
+                pick('Move on to the next slot', !take && !stop, 'This one cannot be used, but a later one might.', take ? 'This is a match.' : `Later values are even bigger than ${a[i].val}.`)
+              ],
+              `Searching nums2 for ${a[i].val}.`,
+              {
+                trays: [
+                  { label: 'nums2', items: snapB(), active: [j] },
+                  { label: 'ans', items: snapAns(), active: [] }
+                ],
+                vars: { i, j },
+                active: [i],
+                pointers: { i }
+              }
+            );
+            if (take) {
               visited[j] = true;
               ans.push({ id: `x-${ans.length}`, val: a[i].val });
               steps.push({
@@ -324,7 +388,7 @@ export default {
                   { label: 'nums2', items: snapB(), active: [j] },
                   { label: 'ans', items: snapAns(), active: [ans.length - 1] }
                 ],
-                say: `nums1[${i}] (${a[i].val}) matches unused nums2[${j}]. Append ${a[i].val}, mark used, and break.`,
+                say: `${a[i].val} finds an unused partner at position ${j}. Record it and mark the slot.`,
                 vars: { i, j, match: a[i].val },
                 pseudoLine: [4, 5, 6, 7],
                 cppLine: [10, 11, 12, 13],
@@ -345,7 +409,7 @@ export default {
                   { label: 'nums2', items: snapB(), active: [j] },
                   { label: 'ans', items: snapAns(), active: [] }
                 ],
-                say: `nums2[${j}] (${b[j].val}) > nums1[${i}] (${a[i].val}). Stop early for i = ${i}.`,
+                say: `${b[j].val} is bigger than ${a[i].val}, so stop searching for ${a[i].val}.`,
                 vars: { i, j },
                 pseudoLine: [8, 9],
                 cppLine: [15, 16],
@@ -371,7 +435,7 @@ export default {
           say: `Done! Intersection is [${result.join(', ')}].`,
           vars: { len: result.length },
           pseudoLine: 10,
-          cppLine: 20,
+          cppLine: 19,
           active: [],
           compare: [],
           swapping: [],
@@ -386,8 +450,8 @@ export default {
     {
       id: 'two-pointers',
       name: 'Two pointers',
-      wasteful: 'Scanning `nums2` from the start for every element of `nums1` re-checks smaller values that can never match again and needs an extra `visited` array.',
-      idea: 'Keep pointer `i` on `nums1` and `j` on `nums2`. Advance whichever pointer sits on the smaller value; when they match, append the value and advance both.',
+      wasteful: 'Starting the search at the front of `nums2` each time looks again at small values that can no longer match, and needs a `visited` list.',
+      idea: 'Keep a marker on each list. Move the one on the smaller value. When the two are equal, record it and move both.',
       hasCallStack: false,
       pseudo: [
         'i = 0, j = 0, ans = []',
@@ -428,8 +492,13 @@ export default {
       ladder: [
         {
           label: '1. Say it in plain words',
-          question: 'How can two pointers find all shared elements in a single sweep?',
-          answer: 'Compare the front elements of both arrays: move the smaller one forward, or record a match and move both.',
+          question: 'Two sorted hands of cards, and you look at the lowest of each. What do you do to find all pairs in one pass?',
+          answer: 'Move past the smaller one. If they are equal, record a match and move both.',
+          choices: [
+            { text: 'Discard the higher card', why: 'The higher card may still match a later one.' },
+            { text: 'Discard the lower card, or pair two equal ones', why: 'A lower card has nothing left to match.', right: true },
+            { text: 'Discard one card from each hand every time', why: 'That only pairs cards at the same position.' }
+          ],
           code: [
             'walk both sorted arrays together: advance the smaller, or record a match and advance both'
           ],
@@ -437,8 +506,13 @@ export default {
         },
         {
           label: '2. What repeats (while loop)',
-          question: 'When can no more matches possibly exist?',
-          answer: 'As soon as either array runs out, so loop `while i < n and j < m`.',
+          question: 'When can no more matches appear?',
+          answer: 'When either list runs out, so loop `while i < n and j < m`.',
+          choices: [
+            { text: 'After the first mismatch', why: 'Later values can still match.' },
+            { text: 'Once either list is used up', why: 'A pair needs a value from each.', right: true },
+            { text: 'When both lists run out', why: 'Once one is empty there is nothing to pair with.' }
+          ],
           code: [
             'while i < n and j < m:',
             '  compare nums1[i] and nums2[j]'
@@ -447,8 +521,13 @@ export default {
         },
         {
           label: '3. What happens inside one repeat',
-          question: 'What are the three possible comparison outcomes between `nums1[i]` and `nums2[j]`?',
-          answer: '`nums1[i]` is smaller, `nums2[j]` is smaller, or they are equal.',
+          question: 'Comparing `nums1[i]` with `nums2[j]` can end in how many ways, and which?',
+          answer: 'Three: the first is smaller, the second is smaller, or they are equal.',
+          choices: [
+            { text: 'Two: equal or different', why: 'When different, you must know which side to move.' },
+            { text: 'Three: smaller, bigger, equal', why: 'Each calls for a different move.', right: true },
+            { text: 'Four, including both smaller', why: 'Two values cannot both be smaller than each other.' }
+          ],
           code: [
             'while i < n and j < m:',
             '  if nums1[i] < nums2[j]: move i forward',
@@ -459,8 +538,13 @@ export default {
         },
         {
           label: '4. What must be remembered (variables)',
-          question: 'What do we initialize before the loop?',
-          answer: 'Set `i = 0`, `j = 0`, and `ans = []`.',
+          question: 'What do you set up before the loop?',
+          answer: '`i = 0`, `j = 0` and `ans = []`.',
+          choices: [
+            { text: 'A `visited` list as before', why: 'Moving past a used value does that job.' },
+            { text: 'Markers at the start and an empty `ans`', why: 'That is all the loop uses.', right: true },
+            { text: 'A copy of `nums2`', why: 'Nothing changes `nums2`.' }
+          ],
           code: [
             'i = 0, j = 0, ans = []',
             'while i < n and j < m:',
@@ -472,8 +556,13 @@ export default {
         },
         {
           label: '5. The decision (one-to-one matching)',
-          question: 'Why do we advance BOTH `i` and `j` on a match?',
-          answer: 'Advancing both consumes that exact pair once, so duplicates are matched one-to-one without needing a `visited` array.',
+          question: 'On a match, why move **both** markers?',
+          answer: 'That uses up the pair, so each copy is matched once, with no `visited` list.',
+          choices: [
+            { text: 'Moving one is enough', why: 'The one left behind could pair again with another copy.' },
+            { text: 'Both of these copies are now used up', why: 'Neither may be counted again.', right: true },
+            { text: 'To skip all copies of that value', why: 'Each step passes just one copy in each list.' }
+          ],
           code: [
             'i = 0, j = 0, ans = []',
             'while i < n and j < m:',
@@ -490,8 +579,13 @@ export default {
         },
         {
           label: '6. The edges (leftover tails)',
-          question: 'Unlike union, why do we NOT need cleanup loops after `while i < n and j < m`?',
-          answer: 'Any leftover elements in one array have nothing left to pair with in the exhausted array, so return `ans` immediately.',
+          question: 'The loop ends and one list still has values. Why is there no extra loop, unlike union?',
+          answer: 'Those leftovers have nothing to pair with, so return `ans`.',
+          choices: [
+            { text: 'They cannot be shared', why: 'The other list has no values left.', right: true },
+            { text: 'They were already checked', why: 'They were never compared, but they need not be.' },
+            { text: 'They should be added anyway', why: 'Then values from only one list would get in.' }
+          ],
           code: [
             'i = 0, j = 0, ans = []',
             'while i < n and j < m:',
@@ -522,6 +616,7 @@ export default {
         const snapAns = () => ans.map((it) => ({ ...it }));
 
         let i = 0;
+        const look = asker(steps, () => ({ items: snapA(), active: [], sorted: [] }));
         let j = 0;
 
         steps.push({
@@ -545,6 +640,27 @@ export default {
         while (i < n && j < m) {
           const curI = i;
           const curJ = j;
+          const x = a[i].val;
+          const y = b[j].val;
+          look(
+            `The fronts are ${x} in nums1 and ${y} in nums2. What is the move?`,
+            [
+              pick('Move i only', x < y, `${x} is smaller and has nothing left to match.`, x === y ? 'This is a match, so both copies are used.' : `${x} is bigger and may still match later.`),
+              pick('Move j only', y < x, `${y} is smaller and has nothing left to match.`, x === y ? 'This is a match, so both copies are used.' : `${y} is bigger and may still match later.`),
+              pick(`Record ${x} and move both`, x === y, 'The two fronts are equal.', 'The two fronts are not equal.')
+            ],
+            'Compare the two fronts.',
+            {
+              trays: [
+                { label: 'nums2', items: snapB(), active: [j] },
+                { label: 'ans', items: snapAns(), active: [] }
+              ],
+              vars: { i, j },
+              active: [i],
+              sorted: [...matchedA],
+              pointers: { i }
+            }
+          );
           if (a[i].val < b[j].val) {
             i++;
             steps.push({
@@ -553,7 +669,7 @@ export default {
                 { label: 'nums2', items: snapB(), active: [curJ] },
                 { label: 'ans', items: snapAns(), active: [] }
               ],
-              say: `nums1[${curI}] (${a[curI].val}) < nums2[${curJ}] (${b[curJ].val}). Advance i to ${i}.`,
+              say: `${a[curI].val} is smaller than ${b[curJ].val}. Move i to ${i}.`,
               vars: { i, j },
               pseudoLine: [2, 3],
               cppLine: [9, 10],
@@ -572,7 +688,7 @@ export default {
                 { label: 'nums2', items: snapB(), active: [curJ] },
                 { label: 'ans', items: snapAns(), active: [] }
               ],
-              say: `nums2[${curJ}] (${b[curJ].val}) < nums1[${curI}] (${a[curI].val}). Advance j to ${j}.`,
+              say: `${b[curJ].val} is smaller than ${a[curI].val}. Move j to ${j}.`,
               vars: { i, j },
               pseudoLine: [4, 5],
               cppLine: [11, 12],
@@ -595,7 +711,7 @@ export default {
                 { label: 'nums2', items: snapB(), active: [curJ] },
                 { label: 'ans', items: snapAns(), active: [ans.length - 1] }
               ],
-              say: `Match! nums1[${curI}] == nums2[${curJ}] == ${val}. Append ${val} and advance both i and j.`,
+              say: `Both fronts are ${val}. Record it and move i and j.`,
               vars: { i, j, match: val },
               pseudoLine: [6, 7, 8, 9],
               cppLine: [13, 14, 15, 16],
@@ -634,15 +750,71 @@ export default {
     }
   ],
   slips: [
-    'Advancing only `i` (and forgetting `j`) on a match, which pairs the same element of `nums2` with multiple copies in `nums1`.',
-    'Adding cleanup loops after the `while` loop — leftover elements in one array cannot belong to the intersection.',
-    'Forgetting the `visited` flag in the brute-force approach, which double-counts a single copy in `nums2`.'
+    'Moving only one marker on a match, so one copy gets paired again.',
+    'Adding loops for the leftovers. Leftover values cannot be shared.',
+    'Leaving out the `visited` check in the first method, which counts one copy twice.'
+  ],
+  quiz: [
+    {
+      q: 'What is the intersection of `[2, 2, 2]` and `[2, 2]`?',
+      choices: [
+        {
+          text: '`[2]`',
+          why: 'Two separate pairs can be made.'
+        },
+        {
+          text: '`[2, 2]`',
+          why: 'Each pair uses one copy from each list, and there are two such pairs.',
+          right: true
+        },
+        {
+          text: '`[2, 2, 2]`',
+          why: 'The third $2$ has no partner left.'
+        }
+      ]
+    },
+    {
+      q: 'The lists are `[1, 3, 5]` and `[2, 4, 6]`. What comes out?',
+      choices: [
+        {
+          text: '`[]`',
+          why: 'The lists have no value in common.',
+          right: true
+        },
+        {
+          text: '`[1, 2, 3, 4, 5, 6]`',
+          why: 'That is the union.'
+        },
+        {
+          text: '`[1]`',
+          why: '$1$ is only in the first list.'
+        }
+      ]
+    },
+    {
+      q: 'On a match someone moves only `i`. What happens with `[4, 4]` and `[4]`?',
+      choices: [
+        {
+          text: 'The result is `[4]`',
+          why: '`j` stays on the same $4$, so the next item matches it too.'
+        },
+        {
+          text: 'The loop never ends',
+          why: '`i` still moves on, so the list runs out.'
+        },
+        {
+          text: 'The result is `[4, 4]`',
+          why: 'The single $4$ is used twice.',
+          right: true
+        }
+      ]
+    }
   ],
   cost: {
     time: '$O(n + m)$',
-    timeExplain: 'Every iteration advances at least one pointer (`i`, `j`, or both), so each element is inspected at most once.',
+    timeExplain: '$n$ and $m$ are the two lengths. Each turn of the two-marker way moves at least one marker on. Searching with `visited` can take $O(n \\cdot m)$.',
     space: '$O(1)$ extra',
-    spaceExplain: 'Besides the output array, only two index variables `i` and `j` are used.'
+    spaceExplain: 'Apart from the answer, the two-marker way keeps only two positions. The `visited` way needs $O(m)$.'
   },
   links: {
     practice: 'https://takeuforward.org/practice/dsa/intersection-of-two-sorted-arrays',

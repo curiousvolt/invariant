@@ -4,7 +4,7 @@ export default {
   slug: 'print-the-matrix-in-spiral-manner',
   topic: 'arrays',
   title: 'Print the matrix in spiral manner',
-  summary: 'Read every cell of an $m \\times n$ matrix in clockwise spiral order, peeling inward layer by layer from the outer border.',
+  summary: 'Read every cell of a grid (a matrix with $m$ rows and $n$ columns) in a clockwise spiral, from the outside to the middle.',
   defaultInput: [
     [1, 2, 3, 4],
     [5, 6, 7, 8],
@@ -116,31 +116,25 @@ export default {
     '}'
   ],
   whyCare: {
-    hook: 'Tracking four shrinking boundaries turns a winding 2D path into four simple straight loops with zero extra grid memory.',
+    hook: 'Four numbers that mark the edges of what is left are enough to walk a whole spiral.',
     uses: [
-      {
-        title: 'Image and raster scanning',
-        detail: 'Graphics tools and laser cutters sometimes process a rectangular frame from the perimeter inward layer by layer.'
-      },
-      {
-        title: 'Boundary-shrinking invariants',
-        detail: 'Maintaining a shrinking `[top..bottom] x [left..right]` box is a core technique for in-place matrix rotations and layered DP.'
-      }
+      { title: 'Working ring by ring', detail: 'Some picture and grid tasks handle the outer ring first, then the next ring inside it.' },
+      { title: 'Shrinking edges', detail: 'Keeping a `top`, `bottom`, `left` and `right` edge and moving them inward is a useful habit for many grid problems.' }
     ]
   },
   story: {
-    title: 'Where this idea lives',
-    text: 'At first glance, walking a spiral feels like steering a tiny robot that must remember every cell it has stepped on and turn right whenever it bumps into a wall or its own trail. The four-wall insight notices that the unvisited region is always a clean rectangle — so four integers (`top`, `bottom`, `left`, `right`) replace the entire `visited` grid.'
+    title: 'Four walls closing in',
+    text: 'At first a spiral feels like guiding a small robot that must remember every cell it has visited. But the cells not yet read always form a neat rectangle. So four numbers (`top`, `bottom`, `left`, `right`) can replace a whole map of visited cells.'
   },
   guessFirst: {
-    question: 'On a rectangular $3 \\times 4$ matrix, after peeling the outer ring you are left with a single middle row (`top == bottom`). What happens if you forget the `if top <= bottom` guard before walking the bottom row right-to-left?',
+    question: 'You read the grid [[1,2,3,4], [5,6,7,8], [9,10,11,12]] in a spiral. After the outer ring, only $6$ and $7$ are left. Your code forgets to check that a bottom row still exists. How does the output end?',
     choices: [
-      'The middle row gets read twice — once left-to-right and again right-to-left',
-      'The loop stops early and misses the middle row',
-      'Nothing goes wrong because `left <= right` is still true'
+      '$\\dots 6, 7, 6$',
+      '$\\dots 6, 7$',
+      '$\\dots 6, 7, 7, 6$'
     ],
     correctIndex: 0,
-    explanation: 'Walking the top row already read that single remaining row and incremented `top`, making `top > bottom`. Without checking `if top <= bottom`, the bottom-row loop would immediately walk back across those exact same cells in reverse.'
+    explanation: 'Reading the top of the small box takes $6$ and $7$, so no row is left. Without the check the code walks "the bottom row" anyway. The right wall has already moved in, so it reads $6$ once more.'
   },
   onlyOneNote: null,
   approaches: [
@@ -148,7 +142,7 @@ export default {
       id: 'visited-walk',
       name: 'Turn on wall or visited',
       wasteful: null,
-      idea: 'Walk one cell at a time using four clockwise directions (right, down, left, up) and a `visited` grid. Whenever the next cell is out of bounds or already visited, turn $90^\\circ$ clockwise.',
+      idea: 'Walk one cell at a time: right, down, left, up. Keep a `visited` grid, and turn clockwise whenever the next cell is off the grid or already visited.',
       hasCallStack: false,
       pseudo: [
         'dr = [0, 1, 0, -1], dc = [1, 0, -1, 0]',
@@ -196,17 +190,27 @@ export default {
       ladder: [
         {
           label: '1. Say it in plain words',
-          question: 'If you walked through the matrix like a tiny robot, what single rule keeps you moving in a spiral?',
-          answer: 'Step straight ahead; whenever the next cell is a wall or already visited, turn $90^\\circ$ clockwise.',
+          question: 'You walk through a room of floor tiles and must cover all of them in a spiral. What one rule is enough?',
+          answer: 'Go straight, and turn right when the next tile is a wall or already walked on.',
+          choices: [
+            { text: 'Turn clockwise after every step', why: 'You would circle four tiles.' },
+            { text: 'Walk each row left to right', why: 'That is reading order, not a spiral.' },
+            { text: 'Go straight until blocked, then turn clockwise', why: 'Walls and used tiles steer you inward.', right: true }
+          ],
           code: [
             'walk forward cell by cell; turn clockwise when hitting a wall or visited cell'
           ],
           added: [0]
         },
         {
-          label: '2. What repeats (cell loop)',
-          question: 'How many total steps does the robot take to visit every cell once?',
-          answer: 'Exactly `m * n` steps — one per cell in the matrix.',
+          label: '2. What repeats (loop)',
+          question: 'The grid has `3` rows and `4` columns. How many times does the step repeat?',
+          answer: '`12` times: once for every cell, or `m * n` in general.',
+          choices: [
+            { text: '$12$, once per cell', why: 'Every step records exactly one new cell.', right: true },
+            { text: '$4$, once per side', why: 'Each side has several cells.' },
+            { text: '$7$, rows plus columns', why: 'That is far fewer than the cells.' }
+          ],
           code: [
             'repeat m * n times:',
             '  record matrix[r][c] and mark visited',
@@ -216,8 +220,13 @@ export default {
         },
         {
           label: '3. What happens inside one repeat',
-          question: 'How do we compute the candidate next cell `(nr, nc)`?',
-          answer: 'Add the current direction offsets: `nr = r + dr[dir]`, `nc = c + dc[dir]`.',
+          question: 'You stand at `(r, c)` with direction `dir`. How do you find the cell ahead?',
+          answer: 'Add the direction steps: `nr = r + dr[dir]` and `nc = c + dc[dir]`.',
+          choices: [
+            { text: 'Add $1$ to both row and column', why: 'That moves diagonally.' },
+            { text: 'Add the direction step to row and column', why: 'dr and dc say how each direction changes them.', right: true },
+            { text: 'Add $1$ to the column each time', why: 'That only works while heading right.' }
+          ],
           code: [
             'repeat m * n times:',
             '  append matrix[r][c] to ans',
@@ -229,8 +238,13 @@ export default {
         },
         {
           label: '4. What must be remembered (variables)',
-          question: 'What tables and state variables do we initialize before the loop?',
-          answer: 'Direction arrays `dr = [0, 1, 0, -1]` and `dc = [1, 0, -1, 0]` (right, down, left, up), a `visited` grid, `r = 0, c = 0, dir = 0`, and `ans = []`.',
+          question: 'What must you keep between steps?',
+          answer: 'The direction steps `dr` and `dc`, the `visited` grid, your position `r, c`, `dir` and `ans`.',
+          choices: [
+            { text: 'Position, direction and the visited cells', why: 'That is all you need to choose the next cell.', right: true },
+            { text: 'Position only', why: 'You would not know which way you are heading.' },
+            { text: 'The last value read', why: 'The value does not say where to go.' }
+          ],
           code: [
             'dr = [0, 1, 0, -1], dc = [1, 0, -1, 0]',
             'visited = m x n grid of false',
@@ -244,9 +258,14 @@ export default {
           added: [0, 1, 2]
         },
         {
-          label: '5. The decision (turning clockwise)',
-          question: 'When is `(nr, nc)` blocked, and how do we rotate `dir` clockwise?',
-          answer: 'It is blocked if `nr` or `nc` is out of bounds or `visited[nr][nc]` is true. Rotate with `dir = (dir + 1) mod 4` and recompute `(nr, nc)`.',
+          label: '5. The decision (condition)',
+          question: 'The cell ahead is already visited. What do you do?',
+          answer: 'Set `dir = (dir + 1) mod 4` (the next of the four directions) and compute the cell ahead again.',
+          choices: [
+            { text: 'Turn around and go back', why: 'All the cells behind you are used.' },
+            { text: 'Turn clockwise, then step', why: 'The new direction leads into unvisited cells.', right: true },
+            { text: 'Skip over it and keep going', why: 'You would leave the spiral path.' }
+          ],
           code: [
             'dr = [0, 1, 0, -1], dc = [1, 0, -1, 0]',
             'visited = m x n grid of false',
@@ -263,9 +282,14 @@ export default {
           added: [7, 8, 9, 10]
         },
         {
-          label: '6. The edges (1x1 and empty)',
-          question: 'Why does checking `m * n` steps handle $1 \\times 1$, single-row, and single-column matrices cleanly?',
-          answer: 'On the very last cell, even though `(nr, nc)` is out of bounds or visited after turning, the loop terminates immediately afterward and returns `ans`.',
+          label: '6. The edges (start, stop, odd cases)',
+          question: 'On the very last cell every way is blocked. Why does nothing break?',
+          answer: 'The loop has already recorded all `m * n` cells, so it ends before using that next cell.',
+          choices: [
+            { text: 'The visited grid wraps to the start', why: 'Nothing wraps around.' },
+            { text: 'The code jumps back to cell $(0, 0)$', why: 'The code has no line that does that.' },
+            { text: 'The loop stops after $m \\cdot n$ cells', why: 'The bad next cell is computed but never read.', right: true }
+          ],
           code: [
             'dr = [0, 1, 0, -1], dc = [1, 0, -1, 0]',
             'visited = m x n grid of false',
@@ -286,44 +310,30 @@ export default {
       generateSteps(matrix) {
         const m = matrix.length;
         const n = m > 0 ? matrix[0].length : 0;
-        const gridRows = matrix.map((row, r) =>
-          row.map((val, c) => ({ id: `g-${r}-${c}`, val }))
-        );
+        const gridRows = matrix.map((row, r) => row.map((val, c) => ({ id: `g-${r}-${c}`, val })));
         const dr = [0, 1, 0, -1];
         const dc = [1, 0, -1, 0];
-        const dirNames = ['right', 'down', 'left', 'up'];
+        const names = ['right', 'down', 'left', 'up'];
         const visited = Array.from({ length: m }, () => new Array(n).fill(false));
         const done = [];
         const ans = [];
         const steps = [];
+        const trays = (act) => [{ label: 'spiral', items: ans.map((it) => ({ ...it })), active: act ? [ans.length - 1] : [] }];
+        const push = (active, o) => steps.push({ items: [], grid: { rows: gridRows, active, done: done.map((p) => [...p]) }, active: [], compare: [], swapping: [], sorted: [], special: {}, ...o });
 
-        const snapAns = () => ans.map((it) => ({ ...it }));
-        const snapDone = () => done.map((p) => [...p]);
-
-        steps.push({
-          items: [],
-          grid: { rows: gridRows, active: [], done: [] },
-          trays: [{ label: 'spiral', items: [], active: [] }],
-          say: `Start at (0, 0) heading right on a $${m} \\times ${n}$ matrix.`,
-          vars: { m, n, dir: 'right' },
-          pseudoLine: [0, 1, 2],
-          cppLine: [7, 8, 9, 11],
-          active: [],
-          compare: [],
-          swapping: [],
-          sorted: [],
-          special: {}
-        });
+        push([], { trays: trays(), say: `Start at the top left, heading right, on a $${m} \\times ${n}$ grid.`, vars: { m, n, dir: 'right' }, pseudoLine: [0, 1, 2], cppLine: [7, 8, 9, 11] });
 
         let r = 0;
         let c = 0;
         let dir = 0;
+        let turnsAsked = 0;
 
         for (let step = 0; step < m * n; step++) {
           const val = matrix[r][c];
           ans.push({ id: `s-${step}`, val });
           visited[r][c] = true;
-
+          const last = step === m * n - 1;
+          const old = dir;
           let nr = r + dr[dir];
           let nc = c + dc[dir];
           let turned = false;
@@ -333,54 +343,42 @@ export default {
             nc = c + dc[dir];
             turned = true;
           }
-
-          steps.push({
-            items: [],
-            grid: { rows: gridRows, active: [[r, c]], done: snapDone() },
-            trays: [{ label: 'spiral', items: snapAns(), active: [ans.length - 1] }],
-            say: turned && step < m * n - 1
-              ? `Visit (${r}, ${c}) = ${val}. Ahead is blocked, so turn ${dirNames[dir]}.`
-              : `Visit (${r}, ${c}) = ${val} and step ${dirNames[dir]}.`,
-            vars: { r, c, dir: dirNames[dir] },
-            pseudoLine: turned ? [4, 5, 8] : [4, 5, 6],
-            cppLine: turned ? [13, 14, 18] : [13, 14, 15],
-            active: [],
-            compare: [],
-            swapping: [],
-            sorted: [],
-            special: {}
-          });
-
+          const asked = !last && (step === 0 || (turned && turnsAsked < 2));
+          if (asked && turned) turnsAsked++;
+          const at = `Read ${val} at row ${r}, column ${c}.`;
+          const o = {
+            trays: trays(true),
+            say: asked ? `${at} You are heading ${names[old]}.` : last ? `${at} That was the last cell.` : turned ? `${at} The way ahead is blocked, so turn and head ${names[dir]}.` : `${at} Step ${names[dir]}.`,
+            vars: { r, c, dir: names[asked || last ? old : dir] },
+            pseudoLine: asked ? [6, 7] : turned ? [4, 5, 8] : [4, 5, 6],
+            cppLine: asked ? [15, 16, 17] : turned ? [13, 14, 18] : [13, 14, 15]
+          };
+          if (asked) {
+            o.ask = {
+              q: `You are at row ${r}, column ${c}, heading ${names[old]}. What is your next move?`,
+              choices: [
+                { text: `Turn clockwise and go ${names[(old + 1) % 4]}`, why: turned ? `The cell ahead (${names[old]}) is off the grid or already read.` : 'The cell straight ahead is still free.', right: turned },
+                { text: `Keep going ${names[old]}`, why: turned ? 'The cell that way is off the grid or already read.' : 'The cell ahead is on the grid and not read yet.', right: !turned },
+                { text: `Turn anticlockwise and go ${names[(old + 3) % 4]}`, why: 'The spiral is clockwise, so it never turns that way.' }
+              ]
+            };
+          }
+          push([[r, c]], o);
           done.push([r, c]);
           r = nr;
           c = nc;
         }
 
         const result = ans.map((it) => it.val);
-        steps.push({
-          items: [],
-          grid: { rows: gridRows, active: [], done: snapDone() },
-          trays: [{ label: 'spiral', items: snapAns(), active: [] }],
-          say: `All ${m * n} cells visited! Spiral order: [${result.join(', ')}].`,
-          vars: { total: m * n },
-          pseudoLine: 11,
-          cppLine: 25,
-          active: [],
-          compare: [],
-          swapping: [],
-          sorted: [],
-          special: {},
-          result
-        });
-
+        push([], { trays: trays(), say: `All ${m * n} cells are read: [${result.join(', ')}].`, vars: { total: m * n }, pseudoLine: 11, cppLine: 25, result });
         return steps;
       }
     },
     {
       id: 'four-boundaries',
       name: 'Shrinking four walls',
-      wasteful: 'Keeping an $m \\times n$ `visited` matrix uses $O(mn)$ extra memory, even though the unvisited cells always form one shrinking rectangle.',
-      idea: 'Maintain four walls `top`, `bottom`, `left`, `right`. Repeatedly walk the top row, right column, bottom row (if `top <= bottom`), and left column (if `left <= right`), pulling each wall inward by $1$.',
+      wasteful: 'A map of visited cells takes memory as big as the grid, although the unread cells always form one shrinking rectangle.',
+      idea: 'Keep four walls: `top`, `bottom`, `left`, `right`. Walk the top row, right column, bottom row and left column, moving each wall inward after its walk.',
       hasCallStack: false,
       pseudo: [
         'top = 0, bottom = m - 1',
@@ -427,17 +425,27 @@ export default {
       ladder: [
         {
           label: '1. Say it in plain words',
-          question: 'How can we trace a spiral without a `visited` grid?',
-          answer: 'Peel off the four borders of the remaining rectangle (top, right, bottom, left) and shrink the rectangle inward after each border.',
+          question: 'You peel a rectangle of stickers, one edge strip at a time, clockwise. What do you need to know to find the next strip?',
+          answer: 'Where the four edges of the remaining rectangle are.',
+          choices: [
+            { text: 'A list of every sticker already peeled', why: 'The edges already tell you what is gone.' },
+            { text: 'The four edges of what is left', why: 'Each strip is one edge, and peeling it moves that edge in.', right: true },
+            { text: 'The position of the first sticker', why: 'The starting point does not show how much is left.' }
+          ],
           code: [
             'peel top row, right col, bottom row, left col; shrink walls until empty'
           ],
           added: [0]
         },
         {
-          label: '2. What repeats (layer loop)',
-          question: 'When is there still at least one unvisited cell inside our four walls?',
-          answer: 'Whenever `top <= bottom` and `left <= right`.',
+          label: '2. What repeats (loop)',
+          question: 'When should you keep peeling?',
+          answer: 'While `top <= bottom` and `left <= right`, so at least one cell is left.',
+          choices: [
+            { text: 'While the walls have not crossed', why: 'Crossed walls mean the rectangle is empty.', right: true },
+            { text: 'While `top < bottom`', why: 'A single middle row would be skipped.' },
+            { text: 'While either pair has not crossed', why: 'One crossed pair already means no cells are left.' }
+          ],
           code: [
             'while top <= bottom and left <= right:',
             '  walk top row, right col, bottom row, left col',
@@ -447,8 +455,13 @@ export default {
         },
         {
           label: '3. What happens inside one repeat',
-          question: 'What exact range does each of the four straight walks cover?',
-          answer: 'Top: `left..right` then `top++`; Right: `top..bottom` then `right--`; Bottom: `right..left` then `bottom--`; Left: `bottom..top` then `left++`.',
+          question: 'You just finished reading the top row. What must change?',
+          answer: '`top` goes down by one, written `top++`. Then the right column is walked from `top` to `bottom`.',
+          choices: [
+            { text: 'Move `bottom` up by one', why: 'The bottom row has not been read.' },
+            { text: 'Move `left` in by one', why: 'Only the top row was finished.' },
+            { text: 'Move `top` down by one', why: 'That row is done and leaves the rectangle.', right: true }
+          ],
           code: [
             'while top <= bottom and left <= right:',
             '  for c from left to right: append matrix[top][c]',
@@ -464,8 +477,13 @@ export default {
         },
         {
           label: '4. What must be remembered (variables)',
-          question: 'Where do the four boundary walls start?',
-          answer: '`top = 0`, `bottom = m - 1`, `left = 0`, `right = n - 1`, along with `ans = []`.',
+          question: 'What are the four walls at the very start of an `m` by `n` grid?',
+          answer: '`top = 0`, `bottom = m - 1`, `left = 0`, `right = n - 1`, with an empty `ans`.',
+          choices: [
+            { text: 'Rows $0$ and $m$, columns $0$ and $n$', why: 'Row m and column n are outside the grid.' },
+            { text: 'Rows $0$ and $m - 1$, columns $0$ and $n - 1$', why: 'These are the outermost rows and columns.', right: true },
+            { text: 'All four set to $0$', why: 'Only one cell would be inside.' }
+          ],
           code: [
             'top = 0, bottom = m - 1',
             'left = 0, right = n - 1, ans = []',
@@ -482,9 +500,14 @@ export default {
           added: [0, 1]
         },
         {
-          label: '5. The decision (single-row & single-col guards)',
-          question: 'Why must we re-check `if top <= bottom` before the bottom walk and `if left <= right` before the left walk?',
-          answer: 'Because `top` increased and `right` decreased mid-iteration — on a thin strip (1 row or 1 column left), those walls may have already crossed.',
+          label: '5. The decision (condition)',
+          question: 'The top and right walks are done and a single row had been left. What must you check before walking the bottom?',
+          answer: 'Check `top <= bottom`. Before the left column, check `left <= right`.',
+          choices: [
+            { text: 'Nothing, the `while` line checked it', why: 'That check happened before the walls moved.' },
+            { text: 'Whether the grid is square', why: 'Shape alone does not say whether a row is left.' },
+            { text: 'Whether a row is still left', why: 'The walls moved during this round and may have crossed.', right: true }
+          ],
           code: [
             'top = 0, bottom = m - 1',
             'left = 0, right = n - 1, ans = []',
@@ -503,9 +526,14 @@ export default {
           added: [7, 10]
         },
         {
-          label: '6. The edges (1x1, 1xn, mx1)',
-          question: 'Trace a $1 \\times 4$ matrix: which of the four walks run?',
-          answer: 'Only the top-row walk runs (`top` becomes `1 > bottom = 0`), so the right loop runs 0 times, `if top <= bottom` is false, and the left loop runs 0 times. Return `ans`.',
+          label: '6. The edges (start, stop, odd cases)',
+          question: 'The grid is one row: `1 x 4`. Which of the four walks read anything?',
+          answer: 'Only the top walk. After it `top` is past `bottom`, and the checks stop the rest.',
+          choices: [
+            { text: 'Only the top walk', why: 'It takes all four cells and leaves no row.', right: true },
+            { text: 'Top and bottom walks', why: 'That would read the same row twice.' },
+            { text: 'All four walks', why: 'There is only one row to read.' }
+          ],
           code: [
             'top = 0, bottom = m - 1',
             'left = 0, right = n - 1, ans = []',
@@ -528,157 +556,125 @@ export default {
       generateSteps(matrix) {
         const m = matrix.length;
         const n = m > 0 ? matrix[0].length : 0;
-        const gridRows = matrix.map((row, r) =>
-          row.map((val, c) => ({ id: `g-${r}-${c}`, val }))
-        );
+        const gridRows = matrix.map((row, r) => row.map((val, c) => ({ id: `g-${r}-${c}`, val })));
         const done = [];
         const ans = [];
         const steps = [];
-
-        const snapAns = () => ans.map((it) => ({ ...it }));
-        const snapDone = () => done.map((p) => [...p]);
+        const trays = (act) => [{ label: 'spiral', items: ans.map((it) => ({ ...it })), active: act ? [ans.length - 1] : [] }];
+        const push = (active, o) => steps.push({ items: [], grid: { rows: gridRows, active, done: done.map((p) => [...p]) }, trays: trays(active.length > 0), active: [], compare: [], swapping: [], sorted: [], special: {}, ...o });
 
         let top = 0;
         let bottom = m - 1;
         let left = 0;
         let right = n - 1;
+        const vars = () => ({ top, bottom, left, right });
+        const read = (r, c, side, pseudoLine, cppLine) => {
+          const val = matrix[r][c];
+          ans.push({ id: `s-${ans.length}`, val });
+          push([[r, c]], { say: `${side}: read ${val}.`, vars: vars(), pseudoLine, cppLine });
+          done.push([r, c]);
+        };
+        let askedTrue = false;
+        let askedFalse = false;
+        const guard = (isBottom) => {
+          const ok = isBottom ? top <= bottom : left <= right;
+          if (ok ? askedTrue : askedFalse) return ok;
+          if (ok) askedTrue = true;
+          else askedFalse = true;
+          const side = isBottom ? 'bottom row' : 'left column';
+          push([], {
+            say: `Next in the round is the ${side}. top = ${top}, bottom = ${bottom}, left = ${left}, right = ${right}.`,
+            ask: {
+              q: `What should happen with the ${side} now?`,
+              choices: [
+                { text: isBottom ? 'Walk it from left to right' : 'Walk it from top to bottom', why: 'A clockwise spiral goes the other way on this side.' },
+                { text: 'Skip it, nothing is left there', why: ok ? 'The walls have not crossed, so cells remain.' : 'The walls have crossed.', right: !ok },
+                { text: isBottom ? 'Walk it from right to left' : 'Walk it from bottom to top', why: ok ? 'The walls have not crossed, and this is the clockwise direction.' : 'The walls have crossed, so these cells were already read.', right: ok }
+              ]
+            },
+            vars: vars(), pseudoLine: isBottom ? 7 : 10, cppLine: isBottom ? 15 : 19
+          });
+          return ok;
+        };
 
-        steps.push({
-          items: [],
-          grid: { rows: gridRows, active: [], done: [] },
-          trays: [{ label: 'spiral', items: [], active: [] }],
-          say: `Set the four walls: top = 0, bottom = ${bottom}, left = 0, right = ${right}.`,
-          vars: { top, bottom, left, right },
-          pseudoLine: [0, 1],
-          cppLine: [5, 6, 7],
-          active: [],
-          compare: [],
-          swapping: [],
-          sorted: [],
-          special: {}
-        });
+        push([], { say: `Set the four walls: top = 0, bottom = ${bottom}, left = 0, right = ${right}.`, vars: vars(), pseudoLine: [0, 1], cppLine: [5, 6, 7] });
 
+        let first = true;
         while (top <= bottom && left <= right) {
-          for (let c = left; c <= right; c++) {
-            const val = matrix[top][c];
-            ans.push({ id: `s-${ans.length}`, val });
-            steps.push({
-              items: [],
-              grid: { rows: gridRows, active: [[top, c]], done: snapDone() },
-              trays: [{ label: 'spiral', items: snapAns(), active: [ans.length - 1] }],
-              say: `Top row (right): read matrix[${top}][${c}] = ${val}.`,
-              vars: { top, bottom, left, right },
-              pseudoLine: 3,
-              cppLine: 9,
-              active: [],
-              compare: [],
-              swapping: [],
-              sorted: [],
-              special: {}
+          for (let c = left; c <= right; c++) read(top, c, 'Top row, going right', 3, 9);
+          if (first) {
+            first = false;
+            push([], {
+              say: 'The top row is read.',
+              ask: {
+                q: 'The top row is done. Which wall moves, and which way?',
+                choices: [
+                  { text: 'bottom moves up by one', why: 'The bottom row has not been read.' },
+                  { text: 'right moves left by one', why: 'The right column has not been read yet.' },
+                  { text: 'top moves down by one', why: 'The finished row leaves the rectangle.', right: true }
+                ]
+              },
+              vars: vars(), pseudoLine: 4, cppLine: 10
             });
-            done.push([top, c]);
           }
           top++;
 
-          for (let r = top; r <= bottom; r++) {
-            const val = matrix[r][right];
-            ans.push({ id: `s-${ans.length}`, val });
-            steps.push({
-              items: [],
-              grid: { rows: gridRows, active: [[r, right]], done: snapDone() },
-              trays: [{ label: 'spiral', items: snapAns(), active: [ans.length - 1] }],
-              say: `Right column (down): read matrix[${r}][${right}] = ${val}.`,
-              vars: { top, bottom, left, right },
-              pseudoLine: 5,
-              cppLine: 11,
-              active: [],
-              compare: [],
-              swapping: [],
-              sorted: [],
-              special: {}
-            });
-            done.push([r, right]);
-          }
+          for (let r = top; r <= bottom; r++) read(r, right, 'Right column, going down', 5, 11);
           right--;
 
-          if (top <= bottom) {
-            for (let c = right; c >= left; c--) {
-              const val = matrix[bottom][c];
-              ans.push({ id: `s-${ans.length}`, val });
-              steps.push({
-                items: [],
-                grid: { rows: gridRows, active: [[bottom, c]], done: snapDone() },
-                trays: [{ label: 'spiral', items: snapAns(), active: [ans.length - 1] }],
-                say: `Bottom row (left): read matrix[${bottom}][${c}] = ${val}.`,
-                vars: { top, bottom, left, right },
-                pseudoLine: 8,
-                cppLine: 14,
-                active: [],
-                compare: [],
-                swapping: [],
-                sorted: [],
-                special: {}
-              });
-              done.push([bottom, c]);
-            }
+          if (guard(true)) {
+            for (let c = right; c >= left; c--) read(bottom, c, 'Bottom row, going left', 8, 14);
             bottom--;
           }
 
-          if (left <= right) {
-            for (let r = bottom; r >= top; r--) {
-              const val = matrix[r][left];
-              ans.push({ id: `s-${ans.length}`, val });
-              steps.push({
-                items: [],
-                grid: { rows: gridRows, active: [[r, left]], done: snapDone() },
-                trays: [{ label: 'spiral', items: snapAns(), active: [ans.length - 1] }],
-                say: `Left column (up): read matrix[${r}][${left}] = ${val}.`,
-                vars: { top, bottom, left, right },
-                pseudoLine: 11,
-                cppLine: 18,
-                active: [],
-                compare: [],
-                swapping: [],
-                sorted: [],
-                special: {}
-              });
-              done.push([r, left]);
-            }
+          if (guard(false)) {
+            for (let r = bottom; r >= top; r--) read(r, left, 'Left column, going up', 11, 18);
             left++;
           }
         }
 
         const result = ans.map((it) => it.val);
-        steps.push({
-          items: [],
-          grid: { rows: gridRows, active: [], done: snapDone() },
-          trays: [{ label: 'spiral', items: snapAns(), active: [] }],
-          say: `Walls met! Complete spiral order: [${result.join(', ')}].`,
-          vars: { top, bottom, left, right },
-          pseudoLine: 13,
-          cppLine: 22,
-          active: [],
-          compare: [],
-          swapping: [],
-          sorted: [],
-          special: {},
-          result
-        });
-
+        push([], { say: `The walls have crossed. The spiral order is [${result.join(', ')}].`, vars: vars(), pseudoLine: 13, cppLine: 22, result });
         return steps;
       }
     }
   ],
   slips: [
-    'Omitting `if (top <= bottom)` before the bottom-row walk or `if (left <= right)` before the left-column walk, which duplicates cells on non-square matrices.',
-    'Updating `top++` before reading the top row, or forgetting to decrement `right` after the right column, which reads corners twice.',
-    'Checking `top < bottom` instead of `top <= bottom`, which skips the center cell of an odd-sized square matrix.'
+    'Leaving out `if (top <= bottom)` or `if (left <= right)` before the third or fourth walk, which reads some cells twice on some shapes.',
+    'Forgetting `top++` or `right--` after a walk, which reads a corner twice.',
+    'Using `top < bottom` in the `while` condition instead of `top <= bottom`, which skips the center of a $3 \\times 3$ grid.'
+  ],
+  quiz: [
+    {
+      q: 'What is the spiral order of [[1, 2], [3, 4]]?',
+      choices: [
+        { text: '$1, 2, 3, 4$', why: 'That reads row by row, not in a spiral.' },
+        { text: '$1, 2, 4, 3$', why: 'Right along the top, down, then back left.', right: true },
+        { text: '$1, 3, 4, 2$', why: 'That spiral runs anticlockwise.' }
+      ]
+    },
+    {
+      q: 'The grid has one column: [[1], [2], [3]]. What does the spiral give?',
+      choices: [
+        { text: '$1, 2, 3$, each read once', why: 'The top walk takes 1, the right walk takes 2 and 3, and no column is left.', right: true },
+        { text: '$1, 2, 3, 2$', why: 'That happens only if the left-column check is left out.' },
+        { text: 'Only $1$', why: 'The right-hand walk continues down the column.' }
+      ]
+    },
+    {
+      q: 'A $3 \\times 3$ grid holds $1$ to $9$ row by row. Which value is read last?',
+      choices: [
+        { text: '$9$', why: '9 is a corner, read during the outer ring.' },
+        { text: '$4$', why: '4 ends the outer ring, and the center is still left.' },
+        { text: '$5$', why: 'The spiral ends in the center.', right: true }
+      ]
+    }
   ],
   cost: {
     time: '$O(m \\cdot n)$',
-    timeExplain: 'Each of the $m \\cdot n$ cells is appended to the output exactly once.',
+    timeExplain: 'Each of the $m \\cdot n$ cells ($m$ rows times $n$ columns) is read once.',
     space: '$O(1)$ extra',
-    spaceExplain: 'Shrinking four walls needs only `top`, `bottom`, `left`, and `right` besides the output array.'
+    spaceExplain: 'Four walls need only four numbers, besides the answer list. The robot way needs a visited map of $O(m \\cdot n)$.'
   },
   links: {
     practice: 'https://takeuforward.org/practice/dsa/print-the-matrix-in-spiral-manner',

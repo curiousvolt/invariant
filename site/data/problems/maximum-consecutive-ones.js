@@ -1,10 +1,23 @@
 import { L, box, dot, travel, label } from '../../js/art.js';
 
+// A choice whose correctness depends on the data: one reason when right, one when wrong.
+const pick = (text, right, yes, no) => ({ text, why: right ? yes : no, right });
+
+// Adds a "what happens next?" step before the first few decisions of a run.
+const asker = (steps, base, max = 3) => {
+  let used = 0;
+  return (q, choices, say, extra = {}) => {
+    if (used >= max) return;
+    used += 1;
+    steps.push({ ...base(), say, ask: { q, choices }, pseudoLine: -1, cppLine: -1, compare: [], swapping: [], special: {}, ...extra });
+  };
+};
+
 export default {
   slug: 'maximum-consecutive-ones',
   topic: 'arrays',
   title: 'Maximum Consecutive Ones',
-  summary: 'Scan a binary array of 0s and 1s and return the length of the longest unbroken streak of 1s.',
+  summary: 'In a list of 0s and 1s, find the length of the longest unbroken run of 1s.',
   defaultNumbers: [1, 1, 0, 1, 1, 1, 0, 1],
   makeInput() {
     const n = 7 + Math.floor(Math.random() * 2);
@@ -67,39 +80,39 @@ export default {
     '}'
   ],
   whyCare: {
-    hook: 'Counting unbroken runs of 1s is the simplest example of tracking a streak that resets on a single break.',
+    hook: 'This is the simplest case of tracking a streak that one bad item breaks.',
     uses: [
       {
-        title: 'Uptime and signal streaks',
-        detail: 'Monitoring tools measure the longest stretch of healthy heartbeats or consecutive dropped packets.'
+        title: 'Uptime streaks',
+        detail: 'A monitor can record the longest stretch of successful checks in a row.'
       },
       {
-        title: 'Run-length compression',
-        detail: 'Bitmaps and scanlines compress long stretches of identical bits by storing the length of each consecutive run.'
+        title: 'Run-length coding',
+        detail: 'Some image and file formats store a long stretch of the same bit as one count.'
       }
     ]
   },
   story: {
-    title: 'Where this idea lives',
-    text: 'Humans are famously bad at guessing how long streaks get in random data. In $1{,}000$ fair coin flips, the longest streak of heads is typically around $\\log_2(1{,}000) \\approx 10$ in a row — which is why people who fake coin-flip sequences by hand almost never include long enough runs of `1`s.'
+    title: 'Luck comes in streaks',
+    text: 'People tend to expect random results to switch back and forth more than they really do. In $1{,}000$ fair coin flips the longest run of heads is usually around $9$. Sequences made up by hand tend to have runs that are too short.'
   },
   guessFirst: {
-    question: 'If you flip a fair coin $1{,}000$ times and write `1` for heads and `0` for tails, roughly how long is the longest unbroken streak of `1`s you should expect?',
+    question: 'You flip a fair coin $1{,}000$ times and write `1` for heads and `0` for tails. About how long is the longest run of `1`s?',
     choices: [
       'About $3$ in a row',
-      'About $9$ or $10$ in a row',
+      'About $9$ in a row',
       'About $50$ in a row'
     ],
     correctIndex: 1,
-    explanation: 'In $n$ fair coin flips, the expected longest run of heads grows like $\\log_2 n$. For $n = 1{,}000$, $\\log_2(1{,}000) \\approx 9.97$, so streaks of $9$ or $10$ consecutive `1`s are completely normal.'
+    explanation: 'A run of a given length gets half as likely with each extra flip, but there are about $1{,}000$ places for it to start. Those balance near $9$ heads in a row.'
   },
-  onlyOneNote: 'A single left-to-right scan already runs in optimal $O(n)$ time and $O(1)$ space by resetting a counter whenever a $0$ breaks the streak.',
+  onlyOneNote: 'One left-to-right pass is enough, using a current count that goes back to zero at every `0`. Every value has to be read at least once in the worst case, so there is no faster exact way.',
   approaches: [
     {
       id: 'streak',
       name: 'Streak counter',
       wasteful: null,
-      idea: 'Keep a `cur` counter for the current streak of `1`s and `best` for the longest streak seen so far. Increment `cur` on `1` and reset `cur = 0` on `0`.',
+      idea: 'Keep `cur`, the run of 1s you are in now, and `best`, the longest run so far. A 1 adds to `cur`, and a 0 sets `cur` back to 0.',
       hasCallStack: false,
       vizMode: 'standard',
       pseudo: [
@@ -134,8 +147,13 @@ export default {
       ladder: [
         {
           label: '1. Say it in plain words',
-          question: 'What happens to our count when we see a `1` versus a `0`?',
-          answer: 'Add $1$ to the current streak on a `1`, and reset the current streak to $0$ on a `0`.',
+          question: 'You tick off days in a row that you exercised. One day you skip. What happens to the count?',
+          answer: 'A `1` adds one to the current run, and a `0` sets the current run back to zero.',
+          choices: [
+            { text: 'It goes down by one', why: 'One skipped day ends the whole run, not just one day of it.' },
+            { text: 'It stays and keeps growing later', why: 'That counts all the good days, not days in a row.' },
+            { text: 'It drops back to zero', why: 'A run has to be unbroken, so it starts over.', right: true }
+          ],
           code: [
             'count consecutive 1s, resetting to 0 whenever a 0 appears'
           ],
@@ -143,8 +161,13 @@ export default {
         },
         {
           label: '2. What repeats (loop)',
-          question: 'What repeats across the binary array?',
-          answer: 'Visit each element `x` in `nums` from left to right.',
+          question: 'The list of 0s and 1s can be very long. What do you repeat?',
+          answer: 'Visit each value `x` in `nums` from left to right.',
+          choices: [
+            { text: 'Handle one value at a time, left to right', why: 'Each value either extends the run or ends it.', right: true },
+            { text: 'Count all the 1s first', why: 'The total does not show how they are grouped.' },
+            { text: 'Start a new count from every position', why: 'That reads the same values over and over.' }
+          ],
           code: [
             'for each x in nums:',
             '  handle x'
@@ -153,8 +176,13 @@ export default {
         },
         {
           label: '3. What happens inside one repeat',
-          question: 'What do we do with each `x` during the scan?',
-          answer: 'Extend the current streak if `x` is `1` (and update our record), or drop the current streak back to `0` if `x` is `0`.',
+          question: 'You read one value $x$. What can one turn of the loop do?',
+          answer: 'If it is `1`, grow the current run. If it is `0`, end it.',
+          choices: [
+            { text: 'Add $x$ to a running total', why: 'Adding never resets, so it counts every 1 in the list.' },
+            { text: 'Compare $x$ with the value at the end', why: 'The end of the list says nothing about this run.' },
+            { text: 'Grow the run on a 1, end it on a 0', why: 'These are the only two values there can be.', right: true }
+          ],
           code: [
             'for each x in nums:',
             '  extend streak and update record on 1, or reset streak on 0'
@@ -163,8 +191,13 @@ export default {
         },
         {
           label: '4. What must be remembered (variables)',
-          question: 'Why is one counter not enough?',
-          answer: 'Resetting `cur` on a `0` erases our earlier streak, so we also keep `best` to remember the longest streak seen so far — both starting at $0$.',
+          question: 'The list is $[1,1,1,0,1]$. After the `0` you set `cur` to zero. Is one counter enough?',
+          answer: 'No. You also need `best`, or the run of three is forgotten.',
+          choices: [
+            { text: 'No, also keep the longest run so far', why: '`cur` can be reset safely once the record is stored.', right: true },
+            { text: 'Yes, `cur` alone gives the answer', why: 'At the end `cur` is $1$, not $3$.' },
+            { text: 'No, keep a count of the zeros', why: 'The number of zeros does not give the length of any run.' }
+          ],
           code: [
             'cur = 0, best = 0',
             'for each x in nums:',
@@ -174,8 +207,13 @@ export default {
         },
         {
           label: '5. The decision (condition)',
-          question: 'When should we update `best` so a winning streak at the very end is never missed?',
-          answer: 'Update `best = max(best, cur)` right after incrementing `cur` on every `1`, instead of waiting for a `0`.',
+          question: 'The list ends in $1, 1, 1$ with no `0` after it. When should `best` be updated?',
+          answer: 'Right after each `1`, not only when a `0` arrives.',
+          choices: [
+            { text: 'Only when a `0` ends the run', why: 'A run that reaches the end would never be recorded.' },
+            { text: 'Only when `cur` is reset at the start', why: '`cur` is $0$ then, so nothing is learned.' },
+            { text: 'Right after `cur` grows', why: 'The record is then up to date even if the list ends mid-run.', right: true }
+          ],
           code: [
             'cur = 0, best = 0',
             'for each x in nums:',
@@ -189,8 +227,13 @@ export default {
         },
         {
           label: '6. The edges (empty or all-zero input)',
-          question: 'What happens if `nums` is empty or contains only `0`s?',
-          answer: 'Because `best` starts at $0$, the loop leaves `best` at $0$ and `return best` gives the right answer automatically.',
+          question: 'The list is all zeros, or empty. What should come back?',
+          answer: '$0$. `best` starts at $0$ and nothing raises it.',
+          choices: [
+            { text: '$-1$, as no run exists', why: 'The longest run of 1s simply has length $0$.' },
+            { text: '$1$, the smallest run', why: 'There is no 1 to make a run of length $1$.' },
+            { text: '$0$, the value `best` started with', why: 'A 1 is never read, so the record is never raised.', right: true }
+          ],
           code: [
             'cur = 0, best = 0',
             'for each x in nums:',
@@ -209,6 +252,7 @@ export default {
         const n = arr.length;
         const steps = [];
         const snap = () => arr.map((it) => ({ ...it }));
+        const look = asker(steps, () => ({ items: snap(), active: [], sorted: [] }));
 
         let cur = 0;
         let best = 0;
@@ -218,7 +262,7 @@ export default {
 
         steps.push({
           items: snap(),
-          say: 'Initialize cur = 0 and best = 0.',
+          say: 'Start with cur = 0 (this run) and best = 0 (longest run).',
           vars: { n, cur, best },
           pseudoLine: 0,
           cppLine: [5, 6],
@@ -231,6 +275,16 @@ export default {
 
         for (let i = 0; i < n; i++) {
           const x = arr[i].val;
+          look(
+            `cur is ${cur}, best is ${best}, and you read ${x}. What do you do?`,
+            [
+              pick('Set cur back to 0', x !== 1, 'A 0 breaks the run.', 'A 1 continues the run.'),
+              pick('Grow cur by 1, then check best', x === 1, 'The run is one longer, and may be a new record.', 'A 0 cannot extend a run of 1s.'),
+              pick('Grow best by 1 and leave cur', false, '', 'best is the longest run, so it only changes by copying a longer cur.')
+            ],
+            `Next is position ${i}.`,
+            { vars: { n, i, cur, best }, active: [i], pointers: { i } }
+          );
           if (x === 1) {
             if (cur === 0) curStart = i;
             cur += 1;
@@ -243,7 +297,7 @@ export default {
             for (let k = curStart; k <= i; k++) sp[k] = 'streak';
             steps.push({
               items: snap(),
-              say: `nums[${i}] is 1: streak grows to cur = ${cur}, best = ${best}.`,
+              say: `A 1: this run is now ${cur} long, and the longest is ${best}.`,
               vars: { n, i, cur, best },
               pseudoLine: [3, 4],
               cppLine: [9, 10],
@@ -259,7 +313,7 @@ export default {
             curStart = -1;
             steps.push({
               items: snap(),
-              say: `nums[${i}] is 0: streak breaks! Reset cur = 0 (best stays ${best}).`,
+              say: `A 0 ends the run. cur goes back to 0 and best stays ${best}.`,
               vars: { n, i, cur, best },
               pseudoLine: 6,
               cppLine: 12,
@@ -280,7 +334,7 @@ export default {
 
         steps.push({
           items: snap(),
-          say: `Scan complete. Longest streak of 1s is ${best}.`,
+          say: `Done. The longest run of 1s is ${best}.`,
           vars: { n, best },
           pseudoLine: 7,
           cppLine: 15,
@@ -298,14 +352,70 @@ export default {
     }
   ],
   slips: [
-    'Forgetting to reset `cur = 0` when a `0` appears, which counts total `1`s instead of consecutive `1`s.',
-    'Only updating `best` when a `0` is encountered, which misses a winning streak that reaches the end of the array.'
+    'Forgetting `cur = 0` on a `0`, which counts all the 1s instead of those in a row.',
+    'Updating `best` only when a `0` arrives, which misses a run that reaches the end.'
+  ],
+  quiz: [
+    {
+      q: 'Code that updates `best` only when it meets a `0` runs on $[1, 1, 1]$. What does it return?',
+      choices: [
+        {
+          text: '$0$',
+          why: 'A `0` never arrives, so the run of three is never written into `best`.',
+          right: true
+        },
+        {
+          text: '$3$',
+          why: 'That needs an update on each 1, or one more check after the loop.'
+        },
+        {
+          text: '$1$',
+          why: '`best` is not touched at all here.'
+        }
+      ]
+    },
+    {
+      q: 'What is the answer for $[1, 0, 1, 1, 0, 1]$?',
+      choices: [
+        {
+          text: '$4$',
+          why: 'That is the total number of 1s, and they are not all next to each other.'
+        },
+        {
+          text: '$1$',
+          why: 'Positions $2$ and $3$ form a longer run.'
+        },
+        {
+          text: '$2$',
+          why: 'The longest unbroken run is the pair in the middle.',
+          right: true
+        }
+      ]
+    },
+    {
+      q: 'The list is empty. What should the method do?',
+      choices: [
+        {
+          text: 'Fail, as there is no first item',
+          why: 'The loop never reads a first item on its own.'
+        },
+        {
+          text: 'Return $0$',
+          why: 'The loop runs zero times and `best` is still $0$.',
+          right: true
+        },
+        {
+          text: 'Return $1$',
+          why: 'There are no 1s to make a run.'
+        }
+      ]
+    }
   ],
   cost: {
     time: '$O(n)$',
-    timeExplain: 'Each element is visited once with a constant-time branch.',
+    timeExplain: 'Each of the $n$ values is read once, with a fixed amount of work.',
     space: '$O(1)$',
-    spaceExplain: 'Only `cur`, `best`, and the loop variable are used.'
+    spaceExplain: 'Only `cur`, `best` and the current position are kept, however long the list is.'
   },
   links: {
     practice: 'https://takeuforward.org/practice/dsa/maximum-consecutive-ones',

@@ -4,7 +4,7 @@ export default {
   slug: 'rearrange-array-elements-by-sign',
   topic: 'arrays',
   title: 'Rearrange array elements by sign',
-  summary: 'Reorder an array with equal positives and negatives so signs alternate starting with a positive, keeping relative order within each sign.',
+  summary: 'A list has as many positive numbers as negative ones (no zeros). Reorder it so the signs take turns, positive first, and each sign keeps its original order.',
   defaultNumbers: [3, 1, -2, -5, 2, -4],
   makeInput() {
     const half = Math.random() < 0.5 ? 3 : 4;
@@ -116,31 +116,25 @@ export default {
     '}'
   ],
   whyCare: {
-    hook: 'When each category has a known stride in the output, two write pointers place every item straight into its final slot in one pass.',
+    hook: 'If you know where each item belongs, you can put it there straight away, in one pass.',
     uses: [
-      {
-        title: 'Interleaving stereo audio channels',
-        detail: 'Left and right audio samples are written into even ($0, 2, 4, \\dots$) and odd ($1, 3, 5, \\dots$) buffer slots using stride-$2$ pointers.'
-      },
-      {
-        title: 'Fair round-robin scheduling',
-        detail: 'Alternating two queues of tasks while preserving FIFO order within each queue uses the exact same even/odd slot mapping.'
-      }
+      { title: 'Stereo sound', detail: 'Left and right samples are often stored taking turns: left in slots $0, 2, 4$ and right in slots $1, 3, 5$.' },
+      { title: 'Taking turns between two queues', detail: 'To serve two lines of tasks in turn, while keeping each line in order, you use the same even and odd slots.' }
     ]
   },
   story: {
-    title: 'Where this idea lives',
-    text: 'Audio mixers, graphics framebuffers, and packet interleavers constantly merge two streams into alternating slots. Instead of collecting both streams into temporary buffers and then zipping them together, a stride-$2$ write pointer lets each arriving sample land directly in its final even or odd address.'
+    title: 'Two streams into one',
+    text: 'Picture two queues merging into one line, taking turns. You do not need to wait for both queues to be complete. The first from queue A goes to place $0$, its second to place $2$, and queue B fills places $1$, $3$ and so on.'
   },
   guessFirst: {
-    question: 'In a $0$-indexed output array that starts with a positive number and alternates `+`, `-`, `+`, `-`, $\\dots$, what index does the $4\\text{th}$ positive number (in arrival order) always land on?',
+    question: 'Numbers arrive in a jumble and sit down on chairs numbered from $0$. Positive numbers must take chairs $0, 2, 4, \\dots$ and negative ones chairs $1, 3, 5, \\dots$, each in arrival order. Which chair does the $4$th positive number get?',
     choices: [
-      'Index $6$ (even indices $0, 2, 4, 6, \\dots$)',
-      'Index $4$',
-      'It depends on where the negative numbers appear in the input'
+      'Chair $6$',
+      'Chair $4$',
+      'It depends on how many negatives came before it'
     ],
     correctIndex: 0,
-    explanation: 'The $k\\text{th}$ positive number ($1$-indexed) always goes to index $2(k - 1)$, regardless of where negative numbers sit in the input. For $k = 4$, that is $2 \\times 3 = 6$.'
+    explanation: 'Positives fill chairs $0, 2, 4, 6$ in turn, so the 4th gets chair $2 \\times 3 = 6$. When the negatives arrive makes no difference.'
   },
   onlyOneNote: null,
   approaches: [
@@ -148,7 +142,7 @@ export default {
       id: 'two-buckets',
       name: 'Split & interleave',
       wasteful: null,
-      idea: 'Split the input into two separate arrays `pos` and `neg` (preserving order), then interleave them back into `ans` at indices `2 * i` and `2 * i + 1`.',
+      idea: 'Split the numbers into two lists, `pos` and `neg`, keeping their order. Then take them in turn: `pos[i]` goes to slot `2 * i` and `neg[i]` to slot `2 * i + 1`.',
       hasCallStack: false,
       pseudo: [
         'pos = [], neg = []',
@@ -183,17 +177,27 @@ export default {
       ladder: [
         {
           label: '1. Say it in plain words',
-          question: 'What is the simplest way to keep the order of positives and negatives while alternating them?',
-          answer: 'Separate positives and negatives into two lists, then zip them back together one pair at a time.',
+          question: 'You have a mixed pile of red and black cards and must lay them red, black, red, black, keeping each colour in order. What is the easy way?',
+          answer: 'Split them into a red pile and a black pile, then deal from each in turn.',
+          choices: [
+            { text: 'Sort all the cards by number', why: 'That changes the order within each colour.' },
+            { text: 'Split into two piles, then take turns', why: 'Each pile keeps the order the cards came in.', right: true },
+            { text: 'Swap neighbours until colours take turns', why: 'Swapping can change the order within a colour.' }
+          ],
           code: [
             'split into pos and neg lists, then interleave them into ans'
           ],
           added: [0]
         },
         {
-          label: '2. What repeats (two passes)',
-          question: 'What are the two loops we need?',
-          answer: 'First loop scans `nums` to fill `pos` and `neg`; second loop zips `pos[i]` and `neg[i]` into `ans`.',
+          label: '2. What repeats (loop)',
+          question: 'How many times do you go through cards, and for what?',
+          answer: 'Twice: one pass to split, and one pass to combine.',
+          choices: [
+            { text: 'Once for each positive number', why: 'One walk finds them all.' },
+            { text: 'Once, writing answers as you split', why: 'That is possible, but not with this two-list plan.' },
+            { text: 'Once to split, once to combine', why: 'The two lists must be ready before you combine them.', right: true }
+          ],
           code: [
             'for each x in nums:',
             '  put x into pos or neg',
@@ -204,8 +208,13 @@ export default {
         },
         {
           label: '3. What happens inside one repeat',
-          question: 'Where do `pos[i]` and `neg[i]` go in the second loop?',
-          answer: '`pos[i]` goes to even slot `2 * i` and `neg[i]` goes to odd slot `2 * i + 1`.',
+          question: 'In the second pass, where do `pos[1]` and `neg[1]` go?',
+          answer: '`pos[1]` goes to slot `2` and `neg[1]` to slot `3`.',
+          choices: [
+            { text: 'Slots $2$ and $3$', why: 'Pair number i fills slots 2i and 2i + 1.', right: true },
+            { text: 'Slots $1$ and $2$', why: 'Slot 1 already belongs to the first negative.' },
+            { text: 'Slots $1$ and $1$', why: 'Two numbers cannot share one slot.' }
+          ],
           code: [
             'for each x in nums:',
             '  if x > 0: append x to pos',
@@ -218,8 +227,13 @@ export default {
         },
         {
           label: '4. What must be remembered (variables)',
-          question: 'What containers do we initialize before each pass?',
-          answer: 'Start `pos = []` and `neg = []` before pass 1, and allocate `ans` of size `n` before pass 2.',
+          question: 'What containers must exist, and when?',
+          answer: 'Empty lists `pos` and `neg` before the first pass, and `ans` of size `n` (the length) before the second.',
+          choices: [
+            { text: 'One variable for the last number read', why: 'You would lose all the earlier ones.' },
+            { text: 'Only a counter of positives', why: 'A count does not remember the numbers themselves.' },
+            { text: 'Two empty lists, then an answer of size $n$', why: 'Lists grow as you split, and the answer has a known size.', right: true }
+          ],
           code: [
             'pos = [], neg = []',
             'for each x in nums:',
@@ -233,9 +247,14 @@ export default {
           added: [0, 4]
         },
         {
-          label: '5. The decision (sign check)',
-          question: 'Why does appending in order automatically preserve relative order?',
-          answer: 'Both `pos` and `neg` receive items in the exact order we meet them, and zipping reads them from index `0` onward.',
+          label: '5. The decision (condition)',
+          question: 'You read a number `x`. Which single question decides where it goes?',
+          answer: 'Is `x > 0`? If so it joins `pos`, otherwise `neg`.',
+          choices: [
+            { text: 'Is it above zero?', why: 'The sign is all that matters, since there are no zeros.', right: true },
+            { text: 'Is it bigger than the previous number?', why: 'Size does not decide which list it joins.' },
+            { text: 'Is its position even?', why: 'Input positions say nothing about the sign.' }
+          ],
           code: [
             'pos = [], neg = []',
             'for each x in nums:',
@@ -249,9 +268,14 @@ export default {
           added: [2, 3]
         },
         {
-          label: '6. The edges (loop bound & empty)',
-          question: 'Why does the second loop stop at `n / 2 - 1`?',
-          answer: 'There are exactly `n / 2` pairs, and each iteration writes two slots (`2 * i` and `2 * i + 1`). For `n = 0`, both loops run zero times and return `[]`.',
+          label: '6. The edges (start, stop, odd cases)',
+          question: 'Why does the second loop run only `n / 2` times?',
+          answer: 'Each turn fills two slots, so `n / 2` turns fill all `n`. An empty input runs no turns.',
+          choices: [
+            { text: 'Only half the numbers need placing', why: 'Every number is placed, two per turn.' },
+            { text: 'Each turn places two numbers', why: 'Half as many turns as there are slots.', right: true },
+            { text: 'The negatives are placed by the first loop', why: 'The first loop only splits.' }
+          ],
           code: [
             'pos = [], neg = []',
             'for each x in nums:',
@@ -273,118 +297,70 @@ export default {
         const neg = [];
         const ans = Array.from({ length: n }, (_, k) => ({ id: `r-${k}`, val: '_' }));
         const steps = [];
+        const copy = (list) => list.map((it) => ({ ...it }));
+        const trays = (pa = [], na = [], aa) => {
+          const t = [{ label: 'pos', items: copy(pos), active: pa }, { label: 'neg', items: copy(neg), active: na }];
+          if (aa) t.push({ label: 'ans', items: copy(ans), active: aa });
+          return t;
+        };
+        const push = (o) => steps.push({ items: copy(arr), active: [], compare: [], swapping: [], sorted: [], special: {}, ...o });
+        let asks = 0;
 
-        const snap = () => arr.map((it) => ({ ...it }));
-        const snapPos = () => pos.map((it) => ({ ...it }));
-        const snapNeg = () => neg.map((it) => ({ ...it }));
-        const snapAns = () => ans.map((it) => ({ ...it }));
-
-        steps.push({
-          items: snap(),
-          trays: [
-            { label: 'pos', items: [], active: [] },
-            { label: 'neg', items: [], active: [] }
-          ],
-          say: 'Pass 1: separate positive and negative numbers into two lists.',
-          vars: { n },
-          pseudoLine: 0,
-          cppLine: [4, 5],
-          active: [],
-          compare: [],
-          swapping: [],
-          sorted: [],
-          special: {}
-        });
+        push({ trays: trays(), say: 'First pass: split the numbers into a positive list and a negative list.', vars: { n }, pseudoLine: 0, cppLine: [4, 5] });
 
         for (let i = 0; i < n; i++) {
           const x = arr[i].val;
-          if (x > 0) {
-            pos.push({ id: `p-${pos.length}`, val: x });
-            steps.push({
-              items: snap(),
-              trays: [
-                { label: 'pos', items: snapPos(), active: [pos.length - 1] },
-                { label: 'neg', items: snapNeg(), active: [] }
-              ],
-              say: `nums[${i}] = ${x} > 0, so append ${x} to pos.`,
-              vars: { i, x },
-              pseudoLine: [1, 2],
-              cppLine: [6, 7],
-              active: [i],
-              compare: [],
-              swapping: [],
-              sorted: [],
-              pointers: { i },
-              special: {}
-            });
-          } else {
-            neg.push({ id: `n-${neg.length}`, val: x });
-            steps.push({
-              items: snap(),
-              trays: [
-                { label: 'pos', items: snapPos(), active: [] },
-                { label: 'neg', items: snapNeg(), active: [neg.length - 1] }
-              ],
-              say: `nums[${i}] = ${x} < 0, so append ${x} to neg.`,
-              vars: { i, x },
-              pseudoLine: [1, 3],
-              cppLine: [6, 8],
-              active: [i],
-              compare: [],
-              swapping: [],
-              sorted: [],
-              pointers: { i },
-              special: {}
+          const isPos = x > 0;
+          if (asks < 3) {
+            asks++;
+            push({
+              trays: trays(), say: `Position ${i} holds ${x}.`,
+              ask: {
+                q: `You read ${x}. Where does it go?`,
+                choices: [
+                  { text: `Add ${x} to neg`, why: isPos ? `${x} is above zero.` : `${x} is below zero.`, right: !isPos },
+                  { text: `Add ${x} to pos`, why: isPos ? `${x} is above zero.` : `${x} is below zero.`, right: isPos },
+                  { text: 'Put it straight into the answer', why: 'This plan builds both lists first.' }
+                ]
+              },
+              vars: { i, x }, pseudoLine: 1, cppLine: 6, active: [i], pointers: { i }
             });
           }
+          if (isPos) pos.push({ id: `p-${pos.length}`, val: x });
+          else neg.push({ id: `n-${neg.length}`, val: x });
+          push({ trays: isPos ? trays([pos.length - 1]) : trays([], [neg.length - 1]), say: `${x} is ${isPos ? 'positive' : 'negative'}, so it joins ${isPos ? 'pos' : 'neg'}.`, vars: { i, x }, pseudoLine: isPos ? [1, 2] : [1, 3], cppLine: isPos ? [6, 7] : [6, 8], active: [i], pointers: { i } });
         }
 
         for (let i = 0; i < n / 2; i++) {
+          if (i === 1) {
+            push({
+              trays: trays([i], [i], []), say: `Second pass: the next pair is ${pos[i].val} from pos and ${neg[i].val} from neg.`,
+              ask: {
+                q: `Pair number ${i} (counting from 0) is next. Which two slots do they take?`,
+                choices: [
+                  { text: 'Slots 1 and 2', why: 'Slot 1 already holds the first negative.' },
+                  { text: 'Slots 1 and 3', why: 'Those are both negative slots.' },
+                  { text: 'Slots 2 and 3', why: 'Pair i takes slots 2i and 2i + 1.', right: true }
+                ]
+              },
+              vars: { i }, pseudoLine: 5, cppLine: 11
+            });
+          }
           ans[2 * i] = { id: `r-${2 * i}`, val: pos[i].val };
           ans[2 * i + 1] = { id: `r-${2 * i + 1}`, val: neg[i].val };
-          steps.push({
-            items: snap(),
-            trays: [
-              { label: 'pos', items: snapPos(), active: [i] },
-              { label: 'neg', items: snapNeg(), active: [i] },
-              { label: 'ans', items: snapAns(), active: [2 * i, 2 * i + 1] }
-            ],
-            say: `Pass 2: write pos[${i}] = ${pos[i].val} at slot ${2 * i} and neg[${i}] = ${neg[i].val} at slot ${2 * i + 1}.`,
-            vars: { i, '2i': 2 * i, '2i+1': 2 * i + 1 },
-            pseudoLine: [6, 7],
-            cppLine: [12, 13],
-            active: [],
-            compare: [],
-            swapping: [],
-            sorted: [],
-            special: {}
-          });
+          push({ trays: trays([i], [i], [2 * i, 2 * i + 1]), say: `Write ${pos[i].val} at slot ${2 * i} and ${neg[i].val} at slot ${2 * i + 1}.`, vars: { i, '2i': 2 * i, '2i+1': 2 * i + 1 }, pseudoLine: [6, 7], cppLine: [12, 13] });
         }
 
         const result = ans.map((it) => it.val);
-        steps.push({
-          items: snap(),
-          trays: [{ label: 'ans', items: snapAns(), active: [] }],
-          say: `Done! Rearranged array: [${result.join(', ')}].`,
-          vars: { n },
-          pseudoLine: 8,
-          cppLine: 15,
-          active: [],
-          compare: [],
-          swapping: [],
-          sorted: Array.from({ length: n }, (_, k) => k),
-          special: {},
-          result
-        });
-
+        push({ trays: [{ label: 'ans', items: copy(ans), active: [] }], say: `Done. The new order is [${result.join(', ')}].`, vars: { n }, pseudoLine: 8, cppLine: 15, sorted: Array.from({ length: n }, (_, k) => k), result });
         return steps;
       }
     },
     {
       id: 'one-pass',
       name: 'One-pass write pointers',
-      wasteful: 'Building two intermediate `pos` and `neg` arrays does an extra pass and allocates extra buffers when we already know the exact destination index of every element.',
-      idea: 'Allocate `ans` of size `n` with `posIdx = 0` and `negIdx = 1`. Scan `nums` once: positives go to `ans[posIdx]` (`posIdx += 2`) and negatives go to `ans[negIdx]` (`negIdx += 2`).',
+      wasteful: 'Building two extra lists means a second pass, although the final slot of every number is already known when you read it.',
+      idea: 'Make `ans` with $n$ slots, where $n$ is the length. Positives go to `posIdx`, which starts at `0`, and negatives to `negIdx`, which starts at `1`. Each moves on by `2`.',
       hasCallStack: false,
       pseudo: [
         'n = length of nums',
@@ -422,17 +398,27 @@ export default {
       ladder: [
         {
           label: '1. Say it in plain words',
-          question: 'How can we place each number directly into its final slot in a single pass?',
-          answer: 'Keep an even pointer for positives (`0, 2, 4, ...`) and an odd pointer for negatives (`1, 3, 5, ...`), advancing the matching pointer by $2$ on each element.',
+          question: 'Chairs are numbered from $0$. Girls take even chairs and boys odd ones, in arrival order. How do you seat each guest at once?',
+          answer: 'Remember the next free girl chair and the next free boy chair.',
+          choices: [
+            { text: 'Keep the next free chair for each group', why: 'Each guest sits at once, and the order is kept.', right: true },
+            { text: 'Wait for everyone, then sort them', why: 'That works, but nobody sits until the end.' },
+            { text: 'Give each guest the next chair', why: 'The seating would not take turns.' }
+          ],
           code: [
             'write positives to even slots (0, 2, 4...) and negatives to odd slots (1, 3, 5...)'
           ],
           added: [0]
         },
         {
-          label: '2. What repeats (single loop)',
-          question: 'How many times do we walk through `nums`?',
-          answer: 'Just one pass over every element `x` in `nums`.',
+          label: '2. What repeats (loop)',
+          question: 'How often do you need to walk through `nums`?',
+          answer: 'Once. Each value `x` is written as soon as it is read.',
+          choices: [
+            { text: 'Two walks, one for each sign', why: 'One walk can handle both signs.' },
+            { text: 'One walk, placing each number as read', why: 'The target slot is known straight away.', right: true },
+            { text: 'One walk per pair', why: 'A single walk covers every pair.' }
+          ],
           code: [
             'for each x in nums:',
             '  place x into its next slot in ans'
@@ -441,8 +427,13 @@ export default {
         },
         {
           label: '3. What happens inside one repeat',
-          question: 'How does the destination differ for a positive `x` vs a negative `x`?',
-          answer: 'Positive `x` writes to `ans[posIdx]` and jumps `posIdx` by $2$; negative `x` writes to `ans[negIdx]` and jumps `negIdx` by $2$.',
+          question: '`posIdx` is `4` and you read a positive number. What two things happen?',
+          answer: 'Write it at slot `4`, then set `posIdx` to `6`.',
+          choices: [
+            { text: 'Write at $4$, then move to $5$', why: 'Slot 5 belongs to a negative number.' },
+            { text: 'Write at $6$, then stay there', why: 'Slot 4 would be left empty.' },
+            { text: 'Write at $4$, then move to $6$', why: 'The next positive slot is two further on.', right: true }
+          ],
           code: [
             'for each x in nums:',
             '  if x > 0: write x at posIdx and advance posIdx by 2',
@@ -452,8 +443,13 @@ export default {
         },
         {
           label: '4. What must be remembered (variables)',
-          question: 'What output array and write pointers must be initialized before the loop?',
-          answer: 'Allocate `ans` of size `n`, and start `posIdx = 0` (first even slot) and `negIdx = 1` (first odd slot).',
+          question: 'What must be ready before the loop starts?',
+          answer: '`ans` of size `n`, `posIdx = 0` and `negIdx = 1`.',
+          choices: [
+            { text: 'An answer list and one marker', why: 'One marker cannot track two streams.' },
+            { text: 'An answer list and two slot markers', why: 'One marker for each sign, starting at 0 and 1.', right: true },
+            { text: 'Two empty lists for the signs', why: 'That is the slower two-list plan.' }
+          ],
           code: [
             'n = length of nums',
             'ans = array of size n',
@@ -465,9 +461,14 @@ export default {
           added: [0, 1, 2]
         },
         {
-          label: '5. The decision (stride-2 updates)',
-          question: 'Why do `posIdx` and `negIdx` never collide or overwrite each other?',
-          answer: '`posIdx` only ever visits even indices and `negIdx` only ever visits odd indices, so the two streams stay completely disjoint.',
+          label: '5. The decision (condition)',
+          question: 'Can a positive and a negative ever land on the same slot?',
+          answer: 'Never: `posIdx` is always even and `negIdx` always odd.',
+          choices: [
+            { text: 'Never, one is even and one odd', why: 'Both move by 2, so each keeps its kind.', right: true },
+            { text: 'Only when the signs alternate already', why: 'Even then the slot kinds stay apart.' },
+            { text: 'Sometimes, if many positives come first', why: 'posIdx moves ahead, but only on even slots.' }
+          ],
           code: [
             'n = length of nums',
             'ans = array of size n',
@@ -483,9 +484,14 @@ export default {
           added: [4, 5, 6, 7, 8, 9]
         },
         {
-          label: '6. The edges (bounds & empty input)',
-          question: 'Why do `posIdx` and `negIdx` never step out of bounds during the loop?',
-          answer: 'Since there are `n / 2` positives and `n / 2` negatives, `posIdx` writes `0, 2, ..., n - 2` and `negIdx` writes `1, 3, ..., n - 1`. On an empty input, the loop does not run and `[]` is returned.',
+          label: '6. The edges (start, stop, odd cases)',
+          question: 'The input has `n / 2` numbers of each sign. What is the last slot a negative is written to?',
+          answer: 'Slot `n - 1`. Positives end at `n - 2`. An empty input writes nothing.',
+          choices: [
+            { text: 'Slot $n$', why: 'A list of size n has no slot n.' },
+            { text: 'Slot $n / 2$', why: 'Negatives use every other slot across the whole list.' },
+            { text: 'Slot $n - 1$', why: 'The odd slots end at the very last one.', right: true }
+          ],
           code: [
             'n = length of nums',
             'ans = array of size n',
@@ -507,98 +513,83 @@ export default {
         const n = arr.length;
         const ans = Array.from({ length: n }, (_, k) => ({ id: `r-${k}`, val: '_' }));
         const steps = [];
-
-        const snap = () => arr.map((it) => ({ ...it }));
-        const snapAns = () => ans.map((it) => ({ ...it }));
-
+        const copy = (list) => list.map((it) => ({ ...it }));
+        const trays = (act = []) => [{ label: 'ans', items: copy(ans), active: act }];
+        const push = (o) => steps.push({ items: copy(arr), active: [], compare: [], swapping: [], sorted: [], special: {}, ...o });
+        let asks = 0;
         let posIdx = 0;
         let negIdx = 1;
 
-        steps.push({
-          items: snap(),
-          trays: [{ label: 'ans', items: snapAns(), active: [] }],
-          say: 'Allocate `ans` of size $n$ with `posIdx = 0` (even slots) and `negIdx = 1` (odd slots).',
-          vars: { n, posIdx, negIdx },
-          pseudoLine: [0, 1, 2],
-          cppLine: [4, 5, 6],
-          active: [],
-          compare: [],
-          swapping: [],
-          sorted: [],
-          special: {}
-        });
+        push({ trays: trays(), say: 'Make an empty answer. Positives will start at slot 0 and negatives at slot 1.', vars: { n, posIdx, negIdx }, pseudoLine: [0, 1, 2], cppLine: [4, 5, 6] });
 
         for (let i = 0; i < n; i++) {
           const x = arr[i].val;
-          if (x > 0) {
-            const slot = posIdx;
-            ans[slot] = { id: `r-${slot}`, val: x };
-            posIdx += 2;
-            steps.push({
-              items: snap(),
-              trays: [{ label: 'ans', items: snapAns(), active: [slot] }],
-              say: `nums[${i}] = ${x} > 0. Write ${x} to ans[${slot}] and advance posIdx to ${posIdx}.`,
-              vars: { n, i, x, posIdx, negIdx },
-              pseudoLine: [4, 5, 6],
-              cppLine: [8, 9, 10],
-              active: [i],
-              compare: [],
-              swapping: [],
-              sorted: Array.from({ length: i + 1 }, (_, k) => k),
-              pointers: { i },
-              special: {}
-            });
-          } else {
-            const slot = negIdx;
-            ans[slot] = { id: `r-${slot}`, val: x };
-            negIdx += 2;
-            steps.push({
-              items: snap(),
-              trays: [{ label: 'ans', items: snapAns(), active: [slot] }],
-              say: `nums[${i}] = ${x} < 0. Write ${x} to ans[${slot}] and advance negIdx to ${negIdx}.`,
-              vars: { n, i, x, posIdx, negIdx },
-              pseudoLine: [7, 8, 9],
-              cppLine: [11, 12, 13],
-              active: [i],
-              compare: [],
-              swapping: [],
-              sorted: Array.from({ length: i + 1 }, (_, k) => k),
-              pointers: { i },
-              special: {}
+          const isPos = x > 0;
+          const done = Array.from({ length: i + 1 }, (_, k) => k);
+          if (asks < 3) {
+            asks++;
+            push({
+              trays: trays(), say: `Position ${i} holds ${x}. posIdx is ${posIdx} and negIdx is ${negIdx}.`,
+              ask: {
+                q: `Where do you put ${x}?`,
+                choices: [
+                  { text: `At negIdx, slot ${negIdx}`, why: isPos ? `${x} is positive, so it uses posIdx.` : `${x} is negative, so it takes the next odd slot.`, right: !isPos },
+                  { text: 'Nowhere yet, wait for a partner', why: 'Its slot is already known, so there is nothing to wait for.' },
+                  { text: `At posIdx, slot ${posIdx}`, why: isPos ? `${x} is positive, so it takes the next even slot.` : `${x} is negative, so it uses negIdx.`, right: isPos }
+                ]
+              },
+              vars: { n, i, x, posIdx, negIdx }, pseudoLine: 4, cppLine: 8, active: [i], pointers: { i }
             });
           }
+          const slot = isPos ? posIdx : negIdx;
+          ans[slot] = { id: `r-${slot}`, val: x };
+          if (isPos) posIdx += 2;
+          else negIdx += 2;
+          push({ trays: trays([slot]), say: `Write ${x} at slot ${slot}, then move ${isPos ? 'posIdx' : 'negIdx'} to ${slot + 2}.`, vars: { n, i, x, posIdx, negIdx }, pseudoLine: isPos ? [4, 5, 6] : [7, 8, 9], cppLine: isPos ? [8, 9, 10] : [11, 12, 13], active: [i], sorted: done, pointers: { i } });
         }
 
         const result = ans.map((it) => it.val);
-        steps.push({
-          items: snap(),
-          trays: [{ label: 'ans', items: snapAns(), active: [] }],
-          say: `Done in one pass! Rearranged array: [${result.join(', ')}].`,
-          vars: { n, posIdx, negIdx },
-          pseudoLine: 10,
-          cppLine: 16,
-          active: [],
-          compare: [],
-          swapping: [],
-          sorted: Array.from({ length: n }, (_, k) => k),
-          special: {},
-          result
-        });
-
+        push({ trays: trays(), say: `Done in one pass: [${result.join(', ')}].`, vars: { n, posIdx, negIdx }, pseudoLine: 10, cppLine: 16, sorted: Array.from({ length: n }, (_, k) => k), result });
         return steps;
       }
     }
   ],
   slips: [
-    'Advancing `posIdx` or `negIdx` by $1$ instead of $2$, which immediately collides with the opposite sign\'s slots.',
-    'Trying to swap elements in place without care — naive in-place swaps break the relative order of positives or negatives.',
-    'Starting `negIdx` at `0` instead of `1`, which puts negatives first instead of positives first.'
+    'Moving `posIdx` or `negIdx` by $1$ instead of $2$, which runs into the slots of the other sign.',
+    'Swapping numbers around inside the input without care, which breaks the original order within a sign.',
+    'Starting `negIdx` at `0`. Both signs then write into the same even slots and overwrite each other.'
+  ],
+  quiz: [
+    {
+      q: 'What is the answer for [-1, -2, 5, 6]?',
+      choices: [
+        { text: '$[5, -1, 6, -2]$', why: 'Positive first, and both signs keep their original order.', right: true },
+        { text: '$[-1, 5, -2, 6]$', why: 'The answer must start with a positive number.' },
+        { text: '$[6, -2, 5, -1]$', why: 'That reverses the order inside each sign.' }
+      ]
+    },
+    {
+      q: 'The input is an empty list. What does the one-pass method return?',
+      choices: [
+        { text: 'A list holding one $0$', why: 'The answer is made with the same size as the input.' },
+        { text: 'An empty list', why: 'The answer has size 0 and the loop never runs.', right: true },
+        { text: 'It crashes on slot $1$', why: 'negIdx is 1, but nothing is ever written there.' }
+      ]
+    },
+    {
+      q: 'Someone gives $[1, 2, 3, -4]$, breaking the equal-count promise. What goes wrong in the one-pass code?',
+      choices: [
+        { text: 'The code skips the extra positives', why: 'There is no check that would skip them.' },
+        { text: 'It sorts the numbers instead', why: 'The code never compares numbers with each other.' },
+        { text: 'The third positive is written past the end', why: 'It aims at slot 4, and the last slot is 3.', right: true }
+      ]
+    }
   ],
   cost: {
     time: '$O(n)$',
-    timeExplain: 'The one-pass write-pointer approach visits each element once and writes it directly to its final index.',
+    timeExplain: 'Each of the $n$ numbers is read once and written to its final place. The two-list way also takes $O(n)$, with one extra pass.',
     space: '$O(n)$',
-    spaceExplain: 'Allocating the output array `ans` of size $n$ preserves relative order in linear time without extra temporary buckets.'
+    spaceExplain: 'The answer needs a second list as long as the input.'
   },
   links: {
     practice: 'https://takeuforward.org/practice/dsa/rearrange-array-elements-by-sign',

@@ -4,7 +4,7 @@ export default {
   slug: 'selection-sort',
   topic: 'sorting',
   title: 'Selection Sort',
-  summary: 'Find the smallest item left in the unsorted part and swap it into the next front slot.',
+  summary: 'Find the smallest item that is not yet in place, and swap it into the next spot from the front.',
   defaultNumbers: [29, 10, 14, 37, 14, 8],
   makeInput() {
     const nums = Array.from({ length: 6 }, () => 2 + Math.floor(Math.random() * 48));
@@ -82,33 +82,33 @@ export default {
     '}'
   ],
   whyCare: {
-    hook: 'Selection sort does at most one swap per pass, so it is a good mental model when writing to memory is more expensive than reading.',
+    hook: 'Selection sort moves things very little: at most one swap for each place it fills. That helps when moving an item costs much more than looking at it.',
     uses: [
       {
-        title: 'Minimize writes on small lists',
-        detail: 'When a list is tiny and moving items costs more than comparing them, selection sort makes at most $n - 1$ swaps.'
+        title: 'Few moves on short lists',
+        detail: 'For $n$ items it makes at most $n - 1$ swaps, where $n$ is how many items there are.'
       },
       {
-        title: 'Learn nested loop boundaries',
-        detail: 'Its outer and inner loops teach how to split one array into a finished left side and an unfinished right side.'
+        title: 'Practice with a loop inside a loop',
+        detail: 'One loop picks the place to fill. A second loop searches the rest for what belongs there.'
       }
     ]
   },
   story: {
     title: 'Where this idea lives',
-    text: 'Early magnetic-tape and flash-memory systems cared deeply about writes, because writing wore out storage or took far longer than reading. Selection Sort\'s guarantee of at most $n - 1$ swaps makes it a natural fit whenever moving the actual items is much more expensive than scanning their labels — like rearranging heavy boxes in a warehouse where you can read labels for free.'
+    text: 'Picture heavy boxes in a warehouse, each with a small number tag. Reading tags is easy, but moving a box is hard work. So you read every tag, find the smallest, and only then move that one box into place.'
   },
   guessFirst: {
-    question: 'On a list of $1{,}000$ numbers in any order, what is the maximum number of swaps Selection Sort can ever make?',
+    question: 'You must put $1{,}000$ heavy boxes in order by the number on each one. Reading numbers is free, but every swap of two boxes is tiring. With selection sort, what is the most swaps you could ever have to do?',
     choices: [
       'At most $999$',
       'About $500{,}000$',
-      'Exactly $1{,}000{,}000$'
+      'About $1{,}000{,}000$'
     ],
     correctIndex: 0,
-    explanation: 'Selection Sort does at most one swap per pass, so on $n = 1{,}000$ items it makes at most $n - 1 = 999$ swaps — even though it still does $\\frac{n(n - 1)}{2} = 499{,}500$ comparisons.'
+    explanation: 'Each pass fills one place with one swap at most, and the last box falls into place by itself. So it is at most $999$ swaps, even though you read numbers $499{,}500$ times.'
   },
-  onlyOneNote: 'Selection sort has only one core approach. Even if the array is already sorted, each pass must scan the entire unsorted part to be sure no smaller number is hiding later.',
+  onlyOneNote: 'Selection sort has only one real version. Even on a sorted list, each pass must look at everything left, to be sure no smaller number is hiding further along.',
   approaches: [
     {
       id: 'standard',
@@ -150,8 +150,13 @@ export default {
       ladder: [
         {
           label: '1. Say it in plain words',
-          question: 'What does selection sort do in one simple sentence?',
-          answer: 'Pick the smallest unsorted item and move it into the next front slot.',
+          question: 'Cards lie face up in a row and you want them from smallest to largest. You may only swap two cards at a time. What is a plan that always works?',
+          answer: 'Find the smallest card not yet placed and swap it into the next front spot.',
+          choices: [
+            { text: 'Swap random pairs and hope they end up in order', why: 'Nothing stops a later swap from undoing a good one.' },
+            { text: 'Swap the smallest card left into the next front spot', why: 'Each swap puts one card where it will stay.', right: true },
+            { text: 'Swap the first card with the last one, then stop', why: 'One swap cannot order a whole row.' }
+          ],
           code: [
             'find the smallest unsorted item and put it in the next front slot'
           ],
@@ -159,8 +164,13 @@ export default {
         },
         {
           label: '2. What repeats (outer loop)',
-          question: 'Which job repeats once for each position we lock in?',
-          answer: 'We walk through each front slot $i$ from left to right, filling one slot per pass.',
+          question: 'You have placed the smallest card in spot $0$. What do you do now? (Spots are numbered from $0$, and $i$ is the spot being filled.)',
+          answer: 'The same job again for the next spot, using only the cards that are left.',
+          choices: [
+            { text: 'Repeat the job for spot $1$, using the cards from there on', why: 'Spot $0$ is finished, so only the rest needs work.', right: true },
+            { text: 'Search the whole row again, including spot $0$', why: 'You would find the same smallest card and pull it out of its place.' },
+            { text: 'Jump to the last spot and fill it with the next smallest', why: 'The next smallest belongs right after the first, not at the end.' }
+          ],
           code: [
             'for each front slot i:',
             '  find the smallest item from i onward',
@@ -170,8 +180,13 @@ export default {
         },
         {
           label: '3. What repeats inside (inner loop)',
-          question: 'How do we find the smallest item from $i$ onward?',
-          answer: 'Use a second loop with $j$ to inspect every unsorted slot after $i$.',
+          question: 'You are filling spot $i$. How do you find the smallest card from spot $i$ to the end?',
+          answer: 'Walk a second finger $j$ along every card after spot $i$ and note the smallest one seen.',
+          choices: [
+            { text: 'Stop at the first card smaller than the one in spot $i$', why: 'A still smaller card may come later.' },
+            { text: 'Look at every later card and note the smallest', why: 'Only after seeing them all can you be sure.', right: true },
+            { text: 'Look only at the card right next to spot $i$', why: 'The smallest card could be much further along.' }
+          ],
           code: [
             'for each front slot i:',
             '  for each unsorted slot j after i:',
@@ -182,8 +197,13 @@ export default {
         },
         {
           label: '4. What must be remembered (variables)',
-          question: 'What do we need to track while $j$ scans ahead?',
-          answer: 'Remember the array length $n$ and $\\text{minIdx}$, the index of the smallest value seen so far in this pass.',
+          question: 'A friend takes over halfway through your search. What must you tell them about the smallest card so far?',
+          answer: 'Where it is. We call that position $\\text{minIdx}$. We also need $n$, the number of items.',
+          choices: [
+            { text: 'Its position, called $\\text{minIdx}$', why: 'With the position you can read the value and also swap it later.', right: true },
+            { text: 'Only its value', why: 'At swap time you would not know which spot to take it from.' },
+            { text: 'Every card you have looked at', why: 'Cards that lost the comparison no longer matter.' }
+          ],
           code: [
             'n = length of a',
             'for each front slot i:',
@@ -196,8 +216,13 @@ export default {
         },
         {
           label: '5. The decision (condition)',
-          question: 'When do we update minIdx, and when do we swap?',
-          answer: 'Update minIdx whenever a[j] < a[minIdx]. After the scan, swap only if minIdx != i.',
+          question: 'Your search for spot $i$ has ended. When is a swap needed?',
+          answer: 'During the search, note a card when it is smaller than the noted one. After the search, swap only if the noted card is not already in spot $i$.',
+          choices: [
+            { text: 'Once, after the search, if the smallest is somewhere else', why: 'If it is already in spot $i$, there is nothing to move.', right: true },
+            { text: 'Every time you see a smaller card, right away', why: 'That makes extra swaps. Wait until you have seen everything.' },
+            { text: 'Only when the smallest card is at the very end', why: 'It can be anywhere after spot $i$.' }
+          ],
           code: [
             'n = length of a',
             'for each front slot i:',
@@ -212,8 +237,13 @@ export default {
         },
         {
           label: '6. The edges (start, stop, off by one)',
-          question: 'Where do $i$ and $j$ start and stop so we never step out of bounds?',
-          answer: '$i$ stops at $n - 2$ because the last item is already in place. $j$ starts at $i + 1$ and stops at $n - 1$.',
+          question: 'With $6$ cards in spots $0$ to $5$, what is the last spot you actually need to search for?',
+          answer: 'Spot $4$, which is $n - 2$. The last card is then already right. $j$ starts at $i + 1$ and ends at $n - 1$.',
+          choices: [
+            { text: 'Spot $3$, because the last two are already right', why: 'The last two cards can still be the wrong way round.' },
+            { text: 'Spot $4$, because the last card is then already right', why: 'Five cards in their places leave the sixth no other place.', right: true },
+            { text: 'Spot $5$, because every spot needs its own search', why: 'When spot $5$ is reached there is only one card left.' }
+          ],
           code: [
             'n = length of a',
             'for i from 0 to n - 2:',
@@ -232,6 +262,7 @@ export default {
         const n = arr.length;
         const steps = [];
         const sorted = [];
+        let asks = 0;
 
         const snap = () => arr.map((it) => ({ ...it }));
 
@@ -267,11 +298,26 @@ export default {
           for (let j = i + 1; j < n; j++) {
             const isSmaller = arr[j].val < arr[minIdx].val;
 
+            const asked = asks++ < 3;
+            const ask = asked
+              ? {
+                  q: `The smallest so far is ${arr[minIdx].val} at position ${minIdx}. You now read ${arr[j].val} at position ${j}. What do you do?`,
+                  choices: [
+                    { text: `Keep position ${minIdx} as the smallest`, why: isSmaller ? `${arr[j].val} is smaller than ${arr[minIdx].val}.` : `${arr[j].val} is not smaller than ${arr[minIdx].val}.`, right: !isSmaller },
+                    { text: `Note position ${j} as the smallest`, why: isSmaller ? `${arr[j].val} is smaller than ${arr[minIdx].val}.` : `${arr[j].val} does not beat ${arr[minIdx].val}.`, right: isSmaller },
+                    { text: 'Swap these two right now', why: 'Swapping waits until every later item has been looked at.' }
+                  ]
+                }
+              : undefined;
+
             steps.push({
               items: snap(),
-              say: isSmaller
-                ? `Compare a[${j}] (${arr[j].val}) with current min a[${minIdx}] (${arr[minIdx].val}). ${arr[j].val} is smaller.`
-                : `Compare a[${j}] (${arr[j].val}) with current min a[${minIdx}] (${arr[minIdx].val}). Keep min at index ${minIdx}.`,
+              say: asked
+                ? `Compare a[${j}] (${arr[j].val}) with the smallest so far, a[${minIdx}] (${arr[minIdx].val}).`
+                : isSmaller
+                  ? `Compare a[${j}] (${arr[j].val}) with the smallest so far, a[${minIdx}] (${arr[minIdx].val}). ${arr[j].val} is smaller.`
+                  : `Compare a[${j}] (${arr[j].val}) with the smallest so far, a[${minIdx}] (${arr[minIdx].val}). Keep position ${minIdx}.`,
+              ...(ask && { ask }),
               vars: { n, i, j, minIdx },
               pseudoLine: 4,
               cppLine: 9,
@@ -286,7 +332,7 @@ export default {
               minIdx = j;
               steps.push({
                 items: snap(),
-                say: `Update minIdx to ${minIdx} (value ${arr[minIdx].val}).`,
+                say: `${arr[minIdx].val} is the new smallest, so set minIdx to ${minIdx}.`,
                 vars: { n, i, j, minIdx },
                 pseudoLine: 5,
                 cppLine: 10,
@@ -307,7 +353,7 @@ export default {
             sorted.push(i);
             steps.push({
               items: snap(),
-              say: `Swap slot ${i} and minIdx ${minIdx}. Value ${arr[i].val} is now locked in at index ${i}.`,
+              say: `Swap positions ${i} and ${minIdx}. ${arr[i].val} is now in its final place at position ${i}.`,
               vars: { n, i, minIdx },
               pseudoLine: 7,
               cppLine: 14,
@@ -321,7 +367,7 @@ export default {
             sorted.push(i);
             steps.push({
               items: snap(),
-              say: `minIdx is already ${i}, so no swap is needed. Value ${arr[i].val} stays locked in.`,
+              say: `The smallest is already at position ${i}, so no swap. ${arr[i].val} stays there for good.`,
               vars: { n, i, minIdx },
               pseudoLine: 6,
               cppLine: 13,
@@ -340,7 +386,7 @@ export default {
 
         steps.push({
           items: snap(),
-          say: 'All slots are filled in order. The array is sorted.',
+          say: 'Every place is filled in order. The list is sorted.',
           vars: { n },
           pseudoLine: 1,
           cppLine: 6,
@@ -357,15 +403,41 @@ export default {
     }
   ],
   slips: [
-    'Comparing $a[j]$ with $a[i]$ instead of $a[\\text{minIdx}]$. Always compare against the best minimum found so far.',
-    'Starting $j$ at $i$ instead of $i + 1$, or stopping $i$ at $n - 1$. That adds wasted comparisons with itself.',
-    'Swapping inside the inner loop every time a smaller value appears. Selection sort waits until the scan ends and swaps once.'
+    'Comparing $a[j]$ with $a[i]$ instead of $a[\\text{minIdx}]$. Always compare with the smallest found so far.',
+    'Starting $j$ at $i$, or running $i$ up to $n - 1$. Both only add useless work: an item compared with itself, or a pass with nothing left to search.',
+    'Swapping inside the inner loop each time a smaller value appears. Wait until the search ends and swap once.'
+  ],
+  quiz: [
+    {
+      q: 'You run selection sort on $3, 1, 2$. How many swaps does it make?',
+      choices: [
+        { text: '$1$', why: 'After the first swap the list is $1, 3, 2$, which is still not sorted.' },
+        { text: '$2$', why: 'First $3$ and $1$ swap, giving $1, 3, 2$. Then $3$ and $2$ swap.', right: true },
+        { text: '$3$', why: 'The last place needs no swap of its own.' }
+      ]
+    },
+    {
+      q: 'The list is already $1, 2, 3, 4$. What does selection sort do?',
+      choices: [
+        { text: 'It still compares, but makes no swaps', why: 'It cannot know the list is sorted without looking. It makes $6$ comparisons.', right: true },
+        { text: 'It stops at once without comparing anything', why: 'This version has no early stop.' },
+        { text: 'It swaps each item with itself', why: 'It swaps only when the smallest item is somewhere else.' }
+      ]
+    },
+    {
+      q: 'The cards are red $2$, blue $2$, then $1$. After selection sort, which $2$ comes first?',
+      choices: [
+        { text: 'It is random each time', why: 'The code does the same thing every run.' },
+        { text: 'Blue, because the first swap throws red to the back', why: 'Swapping red $2$ with $1$ jumps it over blue $2$.', right: true },
+        { text: 'Red, because it started first', why: 'The first swap sends red $2$ to the end, past blue $2$.' }
+      ]
+    }
   ],
   cost: {
     time: '$O(n^2)$',
-    timeExplain: 'Even on an already sorted array, the inner loop still scans all remaining items on every pass, doing $\\frac{n(n - 1)}{2}$ comparisons.',
+    timeExplain: 'Even on a sorted list, every pass looks at all the items left. That is $\\frac{n(n - 1)}{2}$ comparisons, which grows with the square of the number of items $n$.',
     space: '$O(1)$',
-    spaceExplain: 'Sorting happens in place using only a few index variables ($n$, $i$, $j$, $\\text{minIdx}$).'
+    spaceExplain: 'It sorts inside the same list and only keeps a few numbers ($n$, $i$, $j$, $\\text{minIdx}$).'
   },
   links: {
     practice: 'https://takeuforward.org/practice/dsa/selection-sort',
