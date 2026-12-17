@@ -138,8 +138,8 @@ export default {
           question: 'You want to know if one person is taller than everyone behind them. What is a sure way to find out?',
           answer: 'Compare them with each person behind, one by one.',
           choices: [
-            { text: 'Compare with the next person only', why: 'Someone taller may stand further back.' },
             { text: 'Compare with each person behind', why: 'Everyone behind gets checked.', right: true },
+            { text: 'Compare with the next person only', why: 'Someone taller may stand further back.' },
             { text: 'Compare with the person in front', why: 'People in front do not matter here.' }
           ],
           code: [
@@ -168,9 +168,9 @@ export default {
           question: 'You are testing the number at position `i`. Which positions `j` do you compare it with?',
           answer: 'Only those to the right: `j` from `i + 1` to `n - 1`.',
           choices: [
-            { text: 'All positions, including $i$', why: 'The number equals itself, so it would always be blocked.' },
+            { text: 'Positions $i + 1$ to the end', why: 'Only values on the right can block it.', right: true },
             { text: 'Positions $0$ to $i - 1$', why: 'Those are on the left, and they do not matter.' },
-            { text: 'Positions $i + 1$ to the end', why: 'Only values on the right can block it.', right: true }
+            { text: 'All positions, including $i$', why: 'The number equals itself, so it would always be blocked.' }
           ],
           code: [
             'for i from 0 to n - 1:',
@@ -185,8 +185,8 @@ export default {
           question: 'While you check the numbers to the right, what do you need to note down?',
           answer: 'A flag `isLeader` that starts as `true` for each `i`, and one answer list `ans`.',
           choices: [
-            { text: 'Every number seen on the right', why: 'You only care if any of them blocks it.' },
             { text: 'Whether it has been beaten yet', why: 'One true or false flag is enough, reset for each position.', right: true },
+            { text: 'Every number seen on the right', why: 'You only care if any of them blocks it.' },
             { text: 'One flag kept for the whole list', why: 'Once one number fails, all later ones would fail too.' }
           ],
           code: [
@@ -205,9 +205,9 @@ export default {
           question: 'You test the `5` and meet another `5` further right. What now?',
           answer: 'Set `isLeader = false` and stop checking. A tie also blocks it.',
           choices: [
-            { text: 'Carry on, since a tie does not block', why: 'A leader must be bigger, and equal is not bigger.' },
+            { text: 'It is not a leader, stop checking', why: 'It must be strictly bigger than everything to its right.', right: true },
             { text: 'Add it to the answer now', why: 'It has already failed the test.' },
-            { text: 'It is not a leader, stop checking', why: 'It must be strictly bigger than everything to its right.', right: true }
+            { text: 'Carry on, since a tie does not block', why: 'A leader must be bigger, and equal is not bigger.' }
           ],
           code: [
             'n = length of nums, ans = []',
@@ -335,9 +335,9 @@ export default {
           question: 'You walk along the queue from the back. What single thing should you remember to judge each new person?',
           answer: 'The height of the tallest person you have passed, called `maxRight`.',
           choices: [
-            { text: 'The height of the last person passed', why: 'A taller person may be further back.' },
+            { text: 'The tallest height passed so far', why: 'Beating the tallest one means beating them all.', right: true },
             { text: 'The heights of everyone passed', why: 'Only the tallest can decide the answer.' },
-            { text: 'The tallest height passed so far', why: 'Beating the tallest one means beating them all.', right: true }
+            { text: 'The height of the last person passed', why: 'A taller person may be further back.' }
           ],
           code: [
             'scan right to left; keep any value greater than maxRight, then reverse'
@@ -364,8 +364,8 @@ export default {
           question: 'You meet a value bigger than `maxRight`. What must you update?',
           answer: 'Add it to `ans` and set `maxRight` to it.',
           choices: [
-            { text: 'Add it to the answer only', why: 'The next values would be judged against an old maximum.' },
             { text: 'Add it to the answer and raise `maxRight`', why: 'It is a leader, and it is now the biggest.', right: true },
+            { text: 'Add it to the answer only', why: 'The next values would be judged against an old maximum.' },
             { text: 'Raise `maxRight` only', why: 'You would lose the leader you just found.' }
           ],
           code: [
@@ -400,8 +400,8 @@ export default {
           question: 'Walking from the right, `maxRight` is `8` and you meet another `8`. What happens?',
           answer: 'Nothing. A tie is not strictly bigger, so it is not a leader.',
           choices: [
-            { text: 'Add it as a leader too', why: 'A leader must be bigger than everything on its right.' },
             { text: 'Skip it', why: 'It has an equal value on its right.', right: true },
+            { text: 'Add it as a leader too', why: 'A leader must be bigger than everything on its right.' },
             { text: 'Remove the earlier $8$ and add this one', why: 'The earlier 8 is further right and stays a leader.' }
           ],
           code: [
@@ -419,9 +419,9 @@ export default {
           question: 'You collected the leaders while walking right to left. What is left to do?',
           answer: 'Reverse `ans` to get left to right order. An empty list gives an empty answer.',
           choices: [
-            { text: 'Sort the list from small to large', why: 'Position order is wanted, not size order.' },
+            { text: 'Reverse the list', why: 'They were found from the back, so the order is flipped.', right: true },
             { text: 'Nothing, the order is already right', why: 'The first one found is the rightmost one.' },
-            { text: 'Reverse the list', why: 'They were found from the back, so the order is flipped.', right: true }
+            { text: 'Sort the list from small to large', why: 'Position order is wanted, not size order.' }
           ],
           code: [
             'n = length of nums, ans = []',
@@ -494,9 +494,9 @@ export default {
     {
       q: 'What are the leaders of [7, 7, 7]?',
       choices: [
-        { text: 'All three 7s', why: 'A leader must be strictly bigger than everything on its right.' },
+        { text: 'Only the last $7$', why: 'Each earlier 7 has an equal 7 on its right, and equal is not bigger.', right: true },
         { text: 'None of them', why: 'The last number has nothing on its right, so it always counts.' },
-        { text: 'Only the last $7$', why: 'Each earlier 7 has an equal 7 on its right, and equal is not bigger.', right: true }
+        { text: 'All three 7s', why: 'A leader must be strictly bigger than everything on its right.' }
       ]
     },
     {
@@ -510,8 +510,8 @@ export default {
     {
       q: 'A list has only values below $50$. You add $100$ at the right end. Which leaders are there now?',
       choices: [
-        { text: 'The old leaders and also $100$', why: 'The old leaders are all smaller than the new last value.' },
         { text: 'Only $100$', why: 'Every earlier number now has something bigger on its right.', right: true },
+        { text: 'The old leaders and also $100$', why: 'The old leaders are all smaller than the new last value.' },
         { text: 'The old leaders without the last one', why: 'None of the old values can beat 100.' }
       ]
     }

@@ -193,9 +193,9 @@ export default {
           question: 'You walk through a room of floor tiles and must cover all of them in a spiral. What one rule is enough?',
           answer: 'Go straight, and turn right when the next tile is a wall or already walked on.',
           choices: [
-            { text: 'Turn clockwise after every step', why: 'You would circle four tiles.' },
+            { text: 'Go straight until blocked, then turn clockwise', why: 'Walls and used tiles steer you inward.', right: true },
             { text: 'Walk each row left to right', why: 'That is reading order, not a spiral.' },
-            { text: 'Go straight until blocked, then turn clockwise', why: 'Walls and used tiles steer you inward.', right: true }
+            { text: 'Turn clockwise after every step', why: 'You would circle four tiles.' }
           ],
           code: [
             'walk forward cell by cell; turn clockwise when hitting a wall or visited cell'
@@ -223,8 +223,8 @@ export default {
           question: 'You stand at `(r, c)` with direction `dir`. How do you find the cell ahead?',
           answer: 'Add the direction steps: `nr = r + dr[dir]` and `nc = c + dc[dir]`.',
           choices: [
-            { text: 'Add $1$ to both row and column', why: 'That moves diagonally.' },
             { text: 'Add the direction step to row and column', why: 'dr and dc say how each direction changes them.', right: true },
+            { text: 'Add $1$ to both row and column', why: 'That moves diagonally.' },
             { text: 'Add $1$ to the column each time', why: 'That only works while heading right.' }
           ],
           code: [
@@ -262,8 +262,8 @@ export default {
           question: 'The cell ahead is already visited. What do you do?',
           answer: 'Set `dir = (dir + 1) mod 4` (the next of the four directions) and compute the cell ahead again.',
           choices: [
-            { text: 'Turn around and go back', why: 'All the cells behind you are used.' },
             { text: 'Turn clockwise, then step', why: 'The new direction leads into unvisited cells.', right: true },
+            { text: 'Turn around and go back', why: 'All the cells behind you are used.' },
             { text: 'Skip over it and keep going', why: 'You would leave the spiral path.' }
           ],
           code: [
@@ -286,9 +286,9 @@ export default {
           question: 'On the very last cell every way is blocked. Why does nothing break?',
           answer: 'The loop has already recorded all `m * n` cells, so it ends before using that next cell.',
           choices: [
-            { text: 'The visited grid wraps to the start', why: 'Nothing wraps around.' },
+            { text: 'The loop stops after $m \\cdot n$ cells', why: 'The bad next cell is computed but never read.', right: true },
             { text: 'The code jumps back to cell $(0, 0)$', why: 'The code has no line that does that.' },
-            { text: 'The loop stops after $m \\cdot n$ cells', why: 'The bad next cell is computed but never read.', right: true }
+            { text: 'The visited grid wraps to the start', why: 'Nothing wraps around.' }
           ],
           code: [
             'dr = [0, 1, 0, -1], dc = [1, 0, -1, 0]',
@@ -428,8 +428,8 @@ export default {
           question: 'You peel a rectangle of stickers, one edge strip at a time, clockwise. What do you need to know to find the next strip?',
           answer: 'Where the four edges of the remaining rectangle are.',
           choices: [
-            { text: 'A list of every sticker already peeled', why: 'The edges already tell you what is gone.' },
             { text: 'The four edges of what is left', why: 'Each strip is one edge, and peeling it moves that edge in.', right: true },
+            { text: 'A list of every sticker already peeled', why: 'The edges already tell you what is gone.' },
             { text: 'The position of the first sticker', why: 'The starting point does not show how much is left.' }
           ],
           code: [
@@ -458,9 +458,9 @@ export default {
           question: 'You just finished reading the top row. What must change?',
           answer: '`top` goes down by one, written `top++`. Then the right column is walked from `top` to `bottom`.',
           choices: [
-            { text: 'Move `bottom` up by one', why: 'The bottom row has not been read.' },
+            { text: 'Move `top` down by one', why: 'That row is done and leaves the rectangle.', right: true },
             { text: 'Move `left` in by one', why: 'Only the top row was finished.' },
-            { text: 'Move `top` down by one', why: 'That row is done and leaves the rectangle.', right: true }
+            { text: 'Move `bottom` up by one', why: 'The bottom row has not been read.' }
           ],
           code: [
             'while top <= bottom and left <= right:',
@@ -480,8 +480,8 @@ export default {
           question: 'What are the four walls at the very start of an `m` by `n` grid?',
           answer: '`top = 0`, `bottom = m - 1`, `left = 0`, `right = n - 1`, with an empty `ans`.',
           choices: [
-            { text: 'Rows $0$ and $m$, columns $0$ and $n$', why: 'Row m and column n are outside the grid.' },
             { text: 'Rows $0$ and $m - 1$, columns $0$ and $n - 1$', why: 'These are the outermost rows and columns.', right: true },
+            { text: 'Rows $0$ and $m$, columns $0$ and $n$', why: 'Row m and column n are outside the grid.' },
             { text: 'All four set to $0$', why: 'Only one cell would be inside.' }
           ],
           code: [
@@ -504,9 +504,9 @@ export default {
           question: 'The top and right walks are done and a single row had been left. What must you check before walking the bottom?',
           answer: 'Check `top <= bottom`. Before the left column, check `left <= right`.',
           choices: [
-            { text: 'Nothing, the `while` line checked it', why: 'That check happened before the walls moved.' },
+            { text: 'Whether a row is still left', why: 'The walls moved during this round and may have crossed.', right: true },
             { text: 'Whether the grid is square', why: 'Shape alone does not say whether a row is left.' },
-            { text: 'Whether a row is still left', why: 'The walls moved during this round and may have crossed.', right: true }
+            { text: 'Nothing, the `while` line checked it', why: 'That check happened before the walls moved.' }
           ],
           code: [
             'top = 0, bottom = m - 1',
@@ -609,9 +609,9 @@ export default {
               ask: {
                 q: 'The top row is done. Which wall moves, and which way?',
                 choices: [
-                  { text: 'bottom moves up by one', why: 'The bottom row has not been read.' },
+                  { text: 'top moves down by one', why: 'The finished row leaves the rectangle.', right: true },
                   { text: 'right moves left by one', why: 'The right column has not been read yet.' },
-                  { text: 'top moves down by one', why: 'The finished row leaves the rectangle.', right: true }
+                  { text: 'bottom moves up by one', why: 'The bottom row has not been read.' }
                 ]
               },
               vars: vars(), pseudoLine: 4, cppLine: 10
@@ -648,8 +648,8 @@ export default {
     {
       q: 'What is the spiral order of [[1, 2], [3, 4]]?',
       choices: [
-        { text: '$1, 2, 3, 4$', why: 'That reads row by row, not in a spiral.' },
         { text: '$1, 2, 4, 3$', why: 'Right along the top, down, then back left.', right: true },
+        { text: '$1, 2, 3, 4$', why: 'That reads row by row, not in a spiral.' },
         { text: '$1, 3, 4, 2$', why: 'That spiral runs anticlockwise.' }
       ]
     },
@@ -664,9 +664,9 @@ export default {
     {
       q: 'A $3 \\times 3$ grid holds $1$ to $9$ row by row. Which value is read last?',
       choices: [
-        { text: '$9$', why: '9 is a corner, read during the outer ring.' },
+        { text: '$5$', why: 'The spiral ends in the center.', right: true },
         { text: '$4$', why: '4 ends the outer ring, and the center is still left.' },
-        { text: '$5$', why: 'The spiral ends in the center.', right: true }
+        { text: '$9$', why: '9 is a corner, read during the outer ring.' }
       ]
     }
   ],

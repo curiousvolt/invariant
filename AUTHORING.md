@@ -209,7 +209,7 @@ When you do draw:
 
 The reader answers before being told. `site/data/problems/linear-search.js` is the model to copy.
 
-A list of choices always has the same shape, with exactly one `right: true`. Every choice needs a `why`: for a wrong one it names the mistake, for the right one it gives the reason. Do not start `why` with "Yes" or "No"; the page adds that.
+A list of choices always has the same shape: exactly three, with the right one **written first** and marked `right: true`. The page shows them in a mixed order, so never try to vary the position yourself. Every choice needs a `why`: for a wrong one it names the mistake, for the right one it gives the reason. Do not start `why` with "Yes" or "No"; the page adds that.
 
 ```js
 choices: [
@@ -224,11 +224,12 @@ choices: [
 | Watch | `ask: { q, choices }` on a step from `generateSteps` | on the steps where a decision is made |
 | Build (opens over the page) | `quiz: [{ q, choices }]` on the lesson | three short questions, including an edge case |
 
-- Vary which position holds the right choice.
+- `guessFirst` is different: its `choices` are three plain strings (no `why`), `correctIndex` points at the right one, and they are shown in the order written, so vary its position.
 - A step with `ask` must not give the answer away in its own `say`; the next step may.
 - Ask only what follows from what is on screen.
 - Test understanding, not recall. Put the reader in a situation ("you are at position 3 and want 29") and make them decide. Wrong choices should be mistakes people really make.
 - The quick test shows one card at a time, so each question must stand alone.
 - `history` (a string on the lesson) appears in the Idea chapter. Include it only for facts you are certain of; if nobody is known to have invented the idea, say so or leave the field out.
 - Write in everyday words and short sentences. Say what a symbol stands for the first time it appears.
-- These fields are optional to the engine: a lesson without them still works.
+- All of these are required for a new lesson; `node tools/verify.mjs` fails without them. It cannot tell whether an answer is true, so read `node tools/review.mjs <slug>` yourself.
+- At most four `ask` steps in one run, and never on the last step.

@@ -205,8 +205,8 @@ export default {
           question: 'Both searches start at the right end and walk left. What is each looking for?',
           answer: 'The first finds the pivot, the spot where the tail stops descending. The second finds the smallest tail value bigger than the pivot.',
           choices: [
-            { text: 'Two equal numbers', why: 'Swapping equal numbers changes nothing.' },
             { text: 'First the pivot, then a partner bigger than it', why: 'The partner replaces the pivot, raising it as little as possible.', right: true },
+            { text: 'Two equal numbers', why: 'Swapping equal numbers changes nothing.' },
             { text: 'The largest number, then the smallest', why: 'Neither search is about the overall largest or smallest.' }
           ],
           code: [
@@ -287,8 +287,8 @@ export default {
           question: 'The walk runs off the left end, so $i$ is $-1$. What does that mean?',
           answer: 'The list is the largest arrangement. Skip the swap and reverse the whole list to get the smallest.',
           choices: [
-            { text: 'Swap the first and last numbers', why: 'There is no pivot, so there is nothing to swap.' },
             { text: 'Reverse the whole list', why: 'A fully descending list becomes fully ascending.', right: true },
+            { text: 'Swap the first and last numbers', why: 'There is no pivot, so there is nothing to swap.' },
             { text: 'Something went wrong', why: 'It is a normal case.' }
           ],
           code: [
@@ -557,8 +557,8 @@ export default {
     {
       q: 'What comes right after `[1, 5, 1]`?',
       choices: [
-        { text: '`[1, 5, 1]` again', why: 'That is the list you started with, and a bigger arrangement exists.' },
         { text: '`[5, 1, 1]`', why: 'Only the first $1$ can rise, to $5$, and the rest are the two ones.', right: true },
+        { text: '`[1, 5, 1]` again', why: 'That is the list you started with, and a bigger arrangement exists.' },
         { text: '`[1, 1, 5]`', why: 'That is smaller than what you had.' }
       ]
     }

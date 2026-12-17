@@ -162,8 +162,8 @@ export default {
           question: 'You have a club list with repeated names and a box that refuses a name it already holds. How do you get each name once?',
           answer: 'Put everything into an ordered set, then copy the set back to the front of `nums`.',
           choices: [
-            { text: 'Cross out every name that appears twice', why: 'That removes both copies, so the name disappears.' },
             { text: 'Drop every item into the box, then copy the box out', why: 'The box throws away repeats for you.', right: true },
+            { text: 'Cross out every name that appears twice', why: 'That removes both copies, so the name disappears.' },
             { text: 'Keep only the first and last items', why: 'The values in between would be lost.' }
           ],
           code: [
@@ -193,8 +193,8 @@ export default {
           question: 'In the second loop, how does each value find the next front slot?',
           answer: 'Write `nums[i] = x`, then add one to `i`.',
           choices: [
-            { text: 'Advance `i`, then write at `i`', why: 'With `i` starting at $0$, slot $0$ would be skipped.' },
             { text: 'Write at `i`, then advance `i`', why: 'Each value lands right after the one before.', right: true },
+            { text: 'Advance `i`, then write at `i`', why: 'With `i` starting at $0$, slot $0$ would be skipped.' },
             { text: 'Write every value at slot $0$', why: 'Each value would replace the last one.' }
           ],
           code: [
@@ -230,9 +230,9 @@ export default {
           question: 'Where should the writing position `i` start?',
           answer: 'At $0$, so the values overwrite the front of the list.',
           choices: [
-            { text: 'After the last item', why: 'That would write past the end of the list.' },
+            { text: 'At position $0$', why: 'The answer starts at the very front.', right: true },
             { text: 'At $1$, leaving the first item', why: 'The first slot would not be filled from the set.' },
-            { text: 'At position $0$', why: 'The answer starts at the very front.', right: true }
+            { text: 'After the last item', why: 'That would write past the end of the list.' }
           ],
           code: [
             'uniq = empty ordered set',
@@ -250,9 +250,9 @@ export default {
           question: 'What should be returned, and what if the list is empty?',
           answer: 'Return `i`, which by then equals the number of different values. For an empty list it is $0$.',
           choices: [
-            { text: 'Return `i - 1`, the last slot used', why: 'The count is one more than the last position.' },
+            { text: 'Return `i`, the number written', why: 'It counts exactly the different values.', right: true },
             { text: 'Return the length of `nums`', why: 'That still counts the repeats.' },
-            { text: 'Return `i`, the number written', why: 'It counts exactly the different values.', right: true }
+            { text: 'Return `i - 1`, the last slot used', why: 'The count is one more than the last position.' }
           ],
           code: [
             'uniq = empty ordered set',
@@ -400,9 +400,9 @@ export default {
           question: 'The cards are already sorted, so equal ones are touching. How do you spot a new value?',
           answer: 'Scan forward until you see a value different from the last one you kept.',
           choices: [
-            { text: 'Compare with every value kept so far', why: 'Older values are smaller and cannot show up again.' },
+            { text: 'Compare with the last value kept', why: 'Sorted order means a repeat can only match that one.', right: true },
             { text: 'Compare with the first value only', why: 'Later repeats of other values would slip through.' },
-            { text: 'Compare with the last value kept', why: 'Sorted order means a repeat can only match that one.', right: true }
+            { text: 'Compare with every value kept so far', why: 'Older values are smaller and cannot show up again.' }
           ],
           code: [
             'keep slow pointer i on the last unique value; advance j until a new value appears'
@@ -444,9 +444,9 @@ export default {
           question: 'Where does `i` start, and what else do you store?',
           answer: 'Store the length `n`, and start `i = 0`, since `nums[0]` is always kept.',
           choices: [
-            { text: 'Start `i` at $1$', why: 'Position $1$ may be a repeat of the first value.' },
+            { text: 'Start `i` at $0$', why: 'The first value can never be a repeat.', right: true },
             { text: 'Start `i` at the end', why: 'Kept values belong at the front.' },
-            { text: 'Start `i` at $0$', why: 'The first value can never be a repeat.', right: true }
+            { text: 'Start `i` at $1$', why: 'Position $1$ may be a repeat of the first value.' }
           ],
           code: [
             'n = length of nums',
@@ -480,9 +480,9 @@ export default {
           question: 'What about an empty list, where does `j` run, and why return `i + 1`?',
           answer: 'Return $0$ if `n == 0`. Run `j` from `1` to `n - 1`, and return `i + 1`, since positions start at $0$.',
           choices: [
-            { text: 'Return `j`, the last one read', why: '`j` counts everything read, repeats included.' },
+            { text: 'Return `i + 1`, after guarding the empty list', why: 'Positions $0$ to `i` hold `i + 1` values.', right: true },
             { text: 'Return `i`, the last position', why: 'With one kept value `i` is $0$ but the count is $1$.' },
-            { text: 'Return `i + 1`, after guarding the empty list', why: 'Positions $0$ to `i` hold `i + 1` values.', right: true }
+            { text: 'Return `j`, the last one read', why: '`j` counts everything read, repeats included.' }
           ],
           code: [
             'n = length of nums',
@@ -613,17 +613,17 @@ export default {
       q: 'Every item is the same, $[5, 5, 5, 5]$. What is returned?',
       choices: [
         {
-          text: '$0$',
-          why: 'There is one value in the list, and it counts.'
+          text: '$1$',
+          why: 'There is one different value, kept in slot $0$.',
+          right: true
         },
         {
           text: '$4$',
           why: 'That counts every copy.'
         },
         {
-          text: '$1$',
-          why: 'There is one different value, kept in slot $0$.',
-          right: true
+          text: '$0$',
+          why: 'There is one value in the list, and it counts.'
         }
       ]
     },
@@ -649,13 +649,13 @@ export default {
       q: 'What comes back for an empty list?',
       choices: [
         {
-          text: '$1$',
-          why: 'That happens only if the empty check is left out.'
-        },
-        {
           text: '$0$',
           why: 'There are no values, so there are no different values.',
           right: true
+        },
+        {
+          text: '$1$',
+          why: 'That happens only if the empty check is left out.'
         },
         {
           text: '$-1$',

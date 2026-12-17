@@ -169,8 +169,8 @@ export default {
           question: 'You have a pile of votes and want to know if one name has more than half. What is a plan that cannot be fooled?',
           answer: 'Take one name, count every vote for it, and compare with half the pile. Try the next name if it falls short.',
           choices: [
-            { text: 'Look at which name is on top of the pile', why: 'One vote says nothing about how many others match it.' },
             { text: 'Count one name fully, then try the next', why: 'Every vote is counted, so the number is exact.', right: true },
+            { text: 'Look at which name is on top of the pile', why: 'One vote says nothing about how many others match it.' },
             { text: 'Read the first half and take the leader', why: 'The other half can change who is ahead.' }
           ],
           code: [
@@ -183,9 +183,9 @@ export default {
           question: 'The first name you count falls short of half. What do you do again?',
           answer: 'Move to the next position `i` and count that value from the start.',
           choices: [
-            { text: 'Raise the limit and count the same name', why: 'The limit is fixed at half the length.' },
+            { text: 'Pick the next position and count its value', why: 'The same test is repeated for each position until one passes.', right: true },
             { text: 'Delete that name and stop', why: 'Another value may still be the majority.' },
-            { text: 'Pick the next position and count its value', why: 'The same test is repeated for each position until one passes.', right: true }
+            { text: 'Raise the limit and count the same name', why: 'The limit is fixed at half the length.' }
           ],
           code: [
             'for i from 0 to n - 1:',
@@ -217,9 +217,9 @@ export default {
           question: 'You move from testing one value to the next. What happens to `count`?',
           answer: 'It goes back to `0` for every new `i`. The length `n` is stored once.',
           choices: [
-            { text: 'Keep adding to it', why: 'Votes for different values would be mixed together.' },
+            { text: 'Reset it to 0', why: 'Each value is counted on its own.', right: true },
             { text: 'Set it to the old count minus 1', why: 'The old count belongs to a different value.' },
-            { text: 'Reset it to 0', why: 'Each value is counted on its own.', right: true }
+            { text: 'Keep adding to it', why: 'Votes for different values would be mixed together.' }
           ],
           code: [
             'n = length of nums',
@@ -258,8 +258,8 @@ export default {
           question: 'The list has a single item. Does the test `count > n / 2` still work?',
           answer: 'Yes it does: `count` becomes `1`, which is more than half of `1`, so that item is returned.',
           choices: [
-            { text: 'It fails: there is nothing to compare with', why: 'The loop compares the item with itself and counts it.' },
             { text: 'It works: $1$ is more than half of $1$', why: 'The item is returned at the first test.', right: true },
+            { text: 'It fails: there is nothing to compare with', why: 'The loop compares the item with itself and counts it.' },
             { text: 'It needs a special line for one item', why: 'The normal test already covers it.' }
           ],
           code: [
@@ -362,8 +362,8 @@ export default {
           question: 'How many times do you need to go through the list now?',
           answer: 'Once. Each value `x` updates its own tally.',
           choices: [
-            { text: 'Once per different value', why: 'The map counts all values in the same walk.' },
             { text: 'Once, updating a tally at each item', why: 'All counts grow side by side in one walk.', right: true },
+            { text: 'Once per different value', why: 'The map counts all values in the same walk.' },
             { text: 'Once per item', why: 'That is the slow method again.' }
           ],
           code: [
@@ -378,9 +378,9 @@ export default {
           question: 'You read the value `7` and the sheet has no line for `7` yet. What is its new tally?',
           answer: 'It is `1`. A missing value counts as `0`, then you add one.',
           choices: [
-            { text: '$7$', why: 'The tally counts how often the value appeared, not the value itself.' },
+            { text: '$1$', why: 'A missing line starts at 0 and gets one mark.', right: true },
             { text: '$0$', why: 'You have just seen it once.' },
-            { text: '$1$', why: 'A missing line starts at 0 and gets one mark.', right: true }
+            { text: '$7$', why: 'The tally counts how often the value appeared, not the value itself.' }
           ],
           code: [
             'for each x in nums:',
@@ -394,8 +394,8 @@ export default {
           question: 'What must exist before the first item is read?',
           answer: 'The length `n` and an empty map `freq`.',
           choices: [
-            { text: 'The majority value', why: 'That is what you are trying to find.' },
             { text: 'An empty tally and the length', why: 'The tally records counts and the length gives the limit.', right: true },
+            { text: 'The majority value', why: 'That is what you are trying to find.' },
             { text: 'A sorted copy of the list', why: 'A tally does not care about order.' }
           ],
           code: [
@@ -431,9 +431,9 @@ export default {
           question: 'The list is just `[9]`. When does the function return?',
           answer: 'On the first item: `freq[9]` becomes `1`, which is more than half of `1`.',
           choices: [
-            { text: 'Never, the tally needs $2$', why: 'Half of 1 is 0.5, and 1 is already above that.' },
+            { text: 'On the first item', why: '1 is more than half of 1, so the test passes.', right: true },
             { text: 'After the loop, with $-1$', why: 'The test inside the loop passes first.' },
-            { text: 'On the first item', why: '1 is more than half of 1, so the test passes.', right: true }
+            { text: 'Never, the tally needs $2$', why: 'Half of 1 is 0.5, and 1 is already above that.' }
           ],
           code: [
             'n = length of nums',
@@ -532,8 +532,8 @@ export default {
           question: 'Two teams send players in one by one, and each player removes one from the other team. One team has more than half of all players. What is left at the end?',
           answer: 'Only players of the bigger team, so one counter and one team name are enough to follow it.',
           choices: [
-            { text: 'Someone from whichever team came first', why: 'The order changes when players leave, not which side has spares.' },
             { text: 'Someone from the bigger team', why: 'The smaller side runs out before the bigger side does.', right: true },
+            { text: 'Someone from whichever team came first', why: 'The order changes when players leave, not which side has spares.' },
             { text: 'Nobody', why: 'That needs both teams to be the same size.' }
           ],
           code: [
@@ -546,9 +546,9 @@ export default {
           question: 'How often do you need to walk the list to keep this up?',
           answer: 'Once, updating the candidate and count at each value `x`.',
           choices: [
-            { text: 'One walk per different value', why: 'There is only one candidate at a time.' },
+            { text: 'One walk, updating at every item', why: 'Each item either joins the lead or cancels part of it.', right: true },
             { text: 'Two walks: sort first, then count', why: 'Cancelling works in any order.' },
-            { text: 'One walk, updating at every item', why: 'Each item either joins the lead or cancels part of it.', right: true }
+            { text: 'One walk per different value', why: 'There is only one candidate at a time.' }
           ],
           code: [
             'for each x in nums:',
@@ -578,9 +578,9 @@ export default {
           question: 'What do the two values start as, before the first item?',
           answer: '`candidate = 0` and `count = 0`. The zero count makes the first item the candidate.',
           choices: [
-            { text: 'A count of $1$ for candidate $0$', why: 'That gives 0 a vote it never received.' },
+            { text: 'A count of $0$', why: 'The first item then takes over at once, whatever the candidate held.', right: true },
             { text: 'The candidate set to the biggest value', why: 'Size has nothing to do with how often a value appears.' },
-            { text: 'A count of $0$', why: 'The first item then takes over at once, whatever the candidate held.', right: true }
+            { text: 'A count of $1$ for candidate $0$', why: 'That gives 0 a vote it never received.' }
           ],
           code: [
             'candidate = 0, count = 0',
@@ -618,8 +618,8 @@ export default {
           question: 'You reach the end. Can you return `candidate` without counting it again?',
           answer: 'You can here, because a majority is promised and it cannot be cancelled away.',
           choices: [
-            { text: 'Return it only if the count is above $n / 2$', why: 'The count is only the lead left after cancelling, not the number of copies.' },
             { text: 'Return it, since a majority is promised', why: 'The majority has more copies than all others together, so it survives.', right: true },
+            { text: 'Return it only if the count is above $n / 2$', why: 'The count is only the lead left after cancelling, not the number of copies.' },
             { text: 'Return the first item instead', why: 'The first item may be in the minority.' }
           ],
           code: [
@@ -704,17 +704,17 @@ export default {
     {
       q: 'The list is just [8]. What does the voting method do?',
       choices: [
-        { text: 'Returns $0$, the starting candidate', why: 'The first item replaces the starting value straight away.' },
         { text: 'Adopts $8$ and returns it', why: 'The count starts at 0, so 8 becomes the candidate. One item out of one is a majority.', right: true },
+        { text: 'Returns $0$, the starting candidate', why: 'The first item replaces the starting value straight away.' },
         { text: 'Finds nothing, as there is no pair to cancel', why: 'Cancelling is not needed. Whatever survives is returned.' }
       ]
     },
     {
       q: 'You run voting on [5, 5, 5, 2, 2, 2, 2]. The count for 5 climbs to 3 early on. What comes out at the end?',
       choices: [
-        { text: '$5$, because it led first', why: 'An early lead can be cancelled away completely.' },
+        { text: '$2$, because the lead of 5 gets cancelled', why: 'Three 2s bring the count to 0, then the fourth 2 takes over.', right: true },
         { text: 'Neither, because they cancel fully', why: 'There are four 2s and three 5s, so one 2 is left over.' },
-        { text: '$2$, because the lead of 5 gets cancelled', why: 'Three 2s bring the count to 0, then the fourth 2 takes over.', right: true }
+        { text: '$5$, because it led first', why: 'An early lead can be cancelled away completely.' }
       ]
     }
   ],

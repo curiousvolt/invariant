@@ -145,9 +145,9 @@ export default {
           question: 'You only know that each number is the sum of the two above. How can you find the one at row `6`, place `2`?',
           answer: 'Build the rows down to row `6`, then read place `2`.',
           choices: [
-            { text: 'Add $6$ and $2$', why: 'Position numbers are not triangle values.' },
+            { text: 'Build rows until row $6$, then read it', why: 'Every number needed is produced on the way.', right: true },
             { text: 'Build only place $2$ of each row', why: 'Its sum needs other places too.' },
-            { text: 'Build rows until row $6$, then read it', why: 'Every number needed is produced on the way.', right: true }
+            { text: 'Add $6$ and $2$', why: 'Position numbers are not triangle values.' }
           ],
           code: [
             'build rows 0 through r of the triangle, then read cell (r, c)'
@@ -175,9 +175,9 @@ export default {
           question: 'How do you fill the inside places of row `i`?',
           answer: 'Start `row` with `i + 1` ones, then add the two numbers above for `j` from `1` to `i - 1`.',
           choices: [
-            { text: 'Add the two numbers above, places $0$ to $i$', why: 'The ends have only one number above.' },
+            { text: 'Add the two numbers above, places $1$ to $i - 1$', why: 'The ends stay 1.', right: true },
             { text: 'Add the number to the left in the same row', why: 'The rule uses the row above.' },
-            { text: 'Add the two numbers above, places $1$ to $i - 1$', why: 'The ends stay 1.', right: true }
+            { text: 'Add the two numbers above, places $0$ to $i$', why: 'The ends have only one number above.' }
           ],
           code: [
             'for i from 0 to r:',
@@ -212,8 +212,8 @@ export default {
           question: 'The loop has finished. Where is the answer?',
           answer: 'At `tri[r][c]`.',
           choices: [
-            { text: 'Row $c$, place $r$ of `tri`', why: 'Rows come first, then places.' },
             { text: 'Row $r$, place $c$ of `tri`', why: 'The first index picks the row.', right: true },
+            { text: 'Row $c$, place $r$ of `tri`', why: 'Rows come first, then places.' },
             { text: 'The last number of `tri`', why: 'That is always a 1.' }
           ],
           code: [
@@ -330,8 +330,8 @@ export default {
           question: 'How many ways are there to pick `2` friends from `5`? Can you get it without any triangle?',
           answer: 'Count `5 × 4` ordered picks, then divide by `1 × 2`.',
           choices: [
-            { text: 'Multiply $5$ by $2$', why: 'That gives the right number only by chance here.' },
             { text: 'Multiply downwards from $5$, divide by $1$ and $2$', why: 'This counts ordered picks, then removes the repeats.', right: true },
+            { text: 'Multiply $5$ by $2$', why: 'That gives the right number only by chance here.' },
             { text: 'Add $5$ and $4$', why: 'Picks multiply, they do not add.' }
           ],
           code: [
@@ -344,9 +344,9 @@ export default {
           question: 'For `r = 10` and `c = 7`, how many rounds does the loop need?',
           answer: '`k = min(7, 3) = 3` rounds.',
           choices: [
-            { text: '$7$', why: 'That works, but the shorter side is 3.' },
+            { text: '$3$', why: 'Choosing 7 is the same as leaving out 3.', right: true },
             { text: '$10$', why: 'Most of those factors cancel out.' },
-            { text: '$3$', why: 'Choosing 7 is the same as leaving out 3.', right: true }
+            { text: '$7$', why: 'That works, but the shorter side is 3.' }
           ],
           code: [
             'for i from 0 to k - 1:',
@@ -359,8 +359,8 @@ export default {
           question: 'In round `i` (counting from `0`), what do you multiply by and divide by?',
           answer: 'Multiply by `r - i` and divide by `i + 1`.',
           choices: [
-            { text: 'Times $r - i$, divided by $i$', why: 'The first round would divide by 0.' },
             { text: 'Times $r - i$, divided by $i + 1$', why: 'The top counts down and the bottom counts up.', right: true },
+            { text: 'Times $r - i$, divided by $i$', why: 'The first round would divide by 0.' },
             { text: 'Times $r + i$, divided by $i + 1$', why: 'The top factors count down from r.' }
           ],
           code: [
@@ -391,9 +391,9 @@ export default {
           question: 'Is `ans * (r - i) / (i + 1)` ever a fraction?',
           answer: 'Never: after each round `ans` is itself a number of the triangle, so it is whole.',
           choices: [
-            { text: 'Often, so use decimals', why: 'Decimals would add rounding errors for no gain.' },
+            { text: 'Never, each result is a triangle entry', why: 'After round i it equals r choose i + 1.', right: true },
             { text: 'Only when $r$ is odd', why: 'It stays whole for every r.' },
-            { text: 'Never, each result is a triangle entry', why: 'After round i it equals r choose i + 1.', right: true }
+            { text: 'Often, so use decimals', why: 'Decimals would add rounding errors for no gain.' }
           ],
           code: [
             'k = min(c, r - c)',
@@ -408,8 +408,8 @@ export default {
           question: 'What is returned when `c` is `0`?',
           answer: '`k` is `0`, the loop is skipped and `ans = 1` comes back. A `c` outside the row returns `0`.',
           choices: [
-            { text: '$0$', why: '0 is for places outside the row.' },
             { text: '$1$', why: 'There is one way to choose nothing.', right: true },
+            { text: '$0$', why: '0 is for places outside the row.' },
             { text: '$r$', why: 'That is the value at place 1.' }
           ],
           code: [
@@ -469,24 +469,24 @@ export default {
     {
       q: 'What is the answer for $r = 3$, $c = 5$?',
       choices: [
-        { text: '$1$', why: '1 is the value at the ends of a row, not outside it.' },
         { text: '$0$', why: 'There is no place 5 in row 3, and the guard returns 0.', right: true },
+        { text: '$1$', why: '1 is the value at the ends of a row, not outside it.' },
         { text: '$10$', why: 'That is the value for r = 5, c = 3.' }
       ]
     },
     {
       q: 'What is $\\binom{9}{0}$, and how many loop rounds does it take?',
       choices: [
-        { text: '$0$, with no rounds', why: 'There is exactly one way to choose nothing.' },
+        { text: '$1$, with no rounds', why: 'k is 0, so ans stays at its starting value 1.', right: true },
         { text: '$9$, with one round', why: 'That is the value of the next place in the row.' },
-        { text: '$1$, with no rounds', why: 'k is 0, so ans stays at its starting value 1.', right: true }
+        { text: '$0$, with no rounds', why: 'There is exactly one way to choose nothing.' }
       ]
     },
     {
       q: 'You know $\\binom{8}{3} = 56$. What is $\\binom{8}{5}$?',
       choices: [
-        { text: '$112$', why: 'The row is mirrored, not doubled.' },
         { text: '$56$', why: 'Choosing 5 of 8 is the same as leaving out 3.', right: true },
+        { text: '$112$', why: 'The row is mirrored, not doubled.' },
         { text: '$40$', why: 'Swapping 3 for 5 does not multiply by 5.' }
       ]
     }

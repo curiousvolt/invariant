@@ -165,8 +165,8 @@ export default {
           question: 'You already know how to rotate left by one. How can that alone rotate by $k$ places?',
           answer: 'Do the one-place rotation $k$ times in a row.',
           choices: [
-            { text: 'Do it once and jump by $k$', why: 'One round of the old method only moves one place.' },
             { text: 'Do the one-place move $k$ times', why: 'Each round moves everything one more place.', right: true },
+            { text: 'Do it once and jump by $k$', why: 'One round of the old method only moves one place.' },
             { text: 'Do it once for every item', why: 'The number of rounds depends on $k$, not on the length.' }
           ],
           code: [
@@ -179,9 +179,9 @@ export default {
           question: 'Which loop sits on the outside?',
           answer: 'A loop that runs $k$ times, with one left move by one in each round.',
           choices: [
-            { text: 'A loop over the first $k$ items', why: 'Each round still has to move every item.' },
+            { text: 'A loop that runs $k$ rounds', why: 'One round for each place you want to move.', right: true },
             { text: 'A loop that runs $n$ times', why: 'A full $n$ rounds brings the list back to where it started.' },
-            { text: 'A loop that runs $k$ rounds', why: 'One round for each place you want to move.', right: true }
+            { text: 'A loop over the first $k$ items', why: 'Each round still has to move every item.' }
           ],
           code: [
             'repeat k times:',
@@ -248,9 +248,9 @@ export default {
           question: 'The list is empty. What goes wrong when you work out `k mod n`?',
           answer: 'It divides by zero. So return early when `n <= 1`.',
           choices: [
-            { text: 'The loop runs for ever', why: 'The code fails at the remainder, before any loop.' },
+            { text: 'It divides by zero', why: 'Checking `n <= 1` first avoids it.', right: true },
             { text: 'The answer is just $0$', why: 'A remainder after dividing by zero is not defined, and C++ code can crash.' },
-            { text: 'It divides by zero', why: 'Checking `n <= 1` first avoids it.', right: true }
+            { text: 'The loop runs for ever', why: 'The code fails at the remainder, before any loop.' }
           ],
           code: [
             'n = length of nums',
@@ -400,9 +400,9 @@ export default {
           question: 'You may borrow a spare tray. How can each item go straight to its final place?',
           answer: 'Put the first $k$ items on the tray, slide the rest left by $k$, then put the tray items at the back.',
           choices: [
-            { text: 'Slide everything left by $k$ and fill the back later', why: 'The first $k$ items are overwritten before they are saved.' },
+            { text: 'Put the first $k$ aside, slide the rest, put them back last', why: 'Each item is moved straight to where it belongs.', right: true },
             { text: 'Put the whole list on the tray and leave it there', why: 'The answer has to end up in the original list.' },
-            { text: 'Put the first $k$ aside, slide the rest, put them back last', why: 'Each item is moved straight to where it belongs.', right: true }
+            { text: 'Slide everything left by $k$ and fill the back later', why: 'The first $k$ items are overwritten before they are saved.' }
           ],
           code: [
             'save first k items, shift the rest left by k, put saved items at the end'
@@ -414,9 +414,9 @@ export default {
           question: 'Which two loops do the moving?',
           answer: 'One over the back $n - k$ items to shift them, and one over the $k$ saved items to place them.',
           choices: [
-            { text: '$k$ loops over the whole list', why: 'That is the one-place method again.' },
+            { text: 'One to slide the rest, one to copy the saved items', why: 'Each item is handled by exactly one of them.', right: true },
             { text: 'One loop inside the other', why: 'The two jobs do not depend on each other item by item.' },
-            { text: 'One to slide the rest, one to copy the saved items', why: 'Each item is handled by exactly one of them.', right: true }
+            { text: '$k$ loops over the whole list', why: 'That is the one-place method again.' }
           ],
           code: [
             'save the first k items',
@@ -432,8 +432,8 @@ export default {
           question: 'Where do the item at position $i$ and saved item number $i$ land?',
           answer: 'A shifted item goes from `i` to `i - k`. Saved item `i` goes to `n - k + i`.',
           choices: [
-            { text: 'Position `i + k` and position `i`', why: 'That moves to the right and leaves the saved items at the front.' },
             { text: 'Position `i - k` and position `n - k + i`', why: 'The first is $k$ places left, the second is in the last $k$ places.', right: true },
+            { text: 'Position `i + k` and position `i`', why: 'That moves to the right and leaves the saved items at the front.' },
             { text: 'Position `i - 1` and position `n - 1`', why: 'One place left is not enough, and one slot cannot take all saved items.' }
           ],
           code: [
@@ -450,9 +450,9 @@ export default {
           question: 'Why must you copy something before sliding?',
           answer: 'Sliding writes over positions `0` to `k - 1`, so those values are kept in `temp`.',
           choices: [
-            { text: 'Only one item will be lost', why: 'All of the first $k$ places are written over.' },
+            { text: 'The first $k$ items will be overwritten', why: 'They go into `temp` so they can come back at the end.', right: true },
             { text: 'The last $k$ items will be overwritten', why: 'They are read and moved left before anything is written on them.' },
-            { text: 'The first $k$ items will be overwritten', why: 'They go into `temp` so they can come back at the end.', right: true }
+            { text: 'Only one item will be lost', why: 'All of the first $k$ places are written over.' }
           ],
           code: [
             'n = length of nums',
@@ -469,9 +469,9 @@ export default {
           question: 'What happens to `nums[0 .. k - 1]` if $k$ is bigger than $n$?',
           answer: 'It reaches past the end, so first set `k = k mod n`.',
           choices: [
-            { text: 'The list simply wraps round by itself', why: 'Positions do not wrap on their own.' },
+            { text: 'It reaches past the end of the list', why: 'Taking the remainder keeps $k$ below the length.', right: true },
             { text: 'Nothing, the extra is ignored', why: 'In C++ reading past the end is an error.' },
-            { text: 'It reaches past the end of the list', why: 'Taking the remainder keeps $k$ below the length.', right: true }
+            { text: 'The list simply wraps round by itself', why: 'Positions do not wrap on their own.' }
           ],
           code: [
             'n = length of nums',
@@ -489,9 +489,9 @@ export default {
           question: 'What are the bounds of the two loops, and what about a list of length $0$ or $1$?',
           answer: 'Return early if `n <= 1`. Then shift `i` from `k` to `n - 1`, and copy back `i` from `0` to `k - 1`.',
           choices: [
-            { text: 'Shift from `0`, copy back from `k`', why: 'Position $0 - k$ does not exist.' },
+            { text: 'Shift from `k`, copy back from `0`', why: 'Guard the tiny lists first, then every item is moved once.', right: true },
             { text: 'Shift from `k` to `n`, copy back from `0` to `k`', why: 'Both go one step too far.' },
-            { text: 'Shift from `k`, copy back from `0`', why: 'Guard the tiny lists first, then every item is moved once.', right: true }
+            { text: 'Shift from `0`, copy back from `k`', why: 'Position $0 - k$ does not exist.' }
           ],
           code: [
             'n = length of nums',
@@ -684,8 +684,8 @@ export default {
           question: 'You may only flip blocks of the list end to end. How can that rotate it?',
           answer: 'Flip the first $k$, flip the rest, then flip everything.',
           choices: [
-            { text: 'Flip the whole list once', why: 'That reverses the order, which is not a rotation.' },
             { text: 'Flip each part, then flip the whole', why: 'The last flip swaps the two blocks and puts each back in order.', right: true },
+            { text: 'Flip the whole list once', why: 'That reverses the order, which is not a rotation.' },
             { text: 'Flip only the first $k$ items', why: 'They stay at the front.' }
           ],
           code: [
@@ -698,9 +698,9 @@ export default {
           question: 'Which action do you use three times?',
           answer: 'A `reverse` helper that flips one stretch of the list, used on three stretches.',
           choices: [
-            { text: 'Move one item to the back', why: 'That is the one-place rotation.' },
+            { text: 'Flip a chosen stretch of the list', why: 'The same action works for the front, the rest and the whole.', right: true },
             { text: 'Copy a stretch into a spare list', why: 'Flipping swaps pairs inside the list.' },
-            { text: 'Flip a chosen stretch of the list', why: 'The same action works for the front, the rest and the whole.', right: true }
+            { text: 'Move one item to the back', why: 'That is the one-place rotation.' }
           ],
           code: [
             'reverse the first k elements',
@@ -714,9 +714,9 @@ export default {
           question: 'How do you tell `reverse` which part to flip?',
           answer: 'Give it the first and last position: `[0, k - 1]`, `[k, n - 1]`, `[0, n - 1]`.',
           choices: [
-            { text: 'Give it the first value and last value', why: 'Values can repeat and do not mark places.' },
+            { text: 'Give it the start and end positions', why: 'Those two positions name the stretch exactly.', right: true },
             { text: 'Give it only the length of the part', why: 'A length alone does not say where the part starts.' },
-            { text: 'Give it the start and end positions', why: 'Those two positions name the stretch exactly.', right: true }
+            { text: 'Give it the first value and last value', why: 'Values can repeat and do not mark places.' }
           ],
           code: [
             'reverse(nums, 0, k - 1)',
@@ -748,8 +748,8 @@ export default {
           question: '$k$ is a multiple of the length, so `k mod n` is $0$. What should happen?',
           answer: 'Return at once. Moving by $0$ changes nothing.',
           choices: [
-            { text: 'Run the flips with `k` left at its old value', why: '`k - 1` could point past the end.' },
             { text: 'Return straight away', why: 'The list is already the answer.', right: true },
+            { text: 'Run the flips with `k` left at its old value', why: '`k - 1` could point past the end.' },
             { text: 'Set `k` to the length instead', why: 'That asks for extra work for the same list.' }
           ],
           code: [
@@ -967,17 +967,17 @@ export default {
       q: 'You rotate a list of $4$ items left by $12$. What comes out?',
       choices: [
         {
-          text: 'An error, as $12$ is past the end',
-          why: 'Taking the remainder first keeps every position valid.'
+          text: 'The same list',
+          why: '$12$ is three full laps of $4$.',
+          right: true
         },
         {
           text: 'The list in reverse',
           why: 'Rotating never reverses the order.'
         },
         {
-          text: 'The same list',
-          why: '$12$ is three full laps of $4$.',
-          right: true
+          text: 'An error, as $12$ is past the end',
+          why: 'Taking the remainder first keeps every position valid.'
         }
       ]
     },
@@ -985,13 +985,13 @@ export default {
       q: 'You only do the first two flips and skip the whole-list flip. What is `[1, 2, 3, 4]` with $k = 1$?',
       choices: [
         {
-          text: '`[2, 3, 4, 1]`',
-          why: 'That is the answer after the third flip as well.'
-        },
-        {
           text: '`[1, 4, 3, 2]`',
           why: 'Flipping one item changes nothing, and the last three are reversed.',
           right: true
+        },
+        {
+          text: '`[2, 3, 4, 1]`',
+          why: 'That is the answer after the third flip as well.'
         },
         {
           text: '`[4, 3, 2, 1]`',

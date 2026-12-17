@@ -235,9 +235,9 @@ export default {
           question: 'A node has a left branch and a right branch. In an inorder walk, when do you write down the node itself?',
           answer: 'After everything in its left branch and before anything in its right branch.',
           choices: [
-            { text: 'Before both branches', why: 'That order is called preorder.' },
+            { text: 'Between the left branch and the right branch', why: 'Left side, then the node, then right side.', right: true },
             { text: 'After both branches', why: 'That order is called postorder.' },
-            { text: 'Between the left branch and the right branch', why: 'Left side, then the node, then right side.', right: true }
+            { text: 'Before both branches', why: 'That order is called preorder.' }
           ],
           code: [
             'visit left subtree, record this node, visit right subtree'
@@ -283,8 +283,8 @@ export default {
           question: 'You are deep in the left branch. What remembers which nodes above are still waiting?',
           answer: 'The call stack, the computer\'s pile of unfinished calls. The list out holds the answer so far.',
           choices: [
-            { text: 'Each node keeps a note of its parent', why: 'These nodes have no link to a parent.' },
             { text: 'The pile of unfinished calls', why: 'Each waiting call knows its own node and where to carry on.', right: true },
+            { text: 'Each node keeps a note of its parent', why: 'These nodes have no link to a parent.' },
             { text: 'The output list', why: 'It only holds nodes already written down.' }
           ],
           code: [
@@ -523,9 +523,9 @@ export default {
           question: 'You must do the same walk without a function calling itself. What can stand in for the waiting calls?',
           answer: 'A stack of our own: push nodes while going left, pop one to write it down, then go right.',
           choices: [
-            { text: 'A queue of nodes still waiting', why: 'A queue hands back the oldest first, which is the wrong one.' },
+            { text: 'A stack of nodes still waiting', why: 'The last one set aside is the first one needed again.', right: true },
             { text: 'One variable for the parent', why: 'Many nodes can be waiting at once.' },
-            { text: 'A stack of nodes still waiting', why: 'The last one set aside is the first one needed again.', right: true }
+            { text: 'A queue of nodes still waiting', why: 'A queue hands back the oldest first, which is the wrong one.' }
           ],
           code: [
             'slide left pushing nodes on a stack, pop and record, then move right'
@@ -573,8 +573,8 @@ export default {
           question: 'What do you set up before the loop?',
           answer: 'An empty stack, an empty output list, and curr at the root (the top node).',
           choices: [
-            { text: 'curr at the leftmost node', why: 'Finding it is the job of the loop, and the path to it must be saved.' },
             { text: 'Empty stack, empty list, curr at the root', why: 'The walk builds up everything else itself.', right: true },
+            { text: 'curr at the leftmost node', why: 'Finding it is the job of the loop, and the path to it must be saved.' },
             { text: 'A stack already holding every node', why: 'Then the order would be fixed before you begin.' }
           ],
           code: [
@@ -771,8 +771,8 @@ export default {
     {
       q: 'A tree is a single chain going left: $1$ on top, then $2$, then $3$ at the bottom. What is the inorder list?',
       choices: [
-        { text: '$3$ only', why: 'The waiting nodes are written on the way back.' },
         { text: '$3, 2, 1$', why: 'The deepest left node comes first.', right: true },
+        { text: '$3$ only', why: 'The waiting nodes are written on the way back.' },
         { text: '$1, 2, 3$', why: 'Each node must wait for its left side first.' }
       ]
     },

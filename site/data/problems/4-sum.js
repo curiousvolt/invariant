@@ -141,14 +141,8 @@ export default {
   guessFirst: {
     question: 'The list is `[2, 2, 2, 2]` and the target is $8$. A friend skips a second number whenever it equals the number just before it in the list, even if that one is held as the first number. What do they get?',
     choices: [
-      [
-        'The same group twice',
-        'Skipping too much cannot create extra copies.'
-      ],
-      [
-        'The one correct group',
-        'Every possible second number has a $2$ just before it, so all of them are skipped.'
-      ],
+      'The same group twice',
+      'The one correct group',
       'Nothing: they skip the only group there is'
     ],
     correctIndex: 2,
@@ -236,8 +230,8 @@ export default {
           question: 'You hold four numbers. What do you test?',
           answer: 'Whether they add to `target`. In C++ the sum is kept in `long long` so big numbers fit.',
           choices: [
-            { text: 'Whether the sum is at least `target`', why: 'The task asks for an exact total.' },
             { text: 'Whether the four stored numbers add to `target`', why: 'This is exactly what the task asks.', right: true },
+            { text: 'Whether the sum is at least `target`', why: 'The task asks for an exact total.' },
             { text: 'Whether the positions add to `target`', why: 'Positions say where the numbers are, not what they are.' }
           ],
           code: [
@@ -295,8 +289,8 @@ export default {
           question: 'The list has only three numbers. What should come back?',
           answer: 'An empty list. The same happens when no four numbers reach the target.',
           choices: [
-            { text: 'An error', why: 'The loops just find no set of four to try.' },
             { text: 'An empty list', why: 'There is no group of four at all.', right: true },
+            { text: 'An error', why: 'The loops just find no set of four to try.' },
             { text: 'The three numbers, plus a zero', why: 'You cannot invent a number that is not in the list.' }
           ],
           code: [
@@ -499,8 +493,8 @@ export default {
           question: 'What are the loops here?',
           answer: 'One over $i$, one inside it over $j$, and inside that a loop that moves `left` and `right` while `left` is before `right`.',
           choices: [
-            { text: 'One loop for $i$ and $j$ moving together', why: 'Each $i$ must be tried with every later $j$.' },
             { text: 'Two loops for $i$ and $j$, then two closing fingers', why: 'Every pair of fixed numbers gets one sweep.', right: true },
+            { text: 'One loop for $i$ and $j$ moving together', why: 'Each $i$ must be tried with every later $j$.' },
             { text: 'Four loops, one for each number', why: 'The last two numbers share one loop.' }
           ],
           code: [
@@ -563,8 +557,8 @@ export default {
           question: 'Why is the second number skipped only when `j > i + 1` and it equals `nums[j - 1]`?',
           answer: 'At `j = i + 1` the number before is the one held at $i$, and using equal values there is allowed.',
           choices: [
-            { text: 'To save one comparison', why: 'Without it, real groups are lost.' },
             { text: 'So the first try of $j$ is never skipped', why: 'Only values that $j$ has already tried are skipped.', right: true },
+            { text: 'To save one comparison', why: 'Without it, real groups are lost.' },
             { text: 'Because `nums[0]` can never repeat', why: 'It can. The rule is about what $j$ has tried before.' }
           ],
           code: [
@@ -763,16 +757,16 @@ export default {
     {
       q: 'The list is `[2, 2, 2, 2, 2]` and the target is $8$. How many groups are in the answer?',
       choices: [
-        { text: 'Five, one for each $2$ left out', why: 'Those five groups have identical values.' },
         { text: 'One', why: 'All the choices of positions give the same four values.', right: true },
+        { text: 'Five, one for each $2$ left out', why: 'Those five groups have identical values.' },
         { text: 'None, since every number repeats', why: 'Equal values may be used when they sit at different positions.' }
       ]
     },
     {
       q: 'The list is `[1, 2, 3]` and the target is $6$. What is the answer?',
       choices: [
-        { text: '`[1, 2, 3, 0]`', why: 'There is no $0$ in the list.' },
         { text: 'An empty list', why: 'A group needs four positions, and there are only three.', right: true },
+        { text: '`[1, 2, 3, 0]`', why: 'There is no $0$ in the list.' },
         { text: '`[1, 2, 3]`', why: 'The task asks for four numbers.' }
       ]
     },

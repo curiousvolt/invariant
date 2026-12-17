@@ -185,9 +185,9 @@ export default {
           question: 'How do you go through the pairs without testing one twice or pairing a number with itself?',
           answer: 'Choose `i`, then try only `j` to its right, from `i + 1`.',
           choices: [
-            { text: 'Let $j$ start at $0$', why: 'Each pair is tested twice, and i pairs with itself.' },
+            { text: 'Let $j$ start at $i + 1$', why: 'Each pair then appears once, with two different positions.', right: true },
             { text: 'Let $j$ start at $i$', why: 'The first test would use one number twice.' },
-            { text: 'Let $j$ start at $i + 1$', why: 'Each pair then appears once, with two different positions.', right: true }
+            { text: 'Let $j$ start at $0$', why: 'Each pair is tested twice, and i pairs with itself.' }
           ],
           code: [
             'for i from 0 to n - 2:',
@@ -217,8 +217,8 @@ export default {
           question: 'Besides the list and the target, what must you keep track of?',
           answer: 'Only the two positions `i` and `j`.',
           choices: [
-            { text: 'All the sums tried so far', why: 'A failed sum is never needed again.' },
             { text: 'The two positions', why: 'They say which pair is being tested.', right: true },
+            { text: 'All the sums tried so far', why: 'A failed sum is never needed again.' },
             { text: 'A copy of the list', why: 'The list is only read.' }
           ],
           code: [
@@ -250,8 +250,8 @@ export default {
           question: 'Every pair has been tried and none worked. What happens?',
           answer: 'Return `[-1, -1]`. A list with fewer than two numbers ends up here too.',
           choices: [
-            { text: 'Return $[0, 0]$', why: 'That claims position 0 is used twice.' },
             { text: 'Return $[-1, -1]$', why: '-1 is never a real position, so it means no pair.', right: true },
+            { text: 'Return $[0, 0]$', why: 'That claims position 0 is used twice.' },
             { text: 'Return the closest pair', why: 'Only an exact total counts.' }
           ],
           code: [
@@ -349,9 +349,9 @@ export default {
           question: 'You hold a tag worth `4` and your card is `10`. Which other tag are you looking for, and how can you know if you have passed it?',
           answer: 'The `6` tag. Keep a note of every tag passed and look it up.',
           choices: [
-            { text: 'Try every earlier tag again', why: 'That repeats the slow search.' },
+            { text: 'Look up $6$ among the tags already noted', why: 'Only one partner can complete the total.', right: true },
             { text: 'Look up another $4$', why: '4 + 4 does not make 10.' },
-            { text: 'Look up $6$ among the tags already noted', why: 'Only one partner can complete the total.', right: true }
+            { text: 'Try every earlier tag again', why: 'That repeats the slow search.' }
           ],
           code: [
             'walk once; for each number check if (target - number) was seen earlier'
@@ -363,8 +363,8 @@ export default {
           question: 'How many times do you walk along the list?',
           answer: 'Once. At each number you look up its partner, then note the number.',
           choices: [
-            { text: 'Two walks, one per number of the pair', why: 'The partner is found from the notes.' },
             { text: 'One walk', why: 'A pair is found when you reach its second member.', right: true },
+            { text: 'Two walks, one per number of the pair', why: 'The partner is found from the notes.' },
             { text: 'One walk for each number', why: 'The map replaces those repeated walks.' }
           ],
           code: [
@@ -395,9 +395,9 @@ export default {
           question: 'What should the map store for each number you pass?',
           answer: 'The number as the key and its position as the value.',
           choices: [
-            { text: 'The number only', why: 'You could not say where the partner was.' },
+            { text: 'The number and its position', why: 'You search by number and must answer with a position.', right: true },
             { text: 'The running sum', why: 'A running sum does not identify a partner.' },
-            { text: 'The number and its position', why: 'You search by number and must answer with a position.', right: true }
+            { text: 'The number only', why: 'You could not say where the partner was.' }
           ],
           code: [
             'seen = empty map (value -> index)',
@@ -413,8 +413,8 @@ export default {
           question: 'At each number, do you first look or first write it into the map?',
           answer: 'Look first, so a number can never pair with itself.',
           choices: [
-            { text: 'Write first, then look', why: 'A number could find itself.' },
             { text: 'Look first, then write', why: 'Only earlier positions can be found.', right: true },
+            { text: 'Write first, then look', why: 'A number could find itself.' },
             { text: 'The order does not matter', why: 'With target 6, a single 3 would match itself.' }
           ],
           code: [
@@ -432,9 +432,9 @@ export default {
           question: 'The walk ends without a match. What do you return?',
           answer: '`[-1, -1]`. Negative numbers need no special care.',
           choices: [
-            { text: 'The last two positions', why: 'Their total was not the target.' },
+            { text: '$[-1, -1]$', why: 'There is no such pair.', right: true },
             { text: 'An empty map', why: 'The answer is a pair of positions.' },
-            { text: '$[-1, -1]$', why: 'There is no such pair.', right: true }
+            { text: 'The last two positions', why: 'Their total was not the target.' }
           ],
           code: [
             'seen = empty map (value -> index)',
@@ -506,16 +506,16 @@ export default {
     {
       q: 'What is the answer for `nums = [3, 3]` and `target = 6`?',
       choices: [
-        { text: '[0, 0]', why: 'One position cannot be used twice.' },
+        { text: '[0, 1]', why: 'The second 3 finds the first one in the map.', right: true },
         { text: '[-1, -1]', why: 'There are two separate 3s, and they add to 6.' },
-        { text: '[0, 1]', why: 'The second 3 finds the first one in the map.', right: true }
+        { text: '[0, 0]', why: 'One position cannot be used twice.' }
       ]
     },
     {
       q: 'What is the answer for `nums = [5]` and `target = 10`?',
       choices: [
-        { text: '[0, 0]', why: 'The same number cannot be used twice.' },
         { text: '[-1, -1]', why: 'There is only one position, and a pair needs two.', right: true },
+        { text: '[0, 0]', why: 'The same number cannot be used twice.' },
         { text: '[0]', why: 'The answer must be two positions.' }
       ]
     },

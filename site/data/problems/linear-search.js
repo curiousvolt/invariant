@@ -145,8 +145,8 @@ export default {
           question: 'Your friend hides one number under one of six cups, in no order. What is a plan that can never miss it?',
           answer: 'Lift the cups one by one, from the left, and stop when you see the number.',
           choices: [
-            { text: 'Lift the middle cup, then ignore one half', why: 'The cups are in no order, so the middle one tells you nothing about which side to drop.' },
             { text: 'Lift them one by one until you see it', why: 'Every cup gets lifted in turn, so the number cannot slip past you.', right: true },
+            { text: 'Lift the middle cup, then ignore one half', why: 'The cups are in no order, so the middle one tells you nothing about which side to drop.' },
             { text: 'Keep lifting random cups until you get lucky', why: 'You may lift the same cup again and again, and never know when to give up.' }
           ],
           code: [
@@ -174,9 +174,9 @@ export default {
           question: 'You are at position $3$, and you want $29$. Which comparison tells you that you have found it?',
           answer: 'Compare what is stored there, `nums[i]`, with the `target`.',
           choices: [
-            { text: '$3$ against $29$', why: 'That compares the position with the number you want. You need what is stored at position $3$.' },
+            { text: 'The item stored at position $3$ against $29$', why: 'The value at the position is what has to match.', right: true },
             { text: 'The item here against the item before it', why: 'Neighbours tell you about order, not about whether you found $29$.' },
-            { text: 'The item stored at position $3$ against $29$', why: 'The value at the position is what has to match.', right: true }
+            { text: '$3$ against $29$', why: 'That compares the position with the number you want. You need what is stored at position $3$.' }
           ],
           code: [
             'for each index i in nums:',
@@ -189,8 +189,8 @@ export default {
           question: 'You have to stop halfway and hand the search to a friend. What is the least they need to carry on?',
           answer: 'The number you want (`target`), where you are ($i$), and how long the list is ($n$).',
           choices: [
-            { text: 'Every item you have already looked at', why: 'Those are ruled out. Knowing where you are is enough.' },
             { text: 'The target, your position, and the length', why: 'With these your friend knows what to look for, where to go on and when to stop.', right: true },
+            { text: 'Every item you have already looked at', why: 'Those are ruled out. Knowing where you are is enough.' },
             { text: 'Only the number you want', why: 'Without your position they would have to start again.' }
           ],
           code: [
@@ -222,8 +222,8 @@ export default {
           question: 'Someone gets back the answer $0$ and another person gets $-1$. What should each of them believe?',
           answer: '$0$ means it is at the very first position. $-1$ means it is nowhere, and you can only say that after the loop has finished.',
           choices: [
-            { text: 'Both mean it was not found', why: '$0$ is a real position, the first one.' },
             { text: '$0$ means found at the start, $-1$ means not there at all', why: '$-1$ can never be a position, so it is safe to use for "nowhere".', right: true },
+            { text: 'Both mean it was not found', why: '$0$ is a real position, the first one.' },
             { text: '$-1$ means it was not at the current position', why: 'You do not return for one miss. You return $-1$ only after checking everything.' }
           ],
           code: [
@@ -342,17 +342,17 @@ export default {
     {
       q: 'You and a friend search the same list for $9$. You start from the left, they start from the right. The list is [4, 9, 2, 9]. What happens?',
       choices: [
-        { text: 'You both give the same position', why: 'There are two 9s, and each of you meets a different one first.' },
         { text: 'You say position $1$, they say position $3$', why: 'Each search stops at the first 9 it meets, so the direction matters.', right: true },
+        { text: 'You both give the same position', why: 'There are two 9s, and each of you meets a different one first.' },
         { text: 'Only you find it', why: 'Starting from the right still looks at every item if it has to.' }
       ]
     },
     {
       q: 'You are handed an empty list and asked to find $7$. What is the honest answer, and why?',
       choices: [
-        { text: '$0$, because nothing was checked', why: '$0$ claims that 7 is in the first position.' },
+        { text: '$-1$, because it is not there', why: 'There is nothing to look at, so the loop is skipped and $-1$ is returned.', right: true },
         { text: 'It cannot be answered', why: 'It can: 7 is clearly not in an empty list.' },
-        { text: '$-1$, because it is not there', why: 'There is nothing to look at, so the loop is skipped and $-1$ is returned.', right: true }
+        { text: '$0$, because nothing was checked', why: '$0$ claims that 7 is in the first position.' }
       ]
     },
     {

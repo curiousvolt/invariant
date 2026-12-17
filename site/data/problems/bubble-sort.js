@@ -134,8 +134,8 @@ export default {
           question: 'You may only compare two cards that sit side by side. What plan will order the whole row?',
           answer: 'Walk from left to right and swap any two neighbours that are in the wrong order. Do this again and again.',
           choices: [
-            { text: 'Walk along once, swapping wrong neighbours', why: 'One walk places the biggest item, but others can still be out of order.' },
             { text: 'Walk along again and again, swapping wrong neighbours', why: 'Every walk moves big items right, until nothing is out of place.', right: true },
+            { text: 'Walk along once, swapping wrong neighbours', why: 'One walk places the biggest item, but others can still be out of order.' },
             { text: 'Swap every neighbouring pair, whatever the values', why: 'That breaks pairs that were already in order.' }
           ],
           code: [
@@ -148,8 +148,8 @@ export default {
           question: 'After one walk from left to right, what do you know for sure?',
           answer: 'The biggest item is now at the right end. So the next walk can stop one place earlier. We call that stopping place $\\text{end}$.',
           choices: [
-            { text: 'The smallest item is now at the left end', why: 'A small item moves only one step left in each walk.' },
             { text: 'The biggest item is at the right end', why: 'Whenever you meet it, you keep swapping it rightwards.', right: true },
+            { text: 'The smallest item is now at the left end', why: 'A small item moves only one step left in each walk.' },
             { text: 'The whole list is sorted', why: 'Only the biggest item is sure to be placed.' }
           ],
           code: [
@@ -196,8 +196,8 @@ export default {
           question: 'Your pair is $7$ on the left and $7$ on the right. When should a pair be swapped?',
           answer: 'Only when the left one is bigger: $a[j] > a[j + 1]$. Equal items stay as they are.',
           choices: [
-            { text: 'When the left is smaller', why: 'That would sort from largest to smallest.' },
             { text: 'Only when the left is strictly bigger', why: 'Equal items are already in order, so they keep their places.', right: true },
+            { text: 'When the left is smaller', why: 'That would sort from largest to smallest.' },
             { text: 'When the left is bigger or equal', why: 'Swapping two equal items is wasted work and changes their order.' }
           ],
           code: [
@@ -425,8 +425,8 @@ export default {
           question: 'What does one walk do in this version?',
           answer: 'It visits each neighbouring pair up to $\\text{end}$ and fixes the wrong ones.',
           choices: [
-            { text: 'It compares every item with every other item', why: 'A walk only compares neighbours.' },
             { text: 'It checks each neighbouring pair up to $\\text{end}$', why: 'The walk is the same as before, with one extra note taken.', right: true },
+            { text: 'It compares every item with every other item', why: 'A walk only compares neighbours.' },
             { text: 'It looks for the first wrong pair and then stops', why: 'The walk must go on to move big items to the end.' }
           ],
           code: [
@@ -483,8 +483,8 @@ export default {
           question: 'For a list of one item, how many walks happen?',
           answer: 'None. $\\text{end}$ starts at $n - 1 = 0$, which is below $1$. In general $\\text{end}$ goes from $n - 1$ down to $1$ and $j$ from $0$ to $\\text{end} - 1$.',
           choices: [
-            { text: 'It crashes, since there is no $a[j + 1]$', why: 'The loop never starts, so nothing is read.' },
             { text: 'None, because the loop never starts', why: 'One item is already sorted.', right: true },
+            { text: 'It crashes, since there is no $a[j + 1]$', why: 'The loop never starts, so nothing is read.' },
             { text: 'One, to check that it is sorted', why: 'There is no pair to compare, and the loop does not even start.' }
           ],
           code: [
@@ -625,8 +625,8 @@ export default {
               ask: {
                 q: 'This walk is over and at least one swap happened. What now?',
                 choices: [
-                  { text: 'Stop, the list must be sorted', why: 'A walk that swapped something does not prove that.' },
                   { text: 'Walk again, stopping one place earlier', why: 'The biggest item is placed, but the rest still needs checking.', right: true },
+                  { text: 'Stop, the list must be sorted', why: 'A walk that swapped something does not prove that.' },
                   { text: 'Walk again over the whole list', why: `Position ${end} is already final, so there is no need to go that far.` }
                 ]
               }
@@ -691,8 +691,8 @@ export default {
     {
       q: 'In $2, 3, 4, 5, 1$ only the $1$ is out of place. How many walks are needed to bring it to the front?',
       choices: [
-        { text: '$2$', why: 'It still has two more steps to go after that.' },
         { text: '$4$', why: 'It moves one step left per walk and has four steps to travel.', right: true },
+        { text: '$2$', why: 'It still has two more steps to go after that.' },
         { text: '$1$', why: 'One walk moves the $1$ just one step left.' }
       ]
     }

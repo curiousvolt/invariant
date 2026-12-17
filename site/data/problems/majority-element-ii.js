@@ -134,15 +134,9 @@ export default {
   guessFirst: {
     question: 'Voters name their favourite one by one. Whenever you hold two candidates and a third name comes up, you cross off one vote from each. At the end, a candidate still has a vote left. Has that candidate won more than a third?',
     choices: [
-      [
-        'Yes, only real winners can survive',
-        'A name called late can survive without being common.'
-      ],
+      'Yes, only real winners can survive',
       'Not necessarily, so count their votes again',
-      [
-        'Yes, but only the first of the two',
-        'Neither slot comes with a guarantee.'
-      ]
+      'Yes, but only the first of the two'
     ],
     correctIndex: 1,
     explanation: 'A real winner always survives the crossing off, but a survivor need not be a winner. In `[1, 2, 3, 4]` the values $1$, $2$ and $3$ cancel, and $4$ survives with a single copy.'
@@ -193,8 +187,8 @@ export default {
           question: 'You have a box of ballot papers and must list every name on more than a third of them. What is the plain way?',
           answer: 'Tally every name, then read off the names with enough marks.',
           choices: [
-            { text: 'Sort the papers by when they were cast', why: 'The time does not group equal names.' },
             { text: 'Tally every name, then check each tally', why: 'Every paper is counted once.', right: true },
+            { text: 'Sort the papers by when they were cast', why: 'The time does not group equal names.' },
             { text: 'Pick the name you drew first', why: 'One draw tells you nothing about how common a name is.' }
           ],
           code: [
@@ -262,8 +256,8 @@ export default {
           question: '$n$ is $6$, so a third is $2$. A value appears exactly twice. Does it go in?',
           answer: 'No. It must appear more than twice.',
           choices: [
-            { text: 'Yes, if it is the most common value', why: 'Being the most common is not the rule.' },
             { text: 'No, it needs at least three copies', why: 'The test is `count > floor(n / 3)`.', right: true },
+            { text: 'Yes, if it is the most common value', why: 'Being the most common is not the rule.' },
             { text: 'Yes, because it is exactly a third', why: 'The task says more than a third.' }
           ],
           code: [
@@ -497,8 +491,8 @@ export default {
           question: 'Why are two walks over the list needed?',
           answer: 'The first walk finds who could win. The second counts whether they really do.',
           choices: [
-            { text: 'The second walk catches values the first one missed', why: 'The first walk never misses a real winner.' },
             { text: 'Survivors still have to be proven', why: 'The counts left in the slots are not real totals.', right: true },
+            { text: 'The second walk catches values the first one missed', why: 'The first walk never misses a real winner.' },
             { text: 'One walk per slot', why: 'Each walk handles both slots together.' }
           ],
           code: [
@@ -560,8 +554,8 @@ export default {
           question: 'Slot 1 is empty, and the new item equals the value in slot 2. What should happen?',
           answer: 'It must add to slot 2. So the match tests come before the empty-slot tests.',
           choices: [
-            { text: 'Both counts drop', why: 'It matches a candidate, so it is a vote for it.' },
             { text: 'Slot 2 gets one more vote', why: 'Each value may only live in one slot.', right: true },
+            { text: 'Both counts drop', why: 'It matches a candidate, so it is a vote for it.' },
             { text: 'It takes the empty slot 1', why: 'The same value would then sit in both slots.' }
           ],
           code: [
@@ -743,8 +737,8 @@ export default {
           ask: {
             q: 'The first walk is over. What should happen with the values still in the slots?',
             choices: [
-              { text: 'Return them as the answer', why: 'A value can survive without being common.' },
               { text: 'Count each of them again in the list', why: 'Only the real totals show whether they pass the bar.', right: true },
+              { text: 'Return them as the answer', why: 'A value can survive without being common.' },
               { text: 'Return the one with more votes left', why: 'Votes left in a slot are not real totals, and there can be two winners.' }
             ]
           },
@@ -838,8 +832,8 @@ export default {
     {
       q: 'What is the answer for `[1, 2, 3]`?',
       choices: [
-        { text: '`[1, 2]`', why: 'None of the values appears often enough.' },
         { text: 'An empty list', why: 'The bar is more than $1$ copy.', right: true },
+        { text: '`[1, 2]`', why: 'None of the values appears often enough.' },
         { text: '`[1, 2, 3]`', why: 'Each appears once, and once is not more than $1$.' }
       ]
     },

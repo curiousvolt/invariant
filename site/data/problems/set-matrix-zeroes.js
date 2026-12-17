@@ -194,9 +194,9 @@ export default {
           question: 'Some lights in a grid are faulty. Each fault switches off its whole row and column. How do you avoid mistaking switched-off lights for faults?',
           answer: 'First write down where the faults are, then switch off the rows and columns.',
           choices: [
-            { text: 'Switch off as soon as you find one', why: 'New dark lights would look like faults.' },
+            { text: 'Note all faults first, then switch off', why: 'Nothing changes while you are still looking.', right: true },
             { text: 'Switch off only the rows first, then look again', why: 'The second look would see the dark rows as faults.' },
-            { text: 'Note all faults first, then switch off', why: 'Nothing changes while you are still looking.', right: true }
+            { text: 'Switch off as soon as you find one', why: 'New dark lights would look like faults.' }
           ],
           code: [
             'pass 1: note every row and col that has a 0; pass 2: zero marked rows and cols'
@@ -208,8 +208,8 @@ export default {
           question: 'How many times do you go over the grid?',
           answer: 'Twice: once to mark, once to change.',
           choices: [
-            { text: 'Once', why: 'Cells already passed may need to change later.' },
             { text: 'Twice', why: 'Marking must finish before changing starts.', right: true },
+            { text: 'Once', why: 'Cells already passed may need to change later.' },
             { text: 'Once for every zero', why: 'The marks collect all zeros in one pass.' }
           ],
           code: [
@@ -227,9 +227,9 @@ export default {
           question: 'In the first pass you find a `0` at row `1`, column `2`. What do you write down?',
           answer: '`rowZero[1] = true` and `colZero[2] = true`.',
           choices: [
-            { text: 'Row $1$ only', why: 'Its column must be wiped too.' },
+            { text: 'Row $1$ and column $2$', why: 'Both its row and its column must be wiped.', right: true },
             { text: 'The pair $(1, 2)$ as one cell', why: 'The whole row and column are affected.' },
-            { text: 'Row $1$ and column $2$', why: 'Both its row and its column must be wiped.', right: true }
+            { text: 'Row $1$ only', why: 'Its column must be wiped too.' }
           ],
           code: [
             'for r from 0 to m - 1:',
@@ -268,9 +268,9 @@ export default {
           question: 'In the second pass, when does a cell become `0`?',
           answer: 'When its row **or** its column is marked.',
           choices: [
-            { text: 'When its row and column are both marked', why: 'Most cells that should be wiped would be missed.' },
+            { text: 'When its row or column is marked', why: 'Either one is enough.', right: true },
             { text: 'When the cell was already $0$', why: 'Then nothing would change at all.' },
-            { text: 'When its row or column is marked', why: 'Either one is enough.', right: true }
+            { text: 'When its row and column are both marked', why: 'Most cells that should be wiped would be missed.' }
           ],
           code: [
             'rowZero = array of m false, colZero = array of n false',
@@ -335,9 +335,9 @@ export default {
                 ask: {
                   q: `You find a 0 at row ${r}, column ${c} during the first pass. What do you do?`,
                   choices: [
-                    { text: `Zero row ${r} and column ${c} right now`, why: 'The new zeros would be mistaken for original ones.' },
+                    { text: `Mark row ${r} and column ${c}`, why: 'Note it now and change cells later.', right: true },
                     { text: `Mark row ${r} only`, why: 'Its column has to be wiped too.' },
-                    { text: `Mark row ${r} and column ${c}`, why: 'Note it now and change cells later.', right: true }
+                    { text: `Zero row ${r} and column ${c} right now`, why: 'The new zeros would be mistaken for original ones.' }
                   ]
                 },
                 vars: { pass: 1, r, c }, pseudoLine: 3, cppLine: 11
@@ -442,8 +442,8 @@ export default {
           question: 'You have a grid and no spare paper. Where could you write down which rows and columns to wipe?',
           answer: 'In the grid itself: in the first cell of each row and each column, plus one extra value `col0`.',
           choices: [
-            { text: 'In any cell that holds a small number', why: 'You would lose values you still need.' },
             { text: 'In the first row and first column', why: 'Those cells will be zero anyway if their line is marked.', right: true },
+            { text: 'In any cell that holds a small number', why: 'You would lose values you still need.' },
             { text: 'Nowhere, scan again for every cell', why: 'Once cells change, the original zeros are lost.' }
           ],
           code: [
@@ -475,8 +475,8 @@ export default {
           question: 'You find a `0` at row `2`, column `3`. Which cells take the notes?',
           answer: '`matrix[2][0]` and `matrix[0][3]` are set to `0`.',
           choices: [
-            { text: '$(0, 2)$ and $(3, 0)$', why: 'Row and column numbers are swapped.' },
             { text: '$(2, 0)$ and $(0, 3)$', why: 'The start of its row and the top of its column.', right: true },
+            { text: '$(0, 2)$ and $(3, 0)$', why: 'Row and column numbers are swapped.' },
             { text: '$(2, 3)$ again', why: 'That records nothing new.' }
           ],
           code: [
@@ -497,9 +497,9 @@ export default {
           question: 'Why is the extra value `col0` needed?',
           answer: 'Cell `(0, 0)` cannot stand for both row `0` and column `0`, so `col0` covers column `0`.',
           choices: [
-            { text: 'To count how many zeros there are', why: 'The method never counts zeros.' },
+            { text: 'The corner cannot serve two lines', why: 'It notes row 0, and col0 notes column 0.', right: true },
             { text: 'To remember the last column', why: 'Column notes are kept in row 0.' },
-            { text: 'The corner cannot serve two lines', why: 'It notes row 0, and col0 notes column 0.', right: true }
+            { text: 'To count how many zeros there are', why: 'The method never counts zeros.' }
           ],
           code: [
             'col0 = false',
@@ -520,8 +520,8 @@ export default {
           question: 'After the inside is done, which do you wipe first: row `0` or column `0`?',
           answer: 'Row `0`. Wiping column `0` first would put a `0` in the corner and mislead the row check.',
           choices: [
-            { text: 'Column $0$', why: 'It changes the corner, which row 0 relies on.' },
             { text: 'Row $0$', why: 'Its note, the corner, is still untouched.', right: true },
+            { text: 'Column $0$', why: 'It changes the corner, which row 0 relies on.' },
             { text: 'It does not matter', why: 'Column 0 includes the note for row 0.' }
           ],
           code: [
@@ -637,9 +637,9 @@ export default {
           ask: {
             q: 'Only row 0 and column 0 are left. In which order do you handle them?',
             choices: [
-              { text: 'Column 0 first, then row 0', why: 'Wiping column 0 changes the corner that row 0 depends on.' },
+              { text: 'Row 0 first, then column 0', why: 'The corner is read before column 0 can change it.', right: true },
               { text: 'Zero both, whatever the notes say', why: 'They are wiped only if their notes say so.' },
-              { text: 'Row 0 first, then column 0', why: 'The corner is read before column 0 can change it.', right: true }
+              { text: 'Column 0 first, then row 0', why: 'Wiping column 0 changes the corner that row 0 depends on.' }
             ]
           },
           vars: { col0: String(col0) }, pseudoLine: 10, cppLine: 24
@@ -676,8 +676,8 @@ export default {
     {
       q: 'What does [[1, 0, 3]] become?',
       choices: [
-        { text: '[[1, 0, 3]]', why: 'The row with the 0 must be wiped.' },
         { text: '[[0, 0, 0]]', why: 'There is one row, and it holds a 0.', right: true },
+        { text: '[[1, 0, 3]]', why: 'The row with the 0 must be wiped.' },
         { text: '[[0, 0, 3]]', why: 'The whole row is wiped, not just part of it.' }
       ]
     },
@@ -692,8 +692,8 @@ export default {
     {
       q: 'The grid has no zero at all. What does the method do?',
       choices: [
-        { text: 'Wipes the first row and column', why: 'They are wiped only if their notes say so.' },
         { text: 'Leaves every cell unchanged', why: 'Without zeros, nothing gets marked.', right: true },
+        { text: 'Wipes the first row and column', why: 'They are wiped only if their notes say so.' },
         { text: 'Fails, as there is nothing to mark', why: 'Empty notes are fine.' }
       ]
     }

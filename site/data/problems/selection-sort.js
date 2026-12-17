@@ -153,8 +153,8 @@ export default {
           question: 'Cards lie face up in a row and you want them from smallest to largest. You may only swap two cards at a time. What is a plan that always works?',
           answer: 'Find the smallest card not yet placed and swap it into the next front spot.',
           choices: [
-            { text: 'Swap random pairs and hope they end up in order', why: 'Nothing stops a later swap from undoing a good one.' },
             { text: 'Swap the smallest card left into the next front spot', why: 'Each swap puts one card where it will stay.', right: true },
+            { text: 'Swap random pairs and hope they end up in order', why: 'Nothing stops a later swap from undoing a good one.' },
             { text: 'Swap the first card with the last one, then stop', why: 'One swap cannot order a whole row.' }
           ],
           code: [
@@ -183,8 +183,8 @@ export default {
           question: 'You are filling spot $i$. How do you find the smallest card from spot $i$ to the end?',
           answer: 'Walk a second finger $j$ along every card after spot $i$ and note the smallest one seen.',
           choices: [
-            { text: 'Stop at the first card smaller than the one in spot $i$', why: 'A still smaller card may come later.' },
             { text: 'Look at every later card and note the smallest', why: 'Only after seeing them all can you be sure.', right: true },
+            { text: 'Stop at the first card smaller than the one in spot $i$', why: 'A still smaller card may come later.' },
             { text: 'Look only at the card right next to spot $i$', why: 'The smallest card could be much further along.' }
           ],
           code: [
@@ -240,8 +240,8 @@ export default {
           question: 'With $6$ cards in spots $0$ to $5$, what is the last spot you actually need to search for?',
           answer: 'Spot $4$, which is $n - 2$. The last card is then already right. $j$ starts at $i + 1$ and ends at $n - 1$.',
           choices: [
-            { text: 'Spot $3$, because the last two are already right', why: 'The last two cards can still be the wrong way round.' },
             { text: 'Spot $4$, because the last card is then already right', why: 'Five cards in their places leave the sixth no other place.', right: true },
+            { text: 'Spot $3$, because the last two are already right', why: 'The last two cards can still be the wrong way round.' },
             { text: 'Spot $5$, because every spot needs its own search', why: 'When spot $5$ is reached there is only one card left.' }
           ],
           code: [
@@ -411,8 +411,8 @@ export default {
     {
       q: 'You run selection sort on $3, 1, 2$. How many swaps does it make?',
       choices: [
-        { text: '$1$', why: 'After the first swap the list is $1, 3, 2$, which is still not sorted.' },
         { text: '$2$', why: 'First $3$ and $1$ swap, giving $1, 3, 2$. Then $3$ and $2$ swap.', right: true },
+        { text: '$1$', why: 'After the first swap the list is $1, 3, 2$, which is still not sorted.' },
         { text: '$3$', why: 'The last place needs no swap of its own.' }
       ]
     },
@@ -427,8 +427,8 @@ export default {
     {
       q: 'The cards are red $2$, blue $2$, then $1$. After selection sort, which $2$ comes first?',
       choices: [
-        { text: 'It is random each time', why: 'The code does the same thing every run.' },
         { text: 'Blue, because the first swap throws red to the back', why: 'Swapping red $2$ with $1$ jumps it over blue $2$.', right: true },
+        { text: 'It is random each time', why: 'The code does the same thing every run.' },
         { text: 'Red, because it started first', why: 'The first swap sends red $2$ to the end, past blue $2$.' }
       ]
     }

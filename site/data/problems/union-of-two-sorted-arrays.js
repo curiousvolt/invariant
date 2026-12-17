@@ -171,8 +171,8 @@ export default {
           question: 'Two friends each hand you a sorted guest list, and you want every name once, in order. What can do that for you?',
           answer: 'An ordered set: drop every value from both lists into it, then read it out.',
           choices: [
-            { text: 'Join the two lists end to end', why: 'Names on both lists appear twice and the order breaks.' },
             { text: 'Drop both lists into an ordered set', why: 'It removes repeats and keeps the order by itself.', right: true },
+            { text: 'Join the two lists end to end', why: 'Names on both lists appear twice and the order breaks.' },
             { text: 'Keep only names on both lists', why: 'That is the overlap, not everything.' }
           ],
           code: [
@@ -202,8 +202,8 @@ export default {
           question: 'What happens to one item `x`?',
           answer: '`insert x into seen`. If it is already there, nothing changes.',
           choices: [
-            { text: 'Add it only if the other list has it too', why: 'The union includes values from either list.' },
             { text: 'Add it to the set', why: 'The set ignores a value it already has.', right: true },
+            { text: 'Add it only if the other list has it too', why: 'The union includes values from either list.' },
             { text: 'Add it to the end of a plain list', why: 'Repeats would stay in.' }
           ],
           code: [
@@ -219,9 +219,9 @@ export default {
           question: 'What do you need before the loops and after them?',
           answer: '`seen = empty ordered set` before, and `ans` copied from it at the end.',
           choices: [
-            { text: 'A separate set for each list', why: 'The two sets would still have to be combined.' },
+            { text: 'One shared set, then a list copy of it', why: 'One set collects both lists.', right: true },
             { text: 'A count of the items', why: 'A count does not keep the values.' },
-            { text: 'One shared set, then a list copy of it', why: 'One set collects both lists.', right: true }
+            { text: 'A separate set for each list', why: 'The two sets would still have to be combined.' }
           ],
           code: [
             'seen = empty ordered set',
@@ -238,8 +238,8 @@ export default {
           question: 'Do you need an `if` check before adding to the set?',
           answer: 'No. An ordered set handles repeats and order on every add.',
           choices: [
-            { text: 'Yes, or it will hold repeats', why: 'A set cannot hold the same value twice.' },
             { text: 'No, the set sorts that out', why: 'Adding a value twice has no effect.', right: true },
+            { text: 'Yes, or it will hold repeats', why: 'A set cannot hold the same value twice.' },
             { text: 'Yes, or the order will break', why: 'The set keeps itself in order.' }
           ],
           code: [
@@ -472,8 +472,8 @@ export default {
           question: 'Two sorted queues of numbered tickets. How do you make one sorted list in a single pass?',
           answer: 'Keep taking the smaller front value, and skip it if it matches the last one you added.',
           choices: [
-            { text: 'Take from each queue in turn', why: 'Taking in turns can put a big number before a small one.' },
             { text: 'Always take the smaller front one', why: 'The output then only ever goes up.', right: true },
+            { text: 'Take from each queue in turn', why: 'Taking in turns can put a big number before a small one.' },
             { text: 'Empty the first queue, then the second', why: 'The result would not be sorted.' }
           ],
           code: [
@@ -486,9 +486,9 @@ export default {
           question: 'When can you compare a front value from each list?',
           answer: 'While both still have values: `i < n and j < m`, where $n$ and $m$ are the lengths.',
           choices: [
-            { text: 'While either list still has values', why: 'If one list has run out it has no front value to read.' },
+            { text: 'While both lists still have values', why: 'A comparison needs two fronts.', right: true },
             { text: 'For as many turns as the longer list', why: 'The number of turns depends on both lists.' },
-            { text: 'While both lists still have values', why: 'A comparison needs two fronts.', right: true }
+            { text: 'While either list still has values', why: 'If one list has run out it has no front value to read.' }
           ],
           code: [
             'while i < n and j < m:',
@@ -502,8 +502,8 @@ export default {
           question: '`nums1[i]` is $2$ and `nums2[j]` is $3$. What happens?',
           answer: 'Take `nums1[i]` and move `i` on. In general take `nums1[i]` if it is not bigger, else take `nums2[j]`.',
           choices: [
-            { text: 'Take both and move both', why: 'A value from the list with the $2$ could still come before $3$.' },
             { text: 'Take $2$ and move only `i`', why: 'The $3$ stays in line for a later turn.', right: true },
+            { text: 'Take both and move both', why: 'A value from the list with the $2$ could still come before $3$.' },
             { text: 'Take $3$ and move `j`', why: '$2$ is smaller and would then come out of order.' }
           ],
           code: [
@@ -521,8 +521,8 @@ export default {
           question: 'What do you set up before the loop?',
           answer: '`i = 0`, `j = 0` and an empty list `ans`.',
           choices: [
-            { text: 'Both markers at the end', why: 'Then the values would come out in falling order.' },
             { text: 'Two markers at the start and an empty `ans`', why: 'Sorted lists are read from their smallest values.', right: true },
+            { text: 'Both markers at the end', why: 'Then the values would come out in falling order.' },
             { text: 'One marker shared by both lists', why: 'The lists move forward at different speeds.' }
           ],
           code: [
@@ -562,9 +562,9 @@ export default {
           question: 'One list runs out while the other still has values. What now?',
           answer: 'Two short loops take the rest, still comparing with `ans.back()` to skip repeats.',
           choices: [
-            { text: 'Stop at once', why: 'The remaining values belong in the union.' },
+            { text: 'Take the rest, still skipping repeats', why: 'Nothing is lost and nothing is doubled.', right: true },
             { text: 'Copy the rest without checking', why: 'The rest can still contain repeats.' },
-            { text: 'Take the rest, still skipping repeats', why: 'Nothing is lost and nothing is doubled.', right: true }
+            { text: 'Stop at once', why: 'The remaining values belong in the union.' }
           ],
           code: [
             'i = 0, j = 0, ans = []',
@@ -782,13 +782,13 @@ export default {
       q: 'The first list is empty and the second is `[4, 4, 6]`. What comes out?',
       choices: [
         {
-          text: '`[]`',
-          why: 'Values from either list count.'
-        },
-        {
           text: '`[4, 6]`',
           why: 'The leftover loop adds them and skips the second $4$.',
           right: true
+        },
+        {
+          text: '`[]`',
+          why: 'Values from either list count.'
         },
         {
           text: '`[4, 4, 6]`',
@@ -800,17 +800,17 @@ export default {
       q: 'You leave out the two leftover loops. What happens on `[1, 2]` and `[5, 6]`?',
       choices: [
         {
-          text: 'You get `[1, 2, 5, 6]` anyway',
-          why: 'The main loop ends as soon as the first list is used up.'
+          text: 'You get `[1, 2]`',
+          why: 'The main loop stops once one list runs out, so $5$ and $6$ are never taken.',
+          right: true
         },
         {
           text: 'You get `[5, 6]`',
           why: 'The smaller values are taken first.'
         },
         {
-          text: 'You get `[1, 2]`',
-          why: 'The main loop stops once one list runs out, so $5$ and $6$ are never taken.',
-          right: true
+          text: 'You get `[1, 2, 5, 6]` anyway',
+          why: 'The main loop ends as soon as the first list is used up.'
         }
       ]
     }

@@ -162,8 +162,8 @@ export default {
           question: 'Your new card is smaller than several cards in the ordered part. How do you make room?',
           answer: 'Walk left with a second position $j$, moving each bigger card one place right.',
           choices: [
-            { text: 'Move only the nearest bigger card', why: 'There may be more bigger cards further left.' },
             { text: 'Shift each bigger card one place right, going leftwards', why: 'The gap moves left until it reaches the right spot.', right: true },
+            { text: 'Move only the nearest bigger card', why: 'There may be more bigger cards further left.' },
             { text: 'Swap the new card with the smallest card', why: 'That puts a small card far to the right and breaks the order.' }
           ],
           code: [
@@ -222,8 +222,8 @@ export default {
           question: 'The shifting stops with $j$ on a card that is not bigger than $\\text{key}$. Where does $\\text{key}$ go?',
           answer: 'Into $j + 1$, just right of that card. The outer loop starts at $i = 1$ and runs to $n - 1$.',
           choices: [
-            { text: 'Back into position $i$', why: 'Position $i$ may now hold a shifted card.' },
             { text: 'Into position $j + 1$', why: 'That is the gap left by the last shift.', right: true },
+            { text: 'Back into position $i$', why: 'Position $i$ may now hold a shifted card.' },
             { text: 'Into position $j$', why: 'That would wipe out the card that stayed.' }
           ],
           code: [
@@ -400,8 +400,8 @@ export default {
     {
       q: 'One hand arrives as $1, 2, 3, 4, 5$ and another as $5, 4, 3, 2, 1$. How much comparing does each need?',
       choices: [
-        { text: '$10$ for the first, $4$ for the second', why: 'It is the other way round.' },
         { text: '$4$ for the first, $10$ for the second', why: 'Sorted cards check one neighbour each. Reversed cards pass everyone before them.', right: true },
+        { text: '$10$ for the first, $4$ for the second', why: 'It is the other way round.' },
         { text: 'Both need the same amount', why: 'The inner loop stops early when the card is already in place.' }
       ]
     }

@@ -223,9 +223,9 @@ export default {
           question: 'Which loops do the searching?',
           answer: 'An outer loop over $i$ in `nums1`, and inside it a loop over $j$ in `nums2`.',
           choices: [
-            { text: 'Two separate loops, one per list', why: 'Each item of the first list needs its own search.' },
+            { text: 'A search of `nums2` for each item of `nums1`', why: 'That is one loop inside another.', right: true },
             { text: 'One loop over both lists at once', why: 'That only compares items at the same position.' },
-            { text: 'A search of `nums2` for each item of `nums1`', why: 'That is one loop inside another.', right: true }
+            { text: 'Two separate loops, one per list', why: 'Each item of the first list needs its own search.' }
           ],
           code: [
             'for i from 0 to n - 1:',
@@ -239,9 +239,9 @@ export default {
           question: '`nums1[i]` equals an unused `nums2[j]`. What three things happen?',
           answer: 'Add the value to `ans`, set `visited[j] = true`, and `break` to move to the next $i$.',
           choices: [
-            { text: 'Record it and keep searching `nums2`', why: 'The same item could then pair twice.' },
+            { text: 'Record it, mark slot $j$, stop searching', why: 'One item of `nums1` makes at most one pair.', right: true },
             { text: 'Record it without marking the slot', why: 'The next equal item would take the same partner.' },
-            { text: 'Record it, mark slot $j$, stop searching', why: 'One item of `nums1` makes at most one pair.', right: true }
+            { text: 'Record it and keep searching `nums2`', why: 'The same item could then pair twice.' }
           ],
           code: [
             'for i from 0 to n - 1:',
@@ -258,9 +258,9 @@ export default {
           question: 'What do you create before the loops?',
           answer: '`visited`, with $m$ entries all `false` where $m$ is the length of `nums2`, and an empty list `ans`.',
           choices: [
-            { text: 'One `visited` flag per item of `nums1`', why: 'The flags must show which slots of `nums2` are used.' },
+            { text: 'A flag per slot of `nums2`, and `ans`', why: 'Both are needed by the loops.', right: true },
             { text: 'A single flag for the whole list', why: 'You need to know which slot was used.' },
-            { text: 'A flag per slot of `nums2`, and `ans`', why: 'Both are needed by the loops.', right: true }
+            { text: 'One `visited` flag per item of `nums1`', why: 'The flags must show which slots of `nums2` are used.' }
           ],
           code: [
             'visited = array of m false values',
@@ -302,9 +302,9 @@ export default {
           question: 'One list is empty, or they share nothing. What comes out?',
           answer: 'Nothing is added, so `ans` is returned empty.',
           choices: [
-            { text: 'The shorter list', why: 'Its values are not shared.' },
+            { text: 'An empty list', why: 'A pair was never found.', right: true },
             { text: 'A list holding $-1$', why: 'The task returns the shared values, and there are none.' },
-            { text: 'An empty list', why: 'A pair was never found.', right: true }
+            { text: 'The shorter list', why: 'Its values are not shared.' }
           ],
           code: [
             'visited = array of m false values',
@@ -495,8 +495,8 @@ export default {
           question: 'Two sorted hands of cards, and you look at the lowest of each. What do you do to find all pairs in one pass?',
           answer: 'Move past the smaller one. If they are equal, record a match and move both.',
           choices: [
-            { text: 'Discard the higher card', why: 'The higher card may still match a later one.' },
             { text: 'Discard the lower card, or pair two equal ones', why: 'A lower card has nothing left to match.', right: true },
+            { text: 'Discard the higher card', why: 'The higher card may still match a later one.' },
             { text: 'Discard one card from each hand every time', why: 'That only pairs cards at the same position.' }
           ],
           code: [
@@ -509,8 +509,8 @@ export default {
           question: 'When can no more matches appear?',
           answer: 'When either list runs out, so loop `while i < n and j < m`.',
           choices: [
-            { text: 'After the first mismatch', why: 'Later values can still match.' },
             { text: 'Once either list is used up', why: 'A pair needs a value from each.', right: true },
+            { text: 'After the first mismatch', why: 'Later values can still match.' },
             { text: 'When both lists run out', why: 'Once one is empty there is nothing to pair with.' }
           ],
           code: [
@@ -524,8 +524,8 @@ export default {
           question: 'Comparing `nums1[i]` with `nums2[j]` can end in how many ways, and which?',
           answer: 'Three: the first is smaller, the second is smaller, or they are equal.',
           choices: [
-            { text: 'Two: equal or different', why: 'When different, you must know which side to move.' },
             { text: 'Three: smaller, bigger, equal', why: 'Each calls for a different move.', right: true },
+            { text: 'Two: equal or different', why: 'When different, you must know which side to move.' },
             { text: 'Four, including both smaller', why: 'Two values cannot both be smaller than each other.' }
           ],
           code: [
@@ -541,8 +541,8 @@ export default {
           question: 'What do you set up before the loop?',
           answer: '`i = 0`, `j = 0` and `ans = []`.',
           choices: [
-            { text: 'A `visited` list as before', why: 'Moving past a used value does that job.' },
             { text: 'Markers at the start and an empty `ans`', why: 'That is all the loop uses.', right: true },
+            { text: 'A `visited` list as before', why: 'Moving past a used value does that job.' },
             { text: 'A copy of `nums2`', why: 'Nothing changes `nums2`.' }
           ],
           code: [
@@ -559,8 +559,8 @@ export default {
           question: 'On a match, why move **both** markers?',
           answer: 'That uses up the pair, so each copy is matched once, with no `visited` list.',
           choices: [
-            { text: 'Moving one is enough', why: 'The one left behind could pair again with another copy.' },
             { text: 'Both of these copies are now used up', why: 'Neither may be counted again.', right: true },
+            { text: 'Moving one is enough', why: 'The one left behind could pair again with another copy.' },
             { text: 'To skip all copies of that value', why: 'Each step passes just one copy in each list.' }
           ],
           code: [
@@ -759,13 +759,13 @@ export default {
       q: 'What is the intersection of `[2, 2, 2]` and `[2, 2]`?',
       choices: [
         {
-          text: '`[2]`',
-          why: 'Two separate pairs can be made.'
-        },
-        {
           text: '`[2, 2]`',
           why: 'Each pair uses one copy from each list, and there are two such pairs.',
           right: true
+        },
+        {
+          text: '`[2]`',
+          why: 'Two separate pairs can be made.'
         },
         {
           text: '`[2, 2, 2]`',
@@ -795,17 +795,17 @@ export default {
       q: 'On a match someone moves only `i`. What happens with `[4, 4]` and `[4]`?',
       choices: [
         {
-          text: 'The result is `[4]`',
-          why: '`j` stays on the same $4$, so the next item matches it too.'
+          text: 'The result is `[4, 4]`',
+          why: 'The single $4$ is used twice.',
+          right: true
         },
         {
           text: 'The loop never ends',
           why: '`i` still moves on, so the list runs out.'
         },
         {
-          text: 'The result is `[4, 4]`',
-          why: 'The single $4$ is used twice.',
-          right: true
+          text: 'The result is `[4]`',
+          why: '`j` stays on the same $4$, so the next item matches it too.'
         }
       ]
     }

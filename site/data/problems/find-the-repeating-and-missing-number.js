@@ -133,14 +133,8 @@ export default {
     question: 'Tickets $1$ to $6$ should add to $21$. Yours add to $20$, because one ticket appears twice and one is absent. Do you know which two?',
     choices: [
       'No, only that the repeated one is $1$ smaller',
-      [
-        'Yes, ticket $1$ is missing',
-        'The total is off by $1$, but that is a gap between two numbers, not a number.'
-      ],
-      [
-        'Yes, $5$ is repeated and $6$ is missing',
-        'That fits, but so do other pairs.'
-      ]
+      'Yes, ticket $1$ is missing',
+      'Yes, $5$ is repeated and $6$ is missing'
     ],
     correctIndex: 0,
     explanation: 'Repeating $1$ and missing $2$ gives a total of $20$. So does repeating $3$ and missing $4$. One total leaves several pairs possible, so a second clue is needed.'
@@ -218,8 +212,8 @@ export default {
           question: 'You read the number $x$ in the first loop. What changes?',
           answer: '`count[x]` goes up by $1$.',
           choices: [
-            { text: 'The next counter goes up', why: 'The counter must match the number you read.' },
             { text: '`count[x]` goes up by one', why: 'One more sighting of $x$.', right: true },
+            { text: 'The next counter goes up', why: 'The counter must match the number you read.' },
             { text: '`count[x]` becomes `x`', why: 'The counter holds how many times, not the number.' }
           ],
           code: [
@@ -276,8 +270,8 @@ export default {
           question: 'Where does the reading loop start and stop, and in what order is the answer?',
           answer: 'From $1$ to $n$ inclusive. Return the repeated number first, then the missing one.',
           choices: [
-            { text: 'From $1$ to $n - 1$', why: 'The number $n$ could be the answer.' },
             { text: 'From $1$ to $n$, repeated one first', why: 'That covers every real number once.', right: true },
+            { text: 'From $1$ to $n - 1$', why: 'The number $n$ could be the answer.' },
             { text: 'From $0$ to $n - 1$', why: 'Slot $0$ has count $0$ and would look missing, and $n$ is skipped.' }
           ],
           code: [
@@ -491,8 +485,8 @@ export default {
           question: 'You read $x$. What gets updated?',
           answer: '`S` grows by $x$, and `S2` grows by $x \\times x$. The expected totals are $S_n = n(n + 1)/2$ and $S_{2n} = n(n + 1)(2n + 1)/6$.',
           choices: [
-            { text: '`S` grows by $x \\times x$', why: '`S` is the plain total.' },
             { text: '`S` by $x$ and `S2` by $x \\times x$', why: 'One plain total and one total of squares.', right: true },
+            { text: '`S` grows by $x \\times x$', why: '`S` is the plain total.' },
             { text: '`S2` grows by $2x$', why: '$2x$ is twice $x$, not its square.' }
           ],
           code: [
@@ -554,8 +548,8 @@ export default {
           question: 'Why is dividing by `d1` safe, and why use `long long`?',
           answer: '$R$ and $M$ are different, so `d1` is never $0$. The formulas make big numbers, which need the bigger type.',
           choices: [
-            { text: 'The list is sorted', why: 'Order makes no difference to totals.' },
             { text: '$R$ and $M$ differ, so `d1` is not zero', why: 'A difference of two different numbers is never $0$.', right: true },
+            { text: 'The list is sorted', why: 'Order makes no difference to totals.' },
             { text: '`d1` is positive, so it is safe', why: '`d1` can be negative. It just cannot be zero.' }
           ],
           code: [
@@ -603,8 +597,8 @@ export default {
           ask: {
             q: `You read ${arr[0].val}. You keep S, the total, and S2, the total of squares. What do you add?`,
             choices: [
-              { text: 'x to S and also x to S2', why: 'Then both totals would tell you the same thing.' },
               { text: 'x to S and x × x to S2', why: 'One total of values and one total of squares.', right: true },
+              { text: 'x to S and also x to S2', why: 'Then both totals would tell you the same thing.' },
               { text: 'x × x to S and x × x to S2', why: 'You would lose the plain total.' }
             ]
           },
@@ -648,9 +642,9 @@ export default {
           ask: {
             q: `R - M is ${d1} and R² - M² is ${d2}. How do you get R + M?`,
             choices: [
-              { text: 'Subtract the first from the second', why: 'The second gap is a product, so subtracting does not undo it.' },
+              { text: 'Divide the second by the first', why: 'R² - M² equals (R - M) times (R + M).', right: true },
               { text: 'Multiply the two together', why: 'That moves further away from R + M.' },
-              { text: 'Divide the second by the first', why: 'R² - M² equals (R - M) times (R + M).', right: true }
+              { text: 'Subtract the first from the second', why: 'The second gap is a product, so subtracting does not undo it.' }
             ]
           },
           vars: { Sn, S2n, d1, d2 },
@@ -773,8 +767,8 @@ export default {
           question: 'How do you pick a differing bit, and where does each number go?',
           answer: '`bit = xr & -xr` keeps the lowest $1$ of `xr`. Numbers with that bit go into `b1`, the rest into `b0`.',
           choices: [
-            { text: 'Put odd positions in `b1`', why: 'The split must depend on the value, so that equal values stay together.' },
             { text: 'By whether they have the chosen bit', why: 'Equal numbers always go the same way, so they still cancel.', right: true },
+            { text: 'Put odd positions in `b1`', why: 'The split must depend on the value, so that equal values stay together.' },
             { text: 'Take the highest number as the bit', why: 'You need a single bit, not a number from the list.' }
           ],
           code: [
@@ -836,8 +830,8 @@ export default {
           question: 'Can `bit` ever be $0$, and can these numbers overflow?',
           answer: '$R$ and $M$ differ, so `xr` is never $0$. XOR never needs more bits than the numbers already have.',
           choices: [
-            { text: 'XOR overflows for large $n$', why: 'XOR does not carry, so it cannot grow.' },
             { text: 'Neither can happen', why: 'Different numbers have a differing bit, and XOR does not carry.', right: true },
+            { text: 'XOR overflows for large $n$', why: 'XOR does not carry, so it cannot grow.' },
             { text: '`bit` is $0$ when $R < M$', why: 'Which is larger does not matter; they still differ somewhere.' }
           ],
           code: [
@@ -946,8 +940,8 @@ export default {
           ask: {
             q: `The two numbers are ${b0} and ${b1}. How do you find out which one is repeated?`,
             choices: [
-              { text: 'Take the bigger one', why: 'The repeated number may be the smaller one.' },
               { text: `Count how often ${b1} is in the list`, why: 'Twice means it repeated, otherwise the other one did.', right: true },
+              { text: 'Take the bigger one', why: 'The repeated number may be the smaller one.' },
               { text: `Take ${b1}, the group with the bit`, why: 'The bit only tells the two apart. It does not say which repeated.' }
             ]
           },
@@ -999,8 +993,8 @@ export default {
     {
       q: 'What does the list `[1, 1]` give?',
       choices: [
-        { text: '`[2, 1]`', why: 'That is the wrong way round: $1$ is the repeated one.' },
         { text: '`[1, 2]`', why: '$1$ appears twice and $2$ is absent.', right: true },
+        { text: '`[2, 1]`', why: 'That is the wrong way round: $1$ is the repeated one.' },
         { text: '`[1, 1]`', why: 'The missing number cannot be the one that is there twice.' }
       ]
     },

@@ -173,8 +173,8 @@ export default {
           question: 'A call has size $n$. Which positions $j$ does its walk use to compare $a[j]$ with $a[j + 1]$?',
           answer: '$j$ from $0$ to $n - 2$. ($a$ is the list.)',
           choices: [
-            { text: '$1$ to $n - 2$', why: 'The first pair would never be compared.' },
             { text: '$0$ to $n - 2$', why: 'The last pair is then positions $n - 2$ and $n - 1$.', right: true },
+            { text: '$1$ to $n - 2$', why: 'The first pair would never be compared.' },
             { text: '$0$ to $n - 1$', why: 'The last step would read $a[n]$, outside this part.' }
           ],
           code: [
@@ -229,8 +229,8 @@ export default {
           question: 'When should a call return without calling itself again?',
           answer: 'When $n \\le 1$, or when the walk made no swap.',
           choices: [
-            { text: 'When the first pair needs no swap', why: 'Later pairs can still be wrong.' },
             { text: 'When $n \\le 1$, or a walk made no swap', why: 'Both mean there is nothing left to fix.', right: true },
+            { text: 'When the first pair needs no swap', why: 'Later pairs can still be wrong.' },
             { text: 'Only when $n = 0$', why: 'One item is already sorted, so there is nothing to wait for.' }
           ],
           code: [
@@ -423,8 +423,8 @@ export default {
     {
       q: 'You call bubble on an empty list, so $n = 0$. What happens?',
       choices: [
-        { text: 'It reads $a[0]$ and crashes', why: 'It returns before touching the list.' },
         { text: 'It returns at once', why: 'The check $n \\le 1$ covers zero items.', right: true },
+        { text: 'It reads $a[0]$ and crashes', why: 'It returns before touching the list.' },
         { text: 'It calls bubble with $-1$ and never ends', why: 'The first line returns when $n \\le 1$.' }
       ]
     }

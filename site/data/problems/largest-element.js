@@ -130,8 +130,8 @@ export default {
           question: 'You have number cards spread on a table and may rearrange them. How can that make the biggest one easy to find?',
           answer: 'Put them in order from smallest to biggest, then take the one at the end.',
           choices: [
-            { text: 'Shuffle them and take whatever lands last', why: 'A shuffle gives no promise about which card ends up last.' },
             { text: 'Line them up in order and take the end one', why: 'In a sorted row the biggest card has only one place to be.', right: true },
+            { text: 'Shuffle them and take whatever lands last', why: 'A shuffle gives no promise about which card ends up last.' },
             { text: 'Keep the first card you happen to touch', why: 'Nothing says the first card is bigger than the others.' }
           ],
           code: [
@@ -144,8 +144,8 @@ export default {
           question: 'Which part of this plan does all the repeated comparing and moving?',
           answer: 'The sorting. It compares and moves numbers again and again until `nums` is in order.',
           choices: [
-            { text: 'Reading the last item once the list is ready', why: 'That is a single look, done once.' },
             { text: 'Sorting, which compares and moves many numbers', why: 'Ordering the list takes many comparisons and moves, so that is where the work is.', right: true },
+            { text: 'Reading the last item once the list is ready', why: 'That is a single look, done once.' },
             { text: 'Counting how many numbers there are', why: 'The list already knows its length.' }
           ],
           code: [
@@ -159,8 +159,8 @@ export default {
           question: 'After sorting $[9, 2, 7]$ from small to big you get $[2, 7, 9]$. Where do you look for the biggest?',
           answer: 'At the very end. Every smaller number sits to its left.',
           choices: [
-            { text: 'In the middle of the row', why: 'The middle has bigger numbers to its right.' },
             { text: 'At the far right end of the row', why: 'Everything to the left of it is smaller or equal.', right: true },
+            { text: 'In the middle of the row', why: 'The middle has bigger numbers to its right.' },
             { text: 'At the far left end of the row', why: 'Sorted from small to big, the left end holds the smallest.' }
           ],
           code: [
@@ -174,9 +174,9 @@ export default {
           question: 'Your list has $n$ items, numbered from $0$. What do you need to know to point at the last one?',
           answer: 'The length $n$. The last position follows from it.',
           choices: [
-            { text: 'The value of the first item', why: 'The first value does not say where the row ends.' },
+            { text: 'How long the list is', why: 'With the length $n$ you can jump straight to the end.', right: true },
             { text: 'Every value you sorted', why: 'To find the last slot you only need to know how long the row is.' },
-            { text: 'How long the list is', why: 'With the length $n$ you can jump straight to the end.', right: true }
+            { text: 'The value of the first item', why: 'The first value does not say where the row ends.' }
           ],
           code: [
             'sort nums in ascending order',
@@ -338,9 +338,9 @@ export default {
           question: 'The list could have $6$ numbers or $6$ million. Which small action do you repeat?',
           answer: 'Visit the next position $i$ and look at it. Here $i$ is the position number.',
           choices: [
-            { text: 'Compare each number with all the others', why: 'One comparison with the best so far is enough.' },
+            { text: 'Look at the next number in turn', why: 'The same small step works for any length.', right: true },
             { text: 'Sort the part you have seen', why: 'That is far more work than one look per number.' },
-            { text: 'Look at the next number in turn', why: 'The same small step works for any length.', right: true }
+            { text: 'Compare each number with all the others', why: 'One comparison with the best so far is enough.' }
           ],
           code: [
             'for each remaining index i:',
@@ -368,9 +368,9 @@ export default {
           question: 'The list is $[-8, -3, -10]$. What should `best` start as?',
           answer: 'Start with `best = nums[0]`, so the best is always a real item from the list.',
           choices: [
-            { text: 'Start it at the length of the list', why: 'The length is not one of the numbers.' },
+            { text: 'Start it at the first item, $-8$', why: 'Then only real items can ever be the answer.', right: true },
             { text: 'Start it at $0$', why: 'Nothing in this list beats $0$, so you would answer $0$, which is not even there.' },
-            { text: 'Start it at the first item, $-8$', why: 'Then only real items can ever be the answer.', right: true }
+            { text: 'Start it at the length of the list', why: 'The length is not one of the numbers.' }
           ],
           code: [
             'best = nums[0]',
@@ -384,9 +384,9 @@ export default {
           question: 'Your best is $27$ and you read another $27$, then later a $30$. When must `best` change?',
           answer: 'When the new number is bigger: if `nums[i] > best`, set `best = nums[i]`.',
           choices: [
-            { text: 'When the new number is smaller', why: 'That would follow the smallest number instead.' },
+            { text: 'Only when the new number is bigger', why: 'An equal number changes nothing, and $30$ takes over.', right: true },
             { text: 'On every number you read', why: 'Then `best` is just the last number read.' },
-            { text: 'Only when the new number is bigger', why: 'An equal number changes nothing, and $30$ takes over.', right: true }
+            { text: 'When the new number is smaller', why: 'That would follow the smallest number instead.' }
           ],
           code: [
             'best = nums[0]',
@@ -401,8 +401,8 @@ export default {
           question: 'Index $0$ is already in `best`. Where does $i$ start and stop, and what if there is only one item?',
           answer: 'Start at $1$ and stop at $n - 1$, the last position. With one item the loop does not run and `nums[0]` is returned. The list must not be empty.',
           choices: [
-            { text: 'From $0$ to $n$, both included', why: 'Position $n$ is one past the end of the list.' },
             { text: 'From $1$ to $n - 1$', why: 'That visits every other item exactly once, and none when $n = 1$.', right: true },
+            { text: 'From $0$ to $n$, both included', why: 'Position $n$ is one past the end of the list.' },
             { text: 'From $1$ to $n - 2$', why: 'This never looks at the last item.' }
           ],
           code: [
@@ -513,13 +513,13 @@ export default {
       q: 'Someone starts with `best = 0` and runs the one-pass method on $[-5, -2, -9]$. What comes back?',
       choices: [
         {
-          text: '$-2$',
-          why: '$-2$ is not bigger than $0$, so it never replaces it.'
-        },
-        {
           text: '$0$',
           why: 'Nothing beats $0$, so the starting value is returned although it is not in the list.',
           right: true
+        },
+        {
+          text: '$-2$',
+          why: '$-2$ is not bigger than $0$, so it never replaces it.'
         },
         {
           text: '$-9$',
@@ -549,17 +549,17 @@ export default {
       q: 'The biggest number appears twice, as in $[4, 9, 9, 1]$. What should the method return?',
       choices: [
         {
-          text: 'The second largest, $4$',
-          why: 'A tie for first does not change which value is biggest.'
+          text: '$9$',
+          why: 'The largest value is $9$, however many times it appears.',
+          right: true
         },
         {
           text: '$18$, both copies together',
           why: 'The task asks for a value in the list, not a total.'
         },
         {
-          text: '$9$',
-          why: 'The largest value is $9$, however many times it appears.',
-          right: true
+          text: 'The second largest, $4$',
+          why: 'A tie for first does not change which value is biggest.'
         }
       ]
     }

@@ -159,8 +159,8 @@ export default {
           question: 'You and friends must sort a big pile of papers. Merging two already sorted piles is easy. How can you use that?',
           answer: 'Keep splitting until each pile has one paper, which is already sorted. Then merge piles in pairs.',
           choices: [
-            { text: 'Split in half, sort each half, then stack one on top', why: 'The halves can have values that overlap, so stacking is not enough.' },
             { text: 'Split in half, sort each half, then merge them', why: 'Small piles are easy, and merging sorted piles is quick.', right: true },
+            { text: 'Split in half, sort each half, then stack one on top', why: 'The halves can have values that overlap, so stacking is not enough.' },
             { text: 'Merge the two halves first, then sort the result', why: 'Merging only works on halves that are already sorted.' }
           ],
           code: [
@@ -174,8 +174,8 @@ export default {
           question: 'You are asked to sort positions $\\text{low}$ to $\\text{high}$. What smaller jobs do you hand out first?',
           answer: 'Sort $\\text{low}$ to $\\text{mid}$, sort $\\text{mid} + 1$ to $\\text{high}$, then merge. $\\text{mid}$ is the middle position.',
           choices: [
-            { text: 'Sort everything except the last item', why: 'That shrinks the job by just one each time and loses the speed.' },
             { text: 'Sort each half, using the same method again', why: 'The same rule works on any piece, however small.', right: true },
+            { text: 'Sort everything except the last item', why: 'That shrinks the job by just one each time and loses the speed.' },
             { text: 'Sort only the left half, then merge', why: 'The right half would still be mixed up.' }
           ],
           code: [
@@ -235,8 +235,8 @@ export default {
           question: 'The front items are both $27$, one in each half. Which do you take?',
           answer: 'The left one. The rule is: if $a[\\text{left}] \\le a[\\text{right}]$ take left, else take right. ($a$ is the list.)',
           choices: [
-            { text: 'Both at once, in either order', why: 'Taking one at a time keeps the rule simple and the order fixed.' },
             { text: 'The left one', why: 'It came first in the list, so it stays first.', right: true },
+            { text: 'Both at once, in either order', why: 'Taking one at a time keeps the rule simple and the order fixed.' },
             { text: 'The right one', why: 'It would jump ahead of an equal item that came earlier.' }
           ],
           code: [
@@ -524,8 +524,8 @@ export default {
     {
       q: 'You merge the sorted halves $2, 9$ and $4, 5$. How many times do you compare two front items?',
       choices: [
-        { text: '$4$', why: 'The last item has nothing left to be compared with.' },
         { text: '$3$', why: '$2$ with $4$, $9$ with $4$, $9$ with $5$. The $9$ is then copied without a comparison.', right: true },
+        { text: '$4$', why: 'The last item has nothing left to be compared with.' },
         { text: '$2$', why: 'After taking $2$ and $4$, the $9$ still has to meet the $5$.' }
       ]
     },
@@ -540,8 +540,8 @@ export default {
     {
       q: 'A red $7$ is in the left half and a blue $7$ in the right half. What is the order after merging?',
       choices: [
-        { text: 'It depends on the other numbers', why: 'The tie rule is the same every time.' },
         { text: 'Red then blue', why: 'On a tie the left item is taken first.', right: true },
+        { text: 'It depends on the other numbers', why: 'The tie rule is the same every time.' },
         { text: 'Blue then red', why: 'That would happen if ties took the right item.' }
       ]
     }

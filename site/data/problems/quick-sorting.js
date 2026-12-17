@@ -159,9 +159,9 @@ export default {
           question: 'You want to put one student, Sam, in exactly the right place in a height line without sorting anyone else. What do you do?',
           answer: 'Send everyone shorter or equal to the left and everyone taller to the right. Sam, the pivot, is now in place. Then repeat on both sides.',
           choices: [
-            { text: 'Sort the whole line first, then place Sam', why: 'That is the job you were trying to avoid.' },
+            { text: 'Put shorter ones left of Sam and taller ones right', why: 'Sam now stands exactly where he would in the sorted line.', right: true },
             { text: 'Swap Sam with the shortest person', why: 'That puts Sam at the front, which is right only if Sam is shortest.' },
-            { text: 'Put shorter ones left of Sam and taller ones right', why: 'Sam now stands exactly where he would in the sorted line.', right: true }
+            { text: 'Sort the whole line first, then place Sam', why: 'That is the job you were trying to avoid.' }
           ],
           code: [
             'pick one item as the pivot and put it in its final spot',
@@ -212,8 +212,8 @@ export default {
           question: 'During the walk, how do you remember where the small items end?',
           answer: 'With a position $i$, starting at $\\text{low} - 1$ (no small items yet). The pivot value is $a[\\text{high}]$, the last item. At the end swap $a[i + 1]$ with it and return $i + 1$.',
           choices: [
-            { text: 'Remember the last small value', why: 'A value does not tell you which position to swap into.' },
             { text: 'Keep $i$, the position of the last small item', why: 'The next small item goes right after it.', right: true },
+            { text: 'Remember the last small value', why: 'A value does not tell you which position to swap into.' },
             { text: 'Count the big items', why: 'You need the spot where the next small item goes.' }
           ],
           code: [
@@ -493,8 +493,8 @@ export default {
     {
       q: 'One split has just finished. What can you say for certain?',
       choices: [
-        { text: 'Both sides are the same size', why: 'The sizes depend on the pivot value.' },
         { text: 'The pivot is where it will end up', why: 'Nothing bigger is before it and nothing smaller or equal is after it.', right: true },
+        { text: 'Both sides are the same size', why: 'The sizes depend on the pivot value.' },
         { text: 'The left side is sorted', why: 'It only holds the right items, in any order.' }
       ]
     }

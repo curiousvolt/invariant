@@ -180,8 +180,8 @@ export default {
           question: 'You have a mixed pile of red and black cards and must lay them red, black, red, black, keeping each colour in order. What is the easy way?',
           answer: 'Split them into a red pile and a black pile, then deal from each in turn.',
           choices: [
-            { text: 'Sort all the cards by number', why: 'That changes the order within each colour.' },
             { text: 'Split into two piles, then take turns', why: 'Each pile keeps the order the cards came in.', right: true },
+            { text: 'Sort all the cards by number', why: 'That changes the order within each colour.' },
             { text: 'Swap neighbours until colours take turns', why: 'Swapping can change the order within a colour.' }
           ],
           code: [
@@ -194,9 +194,9 @@ export default {
           question: 'How many times do you go through cards, and for what?',
           answer: 'Twice: one pass to split, and one pass to combine.',
           choices: [
-            { text: 'Once for each positive number', why: 'One walk finds them all.' },
+            { text: 'Once to split, once to combine', why: 'The two lists must be ready before you combine them.', right: true },
             { text: 'Once, writing answers as you split', why: 'That is possible, but not with this two-list plan.' },
-            { text: 'Once to split, once to combine', why: 'The two lists must be ready before you combine them.', right: true }
+            { text: 'Once for each positive number', why: 'One walk finds them all.' }
           ],
           code: [
             'for each x in nums:',
@@ -230,9 +230,9 @@ export default {
           question: 'What containers must exist, and when?',
           answer: 'Empty lists `pos` and `neg` before the first pass, and `ans` of size `n` (the length) before the second.',
           choices: [
-            { text: 'One variable for the last number read', why: 'You would lose all the earlier ones.' },
+            { text: 'Two empty lists, then an answer of size $n$', why: 'Lists grow as you split, and the answer has a known size.', right: true },
             { text: 'Only a counter of positives', why: 'A count does not remember the numbers themselves.' },
-            { text: 'Two empty lists, then an answer of size $n$', why: 'Lists grow as you split, and the answer has a known size.', right: true }
+            { text: 'One variable for the last number read', why: 'You would lose all the earlier ones.' }
           ],
           code: [
             'pos = [], neg = []',
@@ -272,8 +272,8 @@ export default {
           question: 'Why does the second loop run only `n / 2` times?',
           answer: 'Each turn fills two slots, so `n / 2` turns fill all `n`. An empty input runs no turns.',
           choices: [
-            { text: 'Only half the numbers need placing', why: 'Every number is placed, two per turn.' },
             { text: 'Each turn places two numbers', why: 'Half as many turns as there are slots.', right: true },
+            { text: 'Only half the numbers need placing', why: 'Every number is placed, two per turn.' },
             { text: 'The negatives are placed by the first loop', why: 'The first loop only splits.' }
           ],
           code: [
@@ -338,9 +338,9 @@ export default {
               ask: {
                 q: `Pair number ${i} (counting from 0) is next. Which two slots do they take?`,
                 choices: [
-                  { text: 'Slots 1 and 2', why: 'Slot 1 already holds the first negative.' },
+                  { text: 'Slots 2 and 3', why: 'Pair i takes slots 2i and 2i + 1.', right: true },
                   { text: 'Slots 1 and 3', why: 'Those are both negative slots.' },
-                  { text: 'Slots 2 and 3', why: 'Pair i takes slots 2i and 2i + 1.', right: true }
+                  { text: 'Slots 1 and 2', why: 'Slot 1 already holds the first negative.' }
                 ]
               },
               vars: { i }, pseudoLine: 5, cppLine: 11
@@ -415,8 +415,8 @@ export default {
           question: 'How often do you need to walk through `nums`?',
           answer: 'Once. Each value `x` is written as soon as it is read.',
           choices: [
-            { text: 'Two walks, one for each sign', why: 'One walk can handle both signs.' },
             { text: 'One walk, placing each number as read', why: 'The target slot is known straight away.', right: true },
+            { text: 'Two walks, one for each sign', why: 'One walk can handle both signs.' },
             { text: 'One walk per pair', why: 'A single walk covers every pair.' }
           ],
           code: [
@@ -430,9 +430,9 @@ export default {
           question: '`posIdx` is `4` and you read a positive number. What two things happen?',
           answer: 'Write it at slot `4`, then set `posIdx` to `6`.',
           choices: [
-            { text: 'Write at $4$, then move to $5$', why: 'Slot 5 belongs to a negative number.' },
+            { text: 'Write at $4$, then move to $6$', why: 'The next positive slot is two further on.', right: true },
             { text: 'Write at $6$, then stay there', why: 'Slot 4 would be left empty.' },
-            { text: 'Write at $4$, then move to $6$', why: 'The next positive slot is two further on.', right: true }
+            { text: 'Write at $4$, then move to $5$', why: 'Slot 5 belongs to a negative number.' }
           ],
           code: [
             'for each x in nums:',
@@ -446,8 +446,8 @@ export default {
           question: 'What must be ready before the loop starts?',
           answer: '`ans` of size `n`, `posIdx = 0` and `negIdx = 1`.',
           choices: [
-            { text: 'An answer list and one marker', why: 'One marker cannot track two streams.' },
             { text: 'An answer list and two slot markers', why: 'One marker for each sign, starting at 0 and 1.', right: true },
+            { text: 'An answer list and one marker', why: 'One marker cannot track two streams.' },
             { text: 'Two empty lists for the signs', why: 'That is the slower two-list plan.' }
           ],
           code: [
@@ -488,9 +488,9 @@ export default {
           question: 'The input has `n / 2` numbers of each sign. What is the last slot a negative is written to?',
           answer: 'Slot `n - 1`. Positives end at `n - 2`. An empty input writes nothing.',
           choices: [
-            { text: 'Slot $n$', why: 'A list of size n has no slot n.' },
+            { text: 'Slot $n - 1$', why: 'The odd slots end at the very last one.', right: true },
             { text: 'Slot $n / 2$', why: 'Negatives use every other slot across the whole list.' },
-            { text: 'Slot $n - 1$', why: 'The odd slots end at the very last one.', right: true }
+            { text: 'Slot $n$', why: 'A list of size n has no slot n.' }
           ],
           code: [
             'n = length of nums',
@@ -571,17 +571,17 @@ export default {
     {
       q: 'The input is an empty list. What does the one-pass method return?',
       choices: [
-        { text: 'A list holding one $0$', why: 'The answer is made with the same size as the input.' },
         { text: 'An empty list', why: 'The answer has size 0 and the loop never runs.', right: true },
+        { text: 'A list holding one $0$', why: 'The answer is made with the same size as the input.' },
         { text: 'It crashes on slot $1$', why: 'negIdx is 1, but nothing is ever written there.' }
       ]
     },
     {
       q: 'Someone gives $[1, 2, 3, -4]$, breaking the equal-count promise. What goes wrong in the one-pass code?',
       choices: [
-        { text: 'The code skips the extra positives', why: 'There is no check that would skip them.' },
+        { text: 'The third positive is written past the end', why: 'It aims at slot 4, and the last slot is 3.', right: true },
         { text: 'It sorts the numbers instead', why: 'The code never compares numbers with each other.' },
-        { text: 'The third positive is written past the end', why: 'It aims at slot 4, and the last slot is 3.', right: true }
+        { text: 'The code skips the extra positives', why: 'There is no check that would skip them.' }
       ]
     }
   ],

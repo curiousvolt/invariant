@@ -144,8 +144,8 @@ export default {
           question: 'A list reads $10 \\to 20 \\to 30$ and you may only change the numbers, not the arrows. How do you get $30, 20, 10$?',
           answer: 'Put every value on a stack, then walk again and write them back. A stack gives back the last thing put in first.',
           choices: [
-            { text: 'Copy each value into the node after it', why: 'That writes over a value before you have saved it.' },
             { text: 'Push every value on a stack, then write them back', why: 'They come off in the opposite order.', right: true },
+            { text: 'Copy each value into the node after it', why: 'That writes over a value before you have saved it.' },
             { text: 'Put every value in a queue, then write them back', why: 'A queue gives them back in the same order.' }
           ],
           code: [
@@ -194,8 +194,8 @@ export default {
           question: 'Before the second walk starts, what must you set up again?',
           answer: 'Move $\\text{curr}$ back to $\\text{head}$, the first node. The stack starts empty before the first walk.',
           choices: [
-            { text: 'Nothing, $\\text{curr}$ is ready', why: '$\\text{curr}$ has walked off the end and is null.' },
             { text: 'Set $\\text{curr}$ back to the head', why: 'The second walk also starts at the first node.', right: true },
+            { text: 'Nothing, $\\text{curr}$ is ready', why: '$\\text{curr}$ has walked off the end and is null.' },
             { text: 'Empty the stack', why: 'The stack holds the values you are about to use.' }
           ],
           code: [
@@ -297,8 +297,8 @@ export default {
             ask: {
               q: 'You will push the values from the head to the last node. Which value will be on top of the stack at the end?',
               choices: [
-                { text: 'The value of the first node', why: 'It goes in first, so it ends up at the bottom.' },
                 { text: 'The value of the last node', why: 'It is pushed last, so nothing is put on top of it.', right: true },
+                { text: 'The value of the first node', why: 'It goes in first, so it ends up at the bottom.' },
                 { text: 'The biggest value', why: 'A stack keeps the order of arrival, not the order of size.' }
               ]
             }
@@ -423,9 +423,9 @@ export default {
           question: 'The list is $10 \\to 20 \\to 30$. You want the reverse without copying any value. What can you change?',
           answer: 'Turn each arrow around, one node at a time.',
           choices: [
-            { text: 'Make the head point at the tail', why: 'The arrows in between still run forward.' },
+            { text: 'Turn every arrow to point at the node behind', why: 'The same nodes now read in the opposite order.', right: true },
             { text: 'Move the numbers into new nodes', why: 'That is copying, and it uses extra memory.' },
-            { text: 'Turn every arrow to point at the node behind', why: 'The same nodes now read in the opposite order.', right: true }
+            { text: 'Make the head point at the tail', why: 'The arrows in between still run forward.' }
           ],
           code: [
             'walk through the list and flip each node\'s next arrow to point backward'
@@ -470,8 +470,8 @@ export default {
           question: 'Before the first flip, what should $\\text{prev}$ (the node behind) and $\\text{curr}$ (the node you are on) be?',
           answer: '$\\text{prev}$ is null and $\\text{curr}$ is the head, because the old head will become the end of the list.',
           choices: [
-            { text: 'Both are the head', why: 'The head would end up pointing at itself.' },
             { text: '$\\text{prev}$ is null, $\\text{curr}$ is the head', why: 'There is nothing behind the first node.', right: true },
+            { text: 'Both are the head', why: 'The head would end up pointing at itself.' },
             { text: '$\\text{prev}$ is the head, $\\text{curr}$ is the second node', why: 'The head would then be left with its old arrow.' }
           ],
           code: [
@@ -582,9 +582,9 @@ export default {
             ask: {
               q: `curr is on ${nameOf(curr)} and you want to turn its arrow around. What comes first?`,
               choices: [
-                { text: 'Turn the arrow straight away', why: 'The link to the rest of the list would be lost.' },
+                { text: 'Remember the node after curr', why: 'Then you can still reach it after the arrow turns.', right: true },
                 { text: 'Move prev on to the next node', why: 'prev is the node behind curr, not ahead of it.' },
-                { text: 'Remember the node after curr', why: 'Then you can still reach it after the arrow turns.', right: true }
+                { text: 'Turn the arrow straight away', why: 'The link to the rest of the list would be lost.' }
               ]
             }
           }),
@@ -665,8 +665,8 @@ export default {
               ask: {
                 q: 'curr has run off the end. Which pointer do you return as the new head?',
                 choices: [
-                  { text: 'Return head', why: 'The old head is now the last node.' },
                   { text: 'Return prev', why: `prev is on ${nameOf(prev)}, the new first node.`, right: true },
+                  { text: 'Return head', why: 'The old head is now the last node.' },
                   { text: 'Return curr', why: 'curr is null, which would mean an empty list.' }
                 ]
               }
@@ -729,8 +729,8 @@ export default {
     {
       q: 'The list is empty. What does the three-pointer method return?',
       choices: [
-        { text: 'A new empty node', why: 'The code never makes a node.' },
         { text: 'null', why: 'prev starts as null and is returned unchanged.', right: true },
+        { text: 'A new empty node', why: 'The code never makes a node.' },
         { text: 'It crashes reading curr.next', why: 'The loop never starts, so nothing is read.' }
       ]
     }

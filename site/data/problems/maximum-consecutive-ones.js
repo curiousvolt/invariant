@@ -150,9 +150,9 @@ export default {
           question: 'You tick off days in a row that you exercised. One day you skip. What happens to the count?',
           answer: 'A `1` adds one to the current run, and a `0` sets the current run back to zero.',
           choices: [
-            { text: 'It goes down by one', why: 'One skipped day ends the whole run, not just one day of it.' },
+            { text: 'It drops back to zero', why: 'A run has to be unbroken, so it starts over.', right: true },
             { text: 'It stays and keeps growing later', why: 'That counts all the good days, not days in a row.' },
-            { text: 'It drops back to zero', why: 'A run has to be unbroken, so it starts over.', right: true }
+            { text: 'It goes down by one', why: 'One skipped day ends the whole run, not just one day of it.' }
           ],
           code: [
             'count consecutive 1s, resetting to 0 whenever a 0 appears'
@@ -179,9 +179,9 @@ export default {
           question: 'You read one value $x$. What can one turn of the loop do?',
           answer: 'If it is `1`, grow the current run. If it is `0`, end it.',
           choices: [
-            { text: 'Add $x$ to a running total', why: 'Adding never resets, so it counts every 1 in the list.' },
+            { text: 'Grow the run on a 1, end it on a 0', why: 'These are the only two values there can be.', right: true },
             { text: 'Compare $x$ with the value at the end', why: 'The end of the list says nothing about this run.' },
-            { text: 'Grow the run on a 1, end it on a 0', why: 'These are the only two values there can be.', right: true }
+            { text: 'Add $x$ to a running total', why: 'Adding never resets, so it counts every 1 in the list.' }
           ],
           code: [
             'for each x in nums:',
@@ -210,9 +210,9 @@ export default {
           question: 'The list ends in $1, 1, 1$ with no `0` after it. When should `best` be updated?',
           answer: 'Right after each `1`, not only when a `0` arrives.',
           choices: [
-            { text: 'Only when a `0` ends the run', why: 'A run that reaches the end would never be recorded.' },
+            { text: 'Right after `cur` grows', why: 'The record is then up to date even if the list ends mid-run.', right: true },
             { text: 'Only when `cur` is reset at the start', why: '`cur` is $0$ then, so nothing is learned.' },
-            { text: 'Right after `cur` grows', why: 'The record is then up to date even if the list ends mid-run.', right: true }
+            { text: 'Only when a `0` ends the run', why: 'A run that reaches the end would never be recorded.' }
           ],
           code: [
             'cur = 0, best = 0',
@@ -230,9 +230,9 @@ export default {
           question: 'The list is all zeros, or empty. What should come back?',
           answer: '$0$. `best` starts at $0$ and nothing raises it.',
           choices: [
-            { text: '$-1$, as no run exists', why: 'The longest run of 1s simply has length $0$.' },
+            { text: '$0$, the value `best` started with', why: 'A 1 is never read, so the record is never raised.', right: true },
             { text: '$1$, the smallest run', why: 'There is no 1 to make a run of length $1$.' },
-            { text: '$0$, the value `best` started with', why: 'A 1 is never read, so the record is never raised.', right: true }
+            { text: '$-1$, as no run exists', why: 'The longest run of 1s simply has length $0$.' }
           ],
           code: [
             'cur = 0, best = 0',
@@ -378,17 +378,17 @@ export default {
       q: 'What is the answer for $[1, 0, 1, 1, 0, 1]$?',
       choices: [
         {
-          text: '$4$',
-          why: 'That is the total number of 1s, and they are not all next to each other.'
+          text: '$2$',
+          why: 'The longest unbroken run is the pair in the middle.',
+          right: true
         },
         {
           text: '$1$',
           why: 'Positions $2$ and $3$ form a longer run.'
         },
         {
-          text: '$2$',
-          why: 'The longest unbroken run is the pair in the middle.',
-          right: true
+          text: '$4$',
+          why: 'That is the total number of 1s, and they are not all next to each other.'
         }
       ]
     },
@@ -396,13 +396,13 @@ export default {
       q: 'The list is empty. What should the method do?',
       choices: [
         {
-          text: 'Fail, as there is no first item',
-          why: 'The loop never reads a first item on its own.'
-        },
-        {
           text: 'Return $0$',
           why: 'The loop runs zero times and `best` is still $0$.',
           right: true
+        },
+        {
+          text: 'Fail, as there is no first item',
+          why: 'The loop never reads a first item on its own.'
         },
         {
           text: 'Return $1$',

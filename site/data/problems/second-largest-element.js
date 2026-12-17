@@ -164,8 +164,8 @@ export default {
           question: 'The sorted list is $[3, 8, 12, 12]$. Is the second-to-last item the second largest value?',
           answer: 'No. It is another $12$. You have to skip past all copies of the biggest value.',
           choices: [
-            { text: 'Yes, it always is', why: 'Here the second-to-last item is $12$, the same as the biggest.' },
             { text: 'No, it can be a copy of the biggest', why: 'Copies of the top value sit together at the end, so they must be skipped.', right: true },
+            { text: 'Yes, it always is', why: 'Here the second-to-last item is $12$, the same as the biggest.' },
             { text: 'No, the second item from the front is', why: 'The front holds the smallest values.' }
           ],
           code: [
@@ -178,9 +178,9 @@ export default {
           question: 'The list is sorted. Which way do you walk to find the runner-up?',
           answer: 'From right to left, so the first smaller value you meet is the closest one below the top.',
           choices: [
-            { text: 'Rightwards, starting at the front', why: 'The first smaller value from the front is the smallest, not the runner-up.' },
+            { text: 'Leftwards, starting just before the end', why: 'The first smaller value met this way is the biggest of the smaller ones.', right: true },
             { text: 'Both ways from the middle', why: 'The values you want are near the top end, not the middle.' },
-            { text: 'Leftwards, starting just before the end', why: 'The first smaller value met this way is the biggest of the smaller ones.', right: true }
+            { text: 'Rightwards, starting at the front', why: 'The first smaller value from the front is the smallest, not the runner-up.' }
           ],
           code: [
             'sort nums in ascending order',
@@ -194,9 +194,9 @@ export default {
           question: 'The sorted list is $[3, 8, 12, 12]$ and you are on the first $12$ from the right side of your walk. What do you check?',
           answer: 'Whether this value is smaller than the biggest one.',
           choices: [
-            { text: 'Whether it is bigger than its left neighbour', why: 'In a sorted list it is never smaller than its left neighbour, so this tells you nothing.' },
+            { text: 'Whether it is smaller than $12$', why: 'A smaller value means you have passed all the copies of the top.', right: true },
             { text: 'Whether its position is even', why: 'Positions say nothing about which value is second.' },
-            { text: 'Whether it is smaller than $12$', why: 'A smaller value means you have passed all the copies of the top.', right: true }
+            { text: 'Whether it is bigger than its left neighbour', why: 'In a sorted list it is never smaller than its left neighbour, so this tells you nothing.' }
           ],
           code: [
             'sort nums in ascending order',
@@ -210,9 +210,9 @@ export default {
           question: 'Before walking left, what should you write down?',
           answer: 'The biggest value, `largest = nums[n - 1]`, where $n$ is the length.',
           choices: [
-            { text: 'All the values you will pass', why: 'You only need to know the value you are trying to get below.' },
+            { text: 'The biggest value, taken from the end', why: 'Every item on the walk is compared with it.', right: true },
             { text: 'The smallest value, from the front', why: 'The smallest value plays no part in finding second place.' },
-            { text: 'The biggest value, taken from the end', why: 'Every item on the walk is compared with it.', right: true }
+            { text: 'All the values you will pass', why: 'You only need to know the value you are trying to get below.' }
           ],
           code: [
             'sort nums in ascending order',
@@ -227,9 +227,9 @@ export default {
           question: 'Walking left you meet the first value smaller than `largest`. What now?',
           answer: 'Return it straight away. Anything further left is no bigger.',
           choices: [
-            { text: 'Return `largest` minus this value', why: 'The task asks for the value, not the gap.' },
+            { text: 'Return this value at once', why: 'It is the biggest value below the top.', right: true },
             { text: 'Keep walking in case a bigger one hides further left', why: 'The list is sorted, so nothing further left is bigger.' },
-            { text: 'Return this value at once', why: 'It is the biggest value below the top.', right: true }
+            { text: 'Return `largest` minus this value', why: 'The task asks for the value, not the gap.' }
           ],
           code: [
             'sort nums in ascending order',
@@ -245,8 +245,8 @@ export default {
           question: 'The list is $[7, 7, 7]$. The walk reaches the front. What should the answer be?',
           answer: '$-1$, meaning there is no second value. The walk runs from position $n - 2$ down to $0$.',
           choices: [
-            { text: '$7$, the second copy', why: 'The same value twice is not a second distinct value.' },
             { text: '$-1$, as there is no second value', why: 'Every item equals the top, so there is no runner-up.', right: true },
+            { text: '$7$, the second copy', why: 'The same value twice is not a second distinct value.' },
             { text: '$0$, the last position checked', why: 'A position is not a value from the answer.' }
           ],
           code: [
@@ -423,8 +423,8 @@ export default {
           question: 'You may not rearrange the list, but you may read it twice. What is each reading for?',
           answer: 'First find the biggest. Then find the biggest value that is smaller than it.',
           choices: [
-            { text: 'Find the biggest, then the smallest', why: 'The smallest value is usually not second place.' },
             { text: 'Find the biggest, then the best below it', why: 'Once you know the top, the second reading can ignore every copy of it.', right: true },
+            { text: 'Find the biggest, then the smallest', why: 'The smallest value is usually not second place.' },
             { text: 'Read forwards, then check it backwards', why: 'Reading the same thing twice for the same answer adds nothing.' }
           ],
           code: [
@@ -438,8 +438,8 @@ export default {
           question: 'How many loops does this need, and over what?',
           answer: 'Two loops over `nums`: one for `first`, one for `second`.',
           choices: [
-            { text: 'A new loop for each number', why: 'The work would grow with the square of the length.' },
             { text: 'Two loops, one after the other', why: 'The second needs the finished result of the first.', right: true },
+            { text: 'A new loop for each number', why: 'The work would grow with the square of the length.' },
             { text: 'One loop inside another', why: 'That compares every pair, which is not needed.' }
           ],
           code: [
@@ -454,8 +454,8 @@ export default {
           question: 'In the second reading `first` is $35$ and `second` is $12$. You see $34$. What does the turn decide?',
           answer: 'Whether $34$ is below `first` and above `second`.',
           choices: [
-            { text: 'Whether $34$ is bigger than $35$', why: 'The first reading already proved nothing beats $35$.' },
             { text: 'Whether $34$ sits between $12$ and $35$', why: 'Only such a value improves second place.', right: true },
+            { text: 'Whether $34$ is bigger than $35$', why: 'The first reading already proved nothing beats $35$.' },
             { text: 'Whether $34$ equals $12$', why: 'An equal value would change nothing.' }
           ],
           code: [
@@ -470,9 +470,9 @@ export default {
           question: 'The list may hold negative numbers, or only one distinct value. What should `first` and `second` start as?',
           answer: 'Both at $-\\infty$, meaning a value lower than any real number. In C++ this is `INT_MIN`.',
           choices: [
-            { text: 'Both at $0$', why: 'A list of negative numbers would never beat $0$.' },
+            { text: 'Both lower than any number', why: 'Every real value beats it, and an untouched `second` shows there is none.', right: true },
             { text: 'Both at the first item', why: 'If the first item is the biggest, `second` could never be replaced.' },
-            { text: 'Both lower than any number', why: 'Every real value beats it, and an untouched `second` shows there is none.', right: true }
+            { text: 'Both at $0$', why: 'A list of negative numbers would never beat $0$.' }
           ],
           code: [
             'first = -infinity',
@@ -507,9 +507,9 @@ export default {
           question: 'Every number in the list is $7$. What is left in `second`, and what do you return?',
           answer: 'It is still $-\\infty$, so return $-1$.',
           choices: [
-            { text: '`second` is untouched, so return `INT_MIN`', why: '`INT_MIN` is a marker inside the code. The task asks for $-1$.' },
+            { text: '`second` is untouched, so return $-1$', why: 'An untouched marker means no second value was found.', right: true },
             { text: '`second` holds $7$, so return $7$', why: '$7$ is not below `first`, so it is never stored.' },
-            { text: '`second` is untouched, so return $-1$', why: 'An untouched marker means no second value was found.', right: true }
+            { text: '`second` is untouched, so return `INT_MIN`', why: '`INT_MIN` is a marker inside the code. The task asks for $-1$.' }
           ],
           code: [
             'first = -infinity',
@@ -698,9 +698,9 @@ export default {
           question: 'In which ways can one new value $x$ change the two places?',
           answer: 'It beats `first`, or it lands between `second` and `first`, or it changes nothing.',
           choices: [
-            { text: 'It always changes one of the two', why: 'A small value or a copy of the top changes nothing.' },
+            { text: 'It takes first, takes second, or does nothing', why: 'Those three cases cover every value.', right: true },
             { text: 'It can only ever change `first`', why: 'A value in between must be able to take second place.' },
-            { text: 'It takes first, takes second, or does nothing', why: 'Those three cases cover every value.', right: true }
+            { text: 'It always changes one of the two', why: 'A small value or a copy of the top changes nothing.' }
           ],
           code: [
             'for each x in nums:',
@@ -731,8 +731,8 @@ export default {
           question: '`first` is $12$ and you read $35$. In what order do you update?',
           answer: 'Copy `first` into `second`, then put $35$ in `first`.',
           choices: [
-            { text: 'Set `first = x`, then `second = first`', why: '`first` is already $35$ by then, so $12$ is lost and both hold $35$.' },
             { text: 'Save the old `first` in `second`, then set `first`', why: 'The old value is copied before it is overwritten.', right: true },
+            { text: 'Set `first = x`, then `second = first`', why: '`first` is already $35$ by then, so $12$ is lost and both hold $35$.' },
             { text: 'Only set `first = x`', why: 'Then $12$ disappears instead of becoming the runner-up.' }
           ],
           code: [
@@ -751,9 +751,9 @@ export default {
           question: 'The list is empty, or has one item, or holds the same value many times. What should come back?',
           answer: '$-1$. In all three cases `second` was never set.',
           choices: [
-            { text: 'The only value there is', why: 'That value is first place, not second.' },
+            { text: '$-1$ in all of these cases', why: 'None of them has two different values.', right: true },
             { text: '$0$ for all of these', why: '$0$ could be mistaken for a real value in the list.' },
-            { text: '$-1$ in all of these cases', why: 'None of them has two different values.', right: true }
+            { text: 'The only value there is', why: 'That value is first place, not second.' }
           ],
           code: [
             'first = -infinity, second = -infinity',
@@ -906,13 +906,13 @@ export default {
       q: 'What should the method return for $[5, 9, 9]$?',
       choices: [
         {
-          text: '$9$',
-          why: 'The two $9$s are one value, and it is first place.'
-        },
-        {
           text: '$5$',
           why: '$5$ is the biggest value below $9$.',
           right: true
+        },
+        {
+          text: '$9$',
+          why: 'The two $9$s are one value, and it is first place.'
         },
         {
           text: '$-1$',
@@ -924,17 +924,17 @@ export default {
       q: 'Every item in the list is $4$. What is the answer?',
       choices: [
         {
-          text: '$4$',
-          why: 'There is only one distinct value, so it cannot also be second.'
+          text: '$-1$',
+          why: 'There is no value below the biggest one.',
+          right: true
         },
         {
           text: '$0$',
           why: 'The task uses $-1$ to say that no answer exists.'
         },
         {
-          text: '$-1$',
-          why: 'There is no value below the biggest one.',
-          right: true
+          text: '$4$',
+          why: 'There is only one distinct value, so it cannot also be second.'
         }
       ]
     },

@@ -152,9 +152,9 @@ export default {
           question: 'For which rows does the list need any adding?',
           answer: 'Rows `2` to `rowIndex`. Rows `0` and `1` are all ones already.',
           choices: [
-            { text: 'Rows $0$ to `rowIndex` $- 1$', why: 'That stops one row short.' },
+            { text: 'Rows $2$ to `rowIndex`', why: 'Only from row 2 is there an inside place.', right: true },
             { text: 'Only the row `rowIndex`', why: 'It depends on the rows before it.' },
-            { text: 'Rows $2$ to `rowIndex`', why: 'Only from row 2 is there an inside place.', right: true }
+            { text: 'Rows $0$ to `rowIndex` $- 1$', why: 'That stops one row short.' }
           ],
           code: [
             'for i from 2 to rowIndex:',
@@ -167,8 +167,8 @@ export default {
           question: 'You are turning `[1, 2, 1, 1]` into row `3`. Which inside place do you update first?',
           answer: 'Place `2`, then place `1`: walk `c` from `i - 1` down to `1`.',
           choices: [
-            { text: 'Place $1$, the leftmost inside one', why: 'Place 2 would then add the new value.' },
             { text: 'Place $2$, the rightmost inside one', why: 'Place 1 then still holds its old value when needed.', right: true },
+            { text: 'Place $1$, the leftmost inside one', why: 'Place 2 would then add the new value.' },
             { text: 'Place $3$, the last one', why: 'The last place is always 1.' }
           ],
           code: [
@@ -183,9 +183,9 @@ export default {
           question: 'How long is the list, and what is in it at the start?',
           answer: '`rowIndex + 1` places, all holding `1`.',
           choices: [
-            { text: '`rowIndex` ones', why: 'Row number r has r + 1 numbers.' },
+            { text: '`rowIndex + 1` ones', why: 'Both ends are then already correct.', right: true },
             { text: '`rowIndex + 1` zeros', why: 'Adding zeros never produces anything.' },
-            { text: '`rowIndex + 1` ones', why: 'Both ends are then already correct.', right: true }
+            { text: '`rowIndex` ones', why: 'Row number r has r + 1 numbers.' }
           ],
           code: [
             'row = array of (rowIndex + 1) ones',
@@ -217,9 +217,9 @@ export default {
           question: 'What comes out for `rowIndex = 1`?',
           answer: '`[1, 1]`. The outer loop from `2` does not run.',
           choices: [
-            { text: '$[1, 2, 1]$', why: 'That is row 2.' },
+            { text: '$[1, 1]$, untouched', why: 'The starting list is already the answer.', right: true },
             { text: 'An error, as the loop never runs', why: 'A loop that does not run is fine.' },
-            { text: '$[1, 1]$, untouched', why: 'The starting list is already the answer.', right: true }
+            { text: '$[1, 2, 1]$', why: 'That is row 2.' }
           ],
           code: [
             'row = array of (rowIndex + 1) ones',
@@ -246,8 +246,8 @@ export default {
               ask: {
                 q: 'To build row 3 in this same list, where do you start?',
                 choices: [
-                  { text: 'At place 1, walking right', why: 'Place 2 would add a value that had already changed.' },
                   { text: 'At place 2, walking left', why: 'The values on the left are still old when you need them.', right: true },
+                  { text: 'At place 1, walking right', why: 'Place 2 would add a value that had already changed.' },
                   { text: 'Either way gives the same row', why: 'Going right uses changed values and gives wrong sums.' }
                 ]
               },
@@ -325,8 +325,8 @@ export default {
           question: 'After the first `1`, which places are still to be made?',
           answer: 'Places `1` to `rowIndex`.',
           choices: [
-            { text: '$1$ to `rowIndex` $- 1$', why: 'The final 1 would be missing.' },
             { text: '$1$ to `rowIndex`', why: 'The row has rowIndex + 1 numbers in all.', right: true },
+            { text: '$1$ to `rowIndex` $- 1$', why: 'The final 1 would be missing.' },
             { text: '$0$ to `rowIndex`', why: 'Place 0 is done, and dividing by 0 fails.' }
           ],
           code: [
@@ -356,8 +356,8 @@ export default {
           question: 'What two things do you keep during the loop?',
           answer: 'The row built so far (`row = [1]` at first) and the latest value `val = 1`.',
           choices: [
-            { text: 'The previous row and the new one', why: 'The previous row is never needed.' },
             { text: 'The row and its latest number', why: 'The next number comes from the latest one.', right: true },
+            { text: 'The previous row and the new one', why: 'The previous row is never needed.' },
             { text: 'Only the place number `c`', why: 'The last value is needed too.' }
           ],
           code: [
@@ -374,9 +374,9 @@ export default {
           question: 'Why multiply before dividing?',
           answer: 'The fraction alone may not be whole, but the product always divides exactly by `c`.',
           choices: [
-            { text: 'To keep the numbers as small as possible', why: 'Multiplying first makes the middle value bigger.' },
+            { text: 'The division is then always exact', why: 'The result is the next whole number in the row.', right: true },
             { text: 'It makes no difference in C++', why: 'Integer division drops remainders.' },
-            { text: 'The division is then always exact', why: 'The result is the next whole number in the row.', right: true }
+            { text: 'To keep the numbers as small as possible', why: 'Multiplying first makes the middle value bigger.' }
           ],
           code: [
             'row = [1]',
@@ -392,8 +392,8 @@ export default {
           question: 'What happens for `rowIndex = 0`?',
           answer: 'The loop does not run and `[1]` is returned.',
           choices: [
-            { text: 'It returns an empty list', why: 'The list starts with a 1.' },
             { text: 'It returns $[1]$', why: 'The list already holds the only number.', right: true },
+            { text: 'It returns an empty list', why: 'The list starts with a 1.' },
             { text: 'It divides by zero', why: 'c would start at 1, and the loop never starts.' }
           ],
           code: [
@@ -457,8 +457,8 @@ export default {
     {
       q: 'What does `getRow(0)` return?',
       choices: [
-        { text: 'An empty list', why: 'Row 0 is not empty. It holds one 1.' },
         { text: '$[1]$', why: 'The row has one place, and no loop changes it.', right: true },
+        { text: 'An empty list', why: 'Row 0 is not empty. It holds one 1.' },
         { text: '$[1, 1]$', why: 'That is row 1.' }
       ]
     },

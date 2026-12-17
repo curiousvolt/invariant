@@ -184,9 +184,9 @@ export default {
           question: 'Lockers hold tickets from $0$ to $5$, and one ticket is gone. With no tricks, how do you find which?',
           answer: 'Look for ticket $0$, then $1$, then $2$, up to $n$. Stop at the first one you cannot find.',
           choices: [
-            { text: 'Read the list and take the smallest value', why: 'The smallest value is present, so it is not the missing one.' },
+            { text: 'Look for each number in turn until one is absent', why: 'Every possible number gets tried.', right: true },
             { text: 'Take the last value and add one', why: 'The list is in no particular order.' },
-            { text: 'Look for each number in turn until one is absent', why: 'Every possible number gets tried.', right: true }
+            { text: 'Read the list and take the smallest value', why: 'The smallest value is present, so it is not the missing one.' }
           ],
           code: [
             'check each number from 0 to n until one is not in nums'
@@ -198,9 +198,9 @@ export default {
           question: 'Which candidates must the outer loop try?',
           answer: 'Every whole number $x$ from $0$ up to and including $n$.',
           choices: [
-            { text: 'Only the values in the list', why: 'The missing number is not in the list.' },
+            { text: 'Each number from $0$ to $n$', why: 'That covers all $n + 1$ possibilities.', right: true },
             { text: 'From $1$ to $n - 1$', why: 'The missing one can be $0$ or $n$.' },
-            { text: 'Each number from $0$ to $n$', why: 'That covers all $n + 1$ possibilities.', right: true }
+            { text: 'Only the values in the list', why: 'The missing number is not in the list.' }
           ],
           code: [
             'for x from 0 to n:',
@@ -214,9 +214,9 @@ export default {
           question: 'How do you test one candidate $x$?',
           answer: 'Walk the positions $i$ of `nums` and compare `nums[i]` with $x$.',
           choices: [
-            { text: 'Compare $x$ with each position number', why: 'Positions always run $0$ to $n - 1$, whatever is stored.' },
+            { text: 'Compare $x$ with each value in the list', why: 'It is present only if one of the values equals it.', right: true },
             { text: 'Look only at position $x$', why: 'The list is not in order.' },
-            { text: 'Compare $x$ with each value in the list', why: 'It is present only if one of the values equals it.', right: true }
+            { text: 'Compare $x$ with each position number', why: 'Positions always run $0$ to $n - 1$, whatever is stored.' }
           ],
           code: [
             'for x from 0 to n:',
@@ -231,9 +231,9 @@ export default {
           question: 'What must you note down for each candidate?',
           answer: 'The length $n$, and a flag `found` that is reset to `false` for every new $x$.',
           choices: [
-            { text: 'A list of all the values already seen', why: 'Only a yes or no is needed for the current candidate.' },
+            { text: 'A fresh `found = false` for each new $x$', why: 'Each search needs its own answer.', right: true },
             { text: 'One flag set once, before all the searches', why: 'After the first hit it would stay true for good.' },
-            { text: 'A fresh `found = false` for each new $x$', why: 'Each search needs its own answer.', right: true }
+            { text: 'A list of all the values already seen', why: 'Only a yes or no is needed for the current candidate.' }
           ],
           code: [
             'n = length of nums',
@@ -431,9 +431,9 @@ export default {
           question: 'What loop do you need for the sum of the list?',
           answer: 'One walk over every value `x` in `nums`.',
           choices: [
-            { text: 'Two loops, one inside the other', why: 'Adding needs only one look at each value.' },
+            { text: 'A single loop over the list', why: 'Each value is added once.', right: true },
             { text: 'A loop from $0$ to $n$ searching for each number', why: 'That is the slow method again.' },
-            { text: 'A single loop over the list', why: 'Each value is added once.', right: true }
+            { text: 'Two loops, one inside the other', why: 'Adding needs only one look at each value.' }
           ],
           code: [
             'compute expectedSum of 0..n',
@@ -448,9 +448,9 @@ export default {
           question: 'What happens to each value `x`?',
           answer: 'Add it into `actualSum`.',
           choices: [
-            { text: 'Subtract $x$ from $n$', why: 'That forgets the values handled before.' },
+            { text: 'Add it to the running total', why: 'After the loop the total covers the whole list.', right: true },
             { text: 'Compare $x$ with its position', why: 'The list is not in order, so this says nothing.' },
-            { text: 'Add it to the running total', why: 'After the loop the total covers the whole list.', right: true }
+            { text: 'Subtract $x$ from $n$', why: 'That forgets the values handled before.' }
           ],
           code: [
             'compute expectedSum of 0..n',
@@ -465,9 +465,9 @@ export default {
           question: 'Which values do you need to keep?',
           answer: '`n`, `expectedSum = n * (n + 1) / 2` and `actualSum`, which starts at $0$.',
           choices: [
-            { text: 'A copy of the list in order', why: 'A sum does not care about order.' },
+            { text: 'The two totals and the length', why: 'Nothing else is used in the last step.', right: true },
             { text: 'A flag for every number', why: 'Two totals are enough.' },
-            { text: 'The two totals and the length', why: 'Nothing else is used in the last step.', right: true }
+            { text: 'A copy of the list in order', why: 'A sum does not care about order.' }
           ],
           code: [
             'n = length of nums',
@@ -640,8 +640,8 @@ export default {
           question: 'Every guest at a party has a twin, except one. Pairs leave together. Who is left? Now use XOR, where $a$ XOR $a$ is $0$.',
           answer: 'XOR all numbers $0$ to $n$ with all values in `nums`. Each matching pair cancels.',
           choices: [
-            { text: 'XOR only the values in the list', why: 'Nothing is paired, so nothing is revealed.' },
             { text: 'XOR the full range with the list', why: 'Every present number appears twice and cancels.', right: true },
+            { text: 'XOR only the values in the list', why: 'Nothing is paired, so nothing is revealed.' },
             { text: 'XOR only the numbers $0$ to $n$', why: 'That gives the same result for every list.' }
           ],
           code: [
@@ -669,8 +669,8 @@ export default {
           question: 'What does one turn do to `ans`?',
           answer: '`ans = ans XOR i XOR nums[i]`.',
           choices: [
-            { text: 'Add `i` and `nums[i]` to `ans`', why: 'Adding does not cancel pairs.' },
             { text: 'Fold both `i` and `nums[i]` in with XOR', why: 'Twins cancel as they meet, now or later.', right: true },
+            { text: 'Add `i` and `nums[i]` to `ans`', why: 'Adding does not cancel pairs.' },
             { text: 'Set `ans` to `i XOR nums[i]`', why: 'Everything from earlier turns would be thrown away.' }
           ],
           code: [
@@ -684,9 +684,9 @@ export default {
           question: 'The loop visits positions $0$ to $n - 1$. Where does the number $n$ get in?',
           answer: 'Start with `ans = n`.',
           choices: [
-            { text: 'Run the loop up to $n$', why: 'There is no `nums[n]` to read.' },
+            { text: 'Start `ans` at $n$', why: 'That supplies the one number the positions miss.', right: true },
             { text: 'Start with `ans = 0`', why: 'Then $n$ is never included and its twin has nothing to cancel.' },
-            { text: 'Start `ans` at $n$', why: 'That supplies the one number the positions miss.', right: true }
+            { text: 'Run the loop up to $n$', why: 'There is no `nums[n]` to read.' }
           ],
           code: [
             'n = length of nums',
@@ -701,8 +701,8 @@ export default {
           question: 'Does the value $2$ need to sit at position $2$ for the two to cancel?',
           answer: 'No. XOR gives the same result in any order.',
           choices: [
-            { text: 'The list has to be sorted first', why: 'The result is the same for any order.' },
             { text: 'Order does not matter', why: 'A pair cancels however far apart they are.', right: true },
+            { text: 'The list has to be sorted first', why: 'The result is the same for any order.' },
             { text: 'Only neighbours can cancel', why: 'XOR can be regrouped freely.' }
           ],
           code: [
@@ -826,13 +826,13 @@ export default {
       q: 'The list is `[0]`. Which number is missing?',
       choices: [
         {
-          text: '$0$',
-          why: '$0$ is the one value in the list.'
-        },
-        {
           text: '$1$',
           why: 'With one item the full set is $0$ and $1$.',
           right: true
+        },
+        {
+          text: '$0$',
+          why: '$0$ is the one value in the list.'
         },
         {
           text: 'None',
@@ -844,17 +844,17 @@ export default {
       q: 'The list is `[2, 0, 3]`. What is missing?',
       choices: [
         {
-          text: '$4$',
-          why: 'With $3$ items the numbers only go up to $3$.'
+          text: '$1$',
+          why: 'The full total is $6$ and the list adds to $5$.',
+          right: true
         },
         {
           text: '$5$',
           why: '$5$ is the sum of the list, not the gap.'
         },
         {
-          text: '$1$',
-          why: 'The full total is $6$ and the list adds to $5$.',
-          right: true
+          text: '$4$',
+          why: 'With $3$ items the numbers only go up to $3$.'
         }
       ]
     },

@@ -151,8 +151,8 @@ export default {
           question: 'You have written a row of the triangle on paper. How do you get the next one without any formula?',
           answer: 'Put a `1` at each end, and add each pair of neighbours from the row above.',
           choices: [
-            { text: 'Double every number of the row above', why: 'The row would not get any longer.' },
             { text: 'Add neighbouring pairs, with $1$ at the ends', why: 'Each new number comes from the two above it.', right: true },
+            { text: 'Double every number of the row above', why: 'The row would not get any longer.' },
             { text: 'Add $1$ to each number above', why: 'That does not give the triangle.' }
           ],
           code: [
@@ -165,9 +165,9 @@ export default {
           question: 'How many rows do you make if `numRows` is `5`?',
           answer: 'Five rows, `r` from `0` to `4`.',
           choices: [
-            { text: 'Rows $0$ to $5$', why: 'That makes six rows.' },
+            { text: 'Rows $0$ to $4$', why: 'That is five rows, counting from 0.', right: true },
             { text: 'Rows $1$ to $4$', why: 'The top row would be missing.' },
-            { text: 'Rows $0$ to $4$', why: 'That is five rows, counting from 0.', right: true }
+            { text: 'Rows $0$ to $5$', why: 'That makes six rows.' }
           ],
           code: [
             'for r from 0 to numRows - 1:',
@@ -181,8 +181,8 @@ export default {
           question: 'Row `r` has places `0` to `r`. Which of them need adding up?',
           answer: 'Only the inside ones: `c` from `1` to `r - 1`. The ends stay `1`.',
           choices: [
-            { text: 'Places $0$ to $r$', why: 'The end places have only one number above them.' },
             { text: 'Places $1$ to $r - 1$', why: 'The two ends already hold 1.', right: true },
+            { text: 'Places $0$ to $r$', why: 'The end places have only one number above them.' },
             { text: 'Places $1$ to $r$', why: 'Place r has nothing directly above it on the right.' }
           ],
           code: [
@@ -218,9 +218,9 @@ export default {
           question: 'You want `row[c]`. Which two numbers of the row above make it?',
           answer: 'Those at `c - 1` and `c`: `row[c] = tri[r - 1][c - 1] + tri[r - 1][c]`.',
           choices: [
-            { text: 'Places $c$ and $c + 1$', why: 'That pair sits one step too far right.' },
+            { text: 'Places $c - 1$ and $c$', why: 'These are the two just above, on the left and right.', right: true },
             { text: 'Places $c - 1$ and $c + 1$', why: 'Those two skip the number in between.' },
-            { text: 'Places $c - 1$ and $c$', why: 'These are the two just above, on the left and right.', right: true }
+            { text: 'Places $c$ and $c + 1$', why: 'That pair sits one step too far right.' }
           ],
           code: [
             'tri = []',
@@ -237,8 +237,8 @@ export default {
           question: 'Rows `0` and `1` have no inside places. How does the code cope?',
           answer: 'The inner loop from `1` to `r - 1` runs zero times, so nothing above is read.',
           choices: [
-            { text: 'They need a special `if` of their own', why: 'The loop bounds already handle them.' },
             { text: 'The inner loop simply does not run', why: 'Its start is already past its end.', right: true },
+            { text: 'They need a special `if` of their own', why: 'The loop bounds already handle them.' },
             { text: 'They read from the last row instead', why: 'The loop body never runs for them.' }
           ],
           code: [
@@ -337,9 +337,9 @@ export default {
           question: 'Someone asks for row $20$ only. Can you write it from left to right without the rows above?',
           answer: 'You can: each number is the one before it, times a fraction that changes along the row.',
           choices: [
-            { text: 'Guess it from the length of the row', why: 'The length alone does not give the numbers.' },
+            { text: 'Get each number from the one on its left', why: 'A simple multiply and divide links neighbours in a row.', right: true },
             { text: 'Copy it from the middle outwards', why: 'You still need the values themselves.' },
-            { text: 'Get each number from the one on its left', why: 'A simple multiply and divide links neighbours in a row.', right: true }
+            { text: 'Guess it from the length of the row', why: 'The length alone does not give the numbers.' }
           ],
           code: [
             'for each row r, start at 1 and step across using val = val * (r - c + 1) / c'
@@ -367,9 +367,9 @@ export default {
           question: 'Row `r` starts with `1`. For which places `c` do you compute a new value?',
           answer: 'From `1` to `r`, including the last place.',
           choices: [
-            { text: 'Places $1$ to $r - 1$', why: 'The closing 1 would be missing.' },
+            { text: 'Places $1$ to $r$', why: 'The formula also produces the closing 1.', right: true },
             { text: 'Places $0$ to $r$', why: 'Place 0 is already set, and dividing by 0 fails.' },
-            { text: 'Places $1$ to $r$', why: 'The formula also produces the closing 1.', right: true }
+            { text: 'Places $1$ to $r - 1$', why: 'The closing 1 would be missing.' }
           ],
           code: [
             'for r from 0 to numRows - 1:',
@@ -406,8 +406,8 @@ export default {
           question: 'Why is it `val * (r - c + 1) / c` and not `val * ((r - c + 1) / c)`?',
           answer: 'Dividing first can leave a fraction that integer division cuts off. Multiplying first always divides exactly.',
           choices: [
-            { text: 'Both give the same in C++', why: 'Integer division drops the remainder, so they differ.' },
             { text: 'Multiplying first divides exactly', why: 'The result is the next number in the row, which is whole.', right: true },
+            { text: 'Both give the same in C++', why: 'Integer division drops the remainder, so they differ.' },
             { text: 'It only matters for speed', why: 'The values themselves would be wrong.' }
           ],
           code: [
@@ -499,9 +499,9 @@ export default {
     {
       q: 'Row $3$ is [1, 3, 3, 1]. What is row $4$?',
       choices: [
-        { text: '$[1, 4, 4, 1]$', why: 'There must be five numbers, with 3 + 3 in the middle.' },
+        { text: '$[1, 4, 6, 4, 1]$', why: 'Add each neighbouring pair and put a 1 at both ends.', right: true },
         { text: '$[1, 6, 6, 6, 1]$', why: 'Each inside number uses its own pair above.' },
-        { text: '$[1, 4, 6, 4, 1]$', why: 'Add each neighbouring pair and put a 1 at both ends.', right: true }
+        { text: '$[1, 4, 4, 1]$', why: 'There must be five numbers, with 3 + 3 in the middle.' }
       ]
     },
     {
@@ -515,9 +515,9 @@ export default {
     {
       q: 'How many numbers are there in the first $6$ rows altogether?',
       choices: [
-        { text: '$36$', why: 'That counts every row as 6 numbers long.' },
+        { text: '$21$', why: 'The rows hold 1, 2, 3, 4, 5 and 6 numbers.', right: true },
         { text: '$32$', why: 'That is the total of the values in row 5, not how many numbers there are.' },
-        { text: '$21$', why: 'The rows hold 1, 2, 3, 4, 5 and 6 numbers.', right: true }
+        { text: '$36$', why: 'That counts every row as 6 numbers long.' }
       ]
     }
   ],

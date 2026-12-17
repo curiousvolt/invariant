@@ -150,8 +150,8 @@ export default {
           question: 'Five people sit in a row. The one at the left end gets up and everyone else slides one seat left. Where does that person sit?',
           answer: 'In the empty seat at the right end. So: save the first item, slide the rest left, put the saved item last.',
           choices: [
-            { text: 'Back in the left seat', why: 'Someone else has moved into it.' },
             { text: 'In the seat at the right end', why: 'Sliding left frees exactly that seat.', right: true },
+            { text: 'Back in the left seat', why: 'Someone else has moved into it.' },
             { text: 'Nowhere, they leave the row', why: 'Rotating keeps every item. Only the order changes.' }
           ],
           code: [
@@ -181,9 +181,9 @@ export default {
           question: 'The item at position $i$ moves one place left. Which position receives it?',
           answer: 'Position $i - 1$, so the copy is `nums[i - 1] = nums[i]`.',
           choices: [
-            { text: 'Position $i + 1$', why: 'That is a move to the right.' },
+            { text: 'Position $i - 1$', why: 'One place left means one less in the position number.', right: true },
             { text: 'Position $0$', why: 'Only the item at position $1$ lands there.' },
-            { text: 'Position $i - 1$', why: 'One place left means one less in the position number.', right: true }
+            { text: 'Position $i + 1$', why: 'That is a move to the right.' }
           ],
           code: [
             'save the first element',
@@ -368,17 +368,17 @@ export default {
       q: 'What does one left rotation do to `[7]`?',
       choices: [
         {
-          text: 'It becomes empty',
-          why: 'Rotating never removes items.'
+          text: 'It stays `[7]`',
+          why: 'The first item is also the last, so it goes back to where it was.',
+          right: true
         },
         {
           text: 'It becomes `[7, 7]`',
           why: 'The length stays the same.'
         },
         {
-          text: 'It stays `[7]`',
-          why: 'The first item is also the last, so it goes back to where it was.',
-          right: true
+          text: 'It becomes empty',
+          why: 'Rotating never removes items.'
         }
       ]
     },
@@ -404,13 +404,13 @@ export default {
       q: 'You rotate `[4, 5, 6, 7]` left by one, four times in a row. What do you get?',
       choices: [
         {
-          text: '`[7, 4, 5, 6]`',
-          why: 'That is the result after three rotations.'
-        },
-        {
           text: '`[4, 5, 6, 7]`',
           why: 'As many rotations as there are items brings every item home.',
           right: true
+        },
+        {
+          text: '`[7, 4, 5, 6]`',
+          why: 'That is the result after three rotations.'
         },
         {
           text: '`[5, 6, 7, 4]`',

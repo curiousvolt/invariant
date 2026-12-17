@@ -165,9 +165,9 @@ export default {
           question: 'You turn a sheet of squared paper a quarter turn to the right. Where does the top row end up?',
           answer: 'It becomes the rightmost column, read from top to bottom.',
           choices: [
-            { text: 'As the left column', why: 'That happens when you turn to the left.' },
+            { text: 'As the right column', why: 'The top edge swings round to the right.', right: true },
             { text: 'As the bottom row', why: 'That needs a half turn.' },
-            { text: 'As the right column', why: 'The top edge swings round to the right.', right: true }
+            { text: 'As the left column', why: 'That happens when you turn to the left.' }
           ],
           code: [
             'copy each cell (r, c) into its rotated spot in a new matrix'
@@ -179,8 +179,8 @@ export default {
           question: 'Which cells must be copied into the new grid?',
           answer: 'Every cell: `r` and `c` each run from `0` to `n - 1`.',
           choices: [
-            { text: 'Only the outer ring', why: 'The inner cells move too.' },
             { text: 'All $n^2$ cells', why: 'Each cell has one new place.', right: true },
+            { text: 'Only the outer ring', why: 'The inner cells move too.' },
             { text: 'Only cells above the diagonal', why: 'This way copies, so none can be skipped.' }
           ],
           code: [
@@ -211,9 +211,9 @@ export default {
           question: 'Why not write the new value straight into `matrix`?',
           answer: 'It would cover a value you have not read yet, so a second grid `out` is used.',
           choices: [
-            { text: 'C++ does not allow it', why: 'Writing to the same grid is allowed.' },
+            { text: 'It would erase a value still needed', why: 'The target cell may not have been copied yet.', right: true },
             { text: 'It would change the size of the grid', why: 'The size stays the same.' },
-            { text: 'It would erase a value still needed', why: 'The target cell may not have been copied yet.', right: true }
+            { text: 'C++ does not allow it', why: 'Writing to the same grid is allowed.' }
           ],
           code: [
             'out = n x n grid of zeros',
@@ -228,8 +228,8 @@ export default {
           question: '`out` is full. What is left to do?',
           answer: 'Put it back: `matrix = out`, so the caller sees the turned grid.',
           choices: [
-            { text: 'Nothing, `out` is the answer', why: 'The caller only has matrix.' },
             { text: 'Copy `out` back into `matrix`', why: 'The task wants matrix itself to change.', right: true },
+            { text: 'Nothing, `out` is the answer', why: 'The caller only has matrix.' },
             { text: 'Turn `out` once more', why: 'It is already turned once.' }
           ],
           code: [
@@ -246,9 +246,9 @@ export default {
           question: 'What happens to a grid with a single cell?',
           answer: 'It is copied to the same spot, so nothing changes.',
           choices: [
-            { text: 'It moves to column $1$', why: 'There is no column 1.' },
+            { text: 'It stays the same', why: 'Its new place is row 0, column 0.', right: true },
             { text: 'The loops never run', why: 'With n = 1 each loop runs once.' },
-            { text: 'It stays the same', why: 'Its new place is row 0, column 0.', right: true }
+            { text: 'It moves to column $1$', why: 'There is no column 1.' }
           ],
           code: [
             'out = n x n grid of zeros',
@@ -348,9 +348,9 @@ export default {
           question: 'How many separate passes does the plan need, and what does each do?',
           answer: 'Two: one swaps pairs across the diagonal, the next reverses row after row.',
           choices: [
-            { text: 'One pass doing both at once', why: 'A row could be reversed before all its swaps happen.' },
+            { text: 'One pass of swaps, one of row reversals', why: 'The second flip needs the first to be complete.', right: true },
             { text: 'One pass for every cell pair', why: 'Two loops cover all pairs and rows.' },
-            { text: 'One pass of swaps, one of row reversals', why: 'The second flip needs the first to be complete.', right: true }
+            { text: 'One pass doing both at once', why: 'A row could be reversed before all its swaps happen.' }
           ],
           code: [
             'for r from 0 to n - 1:',
@@ -383,8 +383,8 @@ export default {
           question: 'Where should the inner loop over `c` begin?',
           answer: 'At `r + 1`, so each pair is swapped once and the diagonal is left alone.',
           choices: [
-            { text: 'At $0$', why: 'Every pair would be swapped back again.' },
             { text: 'At $r + 1$', why: 'Only cells above the diagonal start a swap.', right: true },
+            { text: 'At $0$', why: 'Every pair would be swapped back again.' },
             { text: 'At $1$', why: 'Some pairs would still be swapped twice.' }
           ],
           code: [
@@ -419,8 +419,8 @@ export default {
           question: 'What do the loops do for a `1 x 1` grid?',
           answer: 'There is no swap, and reversing a one-cell row changes nothing.',
           choices: [
-            { text: 'The one cell is swapped out of range', why: 'The inner loop does not run.' },
             { text: 'Nothing changes', why: 'There is no pair to swap.', right: true },
+            { text: 'The one cell is swapped out of range', why: 'The inner loop does not run.' },
             { text: 'The code needs a special case', why: 'The normal loops already work.' }
           ],
           code: [
@@ -467,8 +467,8 @@ export default {
           ask: {
             q: 'The grid is now flipped across the diagonal. What finishes a quarter turn to the right?',
             choices: [
-              { text: 'Reverse the order of the rows', why: 'That turns the grid to the left.' },
               { text: 'Reverse the numbers in each row', why: 'This puts every value in its turned place.', right: true },
+              { text: 'Reverse the order of the rows', why: 'That turns the grid to the left.' },
               { text: 'Flip across the diagonal again', why: 'That gives back the original grid.' }
             ]
           },
@@ -504,9 +504,9 @@ export default {
     {
       q: 'What does the method do to a $1 \\times 1$ grid such as [[7]]?',
       choices: [
-        { text: 'Turns it into an empty grid', why: 'The method never removes cells.' },
+        { text: 'Leaves it as [[7]]', why: 'There is no pair to swap, and a one-cell row reverses to itself.', right: true },
         { text: 'Reads outside the grid', why: 'The inner loop starts at 1 and does not run.' },
-        { text: 'Leaves it as [[7]]', why: 'There is no pair to swap, and a one-cell row reverses to itself.', right: true }
+        { text: 'Turns it into an empty grid', why: 'The method never removes cells.' }
       ]
     },
     {

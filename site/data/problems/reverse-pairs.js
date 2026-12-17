@@ -121,14 +121,8 @@ export default {
     question: 'The rule is: count a pair when the earlier number is more than twice the later one. Your two bank balances are $-5$ and then $-5$. Does this pair count?',
     choices: [
       'Yes, because twice $-5$ is $-10$',
-      [
-        'No, equal numbers can never count',
-        'That is true for positive numbers, but doubling a negative makes it smaller.'
-      ],
-      [
-        'It counts twice, once each way',
-        'The order is fixed: earlier first, later second.'
-      ]
+      'No, equal numbers can never count',
+      'It counts twice, once each way'
     ],
     correctIndex: 0,
     explanation: 'Doubling a negative number moves it further below zero: $2 \\times (-5) = -10$, and $-5$ is more than $-10$. Equal numbers such as $5$ and $5$ do not count.'
@@ -186,8 +180,8 @@ export default {
           question: 'How do you list each pair once?',
           answer: 'For each $i$, let $j$ run over all the later positions.',
           choices: [
-            { text: 'For each $i$, every $j$ before it', why: 'Then $i$ would be the later one.' },
             { text: 'For each $i$, every $j$ after it', why: 'Earlier first, each pair once.', right: true },
+            { text: 'For each $i$, every $j$ before it', why: 'Then $i$ would be the later one.' },
             { text: 'For each $i$, every $j$ including $i$', why: 'A number is not a pair with itself.' }
           ],
           code: [
@@ -237,8 +231,8 @@ export default {
           question: '`nums[j]` is about two billion. What can go wrong with `2 * nums[j]` in C++?',
           answer: 'It overflows a 32-bit `int`, so the comparison is done in `long long`.',
           choices: [
-            { text: 'Nothing, C++ widens it by itself', why: 'An `int` times an `int` stays an `int`.' },
             { text: 'The result no longer fits in an `int`', why: 'An `int` stops at about $2.1$ billion.', right: true },
+            { text: 'Nothing, C++ widens it by itself', why: 'An `int` times an `int` stays an `int`.' },
             { text: 'It becomes a decimal number', why: 'Multiplying whole numbers gives a whole number.' }
           ],
           code: [
@@ -450,8 +444,8 @@ export default {
           question: 'For one `left`, how far does `right` go?',
           answer: 'It steps on while `right <= high` and `a[left]` is more than twice `a[right]`.',
           choices: [
-            { text: 'Just one step', why: 'Several right numbers may pass for the same `left`.' },
             { text: 'Until the rule first fails', why: 'Later right numbers are even bigger, so they fail too.', right: true },
+            { text: 'Just one step', why: 'Several right numbers may pass for the same `left`.' },
             { text: 'All the way to `high`', why: 'Only numbers that pass the rule may be counted.' }
           ],
           code: [
@@ -508,8 +502,8 @@ export default {
           question: 'Do negative numbers break the finger that only moves forward?',
           answer: 'No. Doubling keeps the order, so bigger left numbers still beat everything smaller ones did. Splitting stops at one item.',
           choices: [
-            { text: 'Only if the halves hold both signs', why: 'The order is kept for any mix of signs.' },
             { text: 'No, the order is kept', why: 'Multiplying by a positive number never reorders.', right: true },
+            { text: 'Only if the halves hold both signs', why: 'The order is kept for any mix of signs.' },
             { text: 'Yes, doubling a negative flips the order', why: '$-6 < -4$ stays true after doubling both.' }
           ],
           code: [
@@ -696,8 +690,8 @@ export default {
     {
       q: 'How many pairs count in `[4, 2]`?',
       choices: [
-        { text: '$2$', why: 'A list of two holds one pair.' },
         { text: '$0$', why: '$4$ is not more than $4$.', right: true },
+        { text: '$2$', why: 'A list of two holds one pair.' },
         { text: '$1$, because $4$ is twice $2$', why: 'Exactly twice is not more than twice.' }
       ]
     },

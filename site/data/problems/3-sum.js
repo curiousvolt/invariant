@@ -139,15 +139,9 @@ export default {
   guessFirst: {
     question: 'You sorted the numbers from small to large. You hold one number still and look for two bigger or equal ones to its right. The number you are holding is $3$. What should you do?',
     choices: [
-      [
-        'Skip this one number and try the next',
-        'The next number is at least $3$ too, so it fails for the same reason.'
-      ],
+      'Skip this one number and try the next',
       'Stop: everything to the right is at least $3$, so no sum can be $0$',
-      [
-        'Search only from the far right end',
-        'The numbers at the far right are the biggest ones, which makes the sum even larger.'
-      ]
+      'Search only from the far right end'
     ],
     correctIndex: 1,
     explanation: 'The list is sorted, so the two numbers to the right are also positive. Three positive numbers can never add to $0$, now or for any later starting number.'
@@ -212,8 +206,8 @@ export default {
           question: 'How do you list every group of three positions once each? Call the positions $i$, $j$ and $k$.',
           answer: 'Use three loops, one inside another, and always keep $i$ before $j$ and $j$ before $k$.',
           choices: [
-            { text: 'One loop that takes positions $i$, $i + 1$, $i + 2$', why: 'Only neighbouring groups would be checked.' },
             { text: 'Three loops, each starting just after the one before', why: 'Every position is used once per group and no group comes up twice.', right: true },
+            { text: 'One loop that takes positions $i$, $i + 1$, $i + 2$', why: 'Only neighbouring groups would be checked.' },
             { text: 'Three loops, each with $i$, $j$, $k$ starting at position $0$', why: 'That reuses the same position and visits each group several times.' }
           ],
           code: [
@@ -266,8 +260,8 @@ export default {
           question: '`[-1, 0, 1]` is already in the set and you find the same values at new positions. What happens?',
           answer: 'Adding it again changes nothing, so no extra check is needed.',
           choices: [
-            { text: 'The search stops there', why: 'Other, different groups may still be waiting.' },
             { text: 'The set ignores it and the loops carry on', why: 'A set keeps one copy of each entry by itself.', right: true },
+            { text: 'The search stops there', why: 'Other, different groups may still be waiting.' },
             { text: 'It is stored a second time', why: 'A set does not keep two equal entries.' }
           ],
           code: [
@@ -487,8 +481,8 @@ export default {
           question: 'At $j$ you hold the first number $-1$ and the second number $-1$. Which third number do you look up?',
           answer: '`need = -(nums[i] + nums[j])`, here $2$. Look it up first, then add `nums[j]` to `seen`.',
           choices: [
-            { text: '$0$', why: '$-1 - 1 + 0$ is $-2$, not $0$.' },
             { text: '$2$', why: '$-1 - 1 + 2$ makes exactly $0$.', right: true },
+            { text: '$0$', why: '$-1 - 1 + 0$ is $-2$, not $0$.' },
             { text: '$-2$', why: 'That is the sum of the two you hold. You need its opposite.' }
           ],
           code: [
@@ -546,8 +540,8 @@ export default {
           question: 'The list is `[0, 0, 0]`. Does this plan find `[0, 0, 0]`?',
           answer: 'Yes. With $i$ on the first zero, the second zero goes into `seen`, and the third one finds it. Under three numbers, the answer is empty.',
           choices: [
-            { text: 'It finds it three times in the answer', why: 'The set `uniq` keeps a single copy.' },
             { text: 'It finds it once', why: 'Three different positions are used and one copy is stored.', right: true },
+            { text: 'It finds it three times in the answer', why: 'The set `uniq` keeps a single copy.' },
             { text: 'No, because equal values are skipped', why: 'Nothing is skipped here. The set `uniq` removes copies only.' }
           ],
           code: [
@@ -729,8 +723,8 @@ export default {
           question: 'The list is sorted and you hold one number. You must find two more. What can the order tell you?',
           answer: 'Moving the left finger right makes the sum bigger. Moving the right finger left makes it smaller. Equal numbers sit side by side.',
           choices: [
-            { text: 'The answer is always at the two ends', why: 'The ends are only where you start.' },
             { text: 'Which way to move when the sum is wrong', why: 'Too small means go bigger, too big means go smaller.', right: true },
+            { text: 'The answer is always at the two ends', why: 'The ends are only where you start.' },
             { text: 'Nothing: you still have to try every pair', why: 'Each sum tells you which finger to move, so most pairs never need trying.' }
           ],
           code: [
@@ -782,8 +776,8 @@ export default {
           question: 'No two groups you save will ever be equal here. So what holds the answer?',
           answer: 'A plain list `ans`, because repeats are skipped before they are saved.',
           choices: [
-            { text: 'Three separate variables', why: 'There can be many groups.' },
             { text: 'A plain list', why: 'Nothing needs removing, so simply add each group.', right: true },
+            { text: 'Three separate variables', why: 'There can be many groups.' },
             { text: 'A set, to remove repeats later', why: 'It would work, but it spends memory on a job already done.' }
           ],
           code: [
@@ -1033,9 +1027,9 @@ export default {
     {
       q: 'The list is `[0, 0, 0, 0]`. What should the answer contain?',
       choices: [
-        { text: 'Four groups, one for each zero left out', why: 'Those four groups have identical values, so they count once.' },
+        { text: 'One group: `[0, 0, 0]`', why: 'Many position choices give it, but they are all the same group of values.', right: true },
         { text: 'Nothing, because the numbers repeat', why: 'Numbers may repeat inside a group if they sit at different positions.' },
-        { text: 'One group: `[0, 0, 0]`', why: 'Many position choices give it, but they are all the same group of values.', right: true }
+        { text: 'Four groups, one for each zero left out', why: 'Those four groups have identical values, so they count once.' }
       ]
     },
     {
@@ -1049,8 +1043,8 @@ export default {
     {
       q: 'Sorted list `[-4, -1, -1, 0, 1, 2]`. You hold $-4$, with fingers on $-1$ and $2$. The sum is $-3$. What next?',
       choices: [
-        { text: 'Move the right finger one step left', why: 'That picks a smaller number, so the sum drops even further.' },
         { text: 'Move the left finger one step right', why: 'The sum is too small, and moving right on the left side gives a bigger number.', right: true },
+        { text: 'Move the right finger one step left', why: 'That picks a smaller number, so the sum drops even further.' },
         { text: 'Move both fingers inward at once', why: 'Both move together only after a sum of exactly $0$.' }
       ]
     }

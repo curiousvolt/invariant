@@ -116,15 +116,9 @@ export default {
   guessFirst: {
     question: 'A game gives you only penalties: `[-5, -2, -8, -3]`. You must play at least one round, and the rounds you play must be next to each other. What is the best total you can end with?',
     choices: [
-      [
-        '$0$: just play nothing',
-        'You must play at least one round.'
-      ],
+      '$0$: just play nothing',
       '$-2$: play only the mildest round',
-      [
-        '$-18$: play all four rounds',
-        'You are free to choose a shorter run.'
-      ]
+      '$-18$: play all four rounds'
     ],
     correctIndex: 1,
     explanation: 'A run needs at least one number, and `[-2]` alone beats every longer run. Code that starts the best total at $0$ would wrongly answer $0$.'
@@ -172,8 +166,8 @@ export default {
           question: 'Your daily scores go up and down. How can you be sure of finding your best streak?',
           answer: 'Add up every possible run of neighbouring days and keep the biggest total.',
           choices: [
-            { text: 'Take the run around the single best day', why: 'A few medium days together can beat it.' },
             { text: 'Total every run and keep the biggest', why: 'Every run gets counted.', right: true },
+            { text: 'Take the run around the single best day', why: 'A few medium days together can beat it.' },
             { text: 'Add up only the positive days', why: 'Those days may not be next to each other.' }
           ],
           code: [
@@ -220,8 +214,8 @@ export default {
           question: 'What should `best` be before any run has been checked?',
           answer: 'Lower than any possible total, written as minus infinity ($-\\infty$).',
           choices: [
-            { text: 'The length of the list', why: 'That has nothing to do with the totals.' },
             { text: 'Lower than any total', why: 'The first run checked always replaces it.', right: true },
+            { text: 'The length of the list', why: 'That has nothing to do with the totals.' },
             { text: '$0$', why: 'A list of only negative numbers would then answer $0$.' }
           ],
           code: [
@@ -460,8 +454,8 @@ export default {
           question: 'The old total is `cur` and the next number is `x`. What can the best run ending at `x` be?',
           answer: 'Either `x` alone, or `cur + x`. Take the bigger one.',
           choices: [
-            { text: '`best + x`', why: '`best` may belong to a run far back, which does not touch `x`.' },
             { text: 'The bigger of `x` and `cur + x`', why: 'Those are the only two runs that can end here.', right: true },
+            { text: '`best + x`', why: '`best` may belong to a run far back, which does not touch `x`.' },
             { text: '`cur` or `x`', why: 'A run ending at `x` must include `x`.' }
           ],
           code: [
@@ -512,8 +506,8 @@ export default {
           question: 'Every number is negative. What does the walk return?',
           answer: 'The mildest number. With one number only, the loop does not run and `nums[0]` is returned.',
           choices: [
-            { text: 'The sum of all of them', why: 'Each negative `cur` is dropped, so totals do not pile up.' },
             { text: 'The number closest to zero', why: 'Each step restarts, and `best` keeps the highest.', right: true },
+            { text: 'The sum of all of them', why: 'Each negative `cur` is dropped, so totals do not pile up.' },
             { text: '$0$', why: 'None of the steps ever produces $0$.' }
           ],
           code: [
@@ -665,8 +659,8 @@ export default {
     {
       q: 'The list is `[-7, -3, -9]`. What should the answer be?',
       choices: [
-        { text: '$-19$', why: 'You do not have to take the whole list.' },
         { text: '$-3$', why: 'The single mildest number is the best run.', right: true },
+        { text: '$-19$', why: 'You do not have to take the whole list.' },
         { text: '$0$', why: 'That would mean picking no numbers at all.' }
       ]
     },

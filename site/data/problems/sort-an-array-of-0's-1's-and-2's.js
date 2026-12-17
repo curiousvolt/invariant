@@ -116,14 +116,8 @@ export default {
     question: 'You are tidying red, white and blue marbles in a row, looking at one spot. You find a blue one, so you swap it with a marble at the far end that you have never looked at. What should you do next?',
     choices: [
       'Look at the same spot again',
-      [
-        'Step on to the next spot',
-        'The marble that just arrived has not been checked. It could belong on the left.'
-      ],
-      [
-        'Go back to the start of the row',
-        'Everything behind you is already in place.'
-      ]
+      'Step on to the next spot',
+      'Go back to the start of the row'
     ],
     correctIndex: 0,
     explanation: 'The marble that came from the far end is unknown. You have to look at it before moving on. In the code, `mid` stays where it is after a swap with `high`.'
@@ -198,8 +192,8 @@ export default {
           question: 'The next item is a `2`. What changes?',
           answer: 'Only `c2` grows. `c0` counts zeros, `c1` counts ones and `c2` counts twos.',
           choices: [
-            { text: 'All three counters grow', why: 'One item belongs to one colour only.' },
             { text: '`c2` goes up by one', why: 'One more two has been seen.', right: true },
+            { text: 'All three counters grow', why: 'One item belongs to one colour only.' },
             { text: '`c2` is set to $2$', why: 'The counter counts items. It does not store the value.' }
           ],
           code: [
@@ -256,8 +250,8 @@ export default {
           question: 'There are no ones at all. What happens to the loop that writes ones?',
           answer: 'It runs zero times. With an empty list, all three counts stay $0$ and nothing is written.',
           choices: [
-            { text: 'It crashes', why: 'A loop that runs zero times is perfectly fine.' },
             { text: 'It does nothing, and the twos follow', why: 'The write position simply stays put for the next colour.', right: true },
+            { text: 'It crashes', why: 'A loop that runs zero times is perfectly fine.' },
             { text: 'It writes a single `1`', why: 'A count of $0$ means zero writes.' }
           ],
           code: [
@@ -437,8 +431,8 @@ export default {
           question: 'When is there still work to do?',
           answer: 'While `mid <= high`, because everything from `mid` to `high` is still unknown.',
           choices: [
-            { text: 'While `low < high`', why: '`low` marks where zeros go, not what is still unknown.' },
             { text: 'While `mid` has not passed `high`', why: 'Even a single item left between them is unchecked.', right: true },
+            { text: 'While `low < high`', why: '`low` marks where zeros go, not what is still unknown.' },
             { text: 'While `mid < n`', why: 'Items past `high` are twos that are already in place.' }
           ],
           code: [
@@ -487,8 +481,8 @@ export default {
           question: 'After a swap with `low`, `mid` moves on. After a swap with `high`, it stays. Why the difference?',
           answer: 'The item from `low` has been looked at already. The item from `high` has not.',
           choices: [
-            { text: 'Moving `mid` would make `high` wrong', why: '`high` is moved back on its own.' },
             { text: 'Only the item from `high` is still unknown', why: 'An unknown item must be checked before `mid` moves.', right: true },
+            { text: 'Moving `mid` would make `high` wrong', why: '`high` is moved back on its own.' },
             { text: 'Zeros matter more than twos', why: 'The rule is about what is already known.' }
           ],
           code: [
@@ -668,8 +662,8 @@ export default {
     {
       q: '`mid` is looking at a `2`. You swap it with the item at `high`, and a `0` arrives. What happens on the next turn?',
       choices: [
-        { text: 'The `0` is swapped back to the right', why: 'A `0` belongs on the left.' },
         { text: 'The `0` is swapped over to the left side', why: '`mid` is still on it, so it goes to `low`.', right: true },
+        { text: 'The `0` is swapped back to the right', why: 'A `0` belongs on the left.' },
         { text: 'The `0` is skipped', why: '`mid` did not move, so the new item gets looked at.' }
       ]
     },

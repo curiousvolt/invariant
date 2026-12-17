@@ -160,9 +160,9 @@ export default {
           question: 'You have a row of marbles and empty spots, and a spare tray. How do you push all the empty spots to the end?',
           answer: 'Collect the non-zeros in order on the tray, put them back at the front, and fill the rest with zeros.',
           choices: [
-            { text: 'Sort the whole row from small to big', why: 'Sorting puts the zeros first and changes the order of the others.' },
+            { text: 'Lift the marbles onto the tray, lay them back from the front', why: 'Their order is kept and the gaps are all left at the end.', right: true },
             { text: 'Put the empty spots on the tray instead', why: 'The marbles would still be spread out.' },
-            { text: 'Lift the marbles onto the tray, lay them back from the front', why: 'Their order is kept and the gaps are all left at the end.', right: true }
+            { text: 'Sort the whole row from small to big', why: 'Sorting puts the zeros first and changes the order of the others.' }
           ],
           code: [
             'collect non-zeros into temp, write temp to front, fill rest with 0'
@@ -174,9 +174,9 @@ export default {
           question: 'How many loops does this need?',
           answer: 'Three: one to collect, one to write back, one to fill with `0`.',
           choices: [
-            { text: 'One loop for each zero found', why: 'That could go over the list many times.' },
+            { text: 'Three: collect, write back, fill', why: 'Each job is a simple walk.', right: true },
             { text: 'One loop that swaps the ends', why: 'Swapping from the ends breaks the order.' },
-            { text: 'Three: collect, write back, fill', why: 'Each job is a simple walk.', right: true }
+            { text: 'One loop for each zero found', why: 'That could go over the list many times.' }
           ],
           code: [
             'for each x in nums:',
@@ -193,9 +193,9 @@ export default {
           question: 'What gets written in the second and third loops?',
           answer: 'The second does `nums[i] = temp[i]`. The third does `nums[i] = 0`.',
           choices: [
-            { text: 'Zeros, then saved values', why: 'The zeros would end up at the front.' },
+            { text: 'Saved values, then zeros', why: 'The front gets the kept values and the tail gets `0`.', right: true },
             { text: 'Saved values, then old values', why: 'The old values in the tail are leftovers that must be cleared.' },
-            { text: 'Saved values, then zeros', why: 'The front gets the kept values and the tail gets `0`.', right: true }
+            { text: 'Zeros, then saved values', why: 'The zeros would end up at the front.' }
           ],
           code: [
             'for each x in nums:',
@@ -232,9 +232,9 @@ export default {
           question: 'Which values go into `temp`?',
           answer: 'Only those with `x != 0`, meaning not equal to zero.',
           choices: [
-            { text: 'Every value, zeros as well', why: 'Writing it back would recreate the same list.' },
+            { text: 'Every value that is not zero', why: 'Those are exactly the items to keep at the front.', right: true },
             { text: 'Only values bigger than $0$', why: 'A negative number is not zero and would be lost.' },
-            { text: 'Every value that is not zero', why: 'Those are exactly the items to keep at the front.', right: true }
+            { text: 'Every value, zeros as well', why: 'Writing it back would recreate the same list.' }
           ],
           code: [
             'temp = empty list',
@@ -252,8 +252,8 @@ export default {
           question: 'Where does the front end and the tail begin, and what if every item is $0$ or none is?',
           answer: 'Write `temp` at positions `0` to `length(temp) - 1`, then zeros up to `n - 1`. One of the loops may simply run zero times.',
           choices: [
-            { text: 'Zeros begin at `length(temp) + 1`', why: 'That leaves one slot with an old value.' },
             { text: 'Zeros begin at `length(temp)`', why: 'One loop may have nothing to do, which is fine.', right: true },
+            { text: 'Zeros begin at `length(temp) + 1`', why: 'That leaves one slot with an old value.' },
             { text: 'Both cases need their own special code', why: 'A loop with an empty range already does nothing.' }
           ],
           code: [
@@ -406,9 +406,9 @@ export default {
           question: 'No spare tray this time. How can you still gather the marbles at the front?',
           answer: 'Keep a finger `j` on the next front slot, and swap each marble you find into it.',
           choices: [
-            { text: 'Swap the first gap with the last marble', why: 'The last marble jumps ahead of the ones between.' },
+            { text: 'Swap each marble into the next free front slot', why: 'Marbles arrive in order, so their order is kept.', right: true },
             { text: 'Shift the whole row every time you see a gap', why: 'That moves the same items again and again.' },
-            { text: 'Swap each marble into the next free front slot', why: 'Marbles arrive in order, so their order is kept.', right: true }
+            { text: 'Swap the first gap with the last marble', why: 'The last marble jumps ahead of the ones between.' }
           ],
           code: [
             'keep a write pointer j; swap each non-zero item into j and advance j'
@@ -420,9 +420,9 @@ export default {
           question: 'Which position marker walks over every item?',
           answer: 'A reading marker `i`, going from left to right.',
           choices: [
-            { text: 'The writing marker `j`', why: '`j` only moves when a non-zero value is placed.' },
+            { text: 'The reading marker `i`', why: 'It must see every item once.', right: true },
             { text: 'A marker starting from each end', why: 'Coming from the end breaks the order.' },
-            { text: 'The reading marker `i`', why: 'It must see every item once.', right: true }
+            { text: 'The writing marker `j`', why: '`j` only moves when a non-zero value is placed.' }
           ],
           code: [
             'for each index i in nums:',
@@ -450,8 +450,8 @@ export default {
           question: 'Where does `j` start, and what do you know about the items before it?',
           answer: 'Start `j = 0`. Everything before `j` is non-zero and in its old order.',
           choices: [
-            { text: 'At $1$, past the first item', why: 'Slot $0$ would never be filled.' },
             { text: 'At $0$, with only kept values before it', why: 'That stays true after every step.', right: true },
+            { text: 'At $1$, past the first item', why: 'Slot $0$ would never be filled.' },
             { text: 'At the end, with the zeros before it', why: 'Then values would be swapped to the back.' }
           ],
           code: [
@@ -466,9 +466,9 @@ export default {
           question: 'What happens when `nums[i]` is $0$?',
           answer: 'Nothing is swapped and `j` stays where it is. Only a non-zero value is swapped and moves `j`.',
           choices: [
-            { text: 'Move `j` along with `i`', why: '`j` would pass the gap and leave a zero in front.' },
+            { text: 'Leave `j` where it is', why: 'It waits on the first gap for the next non-zero value.', right: true },
             { text: 'Swap it forward into `j`', why: 'That brings a zero towards the front.' },
-            { text: 'Leave `j` where it is', why: 'It waits on the first gap for the next non-zero value.', right: true }
+            { text: 'Move `j` along with `i`', why: '`j` would pass the gap and leave a zero in front.' }
           ],
           code: [
             'j = 0',
@@ -484,9 +484,9 @@ export default {
           question: 'The list starts with $[5, 7]$, so `i` and `j` are equal at first. Is that a problem? And an empty list?',
           answer: 'No. Swapping a slot with itself changes nothing, and on an empty list the loop does not run.',
           choices: [
-            { text: 'The self-swap loses a value', why: 'Swapping an item with itself leaves it in place.' },
+            { text: 'Both are harmless', why: 'A self-swap does nothing and an empty range is skipped.', right: true },
             { text: 'The empty list reads past the end', why: 'The loop from $0$ to $-1$ has no turns.' },
-            { text: 'Both are harmless', why: 'A self-swap does nothing and an empty range is skipped.', right: true }
+            { text: 'The self-swap loses a value', why: 'Swapping an item with itself leaves it in place.' }
           ],
           code: [
             'j = 0',
@@ -616,13 +616,13 @@ export default {
       q: 'The list has no zeros at all, $[4, 1, 3]$. What happens with the two-marker method?',
       choices: [
         {
-          text: 'The order gets reversed',
-          why: 'Each swap is of a slot with itself.'
-        },
-        {
           text: 'Nothing changes',
           why: '`i` and `j` stay equal, so every item swaps with itself.',
           right: true
+        },
+        {
+          text: 'The order gets reversed',
+          why: 'Each swap is of a slot with itself.'
         },
         {
           text: 'The first item is lost',
@@ -634,17 +634,17 @@ export default {
       q: 'Someone moves `j` on every turn, even when `nums[i]` is $0$. What happens to $[0, 1]$?',
       choices: [
         {
-          text: 'It becomes $[1, 0]$',
-          why: '`j` has already passed slot $0$ when the $1$ is found.'
+          text: 'It stays $[0, 1]$',
+          why: '`i` and `j` are both $1$, so the $1$ swaps with itself.',
+          right: true
         },
         {
           text: 'It becomes $[0, 0]$',
           why: 'A swap never creates a new zero.'
         },
         {
-          text: 'It stays $[0, 1]$',
-          why: '`i` and `j` are both $1$, so the $1$ swaps with itself.',
-          right: true
+          text: 'It becomes $[1, 0]$',
+          why: '`j` has already passed slot $0$ when the $1$ is found.'
         }
       ]
     }

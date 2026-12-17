@@ -132,14 +132,8 @@ export default {
   guessFirst: {
     question: 'Five runners finish a race in exactly the reverse of the order everyone predicted. You count every pair of runners who ended up the wrong way round. What do you get?',
     choices: [
-      [
-        '$4$: only neighbours count',
-        'Runners far apart are also in the wrong order.'
-      ],
-      [
-        '$25$: five runners times five',
-        'That counts each pair twice, and runners against themselves.'
-      ],
+      '$4$: only neighbours count',
+      '$25$: five runners times five',
       '$10$: every pair is the wrong way round'
     ],
     correctIndex: 2,
@@ -198,8 +192,8 @@ export default {
           question: 'How do you visit each pair exactly once?',
           answer: 'For each position $i$, look at every position $j$ after it.',
           choices: [
-            { text: 'For each $i$, only $j = i + 1$', why: 'That checks neighbours only.' },
             { text: 'For each $i$, every $j$ after it', why: 'Each pair is met once, earlier item first.', right: true },
+            { text: 'For each $i$, only $j = i + 1$', why: 'That checks neighbours only.' },
             { text: 'For each $i$, every $j$ from $0$', why: 'Each pair would be seen twice.' }
           ],
           code: [
@@ -249,8 +243,8 @@ export default {
           question: 'Both numbers are $2$. Does the pair count?',
           answer: 'No. Equal numbers are not out of order.',
           choices: [
-            { text: 'Yes, the first is not smaller', why: 'The rule needs the first to be strictly bigger.' },
             { text: 'No, neither is bigger', why: 'Only a strictly bigger earlier number counts.', right: true },
+            { text: 'Yes, the first is not smaller', why: 'The rule needs the first to be strictly bigger.' },
             { text: 'Yes, they could be swapped', why: 'Swapping them changes nothing.' }
           ],
           code: [
@@ -455,8 +449,8 @@ export default {
           question: 'How does the merge choose the next item?',
           answer: 'Compare `a[left]` with `a[right]`, move the smaller into `temp`, and step that finger on. At the end copy `temp` back.',
           choices: [
-            { text: 'Take the bigger one', why: 'The list is being sorted from small to large.' },
             { text: 'Take the smaller of the two front items', why: 'That keeps `temp` in order.', right: true },
+            { text: 'Take the bigger one', why: 'The list is being sorted from small to large.' },
             { text: 'Always take from the left first', why: 'The result would not be sorted.' }
           ],
           code: [
@@ -523,8 +517,8 @@ export default {
           question: 'When does the splitting stop?',
           answer: 'When a piece has one item or none, `low >= high`: there are no pairs in it.',
           choices: [
-            { text: 'When a piece is sorted', why: 'Checking that costs extra work each time.' },
             { text: 'When a piece has at most one item', why: 'One item alone cannot be out of order.', right: true },
+            { text: 'When a piece is sorted', why: 'Checking that costs extra work each time.' },
             { text: 'When a piece has two items', why: 'Two items can still be in the wrong order.' }
           ],
           code: [
@@ -755,8 +749,8 @@ export default {
     {
       q: 'While merging, the left half has `[4, 6, 8]` left after you already took one value, and you are comparing $6$ with $5$ from the right. How much is added?',
       choices: [
-        { text: '$3$', why: '$4$ has already been placed, so it is not waiting any more.' },
         { text: '$2$', why: 'Both $6$ and $8$ are bigger than $5$.', right: true },
+        { text: '$3$', why: '$4$ has already been placed, so it is not waiting any more.' },
         { text: '$1$', why: '$8$ is bigger than $5$ too.' }
       ]
     }

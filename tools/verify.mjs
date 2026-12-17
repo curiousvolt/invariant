@@ -140,6 +140,16 @@ for (const file of files) {
     for (const problem of checkArt(drawing)) fails.push(`${p.slug}: ${card} drawing: ${problem}`);
   }
 
+  const g = p.guessFirst;
+  if (g) {
+    const texts = Array.isArray(g.choices) && g.choices.length === 3 && g.choices.every((c) => typeof c === 'string' && c);
+    if (!texts) fails.push(`${p.slug}: guessFirst needs three choices, each a plain string`);
+    if (!(g.correctIndex >= 0 && g.correctIndex < 3)) fails.push(`${p.slug}: guessFirst correctIndex is out of range`);
+    if (!g.question || !g.explanation) fails.push(`${p.slug}: guessFirst needs a question and an explanation`);
+  } else {
+    fails.push(`${p.slug}: guessFirst is missing`);
+  }
+
   for (const a of p.approaches || []) {
     const id = `${p.slug}/${a.id}`;
     for (const inp of inputs) {
@@ -180,15 +190,38 @@ for (const file of files) {
     checkBlocks(`${id} pseudo`, a.pseudo, 'pseudo');
     checkBlocks(`${id} cpp`, a.cpp, 'cpp');
 
-    const checkChoices = (where, choices) => {
-      if (!choices) return;
-      if (choices.length < 2 || choices.filter((c) => c.right).length !== 1 || choices.some((c) => !c.text || !c.why)) {
-        fails.push(`${id}: ${where} needs 2+ choices, each with text and why, exactly one right`);
+    const checkChoices = (where, choices, { written }) => {
+      const bad = (msg) => fails.push(`${id}: ${where} ${msg}`);
+      if (!Array.isArray(choices) || choices.length < 2) return bad('needs 2 or more choices');
+      if (choices.some((c) => !c.text || !c.why)) bad('has a choice without text or why');
+      if (choices.filter((c) => c.right).length !== 1) bad('needs exactly one right: true');
+      // Written lists are shown in a mixed order, so the source always puts the answer first.
+      if (written && !choices[0].right) bad('must list the right choice first');
+      if (written && choices.length !== 3) bad('needs exactly three choices');
+      if (new Set(choices.map((c) => c.text)).size !== choices.length) bad('has two identical choices');
+      if (choices.some((c) => /^(yes|no|not quite|correct|wrong)\b/i.test(c.why || ''))) {
+        bad('has a why starting with Yes or No (the page adds that)');
       }
     };
-    for (const r of a.ladder || []) checkChoices(`ladder "${r.label}"`, r.choices);
-    for (const [i, t] of (p.quiz || []).entries()) checkChoices(`quiz ${i + 1}`, t.choices);
-    for (const s of a.generateSteps(p.makeInput())) if (s.ask) checkChoices('step ask', s.ask.choices);
+    for (const r of a.ladder || []) checkChoices(`ladder "${r.label}"`, r.choices, { written: true });
+    if (p.quiz?.length !== 3) fails.push(`${id}: quiz needs exactly 3 questions`);
+    for (const [i, t] of (p.quiz || []).entries()) checkChoices(`quiz ${i + 1}`, t.choices, { written: true });
+
+    // Step questions are computed from the input, so try many inputs.
+    let asked = 0;
+    const before = fails.length;
+    for (let run = 0; run < 200 && fails.length === before; run++) {
+      const steps = a.generateSteps(structuredClone(run === 0 ? inputs[0] : p.makeInput()));
+      const asks = steps.filter((s) => s.ask);
+      asked += asks.length;
+      if (asks.length > 4) fails.push(`${id}: ${asks.length} step questions in one run (max 4)`);
+      if (steps.at(-1)?.ask) fails.push(`${id}: the last step cannot ask a question`);
+      for (const s of asks) {
+        if (!s.ask.q) fails.push(`${id}: step question without q`);
+        checkChoices(`step question "${s.ask.q}"`, s.ask.choices, { written: false });
+      }
+    }
+    if (!asked && fails.length === before) fails.push(`${id}: no step ever asks a question`);
 
     if ((a.ladder || []).length !== 6) fails.push(`${id}: ladder has ${(a.ladder || []).length} rungs, needs 6`);
     for (const r of a.ladder || []) {
@@ -197,6 +230,7 @@ for (const file of files) {
       }
     }
 
+    if (!cppTestStr.trim()) fails.push(`${id}: cppTest is empty, so the C++ is never run`);
     if (cppTestStr.trim()) {
       const safeName = `${p.slug}-${a.id}`.replace(/[^a-zA-Z0-9_-]/g, '_');
       const src = path.join(out, `${safeName}.cpp`);

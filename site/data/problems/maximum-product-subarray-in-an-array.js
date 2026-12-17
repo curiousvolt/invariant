@@ -124,15 +124,9 @@ export default {
   guessFirst: {
     question: 'Your score is multiplied each round: first by $-2$, then by $3$, then by $-4$. You may keep any run of neighbouring rounds. After two rounds you stand at $-6$. Should you give up on it?',
     choices: [
-      [
-        'Yes, start again from the $3$',
-        'Then the best you reach is $3$.'
-      ],
+      'Yes, start again from the $3$',
       'No, the next $-4$ turns it into $24$',
-      [
-        'Yes, a negative score can only get worse',
-        'Multiplying by a negative number flips the sign.'
-      ]
+      'Yes, a negative score can only get worse'
     ],
     correctIndex: 1,
     explanation: 'All three rounds give $(-2) \\times 3 \\times (-4) = 24$. A method that keeps only the biggest product so far forgets the $-6$ and misses it.'
@@ -194,8 +188,8 @@ export default {
           question: 'A run goes from position $i$ to position $j$. How do you visit them all?',
           answer: 'One loop over the start $i$, and inside it one over the end $j$.',
           choices: [
-            { text: 'Two loops, both starting at $0$', why: 'Many runs would have their end before their start.' },
             { text: 'A loop for $i$, inside it $j$ from $i$', why: 'Every run comes up exactly once.', right: true },
+            { text: 'Two loops, both starting at $0$', why: 'Many runs would have their end before their start.' },
             { text: 'One loop with $j = i + 1$', why: 'Only runs of two would be tried.' }
           ],
           code: [
@@ -212,7 +206,7 @@ export default {
           choices: [
             { text: 'The old product times `nums[j]`', why: 'One multiplication per new run.', right: true },
             { text: 'The old product plus `nums[j]`', why: 'This task multiplies.' },
-            { text: 'Multiply again from $i$', why: 'Correct, but it repeats work.' }
+            { text: 'Multiply again from $i$', why: 'The answer would be right, but it repeats work.' }
           ],
           code: [
             'for i from 0 to n - 1:',
@@ -266,8 +260,8 @@ export default {
           question: 'The list contains a $0$. What happens to the runs that cross it?',
           answer: 'Their product stays $0$. That $0$ still counts when everything else is negative.',
           choices: [
-            { text: 'The program fails', why: 'Multiplying by $0$ is fine.' },
             { text: 'Their product stays $0$', why: 'Anything times $0$ is $0$.', right: true },
+            { text: 'The program fails', why: 'Multiplying by $0$ is fine.' },
             { text: 'They must be skipped', why: 'A product of $0$ can be the best answer.' }
           ],
           code: [
@@ -473,8 +467,8 @@ export default {
           question: 'The next number is $x$. What can the best run ending here be?',
           answer: '$x$ alone, or $x$ times one of the two old extremes.',
           choices: [
-            { text: 'The old maximum or $x$', why: 'The run must include $x$.' },
             { text: '$x$ alone, or $x$ times an old extreme', why: 'Those are the only candidates.', right: true },
+            { text: 'The old maximum or $x$', why: 'The run must include $x$.' },
             { text: 'Only the old maximum times $x$', why: 'Starting fresh at $x$ may be better, and a negative $x$ needs the minimum.' }
           ],
           code: [
@@ -530,8 +524,8 @@ export default {
           question: 'A $0$ arrives. What happens to the run?',
           answer: 'Both extremes become $0$. The next number can then start fresh. With one item the loop never runs.',
           choices: [
-            { text: 'The walk must stop', why: 'Better runs may come after the zero.' },
             { text: 'Both become $0$, and later runs restart', why: 'Each step also allows $x$ on its own.', right: true },
+            { text: 'The walk must stop', why: 'Better runs may come after the zero.' },
             { text: 'Both stay as they were', why: 'A run ending at a zero has product $0$.' }
           ],
           code: [
@@ -735,8 +729,8 @@ export default {
           question: '`pref` is $-6$, `suff` is $3$ and `best` is $3$. The next numbers are $-4$ from the left and $2$ from the right. What is `best` now?',
           answer: '$24$, because `pref` becomes $-6 \\times -4$.',
           choices: [
-            { text: '$3$', why: '`pref` has flipped to a positive number.' },
             { text: '$24$', why: '`pref` becomes $24$ and `suff` becomes $6$.', right: true },
+            { text: '$3$', why: '`pref` has flipped to a positive number.' },
             { text: '$6$', why: '`pref` is now $24$, which beats it.' }
           ],
           code: [
@@ -790,8 +784,8 @@ export default {
           question: 'What does this give for `[-5]`?',
           answer: '$-5$: both `pref` and `suff` become $-5$, and `best` takes it.',
           choices: [
-            { text: '$0$', why: 'There is no zero and `best` starts below every number.' },
             { text: '$-5$', why: 'The only run is the number itself.', right: true },
+            { text: '$0$', why: 'There is no zero and `best` starts below every number.' },
             { text: '$1$', why: '`best` does not start at $1$.' }
           ],
           code: [
@@ -929,8 +923,8 @@ export default {
     {
       q: 'What is the answer for `[-2, 0, -1]`?',
       choices: [
-        { text: '$-1$', why: '$0$ is larger, and it is a run of its own.' },
         { text: '$0$', why: 'Every other run is zero or less.', right: true },
+        { text: '$-1$', why: '$0$ is larger, and it is a run of its own.' },
         { text: '$2$', why: 'The two negatives are not neighbours: a $0$ sits between them.' }
       ]
     },

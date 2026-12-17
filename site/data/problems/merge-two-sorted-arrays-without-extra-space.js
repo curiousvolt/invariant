@@ -134,14 +134,8 @@ export default {
     question: 'Two shelves of books are each sorted by height. All the short books should end up on the first shelf. You trade the tallest book there for the shortest on the second, then the next tallest for the next shortest. At some point the pair you hold is already the right way round. What now?',
     choices: [
       'Stop trading: all remaining pairs are fine',
-      [
-        'Carry on to the end to be safe',
-        'Every later pair is even more clearly in order.'
-      ],
-      [
-        'Start again from the first pair',
-        'The books already traded are on the correct shelves.'
-      ]
+      'Carry on to the end to be safe',
+      'Start again from the first pair'
     ],
     correctIndex: 0,
     explanation: 'The books left on the first shelf are no taller than the one you hold, and those left on the second are no shorter. So none of them needs to move across.'
@@ -219,8 +213,8 @@ export default {
           question: 'The front of `a` is $4$ and the front of `b` is $3$. What happens?',
           answer: 'Take the $3$ from `b` and move `b`\'s finger $j$ on. On a tie, take from `a`.',
           choices: [
-            { text: 'Take both values', why: 'The $4$ may not be the next smallest.' },
             { text: 'Take the $3$ and move $j$', why: 'Only the finger you took from moves.', right: true },
+            { text: 'Take both values', why: 'The $4$ may not be the next smallest.' },
             { text: 'Take the $4$ and move $i$', why: 'The smaller value must go first.' }
           ],
           code: [
@@ -274,8 +268,8 @@ export default {
           question: '`b` is empty. What happens?',
           answer: 'The main loop never runs, `a` is copied to `temp` and back, and nothing changes.',
           choices: [
-            { text: '`a` is emptied', why: 'Its items are copied out and back again.' },
             { text: 'Nothing changes', why: 'One sorted list is already the answer.', right: true },
+            { text: '`a` is emptied', why: 'Its items are copied out and back again.' },
             { text: 'The loop never ends', why: 'The loop needs both lists to have items, so it does not start.' }
           ],
           code: [
@@ -467,8 +461,8 @@ export default {
           question: 'How do the two positions move?',
           answer: '`left` walks backwards through `a` and `right` walks forwards through `b`.',
           choices: [
-            { text: 'Both walk backwards', why: 'That would start with the largest of `b`.' },
             { text: 'From the largest of `a`, the smallest of `b`', why: 'Those are the values most likely to be on the wrong side.', right: true },
+            { text: 'Both walk backwards', why: 'That would start with the largest of `b`.' },
             { text: 'Both walk forwards', why: 'That would start with the smallest of `a`.' }
           ],
           code: [
@@ -544,8 +538,8 @@ export default {
           question: '`b` is empty. What does the method do?',
           answer: 'The loop never runs, and sorting leaves `a` as it was.',
           choices: [
-            { text: 'It moves `a` into `b`', why: 'Lengths never change.' },
             { text: 'It trades nothing', why: 'There is nothing to trade with.', right: true },
+            { text: 'It moves `a` into `b`', why: 'Lengths never change.' },
             { text: 'It reads `b[0]` and fails', why: 'The test `right < n` stops that.' }
           ],
           code: [
@@ -794,8 +788,8 @@ export default {
           question: '`m` is $4$. Position $5$ of the long list is where?',
           answer: 'Positions below $m$ are in `a`. Position $5$ is `b[5 - 4]`, which is `b[1]`.',
           choices: [
-            { text: '`b[5]`', why: 'Take away the length of `a` first.' },
             { text: '`b[1]`', why: '$5 - 4 = 1$.', right: true },
+            { text: '`b[5]`', why: 'Take away the length of `a` first.' },
             { text: '`a[5]`', why: '`a` only has positions $0$ to $3$.' }
           ],
           code: [
@@ -856,8 +850,8 @@ export default {
           question: 'There is only one item in total. What should happen?',
           answer: 'Return at once. If one list is empty but the other is not, the position rule still works.',
           choices: [
-            { text: 'Report an error', why: 'One item is already sorted.' },
             { text: 'Return straight away', why: 'One item has nothing to be compared with.', right: true },
+            { text: 'Report an error', why: 'One item is already sorted.' },
             { text: 'Compare the item with itself in a loop', why: 'A gap of $1$ has no pair here, and the check skips the work.' }
           ],
           code: [
@@ -1018,8 +1012,8 @@ export default {
     {
       q: '`a` is empty and `b` is `[3]`. What happens?',
       choices: [
-        { text: 'An error', why: 'With nothing to compare, the loops do no work.' },
         { text: 'Both stay as they are', why: '`b` already holds the largest value and there is no room in `a`.', right: true },
+        { text: 'An error', why: 'With nothing to compare, the loops do no work.' },
         { text: 'The $3$ moves into `a`', why: '`a` has length $0$, so it can hold nothing.' }
       ]
     },

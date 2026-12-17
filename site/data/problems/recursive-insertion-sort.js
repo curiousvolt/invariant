@@ -134,9 +134,9 @@ export default {
           question: 'A helper can sort any list shorter than yours, perfectly. You have $n$ cards. What is the least work left for you?',
           answer: 'Let the helper sort the first $n - 1$, then slide the last card left into place.',
           choices: [
-            { text: 'Slide the last card in first, then call the helper', why: 'Sliding only works when the cards to the left are in order.' },
+            { text: 'Have the helper sort all but the last, then slide it in', why: 'One card into a sorted row is a small job.', right: true },
             { text: 'Give the helper two halves and leave them as they are', why: 'Two sorted halves side by side are not one sorted list.' },
-            { text: 'Have the helper sort all but the last, then slide it in', why: 'One card into a sorted row is a small job.', right: true }
+            { text: 'Slide the last card in first, then call the helper', why: 'Sliding only works when the cards to the left are in order.' }
           ],
           code: [
             'first sort everything before the last item',
@@ -201,8 +201,8 @@ export default {
           question: 'The card has value $12$ and its left neighbour is also $12$. When should the sliding go on?',
           answer: 'While $j > 0$ and $a[j - 1] > a[j]$. It stops on a tie.',
           choices: [
-            { text: 'While $j > 0$ and $a[j - 1] \\ge a[j]$', why: 'It would pass an equal card for no reason.' },
             { text: 'While $j > 0$ and $a[j - 1] > a[j]$', why: 'It stays inside the list and keeps equal cards in order.', right: true },
+            { text: 'While $j > 0$ and $a[j - 1] \\ge a[j]$', why: 'It would pass an equal card for no reason.' },
             { text: 'While $j \\ge 0$ and $a[j - 1] > a[j]$', why: 'At $j = 0$ this reads $a[-1]$, outside the list.' }
           ],
           code: [
@@ -422,8 +422,8 @@ export default {
     {
       q: 'insert($4$) on $3, 5, 1, 2$ has its first three items back as $1, 3, 5$. How many swaps does the $2$ need?',
       choices: [
-        { text: '$1$', why: 'After passing $5$, the $3$ is still bigger than $2$.' },
         { text: '$2$', why: 'It passes $5$ and $3$, then stops at $1$.', right: true },
+        { text: '$1$', why: 'After passing $5$, the $3$ is still bigger than $2$.' },
         { text: '$3$', why: 'It does not pass the $1$.' }
       ]
     },
