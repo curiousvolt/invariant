@@ -628,3 +628,51 @@ button.blank-chip.is-active {
   .oa-level-tabs, .oa-actions { flex-wrap: nowrap; gap: 4px; }
   .oa-topbar button { padding: 7px 8px; font-size: 12px; white-space: nowrap; }
 }
+
+/* "Or type your own" row in the blank picker */
+.blank-own {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 9px 12px 11px;
+  border-top: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.blank-own-label {
+  font: 600 11px/1.3 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+
+.blank-own-row {
+  display: flex;
+  gap: 6px;
+}
+
+.blank-own-input {
+  flex: 1;
+  min-width: 0;
+  padding: 5px 9px;
+  border-radius: 6px;
+  border: 1px solid var(--line-2);
+  background: var(--card);
+  color: var(--ink);
+  font: 500 12.5px/1.4 var(--mono);
+  font-variant-ligatures: none;
+}
+
+.blank-own-input:focus-visible {
+  outline: 2px solid var(--sage-ink);
+  outline-offset: 1px;
+}
+
+button.blank-own-use {
+  padding: 4px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--ink);
+  background: var(--ink);
+  color: var(--bg);
+  font: 600 12.5px/1.3 var(--sans);
+}

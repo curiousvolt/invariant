@@ -21,7 +21,7 @@ Work on **one problem at a time**. Do not start the next until this one passes.
 2. Read `AUTHORING.md` and `site/data/problems/linear-search.js`. Copy the shape of that file.
 3. Write `site/data/problems/<slug>.js` yourself, by hand. **Do not write a script that generates or rewrites lesson files.** Quote file names in the shell: some contain apostrophes.
 4. Add the slug to `site/data/written.js`.
-5. `node tools/verify.mjs` until it prints `ALL PASS`. Fix the lesson, never the checker.
+5. `node tools/verify.mjs` until it prints `ALL PASS`. Fix the lesson, never the checker. Then `node tools/run-check.mjs <slug>`: it must print `run-check OK`. Lines it lists as "shape-check only" still work, but the block builder cannot run them (it falls back to comparing block shapes), so prefer ordinary `expected`/`makeInput` data shapes where you can.
 6. `node tools/review.mjs <slug>` and read all of it. For every line marked `*`, work the question out yourself and confirm that answer is true. Confirm every unmarked choice is false.
 7. Commit that one problem. Go to 1 until the section is done.
 

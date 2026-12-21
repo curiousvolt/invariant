@@ -24,10 +24,16 @@ export function createFocusMode(page) {
     bar.querySelector('[data-move="1"]').disabled = at === tabs.length - 1;
   }
 
+  // the slide scrolls inside its own frame, so a new slide starts at its top
+  function resetScroll() {
+    page.querySelectorAll('.chapter-panel').forEach((panel) => { panel.scrollTop = 0; });
+    window.scrollTo(0, 0);
+  }
+
   function go(index) {
     if (index < 0 || index >= tabs.length) return;
     tabs[index].click();
-    window.scrollTo(0, 0);
+    resetScroll();
     sync();
   }
 
@@ -50,7 +56,7 @@ export function createFocusMode(page) {
     });
     page.appendChild(bar);
     root.classList.add('is-focus');
-    window.scrollTo(0, 0);
+    resetScroll();
     sync();
     // full screen can be refused (some phones, embedded views); the slides still work without it
     root.requestFullscreen?.().catch(() => {});
