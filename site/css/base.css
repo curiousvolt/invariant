@@ -34,7 +34,10 @@
   --sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --mono: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
 
-  --radius: 6px;
+  --radius: 8px;
+  --radius-card: 14px;
+  --shadow: 0 1px 2px rgb(60 48 30 / 0.06), 0 6px 20px -12px rgb(60 48 30 / 0.18);
+  --shadow-lift: 0 2px 4px rgb(60 48 30 / 0.07), 0 14px 30px -16px rgb(60 48 30 / 0.3);
   color-scheme: light;
 }
 
@@ -60,6 +63,8 @@
 
   --wash: color-mix(in srgb, var(--sage) 20%, var(--bg));
   --wash-line: color-mix(in srgb, var(--sage) 45%, var(--line));
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px -14px rgb(0 0 0 / 0.6);
+  --shadow-lift: 0 2px 4px rgb(0 0 0 / 0.35), 0 16px 34px -16px rgb(0 0 0 / 0.7);
 
   color-scheme: dark;
 }
@@ -98,6 +103,14 @@ h3 {
   letter-spacing: -0.015em;
   line-height: 1.15;
   font-optical-sizing: auto;
+}
+
+h1, h2, h3 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
 }
 
 h1 {
@@ -292,6 +305,10 @@ kbd {
   min-width: 0;
 }
 
+.topic-back {
+  display: none !important; /* the breadcrumb already goes back */
+}
+
 .crumb-sep {
   opacity: 0.6;
   user-select: none;
@@ -345,7 +362,11 @@ kbd {
   align-items: center;
   justify-content: center;
   text-decoration: none;
-  transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease;
+  transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease, translate 90ms ease;
+}
+
+:where(button:active:not(:disabled), .pill:active) {
+  translate: 0 1px;
 }
 
 :where(button:hover:not(:disabled), .pill:hover) {
@@ -462,9 +483,18 @@ kbd {
 }
 
 .empty-state {
-  padding: 40px 0 32px;
+  padding: 48px 0 32px;
   max-width: 560px;
-  border-top: 1.5px solid var(--ink);
+  margin-inline: auto;
+  text-align: center;
+}
+
+.empty-state p {
+  margin-inline: auto;
+}
+
+.empty-state .action-row {
+  justify-content: center;
 }
 
 .empty-state h1 {

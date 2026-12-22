@@ -1233,6 +1233,15 @@ function describeInput(input) {
   return one(input);
 }
 
+// the same facts as the message, split up so the result panel can lay them out
+function inputFields(input) {
+  const text = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? JSON.stringify(v) : show(v));
+  if (input && typeof input === 'object' && !Array.isArray(input)) {
+    return Object.entries(input).map(([k, v]) => [k, text(v)]);
+  }
+  return [['input', text(input)]];
+}
+
 function nodeText(node) {
   if (!node) return '';
   try {
@@ -1293,7 +1302,9 @@ export function runProgram({ tree, expectedTree, lang, problem }) {
   if (!cal.ok) return { status: 'unsupported', reason: cal.reason };
   if (hasBlank(tree)) return { status: 'unsupported', reason: 'blanks are still empty' };
 
-  for (const { input, want } of cal.tests) {
+  const total = cal.tests.length;
+  for (const [at, { input, want }] of cal.tests.entries()) {
+    const facts = () => ({ index: at + 1, total, input: inputFields(input), expected: show(norm(want)) });
     let got;
     try {
       got = runOnce(tree, lang, input);
@@ -1310,6 +1321,7 @@ export function runProgram({ tree, expectedTree, lang, problem }) {
           kind: e.kind,
           node: e.node,
           test: input,
+          ...facts(),
           message: e.kind === 'compile' ? `${what}${where}: ${e.message}` : `${what}${where}: ${e.message} It happened with ${describeInput(input)}.`
         };
       }
@@ -1321,9 +1333,12 @@ export function runProgram({ tree, expectedTree, lang, problem }) {
         status: 'fail',
         kind: 'wrong',
         test: input,
+        ...facts(),
+        got: gotText,
         message: `With ${describeInput(input)} your program gave ${gotText}, but the answer is ${show(norm(want))}.`
       };
     }
   }
-  return { status: 'pass', tests: cal.tests.length };
+  const cases = cal.tests.slice(0, 3).map(({ input, want }) => ({ input: inputFields(input), expected: show(norm(want)) }));
+  return { status: 'pass', tests: total, cases };
 }

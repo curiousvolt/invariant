@@ -133,6 +133,20 @@ function renderHomePage() {
       </a>`
       : '';
 
+  const topics = TOPICS.map((t, i) => {
+    const slugs = t.problems.map((p) => p.slug);
+    return {
+      ...t,
+      num: String(i + 1).padStart(2, '0'),
+      done: countSolved(slugs),
+      ready: slugs.filter((s) => isWritten(s)).length,
+      first: slugs.find((s) => isWritten(s) && !isSolved(s))
+    };
+  });
+  const open = topics.filter((t) => t.ready > 0);
+  const later = topics.filter((t) => t.ready === 0);
+  const start = open.find((t) => t.first)?.first;
+
   appEl.innerHTML = `
     <div class="page-enter">
       <section class="home-hero">
@@ -142,52 +156,66 @@ function renderHomePage() {
           <p class="home-lead">
             An invariant is the quiet fact a loop keeps unbroken on every step. Watch each idea move by hand, climb one question at a time from plain English to pseudocode, and follow every line in lockstep with C++.
           </p>
-          <div class="home-meta">
-            <span><strong>${totalSolved}</strong> / ${allSlugs.length} solved</span>
-            <span class="is-ready"><strong>${WRITTEN.size}</strong> lessons ready</span>
-            <span><strong>${TOPICS.length}</strong> topics</span>
+          <div class="home-cta">
+            ${start && !continueHtml ? `<a class="pill pill-primary" href="#/p/${encodeURIComponent(start)}"><span>Start the first lesson</span>${icon('arrowRight')}</a>` : ''}
+            <button type="button" class="pill" data-to-contents>Browse topics</button>
           </div>
+          <dl class="home-meta">
+            <div><dt>solved</dt><dd>${totalSolved}<small> / ${allSlugs.length}</small></dd></div>
+            <div><dt>lessons ready</dt><dd class="is-ready">${WRITTEN.size}</dd></div>
+            <div><dt>topics</dt><dd>${TOPICS.length}</dd></div>
+          </dl>
         </div>
         <div class="home-demo" id="hero-demo"></div>
       </section>
 
       ${continueHtml}
 
-      <section class="toc-section" aria-label="Contents: 19 topics">
+      <section class="toc-section" id="contents" aria-labelledby="open-title">
         <div class="sec-head">
-          <h2>Contents</h2>
-          <p class="sec-meta">Every topic opens. Quiet rows are waiting for interactive lessons.</p>
+          <h2 id="open-title">Ready to learn</h2>
+          <p class="sec-meta">Topics with interactive lessons.</p>
         </div>
-        <ol class="toc-list">
-          ${TOPICS.map((t, i) => {
-            const num = String(i + 1).padStart(2, '0');
-            const slugs = t.problems.map((p) => p.slug);
-            const done = countSolved(slugs);
-            const readyCount = slugs.filter((s) => isWritten(s)).length;
-            const quiet = readyCount === 0;
-            return `
-              <li class="toc-item">
-                <a class="toc-row${quiet ? ' is-quiet' : ''}" href="#/topic/${esc(t.id)}">
-                  <span class="toc-num">${num}</span>
-                  <span class="toc-main">
-                    <span class="toc-head">
-                      <span class="toc-name">${esc(t.name)}</span>
-                      ${readyCount > 0 ? `<span class="toc-ready" role="img" aria-label="${readyCount} lessons ready" title="${readyCount} lessons ready">${icon('play')}${readyCount}</span>` : ''}
-                    </span>
-                    <span class="toc-story">${renderMath(shortStory(t.story))}</span>
-                    <span class="toc-meta">
-                      <span>${done} / ${t.count} solved</span>
-                      ${quiet ? '<span>no lessons yet</span>' : ''}
-                    </span>
-                  </span>
-                </a>
-              </li>
-            `;
-          }).join('')}
-        </ol>
+        <ul class="topic-cards">
+          ${open.map((t) => `
+            <li>
+              <a class="topic-card" href="#/topic/${esc(t.id)}">
+                <span class="topic-card-top">
+                  <span class="toc-num">${t.num}</span>
+                  <span class="toc-ready">${icon('play')}${t.ready} ${t.ready === 1 ? 'lesson' : 'lessons'}</span>
+                </span>
+                <span class="toc-name">${esc(t.name)}</span>
+                <span class="toc-story">${renderMath(shortStory(t.story))}</span>
+                <span class="topic-card-foot">
+                  <span class="progress-bar"><span class="progress-fill" style="width:${Math.round((t.done / t.count) * 100)}%"></span></span>
+                  <span class="toc-meta">${t.done} / ${t.count} solved</span>
+                </span>
+              </a>
+            </li>`).join('')}
+        </ul>
+
+        <div class="sec-head is-later">
+          <h2>On the way</h2>
+          <p class="sec-meta">Problem lists you can track now. Lessons are still being written.</p>
+        </div>
+        <ul class="toc-list">
+          ${later.map((t) => `
+            <li class="toc-item">
+              <a class="toc-row" href="#/topic/${esc(t.id)}" title="${esc(shortStory(t.story).replace(/\$/g, ''))}">
+                <span class="toc-num">${t.num}</span>
+                <span class="toc-name">${esc(t.name)}</span>
+                <span class="toc-meta">${t.done} / ${t.count}</span>
+              </a>
+            </li>`).join('')}
+        </ul>
       </section>
     </div>
   `;
+
+  appEl.querySelector('[data-to-contents]').addEventListener('click', () => {
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    appEl.querySelector('#contents').scrollIntoView({ behavior: calm ? 'auto' : 'smooth' });
+  });
 
   appEl.querySelector('.continue-card')?.addEventListener('click', () => {
     resumeRequested = true;
@@ -316,6 +344,7 @@ function renderTopicPage(topicId) {
   const pct = total > 0 ? Math.round((solved / total) * 100) : 0;
   const isSorting = topic.id === 'sorting';
   const groups = groupProblems(problems);
+  const startProblem = problems.find((p) => isWritten(p.slug) && !isSolved(p.slug));
 
   appEl.innerHTML = `
     <div class="page-enter">
@@ -334,6 +363,7 @@ function renderTopicPage(topicId) {
             <div class="progress-fill" style="width:${pct}%"></div>
           </div>
         </div>
+        ${startProblem ? `<div class="action-row"><a class="pill pill-primary topic-start" href="#/p/${encodeURIComponent(startProblem.slug)}"><span>${solved ? 'Continue' : 'Start'}: ${esc(startProblem.title)}</span>${icon('arrowRight')}</a></div>` : ''}
       </header>
 
       ${groups

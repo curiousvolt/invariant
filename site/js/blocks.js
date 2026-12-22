@@ -77,9 +77,11 @@ function wireTablistKeys(containerEl, selector, onSelect) {
 // ---- Draggable dividers ----
 
 const WIDTHS_KEY = 'dsa:oa-widths';
+// axis y: the handle sits above the pane it resizes
 const SPLITS = {
   problem: { prop: '--oa-left', min: 220, keep: 620 },
-  palette: { prop: '--oa-palette', min: 200, keep: 280 }
+  palette: { prop: '--oa-palette', min: 200, keep: 280 },
+  console: { prop: '--oa-console', min: 96, keep: 280, axis: 'y' }
 };
 
 function wireSplitters(shell) {
@@ -99,10 +101,12 @@ function wireSplitters(shell) {
 
   shell.querySelectorAll('[data-split]').forEach((handle) => {
     const name = handle.dataset.split;
-    const { prop, min, keep } = SPLITS[name];
-    const pane = handle.previousElementSibling;
+    const { prop, min, keep, axis } = SPLITS[name];
+    const y = axis === 'y';
+    const pane = y ? handle.nextElementSibling : handle.previousElementSibling;
+    const size = () => pane.getBoundingClientRect()[y ? 'height' : 'width'];
     const set = (px) => {
-      const room = handle.parentElement.clientWidth - keep;
+      const room = handle.parentElement[y ? 'clientHeight' : 'clientWidth'] - keep;
       widths[name] = Math.round(Math.max(min, Math.min(px, Math.max(min, room))));
       shell.style.setProperty(prop, `${widths[name]}px`);
     };
@@ -111,8 +115,9 @@ function wireSplitters(shell) {
     handle.addEventListener('pointerdown', (e) => {
       e.preventDefault();
       handle.setPointerCapture(e.pointerId);
-      const from = e.clientX - pane.getBoundingClientRect().width;
-      const move = (ev) => set(ev.clientX - from);
+      const at = y ? e.clientY : e.clientX;
+      const from = size();
+      const move = (ev) => set(from + (y ? at - ev.clientY : ev.clientX - at));
       const stop = () => {
         handle.removeEventListener('pointermove', move);
         save();
@@ -121,9 +126,11 @@ function wireSplitters(shell) {
       handle.addEventListener('lostpointercapture', stop, { once: true });
     });
     handle.addEventListener('keydown', (e) => {
-      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      const grow = y ? 'ArrowUp' : 'ArrowRight';
+      const shrink = y ? 'ArrowDown' : 'ArrowLeft';
+      if (e.key !== grow && e.key !== shrink) return;
       e.preventDefault();
-      set(pane.getBoundingClientRect().width + (e.key === 'ArrowLeft' ? -24 : 24));
+      set(size() + (e.key === grow ? 24 : -24));
       save();
     });
     handle.addEventListener('dblclick', () => {
@@ -560,6 +567,9 @@ export function createBlocks(container, problemOrApproach, options = {}) {
   let slotMarks = null;
   let verdictText = '';
   let verdictTone = '';
+  let verdictDetail = null;
+  let consoleOpen = false;
+  let caseIdx = 0;
   let solved = false;
   let nodes = new Map();
   let nextId = 0;
@@ -620,11 +630,6 @@ export function createBlocks(container, problemOrApproach, options = {}) {
               <button type="button" role="tab" class="oa-seg-btn" data-level="pseudo">Plain steps</button>
               <button type="button" role="tab" class="oa-seg-btn" data-level="cpp">Real C++</button>
             </div>
-            <div class="oa-actions">
-              <button type="button" class="pill-primary oa-act-btn" data-act="check">${icon('check')}<span>Check</span></button>
-              <button type="button" class="oa-act-btn" data-act="solve">${icon('eye')}<span>Show solution</span></button>
-              <button type="button" class="oa-act-btn" data-act="reset">${icon('rotateCcw')}<span>Start over</span></button>
-            </div>
           </div>
 
           <button type="button" class="oa-close-btn" data-act="close" aria-label="Close workspace">
@@ -656,10 +661,6 @@ export function createBlocks(container, problemOrApproach, options = {}) {
           <div class="oa-split" data-split="problem" role="separator" aria-orientation="vertical" aria-label="Resize the problem panel" tabindex="0"></div>
 
           <section class="oa-blocks-pane" id="oa-pane-blocks" aria-label="Block builder">
-            <div class="oa-verdict-bar" data-verdict-wrap hidden>
-              <p class="blocks-verdict" data-verdict aria-live="polite"></p>
-            </div>
-
             <div class="blocks-bench">
               <div class="blocks-side">
                 <div class="blocks-pane-head">
@@ -673,6 +674,9 @@ export function createBlocks(container, problemOrApproach, options = {}) {
                   </div>
                 </div>
                 <div class="blocks-tray blocks-palette" data-tray></div>
+                <div class="blocks-info" data-info aria-live="polite">
+                  <span class="blocks-info-hint">Hover or select a block to see what it does.</span>
+                </div>
               </div>
 
               <div class="oa-split" data-split="palette" role="separator" aria-orientation="vertical" aria-label="Resize the block list" tabindex="0"></div>
@@ -686,8 +690,20 @@ export function createBlocks(container, problemOrApproach, options = {}) {
               </div>
             </div>
 
-            <div class="blocks-info" data-info aria-live="polite">
-              <span class="blocks-info-hint">Hover or select a block to see what it does.</span>
+            <div class="oa-split oa-split-y" data-split="console" role="separator" aria-orientation="horizontal" aria-label="Resize the result panel" tabindex="0" hidden></div>
+
+            <div class="oa-console">
+              <div class="oa-console-body" id="oa-console-body" data-console-body aria-live="polite" hidden></div>
+              <div class="oa-console-bar">
+                <button type="button" class="oa-console-toggle" data-act="console" aria-expanded="false" aria-controls="oa-console-body">
+                  <span>Test result</span>${icon('chevronDown')}
+                </button>
+                <div class="oa-actions">
+                  <button type="button" class="oa-act-btn" data-act="reset">${icon('rotateCcw')}<span>Start over</span></button>
+                  <button type="button" class="oa-act-btn" data-act="solve">${icon('eye')}<span>Show solution</span></button>
+                  <button type="button" class="pill-primary oa-act-btn oa-check" data-act="check">${icon('check')}<span>Check</span></button>
+                </div>
+              </div>
             </div>
           </section>
         </div>
@@ -707,8 +723,9 @@ export function createBlocks(container, problemOrApproach, options = {}) {
   const mobileTablist = shell.querySelector('.oa-mobile-tabs');
   const hintEl = shell.querySelector('[data-hint]');
   const hintBodyEl = shell.querySelector('[data-hint-body]');
-  const verdictWrap = shell.querySelector('[data-verdict-wrap]');
-  const verdict = shell.querySelector('[data-verdict]');
+  const consoleBodyEl = shell.querySelector('[data-console-body]');
+  const consoleToggle = shell.querySelector('[data-act="console"]');
+  const consoleSplit = shell.querySelector('[data-split="console"]');
   const trayEl = shell.querySelector('[data-tray]');
   const programEl = shell.querySelector('.blocks-program');
   const programCountEl = shell.querySelector('[data-count="program"]');
@@ -730,16 +747,72 @@ export function createBlocks(container, problemOrApproach, options = {}) {
       slotMarks,
       verdictText,
       verdictTone,
+      verdictDetail,
       solved
     });
   }
 
-  function setVerdict(text, tone = '') {
+  // detail: { kind, index, total, input, expected, got, cases } from the runner, when it ran
+  function setVerdict(text, tone = '', detail = null) {
     verdictText = text;
     verdictTone = tone;
-    verdict.textContent = text;
-    verdict.className = 'blocks-verdict' + (tone ? ` is-${tone}` : '');
-    verdictWrap.hidden = !text;
+    verdictDetail = detail;
+    caseIdx = 0;
+    renderConsole();
+  }
+
+  function setConsoleOpen(open) {
+    consoleOpen = open;
+    consoleBodyEl.hidden = !open;
+    consoleSplit.hidden = !open;
+    consoleToggle.setAttribute('aria-expanded', String(open));
+  }
+
+  function fieldHtml(label, value, tone = '') {
+    return `<div class="oa-field${tone ? ` is-${tone}` : ''}"><span class="oa-field-label">${esc(label)}</span><code class="oa-field-value">${esc(value)}</code></div>`;
+  }
+
+  function renderConsole() {
+    const d = verdictDetail;
+    if (!verdictText) {
+      consoleBodyEl.innerHTML = '<p class="oa-console-empty">Press Check to run your program on the test cases.</p>';
+      return;
+    }
+    const heading =
+      verdictTone === 'ok'
+        ? 'Accepted'
+        : verdictTone === 'err'
+          ? { wrong: 'Wrong answer', runtime: 'Runtime error', compile: 'Compile error' }[d?.kind] || 'Not quite yet'
+          : 'Note';
+    const count = d?.cases
+      ? `${d.tests} / ${d.tests} tests passed`
+      : d?.index
+        ? `Failed on test ${d.index} of ${d.total}`
+        : '';
+    let cases = '';
+    if (d?.cases?.length) {
+      const c = d.cases[caseIdx] || d.cases[0];
+      cases = `
+        <div class="oa-cases" role="group" aria-label="Sample test cases">
+          ${d.cases.map((_, i) => `<button type="button" class="oa-case" data-case="${i}" aria-pressed="${i === caseIdx}">Case ${i + 1}</button>`).join('')}
+        </div>
+        ${c.input.map(([k, v]) => fieldHtml(k, v)).join('')}
+        ${fieldHtml('Output', c.expected, 'ok')}`;
+    } else if (d?.input) {
+      cases = `
+        ${d.input.map(([k, v]) => fieldHtml(k, v)).join('')}
+        ${d.got === undefined ? '' : fieldHtml('Your output', d.got, 'err')}
+        ${fieldHtml('Expected', d.expected, 'ok')}`;
+    }
+    // a wrong answer is fully told by the fields, so the sentence would only repeat them
+    const message = d?.kind === 'wrong' ? '' : d?.message || verdictText;
+    consoleBodyEl.innerHTML = `
+      <div class="oa-result-head${verdictTone ? ` is-${verdictTone}` : ''}">
+        <h3 class="oa-result-title">${esc(heading)}</h3>
+        ${count ? `<span class="oa-result-count">${esc(count)}</span>` : ''}
+      </div>
+      ${message ? `<p class="oa-result-message">${esc(message)}</p>` : ''}
+      ${cases}`;
   }
 
   function showInfo(node) {
@@ -1058,6 +1131,7 @@ export function createBlocks(container, problemOrApproach, options = {}) {
       slotMarks = null;
       solved = false;
       setVerdict('This is one way to write it. Start over and build it from memory.', '');
+      setConsoleOpen(true);
     } else if (savedStates.has(key)) {
       const st = savedStates.get(key);
       program = st.program;
@@ -1067,7 +1141,7 @@ export function createBlocks(container, problemOrApproach, options = {}) {
       marks = st.marks;
       slotMarks = st.slotMarks;
       solved = st.solved;
-      setVerdict(st.verdictText, st.verdictTone);
+      setVerdict(st.verdictText, st.verdictTone, st.verdictDetail);
     } else {
       nextId = 0;
       nodes = new Map();
@@ -1491,6 +1565,12 @@ export function createBlocks(container, problemOrApproach, options = {}) {
     }
 
     const button = e.target.closest('button');
+    if (button?.dataset.case !== undefined) {
+      caseIdx = Number(button.dataset.case);
+      renderConsole();
+      consoleBodyEl.querySelector(`[data-case="${caseIdx}"]`)?.focus();
+      return;
+    }
     if (button?.classList.contains('blk-remove')) {
       remove(button.closest('.blk').dataset.id);
       return;
@@ -1516,6 +1596,9 @@ export function createBlocks(container, problemOrApproach, options = {}) {
     switch (button?.dataset.act) {
       case 'close':
         closeWorkspace();
+        return;
+      case 'console':
+        setConsoleOpen(!consoleOpen);
         return;
       case 'reset':
         setMobilePane('blocks');
@@ -1559,12 +1642,14 @@ export function createBlocks(container, problemOrApproach, options = {}) {
             same
               ? 'It fits. You built the whole algorithm, and it gave the right answer on every test.'
               : `It works. Your program gave the right answer on all ${run.tests} tests, even though it is written differently from the example.`,
-            'ok'
+            'ok',
+            run
           );
         } else if (run.status === 'fail' && !(missingBlocks && !wrongBlocks && !wrongBlanks)) {
           solved = false;
           if (run.node?.id && marks.has(run.node.id)) marks.set(run.node.id, false);
-          setVerdict(run.message, 'err');
+          // the runner's sentence ends by naming the input, which the panel already lists
+          setVerdict(run.message, 'err', { ...run, message: run.message.replace(/ It happened with .*$/s, '') });
         } else if (result.solved) {
           setVerdict('It fits. You built the whole algorithm.', 'ok');
         } else if (!program.length) {
@@ -1587,6 +1672,8 @@ export function createBlocks(container, problemOrApproach, options = {}) {
             setVerdict('Not quite yet. Check the order and nesting of your blocks.', 'err');
           }
         }
+        setConsoleOpen(true);
+        consoleBodyEl.scrollTop = 0;
         render();
         saveCurrentState();
         updateInviteStatus();

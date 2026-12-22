@@ -57,18 +57,21 @@
   top: 0;
   z-index: 20;
   margin-bottom: 32px;
-  border-bottom: 1px solid var(--line);
+  padding: 10px 0;
   background: var(--bg);
   scroll-margin-top: 14px;
 }
 
-.chapter-tabs {
+/* one track with the current chapter raised out of it */
+.chapter-bar .chapter-tabs {
   display: flex;
-  align-items: center;
-  gap: 6px 22px;
+  gap: 4px;
+  padding: 4px;
   flex-wrap: nowrap;
   overflow-x: auto;
   scrollbar-width: none;
+  background: var(--bg-2);
+  border-radius: 12px;
 }
 
 .chapter-tabs::-webkit-scrollbar {
@@ -76,61 +79,29 @@
 }
 
 .chapter-tab {
-  position: relative;
-  display: inline-flex;
-  align-items: baseline;
-  gap: 7px;
-  padding: 10px 2px 12px;
-  border: 0;
-  border-radius: 0;
+  flex: 1 0 auto;
+  justify-content: center;
+  padding: 10px 14px;
+  border: 1px solid transparent;
+  border-radius: 9px;
   background: transparent;
-  font: 500 15px/1.2 var(--sans);
+  font: 500 14.5px/1.2 var(--sans);
   color: var(--mute);
   white-space: nowrap;
-  flex: none;
-  transition: color 160ms ease;
-}
-
-.chapter-tab::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -1px;
-  height: 2px;
-  background: transparent;
-  transition: background-color 180ms ease;
+  transition: color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
 }
 
 .chapter-tab:hover {
   color: var(--ink);
+  border-color: transparent !important;
 }
 
 .chapter-tab[aria-selected="true"] {
   color: var(--ink);
   font-weight: 600;
-}
-
-.chapter-tab[aria-selected="true"]::after {
-  background: var(--ink);
-}
-
-/* a small chevron between chapters shows the left to right flow */
-.chapter-tab:not(:last-child) {
-  margin-right: 14px;
-}
-
-.chapter-tab:not(:last-child)::before {
-  content: '';
-  position: absolute;
-  right: -14px;
-  top: 50%;
-  width: 6px;
-  height: 6px;
-  margin-top: -3px;
-  border-top: 1.5px solid var(--line-2);
-  border-right: 1.5px solid var(--line-2);
-  transform: rotate(45deg);
+  background: var(--card);
+  border-color: var(--line) !important;
+  box-shadow: var(--shadow);
 }
 
 .approach-strip {
@@ -175,7 +146,12 @@
   border-top: 1px solid var(--line);
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.chapter-foot > .chapter-next-btn:only-child {
+  margin-left: auto;
 }
 
 .chapter-next-btn {
@@ -220,7 +196,20 @@
 
 .idea-art {
   margin-top: 22px;
-  max-width: 240px;
+  padding: 18px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+}
+
+.idea-art svg {
+  display: block;
+  max-width: 300px;
+  margin-inline: auto;
+}
+
+.col-side .idea-art {
+  background: var(--bg);
 }
 
 .uses-list {
@@ -571,8 +560,8 @@
 
 .climb-question {
   margin: 0;
-  max-width: 28ch;
-  font: 500 clamp(1.45rem, 2.6vw, 2rem)/1.24 var(--serif);
+  max-width: 36ch;
+  font: 500 clamp(1.25rem, 2vw, 1.55rem)/1.35 var(--serif);
   letter-spacing: -0.02em;
   color: var(--ink);
 }
@@ -1253,14 +1242,20 @@ html.is-focus body {
   background: var(--bg);
 }
 
-/* Focus mode is a fixed frame: the lesson title stays at the top under a thin rule, the slide
-   bar stays at the bottom, and only the slide itself scrolls, inside its own frame. */
-html.is-focus .shell {
+/* Focus mode is one framed sheet with the same space on all four sides. The lesson title is its
+   head, the slide bar is its foot, and only the slide between them scrolls. */
+html.is-focus {
+  --focus-gap: clamp(10px, 2.4vmin, 24px);
+}
+
+html.is-focus .shell,
+html.is-focus .shell.is-wide:has(.problem-page) {
   height: 100dvh;
   min-height: 0;
-  max-width: 1280px;
-  padding-top: 0;
-  padding-bottom: 0;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: var(--focus-gap);
 }
 
 html.is-focus .shell > #app {
@@ -1271,10 +1266,18 @@ html.is-focus .shell > #app {
 }
 
 html.is-focus .problem-page {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  /* content keeps a readable width inside the frame */
+  --focus-inset: max(clamp(14px, 3vw, 32px), (100% - 1200px) / 2);
   flex: 1 1 auto;
   min-height: 0;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--line-2);
+  border-radius: 14px;
   animation: none;
   transform: none;
 }
@@ -1282,8 +1285,8 @@ html.is-focus .problem-page {
 html.is-focus .problem-header {
   flex: none;
   margin: 0;
-  padding: 16px 0 12px;
-  border-bottom: 1px solid var(--line-2);
+  padding: 16px var(--focus-inset) 12px;
+  border-bottom: 1px solid var(--line);
 }
 
 html.is-focus .problem-page .problem-header h1 {
@@ -1304,7 +1307,7 @@ html.is-focus .problem-summary {
 
 html.is-focus .approach-strip {
   flex: none;
-  margin: 10px 0 0;
+  margin: 10px var(--focus-inset) 0;
 }
 
 html.is-focus .chapter-panel {
@@ -1312,8 +1315,7 @@ html.is-focus .chapter-panel {
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  scrollbar-gutter: stable;
-  padding: 22px 0 92px;
+  padding: 22px var(--focus-inset) 28px;
 }
 
 html.is-focus .chapter-panel[hidden] {
@@ -1321,18 +1323,15 @@ html.is-focus .chapter-panel[hidden] {
 }
 
 .focus-bar {
-  position: fixed;
-  z-index: 40;
-  left: 50%;
-  bottom: 16px;
-  transform: translateX(-50%);
+  flex: none;
+  order: 1;
   display: flex;
+  justify-content: center;
   align-items: center;
   gap: 6px;
-  max-width: calc(100vw - 16px);
-  padding: 7px;
-  border: 1px solid var(--line-2);
-  border-radius: 12px;
+  min-width: 0;
+  padding: 8px;
+  border-top: 1px solid var(--line);
   background: var(--card);
 }
 
@@ -1364,6 +1363,13 @@ html.is-focus .chapter-panel[hidden] {
   overflow-wrap: anywhere;
 }
 
+/* phones: the chapter names get the room; arrows and Exit shrink to icons */
+@media (max-width: 560px) {
+  .focus-bar { gap: 0; padding: 6px 4px; }
+  .focus-bar button { padding: 6px 7px; font-size: 12.5px; }
+  .focus-bar [data-exit] span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+
 /* The guess card stays in view while the story scrolls */
 @media (min-width: 900px) {
   .two-col > .col-side:has(.guess-panel) {
@@ -1372,7 +1378,7 @@ html.is-focus .chapter-panel[hidden] {
 
   .guess-panel {
     position: sticky;
-    top: 68px; /* below the sticky chapter bar */
+    top: 80px; /* below the sticky chapter bar */
   }
 
   html.is-focus .guess-panel {
@@ -1534,3 +1540,67 @@ html.is-focus .chapter-panel[hidden] {
     flex: 1;
   }
 }
+
+/* Build: the two doors side by side, the experiment underneath */
+@media (min-width: 860px) {
+  .build-stack:has(.quiz-full) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .build-stack:has(.quiz-full) > * {
+    grid-column: 1 / -1;
+    min-width: 0;
+    margin-block: 0;
+  }
+
+  .build-stack:has(.quiz-full) > :nth-child(-n + 2) {
+    grid-column: auto;
+  }
+
+  .build-stack:has(.quiz-full) > .blocks-box > .blocks-invite,
+  .build-stack:has(.quiz-full) > .blocks-invite {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    height: 100%;
+    margin: 0;
+  }
+
+  .build-stack:has(.quiz-full) .blocks-invite > .blocks-invite-main {
+    flex: 0 0 auto;
+  }
+
+  .build-stack:has(.quiz-full) .blocks-invite > .blocks-invite-cta {
+    margin-top: auto;
+  }
+}
+
+/* Wrap up: slips and cost each on their own sheet */
+#panel-wrap .two-col > .wrap-block:first-child,
+#panel-wrap .two-col > .col-side {
+  padding: 24px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+}
+
+/* Steps on narrow screens: one swipeable row of names, a smaller question */
+@media (max-width: 640px) {
+  .climb-stairs {
+    flex-wrap: nowrap !important;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .climb-stairs > * {
+    flex: none;
+  }
+
+  #panel-wrap .two-col > .wrap-block:first-child,
+  #panel-wrap .two-col > .col-side {
+    padding: 18px;
+  }
+}
+

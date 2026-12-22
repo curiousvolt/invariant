@@ -4,7 +4,12 @@
    ========================================================================== */
 
 .topic-header {
-  margin-bottom: 36px;
+  margin-bottom: 40px;
+}
+
+.topic-start {
+  padding: 12px 20px;
+  font-size: 15px;
 }
 
 .topic-back {
@@ -35,7 +40,7 @@
   font-size: 16.5px;
   line-height: 1.65;
   color: var(--ink-2);
-  max-width: none;
+  max-width: 72ch;
 }
 
 .topic-progress {
@@ -111,11 +116,11 @@
 
 .problem-list {
   list-style: none;
-  border-top: 1px solid var(--line);
-}
-
-.topic-group.has-head .problem-list {
-  border-top: 0;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow);
+  overflow: hidden;
 }
 
 .problem-list > li {
@@ -126,9 +131,7 @@
   display: flex;
   align-items: center;
   gap: 14px 18px;
-  padding: 15px 10px;
-  margin: 0 -10px;
-  border-radius: var(--radius);
+  padding: 16px 20px;
   text-decoration: none;
   color: var(--ink);
   transition: background-color 160ms ease;
@@ -204,6 +207,18 @@
   color: var(--ink-2);
   background: var(--card);
   border: 1px solid var(--line-2);
+  padding: 8px 14px;
+  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+
+.problem-row:hover .problem-status.is-ready {
+  color: var(--bg);
+  background: var(--ink);
+  border-color: var(--ink);
+}
+
+.problem-row:focus-visible {
+  outline-offset: -3px;
 }
 
 .state-dot {
@@ -423,8 +438,7 @@
 
 @media (max-width: 520px) {
   .problem-row {
-    padding: 13px 6px;
-    margin: 0 -6px;
+    padding: 14px;
     gap: 8px 12px;
     flex-wrap: wrap;
   }
@@ -445,6 +459,7 @@
 .group-head {
   justify-content: flex-start;
   gap: 10px;
+  margin-bottom: 12px;
 }
 
 .group-count {

@@ -39,14 +39,15 @@ dialog.blocks-full {
 dialog.blocks-full::backdrop { background: rgb(31 28 25 / 0.55); }
 html:has(dialog.blocks-full[open]) { overflow: hidden; }
 
-.oa-shell { height: 100%; display: flex; flex-direction: column; min-height: 0; outline: none; }
+/* one gap everywhere: around the panels and between them */
+.oa-shell { --oa-gap: 12px; height: 100%; display: flex; flex-direction: column; min-height: 0; outline: none; }
 
 .oa-topbar {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 10px 18px;
-  padding: 10px 18px;
+  padding: 10px var(--oa-gap);
   border-bottom: 1px solid var(--line);
   background: var(--card);
 }
@@ -59,7 +60,6 @@ html:has(dialog.blocks-full[open]) { overflow: hidden; }
 .oa-bar-brand { gap: 8px 16px; min-width: 0; margin-right: auto; }
 .oa-bar-tools { gap: 8px 14px; }
 @media (min-width: 900px) {
-  .oa-bar-brand .oa-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .oa-topbar { flex-wrap: nowrap; }
   .oa-bar-tools { flex-wrap: nowrap; }
 }
@@ -71,44 +71,46 @@ html:has(dialog.blocks-full[open]) { overflow: hidden; }
 
 .oa-mobile-tabs { display: none; }
 
-/* drag to resize, arrow keys when focused, double click to reset */
+/* drag to resize, arrow keys when focused, double click to reset. The handle is the gap itself. */
 .oa-split {
   position: relative;
   cursor: col-resize;
   touch-action: none;
 }
-.oa-split::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 4px;
-  width: 1px;
-  background: var(--line);
-}
 .oa-split::after {
   content: '';
   position: absolute;
   top: 50%;
-  left: 2px;
-  width: 5px;
-  height: 40px;
-  margin-top: -20px;
+  left: 50%;
+  width: 4px;
+  height: 36px;
+  translate: -50% -50%;
   border-radius: 3px;
   background: var(--line-2);
 }
 .oa-split:hover::after,
 .oa-split:focus-visible::after { background: var(--ink); }
+.oa-split-y { flex: none; height: var(--oa-gap); cursor: row-resize; }
+.oa-split-y::after { width: 36px; height: 4px; }
+/* with the panel closed there is nothing to resize, but the gap stays */
+.oa-split-y[hidden] + .oa-console { margin-top: var(--oa-gap); }
 
 .oa-main {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: min(var(--oa-left, 320px), 45%) 9px minmax(0, 1fr);
+  grid-template-columns: min(var(--oa-left, 320px), 45%) var(--oa-gap) minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
+  padding: var(--oa-gap);
 }
 
-.oa-problem-pane { min-height: 0; overflow: auto; padding: 24px 24px 40px; }
+.oa-problem-pane, .blocks-side, .oa-console {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+}
+
+.oa-problem-pane { min-height: 0; overflow: auto; padding: 20px 20px 32px; }
 .oa-stmt-title { margin: 0 0 12px; font: 600 1.45rem/1.25 var(--serif); }
 .oa-stmt-summary { margin: 0; line-height: 1.7; color: var(--ink-2); }
 .oa-section-label, .oa-example-num, .blocks-label, .blocks-cat-title {
@@ -120,7 +122,7 @@ html:has(dialog.blocks-full[open]) { overflow: hidden; }
 }
 .oa-examples { margin-top: 26px; }
 .oa-example-list { display: flex; flex-direction: column; gap: 14px; margin-top: 10px; }
-.oa-example { padding: 12px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); }
+.oa-example { padding: 12px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
 .oa-example-io { margin: 8px 0 0; display: flex; flex-direction: column; gap: 8px; }
 .oa-io-row { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 8px; align-items: baseline; }
 .oa-io-row dt { font: 500 11.5px/1.5 var(--mono); color: var(--mute); }
@@ -152,22 +154,17 @@ html:has(dialog.blocks-full[open]) { overflow: hidden; }
 .oa-hint[open] .oa-hint-chev svg { transform: rotate(180deg); }
 .oa-hint-body { margin: 10px 0 0; line-height: 1.65; color: var(--ink-2); }
 
-.oa-blocks-pane { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; }
-.oa-verdict-bar[hidden] { display: none; }
-.blocks-verdict { margin: 0; padding: 9px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); font-size: 14px; line-height: 1.45; }
-.blocks-verdict.is-ok { border-color: var(--wash-line); background: var(--wash); }
-.blocks-verdict.is-err { border-color: color-mix(in srgb, var(--clay-ink) 55%, var(--line)); background: color-mix(in srgb, var(--clay) 16%, var(--bg)); }
+.oa-blocks-pane { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
 
 .blocks-bench {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: min(var(--oa-palette, 42%), 60%) 9px minmax(0, 1fr);
+  grid-template-columns: min(var(--oa-palette, 42%), 60%) var(--oa-gap) minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
-  gap: 4px;
 }
-.blocks-side { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
-.blocks-pane-head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; }
+.blocks-side { min-width: 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+.blocks-pane-head { flex: none; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; min-height: 40px; padding: 8px 14px; border-bottom: 1px solid var(--line); }
 .blocks-key { display: flex; flex-wrap: wrap; gap: 8px; font: 500 10.5px/1.2 var(--mono); color: var(--mute); }
 .blocks-key-item { display: inline-flex; align-items: center; gap: 4px; }
 .blocks-dot { width: 7px; height: 7px; border-radius: 50%; }
@@ -184,26 +181,21 @@ html:has(dialog.blocks-full[open]) { overflow: hidden; }
   overflow: auto;
   overscroll-behavior: contain;
   padding: 14px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--card);
 }
 .blocks-tray { display: flex; flex-direction: column; align-items: stretch; gap: 18px; }
-.blocks-tray.is-target { border-color: var(--clay-ink); background: color-mix(in srgb, var(--clay) 10%, var(--card)); }
+.blocks-tray.is-target { background: color-mix(in srgb, var(--clay) 10%, var(--card)); }
 .blocks-cat { display: flex; flex-direction: column; gap: 9px; }
 .blocks-cat-list { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
 .blocks-cat-list > .blk { flex: none; }
 .blocks-program {
   padding-bottom: 72px;
-  border-style: dashed;
-  border-color: var(--line-2);
   background-image: radial-gradient(color-mix(in srgb, var(--line-2) 55%, transparent) 1px, transparent 1px);
   background-size: 18px 18px;
 }
-.blocks-program.is-selected { border-color: var(--sage-ink); }
+.blocks-side:has(> .blocks-program.is-selected) { border-color: var(--wash-line); }
 .blocks-empty { margin: 0; max-width: 40ch; font-size: 14px; color: var(--mute); }
 
-.blocks-info { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; min-height: 40px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); font-size: 13.5px; line-height: 1.45; color: var(--ink-2); }
+.blocks-info { flex: none; display: flex; align-items: center; gap: 10px; height: 62px; overflow: auto; padding: 8px 14px; border-top: 1px solid var(--line); font-size: 13px; line-height: 1.45; color: var(--ink-2); }
 .blocks-info-hint { color: var(--mute); }
 .blocks-info-tag { padding: 3px 7px; border: 1px solid var(--line-2); border-radius: 4px; font: 600 10.5px/1.2 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; }
 .blocks-info-tag.kind-loop { background: color-mix(in srgb, var(--sage) 24%, var(--card)); color: var(--sage-ink); }
@@ -211,6 +203,35 @@ html:has(dialog.blocks-full[open]) { overflow: hidden; }
 .blocks-info-tag.kind-data, .blocks-info-tag.kind-act { background: color-mix(in srgb, var(--blue) 24%, var(--card)); color: var(--blue-ink); }
 .blocks-info-tag.kind-out { background: color-mix(in srgb, var(--clay) 24%, var(--card)); color: var(--clay-ink); }
 .blocks-info-text { flex: 1; min-width: 0; }
+
+/* ==========================================================================
+   Result console: verdict and test case above, actions along the bottom edge
+   ========================================================================== */
+.oa-console { flex: none; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+.oa-console-body { height: var(--oa-console, min(280px, 34dvh)); overflow: auto; overscroll-behavior: contain; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+.oa-console-body[hidden] { display: none; }
+.oa-console-bar { flex: none; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 8px; }
+.oa-console-bar button { padding: 7px 14px; font-size: 13px; }
+.oa-console-bar button svg.i { width: 14px; height: 14px; }
+button.oa-console-toggle { display: inline-flex; align-items: center; gap: 6px; border-color: transparent; }
+.oa-console-toggle svg.i { transform: rotate(180deg); }
+.oa-console-toggle[aria-expanded="true"] svg.i { transform: none; }
+.oa-console-bar .oa-check { min-width: 108px; justify-content: center; }
+.oa-console-empty { margin: 0; font-size: 14px; color: var(--mute); }
+.oa-result-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 14px; }
+.oa-result-title { margin: 0; font: 600 1.2rem/1.3 var(--serif); }
+.oa-result-head.is-ok .oa-result-title { color: var(--sage-ink); }
+.oa-result-head.is-err .oa-result-title { color: var(--clay-ink); }
+.oa-result-count { font-size: 13px; color: var(--mute); }
+.oa-result-message { margin: 8px 0 0; max-width: 80ch; font-size: 14px; line-height: 1.55; color: var(--ink-2); }
+.oa-cases { display: flex; gap: 6px; margin-top: 12px; }
+button.oa-case { padding: 4px 12px; font-size: 12.5px; border-color: transparent; }
+button.oa-case[aria-pressed="true"] { border-color: var(--line-2); background: var(--bg-2); }
+.oa-field { margin-top: 8px; }
+.oa-field-label { display: block; margin-bottom: 4px; font: 500 11.5px/1.4 var(--mono); color: var(--mute); }
+.oa-field-value { display: block; padding: 6px 12px; border: 1px solid transparent; border-radius: 8px; background: var(--bg); font: 500 13px/1.5 var(--mono); font-variant-ligatures: none; white-space: pre-wrap; overflow-wrap: anywhere; }
+.oa-field.is-ok .oa-field-value { border-color: var(--wash-line); }
+.oa-field.is-err .oa-field-value { border-color: color-mix(in srgb, var(--clay-ink) 55%, var(--line)); }
 
 /* ==========================================================================
    Snap-together Scratch blocks & blanks
@@ -605,24 +626,29 @@ button.blank-chip.is-active {
   .oa-main { grid-template-columns: minmax(0, 1fr); }
   .oa-shell[data-mobile-pane="blocks"] .oa-problem-pane,
   .oa-shell[data-mobile-pane="problem"] .oa-blocks-pane { display: none; }
-  .oa-problem-pane { border-right: 0; padding: 18px 16px 32px; }
-  .oa-topbar { padding: 8px 12px; gap: 8px; }
+  .oa-problem-pane { padding: 18px 16px 32px; }
+  .oa-topbar { gap: 8px; }
   .oa-title { font-size: 0.95rem; }
-  .oa-blocks-pane { padding: 10px 12px; gap: 8px; }
-  .blocks-bench { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 2fr) minmax(0, 3fr); gap: 10px; }
+  .oa-shell { --oa-gap: 8px; }
+  .blocks-bench { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 2fr) minmax(0, 3fr); gap: var(--oa-gap); }
+  .blocks-info { display: none; }
+  .oa-console-body { height: min(var(--oa-console, 200px), 26dvh); }
   .blocks-key { display: none; }
   .oa-split { display: none; }
+  .oa-split-y:not([hidden]) { display: block; }
   button.blk-blank { min-height: 30px; padding: 3px 10px; }
   button.blank-chip { min-height: 34px; }
 }
 
 /* Phones: one short top bar, icons only, names kept for screen readers */
 @media (max-width: 599px) {
-  .oa-topbar { gap: 6px; padding: 8px; }
+  .oa-topbar { gap: 6px; }
+  .oa-console-toggle span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .oa-console-bar button { padding: 7px 10px; }
   .oa-bar-brand { order: 2; flex: 1 1 100%; margin: 0; }
   .oa-bar-brand:not(:has(.oa-approach-tabs)) { display: none; }
   .oa-title,
-  .oa-act-btn span,
+  .oa-act-btn:not(.oa-check, [data-act="solve"]) span,
   .oa-close-btn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .oa-bar-tools { flex: 1; flex-wrap: nowrap; justify-content: space-between; gap: 6px; min-width: 0; }
   .oa-level-tabs, .oa-actions { flex-wrap: nowrap; gap: 4px; }

@@ -391,6 +391,7 @@ export function renderProblemPage(root, problem, topic, { resume = false } = {})
         </div>
 
         <div class="chapter-foot">
+          <button type="button" class="pill chapter-next-btn" data-goto-chapter="idea">${icon('arrowLeft')}<span>Back: Idea</span></button>
           <button type="button" class="pill pill-primary chapter-next-btn" data-goto-chapter="steps">
             <span>Next: Steps</span>${icon('arrowRight')}
           </button>
@@ -419,6 +420,7 @@ export function renderProblemPage(root, problem, topic, { resume = false } = {})
         </div>
 
         <div class="chapter-foot">
+          <button type="button" class="pill chapter-next-btn" data-goto-chapter="watch">${icon('arrowLeft')}<span>Back: Watch</span></button>
           <button type="button" class="pill chapter-next-btn" data-steps-next data-goto-chapter="build">
             <span>Next: Build</span>${icon('arrowRight')}
           </button>
@@ -460,6 +462,7 @@ export function renderProblemPage(root, problem, topic, { resume = false } = {})
         </div>
 
         <div class="chapter-foot">
+          <button type="button" class="pill chapter-next-btn" data-goto-chapter="steps">${icon('arrowLeft')}<span>Back: Steps</span></button>
           <button type="button" class="pill pill-primary chapter-next-btn" data-goto-chapter="wrap">
             <span>Next: Wrap up</span>${icon('arrowRight')}
           </button>
