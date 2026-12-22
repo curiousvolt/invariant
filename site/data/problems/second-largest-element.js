@@ -75,6 +75,7 @@ export default {
   cppTest: [
     '#include <algorithm>',
     '#include <cstdlib>',
+    '#include <climits>',
     'int main() {',
     '  auto ref = [](const vector<int>& a) {',
     '    int f = INT_MIN, s = INT_MIN;',
