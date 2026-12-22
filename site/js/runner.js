@@ -63,6 +63,8 @@ class StackV {
   }
 }
 
+const END = { end: true };
+
 class Iter {
   constructor(arr, i) {
     this.arr = arr;
@@ -232,7 +234,7 @@ function parseExpr(text, lang) {
     if (t && t.t === 'op' && /^(=|\+=|-=|\*=|\/=|%=|\^=|&=|\|=)$/.test(t.v)) {
       i++;
       const right = parseAssign();
-      if (!['id', 'index'].includes(left.k)) fail('the left side of = must be a variable or a list slot');
+      if (!['id', 'index', 'member'].includes(left.k)) fail('the left side of = must be a variable or a list slot');
       return { k: 'assign', op: t.v, left, right };
     }
     return left;
@@ -460,7 +462,7 @@ function parseHeader(text, lang) {
     .filter(Boolean)
     .map((p) => {
       const nm = /([A-Za-z_]\w*)\s*$/.exec(p);
-      return { name: nm[1], byRef: lang === 'pseudo' || /&/.test(p) || /\*/.test(p) };
+      return { name: nm[1], type: p.replace(/\s*[A-Za-z_]\w*\s*$/, ''), byRef: lang === 'pseudo' || /&/.test(p) || /\*/.test(p) };
     });
   return { name: m[1], params };
 }
@@ -555,7 +557,20 @@ class Interp {
         if (this.lang === 'cpp') throw new RunError(`\`${target.name}\` was never declared, so it cannot be changed.`, null);
         s = scope.fnScope();
       }
+      const old = s.vars.get(target.name);
+      if (this.lang === 'cpp' && Array.isArray(old) && Array.isArray(value) && old !== value) {
+        // a C++ vector is copied into the same object, so a reference parameter sees the change
+        old.length = 0;
+        old.push(...value);
+        return old;
+      }
       s.vars.set(target.name, value);
+      return value;
+    }
+    if (target.k === 'member') {
+      const o = this.eval(target.e, scope);
+      if (!o || typeof o !== 'object') throw new RunError(`it used \`${target.name}\` on a null pointer.`, null);
+      o[target.name] = value;
       return value;
     }
     if (target.k === 'index') {
@@ -571,6 +586,7 @@ class Interp {
 
   readTarget(target, scope) {
     if (target.k === 'id') return this.lookup(target.name, scope);
+    if (target.k === 'member') return this.eval(target, scope);
     const base = this.eval(target.e, scope);
     const idx = this.eval(target.idx, scope);
     const pos = this.index(base, idx);
@@ -659,6 +675,8 @@ class Interp {
       case 'member': {
         const o = this.eval(n.e, scope);
         if (Array.isArray(o) && (n.name === 'first' || n.name === 'second')) return o[n.name === 'first' ? 0 : 1];
+        if (o === null || o === undefined) throw new RunError(`it read \`${n.name}\` from a null pointer (nullptr). Check for nullptr before using the node.`, null);
+        if (typeof o === 'object' && n.name in o) return o[n.name];
         throw new Unsupported(`member ${n.name}`);
       }
       case 'method': return this.method(n, scope);
@@ -752,8 +770,16 @@ class Interp {
         case 'empty': return o.size === 0;
         case 'count': return o instanceof SetV ? +o.has(a[0]) : +o.m.has(keyOf(a[0]));
         case 'insert': if (o instanceof SetV) { o.add(a[0]); return undefined; } break;
+        case 'find': {
+          const e = o instanceof SetV ? (o.has(a[0]) ? { first: a[0] } : null) : o.m.get(keyOf(a[0]));
+          if (!e) return END;
+          return o instanceof SetV ? e : { first: e[0], second: e[1], ref: e };
+        }
         case 'begin': return new Iter(o instanceof SetV ? o.items() : o.entries(), 0);
-        case 'end': { const it = o instanceof SetV ? o.items() : o.entries(); return new Iter(it, it.length); }
+        case 'end': {
+          if (o instanceof MapV || o instanceof SetV) return END;
+          const it = o.items(); return new Iter(it, it.length);
+        }
         case 'clear': o.m.clear(); return undefined;
         default: break;
       }
@@ -928,7 +954,7 @@ class Interp {
         return null;
       }
       case 'var': case 'decl': case 'decl-init': {
-        const name = String(s.name).trim();
+        const name = String(s.name).trim().replace(/\[.*$/, '');
         let val;
         if (T === 'var') {
           val = E(s.value);
@@ -1113,8 +1139,38 @@ export function buildTests(problem) {
   return tests;
 }
 
+// "TreeNode*" and "ListNode*" parameters are given as plain lists in the lesson data
+function buildNodes(type, value) {
+  if (!Array.isArray(value)) return value;
+  if (/ListNode/.test(type)) {
+    let head = null;
+    for (let i = value.length - 1; i >= 0; i--) head = { val: value[i], next: head };
+    return head;
+  }
+  if (/TreeNode/.test(type)) {
+    const mk = (i) => (i < value.length && value[i] !== null && value[i] !== undefined ? { val: value[i], left: mk(2 * i + 1), right: mk(2 * i + 2) } : null);
+    return mk(0);
+  }
+  return value;
+}
+
+function listToArray(v) {
+  const out = [];
+  let guard = 0;
+  while (v && typeof v === 'object' && 'next' in v && guard++ < 10000) {
+    out.push(v.val);
+    v = v.next;
+  }
+  return out;
+}
+
 function bindArgs(fn, input) {
   const names = fn.params.map((p) => p.name);
+  const fix = (args) => args.map((x, i) => (fn.params[i] && /Node\s*\*/.test(fn.params[i].type || '') ? buildNodes(fn.params[i].type, x) : x));
+  return fix(bindArgsRaw(fn, input, names));
+}
+
+function bindArgsRaw(fn, input, names) {
   if (Array.isArray(input) || typeof input !== 'object') return [clone(input), ...new Array(Math.max(0, names.length - 1)).fill(undefined)].slice(0, names.length);
   if (names.every((n) => n in input)) return names.map((n) => clone(input[n]));
   const vals = Object.values(input);
@@ -1130,10 +1186,15 @@ function runOnce(tree, lang, input) {
   if (entry) {
     const args = bindArgs(entry, input);
     result = it.invoke(entry, args);
+    if (result && typeof result === 'object' && !Array.isArray(result) && 'next' in result && 'val' in result) result = listToArray(result);
     if (result === undefined) {
       const refIdx = entry.params.findIndex((p, i) => Array.isArray(args[i]));
+      const lists = entry.params.filter((p, i) => Array.isArray(args[i]));
       if (it.out.length) result = it.out;
-      else if (refIdx >= 0) result = args[refIdx];
+      else if (lists.length > 1) {
+        result = {};
+        entry.params.forEach((p, i) => { if (Array.isArray(args[i])) result[p.name] = args[i]; });
+      } else if (refIdx >= 0) result = args[refIdx];
     }
   } else {
     const scope = new Scope(null, true);
