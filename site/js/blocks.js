@@ -788,7 +788,7 @@ export function createBlocks(container, problemOrApproach, options = {}) {
       verdictTone === 'ok'
         ? 'Accepted'
         : verdictTone === 'err'
-          ? { wrong: 'Wrong answer', runtime: 'Runtime error', compile: 'Compile error' }[d?.kind] || 'Not quite yet'
+          ? { wrong: 'Wrong answer', runtime: 'Runtime error', compile: 'Compile error', match: 'Not accepted' }[d?.kind] || 'Not quite yet'
           : 'Note';
     const count = d?.cases
       ? `${d.tests} / ${d.tests} tests passed`
@@ -831,6 +831,16 @@ export function createBlocks(container, problemOrApproach, options = {}) {
     const tag = KIND_LABELS[node.kind] || 'Block';
     const desc = describeBlock(node, palette.definedFns);
     infoEl.innerHTML = `<span class="blocks-info-tag kind-${esc(node.kind)}">${esc(tag)}</span><span class="blocks-info-text">${esc(desc)}</span>`;
+  }
+
+  function firstBlank(list) {
+    for (const node of list) {
+      const key = slotKeysFor(node.templateId, node.lang || level).find((k) => !String(node.slots?.[k] ?? '').trim());
+      if (key) return { node, key };
+      const inside = firstBlank(node.children);
+      if (inside) return inside;
+    }
+    return null;
   }
 
   function countPlaced(list) {
@@ -1648,66 +1658,55 @@ export function createBlocks(container, problemOrApproach, options = {}) {
       case 'check': {
         closePicker();
         setMobilePane('blocks');
+        // Check behaves like a judge: it runs the program and reports the error or the wrong
+        // answer. It does not say which blocks are right; only the line that broke is marked.
         const result = grade(expected, program);
-        marks = result.ok;
-        slotMarks = result.slotMarks;
-        solved = Boolean(result.solved);
-        const { wrongBlocks, wrongBlanks, emptyBlanks, missingBlocks, extraBlocks } = result.stats;
+        marks = new Map();
+        slotMarks = new Map();
+        solved = false;
 
-        // Run the program on the lesson's own test inputs. Several different programs can be right,
-        // so a program that passes is accepted even if it is not written like the stored one.
+        const blank = firstBlank(program);
         let run = { status: 'unsupported' };
-        if (program.length && !emptyBlanks && isProblem) {
+        if (program.length && !blank && isProblem) {
           try {
             run = runProgram({ tree: program, expectedTree: expected, lang: level, problem });
           } catch {
             run = { status: 'unsupported' };
           }
         }
+        const incomplete = (message) => setVerdict(message, 'err', { kind: 'compile', message });
 
-        if (run.status === 'pass') {
+        if (!program.length) {
+          incomplete('There is no code yet. Add blocks from the palette, then press Check.');
+        } else if (blank) {
+          marks.set(blank.node.id, false);
+          slotMarks.set(blank.node.id, { [blank.key]: 'empty' });
+          incomplete(`The code is not complete: the highlighted line still has an empty blank.`);
+        } else if (run.status === 'pass') {
           solved = true;
           marks = new Map([...nodes.keys()].map((id) => [id, true]));
-          slotMarks = new Map();
           for (const [id, node] of nodes) {
             const ok = {};
             for (const k of slotKeysFor(node.templateId, node.lang || level)) ok[k] = 'ok';
             slotMarks.set(id, ok);
           }
-          const same = result.solved;
           setVerdict(
-            same
+            result.solved
               ? 'It fits. You built the whole algorithm, and it gave the right answer on every test.'
               : `It works. Your program gave the right answer on all ${run.tests} tests, even though it is written differently from the example.`,
             'ok',
             run
           );
-        } else if (run.status === 'fail' && !(missingBlocks && !wrongBlocks && !wrongBlanks)) {
-          solved = false;
-          if (run.node?.id && marks.has(run.node.id)) marks.set(run.node.id, false);
+        } else if (run.status === 'fail') {
+          if (run.node?.id) marks.set(run.node.id, false);
           // the runner's sentence ends by naming the input, which the panel already lists
           setVerdict(run.message, 'err', { ...run, message: run.message.replace(/ It happened with .*$/s, '') });
         } else if (result.solved) {
+          solved = true;
           setVerdict('It fits. You built the whole algorithm.', 'ok');
-        } else if (!program.length) {
-          setVerdict('Add blocks from the palette, then tap each blank to fill it in.', '');
         } else {
-          const issues = [];
-          if (wrongBlocks) issues.push(`${wrongBlocks} block${wrongBlocks === 1 ? '' : 's'} in the wrong place`);
-          if (wrongBlanks) issues.push(`${wrongBlanks} wrong blank${wrongBlanks === 1 ? '' : 's'}`);
-          if (emptyBlanks) issues.push(`${emptyBlanks} empty blank${emptyBlanks === 1 ? '' : 's'}`);
-          if (issues.length) {
-            setVerdict(`${capitalize(joinList(issues))}, marked in clay.`, 'err');
-          } else if (missingBlocks) {
-            setVerdict(
-              `So far so good. ${missingBlocks} more block${missingBlocks === 1 ? '' : 's'} still to add.`,
-              ''
-            );
-          } else if (extraBlocks) {
-            setVerdict(`You have ${extraBlocks} extra block${extraBlocks === 1 ? '' : 's'} in your program.`, 'err');
-          } else {
-            setVerdict('Not quite yet. Check the order and nesting of your blocks.', 'err');
-          }
+          const message = 'This program cannot be run here, so it was compared with the example solution, and it does not match yet.';
+          setVerdict(message, 'err', { kind: 'match', message });
         }
         setConsoleOpen(true);
         consoleBodyEl.scrollTop = 0;

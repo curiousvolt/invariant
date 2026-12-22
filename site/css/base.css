@@ -733,9 +733,20 @@ kbd {
   margin-top: 0;
 }
 
+/* reads as a link, like the others in the footer; it is a button because it opens a dialog */
 .dev-note-open {
-  padding: 5px 12px;
-  font-size: 12.5px;
+  padding: 4px 6px;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--ink-2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.dev-note-open:hover {
+  color: var(--ink);
 }
 
 .dev-note {
