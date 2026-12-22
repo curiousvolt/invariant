@@ -36,7 +36,7 @@
   font-size: 16.5px;
   line-height: 1.6;
   color: var(--mute);
-  max-width: 68ch;
+  max-width: none;
   margin: 0;
 }
 
@@ -53,8 +53,12 @@
    ========================================================================== */
 
 .chapter-bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
   margin-bottom: 32px;
   border-bottom: 1px solid var(--line);
+  background: var(--bg);
   scroll-margin-top: 14px;
 }
 
@@ -720,8 +724,8 @@
 .breakit-card {
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 22px 24px;
+  border-radius: 12px;
+  padding: clamp(22px, 4vw, 40px);
 }
 
 .breakit-card.is-won {
@@ -1244,21 +1248,76 @@ html.is-focus .problem-nav {
 
 html.is-focus,
 html.is-focus body {
+  height: 100%;
+  overflow: hidden;
   background: var(--bg);
 }
 
+/* Focus mode is a fixed frame: the lesson title stays at the top under a thin rule, the slide
+   bar stays at the bottom, and only the slide itself scrolls, inside its own frame. */
 html.is-focus .shell {
+  height: 100dvh;
+  min-height: 0;
   max-width: 1280px;
-  padding-bottom: 96px;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+html.is-focus .shell > #app {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
 }
 
 html.is-focus .problem-page {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
   animation: none;
   transform: none;
 }
 
 html.is-focus .problem-header {
-  margin-bottom: 28px;
+  flex: none;
+  margin: 0;
+  padding: 16px 0 12px;
+  border-bottom: 1px solid var(--line-2);
+}
+
+html.is-focus .problem-page .problem-header h1 {
+  font-size: clamp(1.45rem, 2.4vw, 1.95rem);
+  margin-bottom: 4px;
+}
+
+html.is-focus .problem-summary {
+  max-width: none;
+  font-size: 15px;
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+
+html.is-focus .approach-strip {
+  flex: none;
+  margin: 10px 0 0;
+}
+
+html.is-focus .chapter-panel {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  padding: 22px 0 92px;
+}
+
+html.is-focus .chapter-panel[hidden] {
+  display: none;
 }
 
 .focus-bar {
@@ -1313,7 +1372,11 @@ html.is-focus .problem-header {
 
   .guess-panel {
     position: sticky;
-    top: 24px;
+    top: 68px; /* below the sticky chapter bar */
+  }
+
+  html.is-focus .guess-panel {
+    top: 12px;
   }
 }
 

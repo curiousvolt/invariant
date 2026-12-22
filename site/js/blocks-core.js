@@ -300,6 +300,20 @@ export const TEMPLATES = {
   }
 };
 
+// "post++" / "post--" mean the sign goes after the counter (i++). Plain "++" goes before (++i).
+export function isPostfix(op) {
+  return typeof op === 'string' && op.startsWith('post');
+}
+
+export function opLabel(op) {
+  return isPostfix(op) ? op.slice(4) : op;
+}
+
+export function slotDisplay(node, key, value) {
+  if (node.templateId === 'incdec' && key === 'op') return isPostfix(value) ? `${opLabel(value)} (after)` : `${value} (before)`;
+  return value;
+}
+
 export function slotKeysFor(templateId, lang) {
   const tpl = TEMPLATES[templateId];
   if (!tpl) return [];
@@ -735,7 +749,7 @@ export function templateParts(node) {
     case 'assign-op':
       return [s('name'), t(' '), s('op'), t(' '), s('value')];
     case 'incdec':
-      return [s('op'), s('target')];
+      return isPostfix(slots.op) ? [s('target'), s('op')] : [s('op'), s('target')];
     case 'define':
       return lang === 'cpp' ? [s('header')] : [t('procedure '), s('header')];
     case 'swap':
@@ -790,7 +804,7 @@ export function renderBlock(node, langOverride) {
   const parts = templateParts({ ...node, lang });
   return parts
     .map((p) => {
-      if (p.type === 'slot') return p.value;
+      if (p.type === 'slot') return node.templateId === 'incdec' && p.key === 'op' ? opLabel(p.value) : p.value;
       return p.value;
     })
     .join('');
@@ -1046,6 +1060,9 @@ function canonicalForCompare(node) {
     const b = canonicalizeExpr(node.slots?.b);
     return a <= b ? `swap:${a}|${b}` : `swap:${b}|${a}`;
   }
+  if (node.templateId === 'incdec') {
+    return `incdec:${opLabel(node.slots?.op)}:${canonicalizeExpr(node.slots?.target)}`;
+  }
   if (node.templateId === 'if' || node.templateId === 'else-if' || node.templateId === 'while') {
     return `${node.templateId}:${canonicalizeCondition(node.slots?.cond)}`;
   }
@@ -1108,6 +1125,8 @@ function compareSlots(wantNode, haveNode) {
       marks[k] = 'empty';
     } else if (k === 'cond') {
       marks[k] = canonicalizeCondition(hv) === canonicalizeCondition(wv) ? 'ok' : 'wrong';
+    } else if (haveNode.templateId === 'incdec' && k === 'op') {
+      marks[k] = opLabel(hv) === opLabel(wv) ? 'ok' : 'wrong';
     } else {
       marks[k] = hv === wv ? 'ok' : 'wrong';
     }
@@ -1480,7 +1499,7 @@ export function getSlotChoices(expected, templateId, slotKey, lang = 'pseudo') {
     return lang === 'cpp' ? ['<', '<=', '>=', '>'] : ['to', 'down to'];
   }
   if (templateId === 'incdec' && slotKey === 'op') {
-    return ['++', '--'];
+    return ['++', '--', 'post++', 'post--'];
   }
 
   const usedExact = [];

@@ -11,9 +11,11 @@ import {
   describeBlock,
   getSlotChoices,
   grade,
+  slotDisplay,
   slotKeysFor,
   templateParts
 } from './blocks-core.js';
+import { runProgram } from './runner.js';
 
 const KIND_LABELS = {
   loop: 'Loop',
@@ -23,6 +25,12 @@ const KIND_LABELS = {
   head: 'Function',
   out: 'Output'
 };
+
+// Blanks where any expression that means the right thing is fine, so the learner may type it.
+// Direction, operator and type stay as fixed choices.
+const TYPED_SLOTS = new Set([
+  'cond', 'start', 'end', 'value', 'target', 'a', 'b', 'list', 'item', 'times', 'name', 'args', 'from', 'to', 'stack', 'set', 'var'
+]);
 
 const LEVEL_LABELS = {
   pseudo: 'Plain steps',
@@ -932,10 +940,21 @@ export function createBlocks(container, problemOrApproach, options = {}) {
         ${choices
           .map(
             (val) =>
-              `<button type="button" class="blank-chip${val === currentVal ? ' is-active' : ''}" role="option" aria-selected="${val === currentVal}" data-chip-val="${esc(val)}">${esc(val)}</button>`
+              `<button type="button" class="blank-chip${val === currentVal ? ' is-active' : ''}" role="option" aria-selected="${val === currentVal}" data-chip-val="${esc(val)}">${esc(slotDisplay(node, slotKey, val))}</button>`
           )
           .join('')}
       </div>
+      ${
+        TYPED_SLOTS.has(slotKey)
+          ? `<form class="blank-own" data-own-form>
+        <label class="blank-own-label" for="blank-own-input">Or type your own</label>
+        <div class="blank-own-row">
+          <input id="blank-own-input" class="blank-own-input" data-own-input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${level === 'cpp' ? 'for example n - 2' : 'for example n - 2'}" value="${esc(choices.includes(currentVal) ? '' : currentVal)}" />
+          <button type="submit" class="blank-own-use">Use</button>
+        </div>
+      </form>`
+          : ''
+      }
     `;
     pickerEl.hidden = false;
     syncOpenBlankAttrs();
@@ -1180,7 +1199,8 @@ export function createBlocks(container, problemOrApproach, options = {}) {
         const aria = filled
           ? `${p.placeholder}: ${p.value}. Activate to change`
           : `Empty ${p.placeholder} blank. Activate to choose`;
-        return `<button type="button" class="${cls}" data-blank-node="${node.id}" data-blank-slot="${esc(p.key)}" aria-haspopup="listbox" aria-expanded="${isOpen}" aria-label="${esc(aria)}">${esc(filled ? p.value : p.placeholder)}</button>`;
+        const shown = filled ? slotDisplay(node, p.key, p.value) : p.placeholder;
+        return `<button type="button" class="${cls}" data-blank-node="${node.id}" data-blank-slot="${esc(p.key)}" aria-haspopup="listbox" aria-expanded="${isOpen}" aria-label="${esc(aria)}">${esc(shown)}</button>`;
       })
       .join('');
   }
@@ -1438,6 +1458,12 @@ export function createBlocks(container, problemOrApproach, options = {}) {
       chooseValue(chip.dataset.chipVal ?? '');
       return;
     }
+    if (e.target.closest('.blank-own-use')) {
+      e.preventDefault();
+      const input = pickerEl.querySelector('[data-own-input]');
+      if (input && input.value.trim()) chooseValue(input.value.trim().replace(/\s+/g, ' '));
+      return;
+    }
     if (e.target.closest('[data-picker-clear]')) {
       chooseValue('');
       return;
@@ -1506,9 +1532,40 @@ export function createBlocks(container, problemOrApproach, options = {}) {
         marks = result.ok;
         slotMarks = result.slotMarks;
         solved = Boolean(result.solved);
-        render();
         const { wrongBlocks, wrongBlanks, emptyBlanks, missingBlocks, extraBlocks } = result.stats;
-        if (result.solved) {
+
+        // Run the program on the lesson's own test inputs. Several different programs can be right,
+        // so a program that passes is accepted even if it is not written like the stored one.
+        let run = { status: 'unsupported' };
+        if (program.length && !emptyBlanks && isProblem) {
+          try {
+            run = runProgram({ tree: program, expectedTree: expected, lang: level, problem });
+          } catch {
+            run = { status: 'unsupported' };
+          }
+        }
+
+        if (run.status === 'pass') {
+          solved = true;
+          marks = new Map([...nodes.keys()].map((id) => [id, true]));
+          slotMarks = new Map();
+          for (const [id, node] of nodes) {
+            const ok = {};
+            for (const k of slotKeysFor(node.templateId, node.lang || level)) ok[k] = 'ok';
+            slotMarks.set(id, ok);
+          }
+          const same = result.solved;
+          setVerdict(
+            same
+              ? 'It fits. You built the whole algorithm, and it gave the right answer on every test.'
+              : `It works. Your program gave the right answer on all ${run.tests} tests, even though it is written differently from the example.`,
+            'ok'
+          );
+        } else if (run.status === 'fail' && !(missingBlocks && !wrongBlocks && !wrongBlanks)) {
+          solved = false;
+          if (run.node?.id && marks.has(run.node.id)) marks.set(run.node.id, false);
+          setVerdict(run.message, 'err');
+        } else if (result.solved) {
           setVerdict('It fits. You built the whole algorithm.', 'ok');
         } else if (!program.length) {
           setVerdict('Add blocks from the palette, then tap each blank to fill it in.', '');
@@ -1530,6 +1587,7 @@ export function createBlocks(container, problemOrApproach, options = {}) {
             setVerdict('Not quite yet. Check the order and nesting of your blocks.', 'err');
           }
         }
+        render();
         saveCurrentState();
         updateInviteStatus();
         return;

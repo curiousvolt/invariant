@@ -31,7 +31,8 @@ Plain English, only facts you are certain of, curious rather than exam-like. Do 
 | `site/js/problem.js` | problem page layout |
 | `site/js/player.js` | animation engine |
 | `site/js/graph-view.js` | linked lists, trees, graphs |
-| `site/js/blocks.js`, `blocks-core.js` | block builder |
+| `site/js/blocks.js`, `blocks-core.js` | block builder (layout, picker, shape check) |
+| `site/js/runner.js` | runs the learner's blocks on the lesson's `makeInput()`/`expected()` tests; `Check` accepts any program that passes, and shows the real error or wrong answer otherwise. Lessons it cannot run fall back to the shape check |
 | `site/js/breakit.js`, `race.js`, `search.js`, `store.js` | extras and storage |
 | `site/data/problems/` | one file per written problem |
-| `tools/` | checker, review printout, next-section list, local server |
+| `tools/` | checker (`verify.mjs`), runner check (`run-check.mjs`), review printout, next-section list, local server |
