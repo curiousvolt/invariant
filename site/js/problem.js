@@ -8,6 +8,15 @@ import { createBlocks } from './blocks.js';
 import { createFocusMode } from './focus.js';
 import { createBreakIt } from './breakit.js';
 
+// icon and a few words for each chapter tab
+const CHAPTER_LOOK = {
+  idea: ['lightbulb', 'why it matters'],
+  watch: ['eye', 'see it move'],
+  steps: ['list', 'reason it out'],
+  build: ['puzzle', 'make it yourself'],
+  wrap: ['flag', 'lock it in']
+};
+
 const CHAPTERS = [
   { id: 'idea', label: 'Idea' },
   { id: 'watch', label: 'Watch' },
@@ -42,6 +51,17 @@ function sectionToChapter(raw) {
     default:
       return 'idea';
   }
+}
+
+// A stored input is only reused if it still has the shape this lesson expects.
+function sameShape(value, like) {
+  if (Array.isArray(like)) {
+    return Array.isArray(value) && value.every((v) => (v === null ? like.includes(null) : !like.length || sameShape(v, like[0])));
+  }
+  if (like && typeof like === 'object') {
+    return Boolean(value) && typeof value === 'object' && Object.keys(like).every((k) => sameShape(value[k], like[k]));
+  }
+  return typeof value === typeof like;
 }
 
 function toLineSet(lineSpec) {
@@ -184,6 +204,11 @@ export function renderProblemPage(root, problem, topic, { resume = false } = {})
   // "Continue where you left off": keep the exact dsa:last shape; old section IDs still work.
   const last = getLast();
   const saved = last && last.slug === problem.slug ? last : null;
+  const usualInput = problem.defaultInput ?? problem.defaultNumbers ?? problem.makeInput?.();
+  if (saved && !sameShape(saved.input, usualInput)) {
+    saved.input = undefined;
+    saved.step = 0;
+  }
   const initialChapter = saved && (resume || saved.section) ? sectionToChapter(saved.section) : 'idea';
   let activeChapter = initialChapter;
 
@@ -226,7 +251,10 @@ export function renderProblemPage(root, problem, topic, { resume = false } = {})
             ? `<a class="topic-back" href="#/topic/${esc(topic.id)}">${icon('arrowLeft')}<span>${esc(topic.name)}</span></a>`
             : ''
         }
-        <h1>${esc(problem.title)}</h1>
+        <div class="problem-title-row">
+          <h1>${esc(problem.title)}</h1>
+          <button type="button" class="focus-open" data-focus-open>${icon('expand')}<span>Focus mode</span></button>
+        </div>
         <p class="problem-summary">${renderMath(problem.summary)}</p>
       </header>
 
@@ -243,10 +271,9 @@ export function renderProblemPage(root, problem, topic, { resume = false } = {})
               aria-controls="panel-${ch.id}"
               aria-selected="${ch.id === activeChapter}"
               tabindex="${ch.id === activeChapter ? '0' : '-1'}"
-            ><span>${esc(ch.label)}</span></button>`
+            >${icon(CHAPTER_LOOK[ch.id][0])}<span class="chapter-name">${esc(ch.label)}</span><span class="chapter-hint">${CHAPTER_LOOK[ch.id][1]}</span></button>`
           ).join('')}
         </div>
-        <button type="button" class="focus-open" data-focus-open>${icon('expand')}<span>Focus mode</span></button>
       </nav>
 
       ${
@@ -890,6 +917,11 @@ export function renderProblemPage(root, problem, topic, { resume = false } = {})
       btn.classList.toggle('is-done', isDone);
       if (isCurrent) btn.setAttribute('aria-current', 'step');
       else btn.removeAttribute('aria-current');
+      if (isCurrent) {
+        // on phones the row scrolls sideways: bring the current step into it
+        const row = climbStairsEl;
+        row.scrollLeft = btn.offsetLeft - row.offsetLeft - (row.clientWidth - btn.offsetWidth) / 2;
+      }
     });
   }
 

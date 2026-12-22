@@ -45,10 +45,21 @@
   </header>
   <main id="app" tabindex="-1"></main>
   <footer class="site-foot">
-    <p>Problem list follows Striver's A2Z sheet on <a href="https://takeuforward.org/" target="_blank" rel="noopener">takeUforward</a>. Your progress stays in this browser.</p>
     <p class="made-by">Made by <a href="https://curiousvolt.com/" target="_blank" rel="noopener">CuriousVolt</a></p>
+    <button type="button" class="pill dev-note-open" id="dev-note-open" aria-haspopup="dialog">Dev note</button>
   </footer>
 </div>
+<dialog class="dev-note" id="dev-note" aria-labelledby="dev-note-title">
+  <p class="eyebrow">Dev note</p>
+  <h2 id="dev-note-title" tabindex="-1" autofocus>Why I built this</h2>
+  <p>I built Invariant to make DSA fun and engaging: a workout for your brain more than preparation for interviews.</p>
+  <p>Yes, it will help you in interviews too. But the first aim is that working out why an algorithm works should be the fun and absorbing part.</p>
+  <p>It is designed for the AI world. AI can write code for you, so this site is about building the logic, not teaching you to code: see the idea, reason it through, then build it yourself.</p>
+  <h3>Credits</h3>
+  <p>The problem list follows Striver's A2Z sheet on <a href="https://takeuforward.org/" target="_blank" rel="noopener">takeUforward</a>. Thank you for putting it together.</p>
+  <p class="dev-note-small">Your progress stays in this browser.</p>
+  <form method="dialog"><button class="pill pill-primary">Close</button></form>
+</dialog>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
 <script type="module" src="./js/app.js"></script>
 </body>

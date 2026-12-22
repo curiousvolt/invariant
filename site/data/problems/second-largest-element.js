@@ -129,6 +129,7 @@ export default {
     {
       id: 'sort',
       name: 'Sort & scan back',
+      breakIt: false,
       wasteful: null,
       idea: 'Put the list in order, then walk left from the end until you meet a value smaller than the biggest one.',
       hasCallStack: false,

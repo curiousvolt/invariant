@@ -106,6 +106,7 @@ export function initSearch(button) {
   button.addEventListener('click', open);
 
   document.addEventListener('keydown', (e) => {
+    if (document.querySelector('dialog[open]')) return; // never open over the workspace or another dialog
     const typing = e.target.closest?.('input, textarea, select, [contenteditable="true"]');
     if (((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') || (e.key === '/' && !typing)) {
       e.preventDefault();

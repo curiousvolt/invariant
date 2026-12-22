@@ -10,6 +10,8 @@
 import { renderBlock, slotKeysFor } from './blocks-core.js';
 
 const STEP_LIMIT = 250000;
+const DEPTH_LIMIT = 400;
+const TIME_LIMIT_MS = 1000; // a few slow steps can also freeze the page
 
 export class Unsupported extends Error {}
 export class BindError extends Error {}
@@ -111,6 +113,9 @@ function show(v) {
   if (Array.isArray(v)) return `[${v.map(show).join(', ')}]`;
   if (v instanceof SetV) return `{${v.items().map(show).join(', ')}}`;
   if (v instanceof MapV) return `{${v.entries().map(([k, x]) => `${show(k)}: ${show(x)}`).join(', ')}}`;
+  if (v && typeof v === 'object' && Object.getPrototypeOf(v) === Object.prototype) {
+    return Object.entries(v).map(([k, x]) => `${k} = ${show(x)}`).join(', ');
+  }
   if (v === undefined) return 'nothing';
   if (v === null) return 'null';
   if (typeof v === 'number' && !Number.isFinite(v)) return v > 0 ? 'infinity' : '-infinity';
@@ -467,6 +472,13 @@ function parseHeader(text, lang) {
   return { name: m[1], params };
 }
 
+// The tests are tiny, so a huge list is a slip, and building it would freeze the page
+function listSize(n) {
+  if (!(n <= 10000)) throw new RunError(`it asked for a list of ${show(n)} items, which is far too many.`, null);
+  if (n < 0) throw new RunError(`it asked for a list of ${n} items.`, null);
+  return n;
+}
+
 function collectCalls(nodes, out) {
   for (const n of nodes) {
     if ((n.templateId === 'call' || n.templateId === 'call0') && n.slots?.name) out.add(String(n.slots.name).split('.')[0]);
@@ -481,6 +493,8 @@ class Interp {
   constructor(tree, lang) {
     this.lang = lang;
     this.steps = 0;
+    this.depth = 0;
+    this.deadline = performance.now() + TIME_LIMIT_MS;
     this.fns = new Map();
     this.out = [];
     this.top = [];
@@ -507,7 +521,7 @@ class Interp {
   }
 
   tick(node) {
-    if (++this.steps > STEP_LIMIT) {
+    if (++this.steps > STEP_LIMIT || (this.steps % 64 === 0 && performance.now() > this.deadline)) {
       throw new RunError(
         'it kept running and never stopped. Check that the counter changes inside the loop and that the loop condition can become false.',
         node
@@ -529,7 +543,7 @@ class Interp {
   lookup(name, scope) {
     const s = scope.find(name);
     if (s) return s.vars.get(name);
-    if (name in CONSTS) return CONSTS[name];
+    if (Object.hasOwn(CONSTS, name)) return CONSTS[name];
     throw new RunError(`\`${name}\` has not been created yet. Make it first with a block, or check the spelling.`, null);
   }
 
@@ -540,6 +554,7 @@ class Interp {
       return base.m.get(k);
     }
     if (!Array.isArray(base)) throw new RunError('only a list can be indexed with [ ].', null);
+    if (typeof idx === 'boolean') idx = +idx;
     if (typeof idx !== 'number' || !Number.isInteger(idx)) throw new RunError(`list position ${show(idx)} is not a whole number.`, null);
     if (idx < 0 || idx >= base.length) {
       throw new RunError(
@@ -564,6 +579,8 @@ class Interp {
         old.push(...value);
         return old;
       }
+      // a C++ bool only ever holds true or false
+      if (this.lang === 'cpp' && typeof old === 'boolean' && typeof value === 'number') value = value !== 0;
       s.vars.set(target.name, value);
       return value;
     }
@@ -596,6 +613,9 @@ class Interp {
   arith(op, a, b) {
     if (typeof a === 'boolean') a = +a;
     if (typeof b === 'boolean') b = +b;
+    for (const v of [a, b]) {
+      if (typeof v !== 'number') throw new RunError(`\`${op}\` needs two numbers, but one side is ${Array.isArray(v) ? 'a list' : v === undefined ? 'empty' : 'not a number'}.`, null);
+    }
     switch (op) {
       case '+': return a + b;
       case '-': return a - b;
@@ -714,7 +734,7 @@ class Interp {
         if (args[0] instanceof Iter) return args[0].arr.slice(args[0].i, args[1].i).map(clone);
         if (Array.isArray(args[0])) return clone(args[0]);
         const fill = args.length > 1 ? args[1] : 0;
-        return Array.from({ length: args[0] }, () => clone(fill));
+        return Array.from({ length: listSize(args[0]) }, () => clone(fill));
       }
       case 'set':
       case 'unordered_set':
@@ -757,6 +777,7 @@ class Interp {
         case 'reserve': return undefined;
         case 'resize': {
           const fill = a.length > 1 ? a[1] : 0;
+          listSize(a[0]);
           while (o.length < a[0]) o.push(fill);
           o.length = a[0];
           return undefined;
@@ -823,7 +844,7 @@ class Interp {
       case '__set': return new SetV(true);
       case '__list': return [];
       case '__map': return new MapV(false);
-      case '__fill': return Array.from({ length: a[0] }, () => clone(a[1]));
+      case '__fill': return Array.from({ length: listSize(a[0]) }, () => clone(a[1]));
       default: throw new Unsupported(`function ${n.name}`);
     }
   }
@@ -834,7 +855,11 @@ class Interp {
     }
     const scope = new Scope(null, true);
     fn.params.forEach((p, i) => scope.vars.set(p.name, p.byRef ? args[i] : clone(args[i])));
+    if (++this.depth > DEPTH_LIMIT) {
+      throw new RunError(`\`${fn.name}\` kept calling itself and never stopped. Check the case that ends the recursion.`, fn.node);
+    }
     const r = this.block(fn.node.children, scope);
+    this.depth--;
     return r && r.t === 'return' ? r.v : undefined;
   }
 
@@ -892,6 +917,7 @@ class Interp {
         const loop = new Scope(scope);
         const v = String(s.var).trim();
         if (lang === 'cpp') {
+          if (/\bbool\b/.test(s.type)) throw new RunError('a bool only holds true or false, so it cannot count. Use int for the counter.', node, 'compile');
           loop.vars.set(v, E(s.start));
           const up = s.dir === '<' || s.dir === '<=';
           for (;;) {
@@ -959,7 +985,8 @@ class Interp {
         if (T === 'var') {
           val = E(s.value);
           if (lang === 'cpp' && Array.isArray(val)) val = clone(val);
-          if (/\bint\b|long/.test(s.type) && !/vector|set|map/.test(s.type) && typeof val === 'number') val = Math.trunc(val);
+          if (/\bint\b|long/.test(s.type) && !/vector|set|map/.test(s.type) && /number|boolean/.test(typeof val)) val = Math.trunc(val);
+          if (/^(const )?bool$/.test(String(s.type).trim()) && typeof val === 'number') val = val !== 0;
         } else if (T === 'decl-init') {
           val = this.eval(parseExpr(`${s.type}(${s.args})`, 'cpp'), scope);
         } else {
@@ -1112,6 +1139,7 @@ export function buildTests(problem) {
   };
   const base = problem.defaultInput !== undefined ? problem.defaultInput : problem.defaultNumbers;
   add(clone(base));
+  for (const extra of problem.extraInputs || []) add(clone(extra));
   if (typeof problem.makeInput === 'function') {
     const real = Math.random;
     Math.random = mulberry32(hashSlug(problem.slug || 'x'));
@@ -1123,6 +1151,7 @@ export function buildTests(problem) {
       Math.random = real;
     }
   }
+  tests.real = tests.length; // the stored solution has to get every one of these right
   // short versions of the first few lists catch "what if it is empty or has one item"
   for (const input of tests.slice(0, 4)) {
     if (Array.isArray(input) && input.every((x) => typeof x === 'number')) {
@@ -1171,14 +1200,18 @@ function bindArgs(fn, input) {
 }
 
 function bindArgsRaw(fn, input, names) {
-  if (Array.isArray(input) || typeof input !== 'object') return [clone(input), ...new Array(Math.max(0, names.length - 1)).fill(undefined)].slice(0, names.length);
+  if (Array.isArray(input) || typeof input !== 'object') {
+    // a recursive lesson starts on the whole list: mergeSort(a, low, high), bubble(a, n)
+    const size = Array.isArray(input) ? input.length : undefined;
+    const whole = (name) => (/^(low|lo|l|left|start)$/.test(name) ? 0 : /^(high|hi|r|right|end)$/.test(name) ? size - 1 : name === 'n' ? size : undefined);
+    return names.map((name, i) => (i === 0 ? clone(input) : whole(name)));
+  }
   if (names.every((n) => n in input)) return names.map((n) => clone(input[n]));
   const vals = Object.values(input);
   if (vals.length === names.length) return vals.map(clone);
   throw new BindError('cannot match the inputs to the function parameters');
 }
 
-export function __runOnce(...a){return runOnce(...a)}
 function runOnce(tree, lang, input) {
   const it = new Interp(tree, lang);
   const entry = it.entry();
@@ -1268,7 +1301,8 @@ function calibrate(problem, expectedTree, lang) {
   try {
     if (typeof problem.expected !== 'function') throw new Unsupported('no expected()');
     const good = [];
-    for (const input of buildTests(problem)) {
+    const inputs = buildTests(problem);
+    for (const [at, input] of inputs.entries()) {
       let want;
       try {
         want = problem.expected(clone(input));
@@ -1280,12 +1314,12 @@ function calibrate(problem, expectedTree, lang) {
         got = runOnce(expectedTree, lang, input);
       } catch (e) {
         if (e instanceof Unsupported) throw e;
-        continue;
       }
       if (sameValue(got, want)) good.push({ input, want });
+      // passing only the easy inputs would let almost any program through
+      else if (at < inputs.real) throw new Unsupported('the stored solution does not reproduce the answers');
     }
-    const all = buildTests(problem).length;
-    if (good.length < Math.min(5, all)) throw new Unsupported('the stored solution does not reproduce the answers');
+    if (good.length < Math.min(5, inputs.length)) throw new Unsupported('the stored solution does not reproduce the answers');
     out = { ok: true, tests: good };
   } catch (e) {
     out = { ok: false, reason: e instanceof Unsupported ? e.message : String(e.message || e) };

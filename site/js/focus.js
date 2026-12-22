@@ -19,6 +19,7 @@ export function createFocusMode(page) {
       b.classList.toggle('is-on', on);
       if (on) b.setAttribute('aria-current', 'step');
       else b.removeAttribute('aria-current');
+      if (on) b.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
     });
     bar.querySelector('[data-move="-1"]').disabled = at === 0;
     bar.querySelector('[data-move="1"]').disabled = at === tabs.length - 1;
@@ -44,7 +45,7 @@ export function createFocusMode(page) {
     bar.setAttribute('aria-label', 'Slides');
     bar.innerHTML = `
       <button type="button" data-move="-1" aria-label="Previous slide">${icon('arrowLeft')}</button>
-      <div class="focus-slides">${tabs.map((t, i) => `<button type="button" data-slide="${i}">${t.textContent.trim()}</button>`).join('')}</div>
+      <div class="focus-slides">${tabs.map((t, i) => `<button type="button" data-slide="${i}">${t.querySelector('.chapter-name').textContent}</button>`).join('')}</div>
       <button type="button" data-move="1" aria-label="Next slide">${icon('arrowRight')}</button>
       <button type="button" data-exit>${icon('close')}<span>Exit</span></button>`;
     bar.addEventListener('click', (e) => {

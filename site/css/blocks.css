@@ -224,6 +224,8 @@ button.oa-console-toggle { display: inline-flex; align-items: center; gap: 6px; 
 .oa-result-head.is-err .oa-result-title { color: var(--clay-ink); }
 .oa-result-count { font-size: 13px; color: var(--mute); }
 .oa-result-message { margin: 8px 0 0; max-width: 80ch; font-size: 14px; line-height: 1.55; color: var(--ink-2); }
+button.oa-undo { margin-top: 12px; padding: 7px 14px; font-size: 13px; }
+.oa-result-message code { font: 500 0.92em/1.4 var(--mono); }
 .oa-cases { display: flex; gap: 6px; margin-top: 12px; }
 button.oa-case { padding: 4px 12px; font-size: 12.5px; border-color: transparent; }
 button.oa-case[aria-pressed="true"] { border-color: var(--line-2); background: var(--bg-2); }
@@ -433,9 +435,17 @@ button.blk-blank.is-empty-err {
   flex: none;
   width: 10px;
   height: 16px;
+  position: relative;
   opacity: 0.52;
   touch-action: none;
   background: radial-gradient(circle, var(--ink) 1.2px, transparent 1.5px) 0 0 / 5px 5px;
+}
+
+/* a finger needs more room than the dots take up */
+.blk-grip::after {
+  content: '';
+  position: absolute;
+  inset: -11px -8px -11px -10px;
 }
 
 button.blk-remove {
@@ -637,7 +647,10 @@ button.blank-chip.is-active {
   .oa-split { display: none; }
   .oa-split-y:not([hidden]) { display: block; }
   button.blk-blank { min-height: 30px; padding: 3px 10px; }
-  button.blank-chip { min-height: 34px; }
+  button.blank-chip { min-height: 38px; }
+  button.blank-close { width: 34px; height: 34px; }
+  button.blk-remove { width: 32px; height: 32px; margin: -3px -6px -3px 0; font-size: 18px; }
+  .oa-topbar button, .oa-console-bar button { min-height: 36px; }
 }
 
 /* Phones: one short top bar, icons only, names kept for screen readers */
@@ -653,6 +666,27 @@ button.blank-chip.is-active {
   .oa-bar-tools { flex: 1; flex-wrap: nowrap; justify-content: space-between; gap: 6px; min-width: 0; }
   .oa-level-tabs, .oa-actions { flex-wrap: nowrap; gap: 4px; }
   .oa-topbar button { padding: 7px 8px; font-size: 12px; white-space: nowrap; }
+  /* the result takes the palette's place until it is closed or the program changes */
+  .has-result .blocks-bench { grid-template-rows: minmax(0, 1fr); }
+  .has-result .blocks-side:has(> .blocks-tray) { display: none; }
+  .oa-console-body { height: min(var(--oa-console, 240px), 36dvh); }
+  .oa-console-bar { flex-wrap: nowrap; }
+  .oa-console-bar .oa-act-btn { min-width: 0; white-space: nowrap; }
+}
+
+/* Phone on its side: palette beside program, and the result beside the program */
+@media (max-width: 899px) and (max-height: 500px) {
+  .oa-topbar, .oa-mobile-tabs { padding-block: 4px; }
+  .oa-mobile-tab { padding-block: 4px; }
+  .blocks-pane-head { min-height: 28px; padding-block: 4px; }
+  .blocks-bench { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+  .has-result .blocks-side:has(> .blocks-tray), .has-result .oa-split-y { display: none !important; }
+  .has-result .blocks-bench { grid-template-columns: minmax(0, 1fr); }
+  .has-result .oa-blocks-pane { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: var(--oa-gap); }
+  .has-result .oa-console-body { flex: 1; height: auto; }
+  .has-result .oa-console-toggle span,
+  .has-result .oa-act-btn:not(.oa-check, [data-act="solve"]) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .has-result .oa-console-bar { flex-wrap: nowrap; }
 }
 
 /* "Or type your own" row in the blank picker */
@@ -701,4 +735,9 @@ button.blank-own-use {
   background: var(--ink);
   color: var(--bg);
   font: 600 12.5px/1.3 var(--sans);
+}
+
+/* the narrowest phones: words only, so the three buttons fit on one line */
+@media (max-width: 359px) {
+  .oa-console-bar .oa-act-btn:not([data-act="reset"]) svg.i { display: none; }
 }

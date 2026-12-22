@@ -32,6 +32,8 @@ function computeMinMax(generateSteps, base) {
   const c = new Array(n).fill(0);
 
   let minComps = countComparisons(generateSteps, a);
+  // an animation that marks no comparisons has nothing to break: skip the slow search
+  if (!minComps && !countComparisons(generateSteps, a.slice().reverse())) return null;
   let maxComps = minComps;
   let sampleNonMax = a.slice();
 
@@ -64,7 +66,10 @@ function computeMinMax(generateSteps, base) {
 }
 
 export function createBreakIt(container, problem, approach) {
-  if (!container || !problem || !approach || typeof approach.generateSteps !== 'function') {
+  // breakIt: false marks lessons where reordering breaks the premise, or where the animation
+  // leaves comparisons out, so a count would mislead
+  const off = problem?.breakIt === false || approach?.breakIt === false;
+  if (!container || !problem || !approach || off || typeof approach.generateSteps !== 'function') {
     if (container) {
       container.innerHTML = '';
       container.hidden = true;
@@ -186,7 +191,7 @@ export function createBreakIt(container, problem, approach) {
             ${icon('check')}<span>You broke it! You found a worst-case order with ${maxComps} comparisons.</span>
           </div>
         </div>
-        <div class="breakit-art">${picture.markup('height = value, left to right = your order')}</div>
+        <div class="breakit-art">${picture.markup('taller = bigger, in your order')}</div>
       </div>
     </div>
   `;

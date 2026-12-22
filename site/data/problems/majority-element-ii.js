@@ -6,6 +6,7 @@ export default {
   title: 'Majority Element-II',
   summary: 'Find every value that appears more than $\\lfloor n / 3 \\rfloor$ times in a list of $n$ items (a third of $n$, rounded down), and return them from small to large.',
   defaultNumbers: [1, 2, 1, 1, 3, 2, 2],
+  breakIt: false,
   makeInput() {
     const n = 6 + Math.floor(Math.random() * 3);
     const r = Math.random();

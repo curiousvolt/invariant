@@ -87,7 +87,8 @@ const SPLITS = {
 function wireSplitters(shell) {
   let widths = {};
   try {
-    widths = JSON.parse(localStorage.getItem(WIDTHS_KEY)) || {};
+    const saved = JSON.parse(localStorage.getItem(WIDTHS_KEY));
+    if (isPlainObject(saved)) widths = saved;
   } catch {
     widths = {};
   }
@@ -686,7 +687,7 @@ export function createBlocks(container, problemOrApproach, options = {}) {
                   <p class="blocks-label">Your program</p>
                   <span class="blocks-count" data-count="program"></span>
                 </div>
-                <div class="blocks-program slot" data-slot="root"></div>
+                <div class="blocks-program slot" data-slot="root" tabindex="0" role="group" aria-label="Your program. Press Enter to add the next block at the end. On a block, Alt and the arrow keys move it, Delete removes it."></div>
               </div>
             </div>
 
@@ -752,24 +753,29 @@ export function createBlocks(container, problemOrApproach, options = {}) {
     });
   }
 
-  // detail: { kind, index, total, input, expected, got, cases } from the runner, when it ran
+  const smallScreen = window.matchMedia('(max-width: 599px), (max-width: 899px) and (max-height: 500px)');
+
+  // detail: { undo } after the program was replaced, or { kind, index, total, input, expected, got, cases } from the runner, when it ran
   function setVerdict(text, tone = '', detail = null) {
     verdictText = text;
     verdictTone = tone;
     verdictDetail = detail;
     caseIdx = 0;
     renderConsole();
+    // on a small screen the result covers the palette, so it steps aside once the program changes
+    if (!text && smallScreen.matches) setConsoleOpen(false);
   }
 
   function setConsoleOpen(open) {
     consoleOpen = open;
+    shell.classList.toggle('has-result', open);
     consoleBodyEl.hidden = !open;
     consoleSplit.hidden = !open;
     consoleToggle.setAttribute('aria-expanded', String(open));
   }
 
   function fieldHtml(label, value, tone = '') {
-    return `<div class="oa-field${tone ? ` is-${tone}` : ''}"><span class="oa-field-label">${esc(label)}</span><code class="oa-field-value">${esc(value)}</code></div>`;
+    return `<div class="oa-field${tone ? ` is-${tone}` : ''}"><span class="oa-field-label">${esc(label === 'input' ? 'Input' : label)}</span><code class="oa-field-value">${esc(value)}</code></div>`;
   }
 
   function renderConsole() {
@@ -811,7 +817,8 @@ export function createBlocks(container, problemOrApproach, options = {}) {
         <h3 class="oa-result-title">${esc(heading)}</h3>
         ${count ? `<span class="oa-result-count">${esc(count)}</span>` : ''}
       </div>
-      ${message ? `<p class="oa-result-message">${esc(message)}</p>` : ''}
+      ${message ? `<p class="oa-result-message">${esc(message).replace(/`([^`]+)`/g, '<code>$1</code>')}</p>` : ''}
+      ${d?.undo ? `<button type="button" class="pill oa-undo" data-act="undo">${icon('rotateCcw')}<span>Put my blocks back</span></button>` : ''}
       ${cases}`;
   }
 
@@ -1091,6 +1098,8 @@ export function createBlocks(container, problemOrApproach, options = {}) {
     closePicker();
     cancelDrag();
 
+    // Start over and Show solution replace the program, so keep what the learner had
+    const undo = resetMode && program.length && !verdictDetail?.undo ? { program, nodes, nextId } : verdictDetail?.undo;
     const approachChanged = nextApproachIdx !== activeApproachIdx;
     if (!resetMode) saveCurrentState();
 
@@ -1121,7 +1130,10 @@ export function createBlocks(container, problemOrApproach, options = {}) {
       marks = null;
       slotMarks = null;
       solved = false;
-      setVerdict('', '');
+      if (undo) {
+        setVerdict('Your program is cleared.', '', { undo });
+        setConsoleOpen(true);
+      } else setVerdict('', '');
     } else if (resetMode === 'solve') {
       nextId = 0;
       nodes = new Map();
@@ -1130,7 +1142,7 @@ export function createBlocks(container, problemOrApproach, options = {}) {
       marks = null;
       slotMarks = null;
       solved = false;
-      setVerdict('This is one way to write it. Start over and build it from memory.', '');
+      setVerdict('This is one way to write it. Start over and build it from memory.', '', undo ? { undo } : null);
       setConsoleOpen(true);
     } else if (savedStates.has(key)) {
       const st = savedStates.get(key);
@@ -1337,11 +1349,24 @@ export function createBlocks(container, problemOrApproach, options = {}) {
       programCountEl.textContent = `${placedCount} / ${expectedCount} blocks`;
     }
 
+    // the blocks are rebuilt below: remember which one had the keyboard focus
+    const held = document.activeElement?.closest('.blocks-tray .blk, .blocks-program .blk')?.dataset;
+
     trayEl.innerHTML = paletteHtml();
     programEl.classList.toggle('is-selected', selected === 'root');
     programEl.innerHTML = program.length
       ? program.map((n) => blockHtml(n, true)).join('')
       : '<p class="blocks-empty">Drag a block here, or tap one from the palette, then tap each blank to fill it in.</p>';
+
+    if (held) {
+      const head =
+        (held.paletteKey
+          ? trayEl.querySelector(`[data-palette-key="${CSS.escape(held.paletteKey)}"] > .blk-head`)
+          : programEl.querySelector(`[data-id="${CSS.escape(held.id)}"] > .blk-head`)) ||
+        programEl.querySelector('.blk-head') ||
+        programEl;
+      head.focus({ preventScroll: true });
+    }
   }
 
   function blockDataFromEl(blockEl) {
@@ -1429,7 +1454,11 @@ export function createBlocks(container, problemOrApproach, options = {}) {
     }
   }
 
-  function onUp() {
+  function onUp(e) {
+    if (e.type === 'pointercancel') {
+      cancelDrag();
+      return;
+    }
     window.removeEventListener('pointermove', onMove);
     window.removeEventListener('pointerup', onUp);
     window.removeEventListener('pointercancel', onUp);
@@ -1600,6 +1629,14 @@ export function createBlocks(container, problemOrApproach, options = {}) {
       case 'console':
         setConsoleOpen(!consoleOpen);
         return;
+      case 'undo': {
+        const back = verdictDetail?.undo;
+        if (!back) return;
+        ({ program, nodes, nextId } = back);
+        selected = 'root';
+        changed();
+        return;
+      }
       case 'reset':
         setMobilePane('blocks');
         loadContext(activeApproachIdx, level, { resetMode: 'empty' });
@@ -1745,6 +1782,28 @@ export function createBlocks(container, problemOrApproach, options = {}) {
       return;
     }
 
+    if (e.target === programEl && (e.key === 'Enter' || e.key === ' ')) {
+      e.preventDefault();
+      selected = 'root';
+      render();
+      saveCurrentState();
+      return;
+    }
+
+    const placedId = e.target.classList.contains('blk-head') && e.target.closest('.blk').dataset.id;
+    if (placedId && (e.key === 'Delete' || e.key === 'Backspace')) {
+      e.preventDefault();
+      remove(placedId);
+      return;
+    }
+    if (placedId && e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+      e.preventDefault();
+      const slot = e.target.closest('.slot').dataset.slot;
+      const at = listOf(slot).findIndex((n) => n.id === placedId) + (e.key === 'ArrowUp' ? -1 : 1);
+      if (at >= 0 && at < listOf(slot).length) movePlaced(placedId, slot, at);
+      return;
+    }
+
     if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('blk-head')) {
       e.preventDefault();
       activateBlock(e.target.closest('.blk'));
@@ -1758,6 +1817,13 @@ export function createBlocks(container, problemOrApproach, options = {}) {
   };
 
   const onViewportChange = () => {
+    // a phone keyboard opening resizes the page: keep the box the learner is typing in
+    if (picker && document.activeElement?.closest('[data-own-form]')) {
+      positionPicker(
+        programEl.querySelector(`.blk-blank[data-blank-node="${picker.nodeId}"][data-blank-slot="${picker.slotKey}"]`)
+      );
+      return;
+    }
     if (picker) closePicker();
   };
 

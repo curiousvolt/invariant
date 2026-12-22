@@ -62,46 +62,118 @@
   scroll-margin-top: 14px;
 }
 
-/* one track with the current chapter raised out of it */
-.chapter-bar .chapter-tabs {
-  display: flex;
-  gap: 4px;
-  padding: 4px;
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  scrollbar-width: none;
+/* Five stages of one lesson on one track, the current one raised in its own box. The line at the
+   head of each fills as you pass it: sage for what is behind you (settled), ink for where you are. */
+.chapter-tabs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+  padding: 5px;
   background: var(--bg-2);
   border-radius: 12px;
 }
 
-.chapter-tabs::-webkit-scrollbar {
-  display: none;
-}
-
-.chapter-tab {
-  flex: 1 0 auto;
-  justify-content: center;
-  padding: 10px 14px;
+button.chapter-tab {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  justify-content: start;
+  align-content: center;
+  align-items: center;
+  column-gap: 9px;
+  row-gap: 2px;
+  min-width: 0;
+  padding: 12px 14px 9px;
   border: 1px solid transparent;
   border-radius: 9px;
   background: transparent;
-  font: 500 14.5px/1.2 var(--sans);
+  text-align: left;
+  color: var(--mute);
+  transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.chapter-tab::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 14px;
+  right: 14px;
+  height: 3px;
+  border-radius: 0 0 3px 3px;
+  background: var(--line-2);
+  opacity: 0.55;
+  transition: background-color 200ms ease, opacity 200ms ease;
+}
+
+.chapter-tab svg.i {
+  width: 16px;
+  height: 16px;
+}
+
+.chapter-name {
+  font: 500 15px/1.3 var(--sans);
+  white-space: nowrap;
+}
+
+.chapter-hint {
+  grid-column: 2;
+  font: 400 12px/1.3 var(--sans);
   color: var(--mute);
   white-space: nowrap;
-  transition: color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.chapter-tab:hover {
+button.chapter-tab:hover {
   color: var(--ink);
-  border-color: transparent !important;
+  border-color: transparent;
 }
 
-.chapter-tab[aria-selected="true"] {
+.chapter-tab:has(~ [aria-selected="true"])::before {
+  background: var(--sage);
+  opacity: 1;
+}
+
+button.chapter-tab[aria-selected="true"] {
   color: var(--ink);
-  font-weight: 600;
   background: var(--card);
-  border-color: var(--line) !important;
+  border-color: var(--line);
   box-shadow: var(--shadow);
+}
+
+.chapter-tab[aria-selected="true"]::before {
+  background: var(--ink);
+  opacity: 1;
+}
+
+.chapter-tab[aria-selected="true"] .chapter-name {
+  font-weight: 600;
+}
+
+@media (max-width: 860px) {
+  .chapter-hint {
+    display: none;
+  }
+}
+
+/* narrower screens: icon above the name */
+@media (max-width: 760px) {
+  .chapter-tabs {
+    gap: 2px;
+    padding: 4px;
+  }
+
+  button.chapter-tab {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    row-gap: 4px;
+    padding: 11px 0 8px;
+    text-align: center;
+  }
+
+  .chapter-name {
+    font-size: 12.5px;
+  }
 }
 
 .approach-strip {
@@ -1065,16 +1137,6 @@
     margin-bottom: 24px;
   }
 
-  .chapter-tabs {
-    gap: 4px 14px;
-  }
-
-  .chapter-tab {
-    font-size: 14px;
-    padding: 9px 1px 11px;
-    gap: 5px;
-  }
-
   .climb-stairs {
     gap: 6px;
     margin-bottom: 26px;
@@ -1105,20 +1167,6 @@
 }
 
 @media (max-width: 520px) {
-  .chapter-tabs {
-    justify-content: space-between;
-    gap: 4px;
-  }
-
-  .chapter-num {
-    display: none;
-  }
-
-  .chapter-tab {
-    font-size: 13.5px;
-    padding: 9px 2px 11px;
-  }
-
   .problem-nav {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1139,7 +1187,7 @@
 
   .breakit-meter-fill,
   .chapter-tab,
-  .chapter-tab::after,
+  .chapter-tab::before,
   .stair-num,
   .stair-riser {
     transition: none !important;
@@ -1192,23 +1240,25 @@
   justify-content: center;
 }
 
-/* Focus mode */
-.chapter-bar {
+/* Focus mode: its button sits beside the lesson title */
+.problem-title-row {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 12px;
+  gap: 16px;
+  margin-bottom: 8px;
 }
 
-.chapter-bar .chapter-tabs {
-  flex: 1;
+.problem-page .problem-title-row h1 {
   min-width: 0;
+  margin-bottom: 0;
 }
 
 button.focus-open {
   flex: none;
-  padding: 6px 12px;
+  padding: 7px 13px;
   font-size: 13px;
+  white-space: nowrap;
 }
 
 button.focus-open svg.i {
@@ -1217,6 +1267,13 @@ button.focus-open svg.i {
 }
 
 @media (max-width: 560px) {
+  button.focus-open {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    justify-content: center;
+  }
+
   button.focus-open span {
     position: absolute;
     width: 1px;
@@ -1230,6 +1287,7 @@ html.is-focus .topbar,
 html.is-focus .site-foot,
 html.is-focus .topic-back,
 html.is-focus .chapter-bar,
+html.is-focus .focus-open,
 html.is-focus .chapter-foot,
 html.is-focus .problem-nav {
   display: none;
@@ -1289,9 +1347,12 @@ html.is-focus .problem-header {
   border-bottom: 1px solid var(--line);
 }
 
+html.is-focus .problem-title-row {
+  margin-bottom: 4px;
+}
+
 html.is-focus .problem-page .problem-header h1 {
   font-size: clamp(1.45rem, 2.4vw, 1.95rem);
-  margin-bottom: 4px;
 }
 
 html.is-focus .problem-summary {
@@ -1358,6 +1419,14 @@ html.is-focus .chapter-panel[hidden] {
   color: var(--bg);
 }
 
+@media (max-width: 420px) {
+  .chapter-next-btn {
+    padding: 10px 13px;
+    font-size: 13.5px;
+    white-space: nowrap;
+  }
+}
+
 .climb-code .code-line {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -1378,7 +1447,7 @@ html.is-focus .chapter-panel[hidden] {
 
   .guess-panel {
     position: sticky;
-    top: 80px; /* below the sticky chapter bar */
+    top: 88px; /* below the sticky chapter bar */
   }
 
   html.is-focus .guess-panel {

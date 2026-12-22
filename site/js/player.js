@@ -180,10 +180,12 @@ export function createPlayer(container, options) {
   let fadeTimeout = null;
   let destroyed = false;
   let needsLayout = false;
+  let reservedFor = 0; // the stage width its height was last measured for
 
   // "Be the computer" state
   let btcEnabled = false;
   let btcStreak = 0;
+  let canChallenge = false; // some animations never ask for a move, so the mode has nothing to offer
   let btcChallenge = null; // { type: 'swap', targets:[a,b] } | { type: 'pick', target: idx }
   let btcPicked = -1;
   let btcResumePlay = false;
@@ -255,6 +257,7 @@ export function createPlayer(container, options) {
   const stackWrap = container.querySelector('.call-stack');
   const stackFramesEl = container.querySelector('.stack-frames');
   const toplineEl = container.querySelector('.stage-topline');
+  const stageCard = container.querySelector('.stage-card');
   const stageWrap = container.querySelector('.stage-wrap');
   const washesEl = container.querySelector('.stage-washes');
   const rangeEl = container.querySelector('.stage-range');
@@ -332,6 +335,13 @@ export function createPlayer(container, options) {
   function closeAsk() {
     askOpen = -1;
     renderAsk();
+  }
+
+  // Pressing Next or Play while a question is open passes over that one question
+  function skipAsk() {
+    if (askOpen < 0) return;
+    asked.add(askOpen);
+    closeAsk();
   }
 
   function clearBtcChallenge() {
@@ -638,6 +648,7 @@ export function createPlayer(container, options) {
       pill.textContent = String(frame);
       stackFramesEl.appendChild(pill);
     });
+    stackWrap.scrollLeft = stackWrap.scrollWidth; // keep the call that is running in view
   }
 
   function updateGrid(step) {
@@ -830,15 +841,16 @@ export function createPlayer(container, options) {
     }
     needsLayout = false;
 
-    const stageWidth = Math.max(260, measuredWidth);
+    const stageWidth = Math.max(200, measuredWidth);
     const compact = stageWidth < 460;
+    const tight = compact && stageWidth / n < 40;
     const padX = compact ? 4 : 16;
-    const gap = compact ? 6 : 12;
+    const gap = tight ? 4 : compact ? 6 : 12;
     const hasSplit = typeof step.split === 'number' && step.split >= 0 && step.split < n - 1;
     const splitGap = hasSplit ? (compact ? 12 : 20) : 0;
 
     const avail = stageWidth - padX * 2 - gap * (n - 1) - splitGap;
-    const tileW = Math.max(32, Math.min(72, Math.floor(avail / n)));
+    const tileW = Math.max(22, Math.min(72, Math.floor(avail / n)));
     const tileH = Math.max(54, Math.min(70, tileW + 4));
     const totalW = n * tileW + (n - 1) * gap + splitGap;
     const startX = Math.max(padX, Math.round((stageWidth - totalW) / 2));
@@ -896,6 +908,20 @@ export function createPlayer(container, options) {
       }
     }
 
+    // Names on neighbouring small tiles would run into each other: lift every second one
+    const raised = new Set();
+    const nudge = new Map(); // keeps a long name at either end of the row on the stage
+    let prevEnd = -Infinity;
+    let prevRaised = false;
+    for (const idx of [...ptrByIdx.keys()].sort((a, b) => a - b)) {
+      const half = (ptrByIdx.get(idx).join(', ').length * 6 + 14) / 2;
+      const mid = xOf(idx) + tileW / 2;
+      prevRaised = mid - half < prevEnd && !prevRaised;
+      if (prevRaised) raised.add(idx);
+      prevEnd = mid + half;
+      nudge.set(idx, Math.round(Math.max(0, half - mid) - Math.max(0, mid + half - stageWidth)));
+    }
+
     const activeIds = new Set();
     const hasRange = Array.isArray(step.range) && step.range.length === 2;
     const [rLow, rHigh] = hasRange ? step.range : [-1, -1];
@@ -918,6 +944,8 @@ export function createPlayer(container, options) {
       if (valEl.textContent !== String(item.val)) {
         valEl.textContent = String(item.val);
       }
+      const fit = Math.floor((tileW - 5) / (String(item.val).length * 0.61));
+      valEl.style.fontSize = fit < (compact ? 16 : 19) ? `${Math.max(9, fit)}px` : '';
 
       const isActive = hasIndex(step.active, idx);
       const isCompare = hasIndex(step.compare, idx);
@@ -940,6 +968,8 @@ export function createPlayer(container, options) {
       if (ptrs && ptrs.length > 0) {
         ptrEl.textContent = ptrs.join(', ');
         ptrEl.hidden = false;
+        ptrEl.classList.toggle('is-raised', raised.has(idx));
+        ptrEl.style.marginLeft = `${nudge.get(idx)}px`;
       } else {
         ptrEl.textContent = '';
         ptrEl.hidden = true;
@@ -1007,7 +1037,7 @@ export function createPlayer(container, options) {
     positionStage(step);
     graphView.update(step.graph);
     // "Be the computer" asks about items in a row, so it needs a row
-    btcToggleBtn.hidden = !(step.items && step.items.length);
+    btcToggleBtn.hidden = !canChallenge || !(step.items && step.items.length);
     updateGrid(step);
     updateTrays(step);
     updateNote(step.note);
@@ -1019,6 +1049,40 @@ export function createPlayer(container, options) {
     if (typeof onStepChange === 'function') {
       onStepChange(step, stepIdx, steps.length, currentInput);
     }
+  }
+
+  // Give the stage the height of its tallest step up front, so the controls under it
+  // stay where they are while the reader steps through.
+  function reserveHeight() {
+    const width = stageCard.clientWidth;
+    if (!width || width === reservedFor || steps.length === 0) return;
+    reservedFor = width;
+    stageCard.style.minHeight = '';
+    let tallest = 0;
+    for (const step of steps) {
+      const hasRow = Boolean(step.items?.length);
+      stageWrap.hidden = indicesEl.hidden = !(hasRow || (!step.grid?.rows && !step.graph));
+      graphView.update(step.graph);
+      updateGrid(step);
+      updateTrays(step);
+      updateNote(step.note);
+      updateVars(step.vars);
+      tallest = Math.max(tallest, stageCard.offsetHeight); // the old sentence lingers while it fades
+      sayEl.innerHTML = renderMath(step.say || '');
+      tallest = Math.max(tallest, stageCard.offsetHeight);
+    }
+    stageCard.style.minHeight = `${tallest}px`;
+    clearDrawings();
+    lastSay = '';
+    sayEl.innerHTML = '';
+  }
+
+  function clearDrawings() {
+    graphView.clear();
+    gridEl.innerHTML = '';
+    gridCellMap.clear();
+    traysEl.innerHTML = '';
+    trayTileMaps.length = 0;
   }
 
   function goToStep(nextIdx) {
@@ -1041,6 +1105,7 @@ export function createPlayer(container, options) {
     stepIdx = 0;
     asked = new Set();
     askOff = false;
+    canChallenge = steps.some((step, i) => !step.ask && detectChallenge(step, steps[i + 1]));
     closeAsk();
     lastSay = '';
     if (steps.length > 0 && Array.isArray(steps[0].items)) {
@@ -1050,11 +1115,9 @@ export function createPlayer(container, options) {
     }
     washesEl.innerHTML = '';
     washNodes = [];
-    graphView.clear();
-    gridEl.innerHTML = '';
-    gridCellMap.clear();
-    traysEl.innerHTML = '';
-    trayTileMaps.length = 0;
+    clearDrawings();
+    reservedFor = 0;
+    reserveHeight();
     renderCurrentStep();
     window.requestAnimationFrame(() => {
       if (!destroyed && steps.length > 0) {
@@ -1115,6 +1178,7 @@ export function createPlayer(container, options) {
       goToStep(stepIdx + 1);
       return;
     }
+    skipAsk();
     tryAdvance(false);
   });
 
@@ -1128,6 +1192,7 @@ export function createPlayer(container, options) {
       btcResumePlay = true;
       return;
     }
+    skipAsk();
     if (stepIdx >= steps.length - 1) {
       clearBtcChallenge();
       goToStep(0);
@@ -1194,6 +1259,10 @@ export function createPlayer(container, options) {
 
   function relayout(instant = false) {
     if (destroyed || steps.length === 0) return;
+    if (stageCard.clientWidth && stageCard.clientWidth !== reservedFor) {
+      reserveHeight();
+      renderCurrentStep();
+    }
     if (!stageWrap.clientWidth) return;
     const snap = instant || needsLayout;
     needsLayout = false;
@@ -1207,13 +1276,16 @@ export function createPlayer(container, options) {
 
   let resizeObserver = null;
   const onResize = () => {
-    if (!destroyed && steps.length > 0 && stageWrap.clientWidth > 0) {
-      relayout(needsLayout);
-    }
+    // a frame later: relayout can change the size being observed
+    window.requestAnimationFrame(() => {
+      if (!destroyed && steps.length > 0 && stageCard.clientWidth > 0) {
+        relayout(needsLayout);
+      }
+    });
   };
   if (typeof ResizeObserver !== 'undefined') {
     resizeObserver = new ResizeObserver(onResize);
-    resizeObserver.observe(stageWrap);
+    resizeObserver.observe(stageCard);
   } else {
     window.addEventListener('resize', onResize);
   }

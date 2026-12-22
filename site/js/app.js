@@ -19,9 +19,9 @@ let activeCleanup = null;
 let routeToken = 0;
 let resumeRequested = false;
 
-// Remember where the reader was on each hash, so Back and Forward return there.
+// Remember where the reader was on each history entry, so Back and Forward return there.
 const scrollMemory = new Map();
-let currentHash = window.location.hash || '#/';
+let currentEntry = null;
 let traversing = false;
 let pendingRestore = null;
 
@@ -309,11 +309,14 @@ function mountWallCard(container) {
   update(Number(slider.value));
 }
 
+// the sheet writes both "FAQs (Medium)" and "FAQs(Medium)"
+const groupName = (name) => (name || '').replace(/(\S)\(/g, '$1 (');
+
 function groupProblems(problems) {
   const groups = [];
   const byName = new Map();
   problems.forEach((p, globalIdx) => {
-    const gName = p.group || 'Problems';
+    const gName = groupName(p.group) || 'Problems';
     if (!byName.has(gName)) {
       const entry = { name: gName, items: [] };
       byName.set(gName, entry);
@@ -491,7 +494,7 @@ function renderNotWrittenPage(item, topic) {
             ? `<a class="topic-back" href="#/topic/${esc(topic.id)}">${icon('arrowLeft')}<span>${esc(topic.name)}</span></a>`
             : ''
         }
-        ${item.group ? `<p class="eyebrow">${esc(item.group)}</p>` : ''}
+        ${item.group ? `<p class="eyebrow">${esc(groupName(item.group))}</p>` : ''}
         <h1>${esc(item.title)}</h1>
       </header>
 
@@ -564,18 +567,17 @@ async function handleRoute() {
   const token = ++routeToken;
   const traversal = traversing;
   traversing = false;
-  const nextHash = window.location.hash || '#/';
 
-  if (currentHash !== nextHash) {
-    scrollMemory.set(currentHash, window.scrollY);
-  }
+  if (currentEntry) scrollMemory.set(currentEntry, window.scrollY);
   if (traversal) {
-    pendingRestore = scrollMemory.has(nextHash) ? scrollMemory.get(nextHash) : 0;
+    currentEntry = window.history.state.entry;
+    pendingRestore = scrollMemory.get(currentEntry) ?? 0;
   } else {
     pendingRestore = null;
     jumpTo(0);
+    currentEntry = Date.now();
+    window.history.replaceState({ entry: currentEntry }, '');
   }
-  currentHash = nextHash;
 
   if (typeof activeCleanup === 'function') {
     try {
@@ -665,8 +667,18 @@ async function handleRoute() {
 
 initTheme();
 initSearch(document.getElementById('search-open'));
-window.addEventListener('popstate', () => {
-  traversing = true;
+
+const devNote = document.getElementById('dev-note');
+document.getElementById('dev-note-open').addEventListener('click', () => devNote.showModal());
+// a click on the backdrop lands on the dialog itself; so does one on its padding, hence the box test
+devNote.addEventListener('click', (e) => {
+  const box = devNote.getBoundingClientRect();
+  if (e.target === devNote && (e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom)) devNote.close();
+});
+window.addEventListener('hashchange', () => devNote.close());
+window.addEventListener('popstate', (event) => {
+  // Following a link fires popstate too; only an entry we have already shown carries our mark.
+  traversing = Boolean(event.state?.entry);
 });
 window.addEventListener('hashchange', () => {
   handleRoute().then(() => settleRoute());

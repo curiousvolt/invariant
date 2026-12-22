@@ -89,7 +89,9 @@ const LAST_KEY = 'dsa:last';
 export function getLast() {
   try {
     const last = JSON.parse(read(LAST_KEY) || 'null');
-    return last && typeof last.slug === 'string' ? last : null;
+    if (!last || typeof last.slug !== 'string' || typeof last.title !== 'string') return null;
+    const whole = (n) => (Number.isInteger(n) && n >= 0 ? n : 0);
+    return { ...last, approach: whole(last.approach), step: whole(last.step), total: whole(last.total) };
   } catch {
     return null;
   }

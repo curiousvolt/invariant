@@ -19,6 +19,7 @@ export default {
   title: 'Remove duplicates from sorted array',
   summary: 'In a sorted list, move one copy of each value to the front, in the same list, and return how many different values there are.',
   defaultNumbers: [1, 1, 2, 2, 2, 3, 4, 4],
+  breakIt: false,
   makeInput() {
     const n = 7 + Math.floor(Math.random() * 2);
     const nums = [];

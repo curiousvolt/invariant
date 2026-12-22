@@ -439,12 +439,20 @@
 @media (max-width: 520px) {
   .problem-row {
     padding: 14px;
-    gap: 8px 12px;
-    flex-wrap: wrap;
+    gap: 12px;
   }
 
-  .problem-status {
-    margin-left: 38px;
+  /* the tick says it; the words go to the title */
+  .problem-status.is-solved {
+    padding: 8px 14px;
+  }
+
+  .problem-status.is-solved span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 }
 
@@ -520,9 +528,4 @@
 
 .further-panel {
   margin-top: 32px;
-}
-
-.further-panel .info-card {
-  border-top: 0;
-  padding-top: 0;
 }

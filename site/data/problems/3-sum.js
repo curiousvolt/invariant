@@ -6,6 +6,8 @@ export default {
   title: '3 Sum',
   summary: 'Find every different group of three numbers in a list that adds up to $0$, and list each group only once.',
   defaultInput: [-1, 0, 1, 2, -1, -4],
+  breakIt: false,
+  extraInputs: [[-2, -2, 0, 0, 2, 2], [0, 0, 0, 0], [-4, 1, 1, 3, 3]], // repeated values: a program must not report a triplet twice
   makeInput() {
     const n = 6 + Math.floor(Math.random() * 2);
     if (Math.random() < 0.2) {

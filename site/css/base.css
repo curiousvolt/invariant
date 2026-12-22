@@ -442,12 +442,6 @@ kbd {
   max-width: none;
 }
 
-/* A quiet content block: a hairline above a title, then text */
-.info-card {
-  border-top: 1.5px solid var(--ink);
-  padding-top: 14px;
-}
-
 .card-head {
   display: flex;
   align-items: center;
@@ -739,6 +733,58 @@ kbd {
   margin-top: 0;
 }
 
+.dev-note-open {
+  padding: 5px 12px;
+  font-size: 12.5px;
+}
+
+.dev-note {
+  width: min(520px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 28px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-card);
+  background: var(--card);
+  color: var(--ink-2);
+  box-shadow: var(--shadow-lift);
+}
+
+.dev-note::backdrop {
+  background: rgb(31 28 25 / 0.55);
+}
+
+.dev-note h2 {
+  outline: none; /* takes the focus on opening, so the note starts at its top */
+  margin-bottom: 14px;
+  color: var(--ink);
+}
+
+.dev-note h3 {
+  margin: 22px 0 6px;
+  font-size: 1rem;
+  color: var(--ink);
+}
+
+.dev-note p + p {
+  margin-top: 12px;
+}
+
+.dev-note .dev-note-small {
+  font-size: 13px;
+  color: var(--mute);
+}
+
+.dev-note form {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+
+.math-glue {
+  white-space: nowrap;
+}
+
 /* Scrollbars */
 * {
   scrollbar-width: thin;
@@ -784,6 +830,12 @@ kbd {
     margin-right: 0;
   }
 
+  /* the heading right below already names the page */
+  .crumb-current,
+  .crumb-sep:has(+ .crumb-current) {
+    display: none;
+  }
+
   .brand {
     margin-right: auto;
   }
@@ -797,6 +849,12 @@ kbd {
   .tb-btn {
     padding: 6px 9px;
     gap: 6px;
+  }
+}
+
+@media (max-width: 370px) {
+  #theme-label {
+    display: none;
   }
 }
 

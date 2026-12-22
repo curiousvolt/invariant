@@ -21,6 +21,8 @@ export default {
   title: 'Problem Title',
   summary: 'One plain-English sentence describing what the problem asks and does.',
   defaultInput: /* sample input shown on first load (or defaultNumbers for numeric arrays) */,
+  // extraInputs: [ ... ],  // more inputs `Check` runs the learner's blocks on, for cases makeInput rarely gives
+  // breakIt: false,  // here or on one approach: hides Break it when reordering makes no sense or `compare` skips work
   makeInput() {
     // Returns a fresh random valid input (small enough to animate cleanly: 5–8 items).
   },

@@ -285,6 +285,10 @@
   pointer-events: none;
 }
 
+.tile-ptr.is-raised {
+  top: -39px;
+}
+
 .tile.is-btc-ready {
   cursor: pointer;
 }

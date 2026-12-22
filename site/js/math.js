@@ -22,6 +22,14 @@ function renderTex(str) {
   const re = /\$([^$\n]+?)\$/g;
   let match;
 
+  // keep a comma or full stop on the same line as the formula before it
+  const glue = (html) => {
+    const tail = raw.slice(re.lastIndex).match(/^[.,;:!?)]+/);
+    if (!tail) return html;
+    re.lastIndex += tail[0].length;
+    return `<span class="math-glue">${html}${esc(tail[0])}</span>`;
+  };
+
   while ((match = re.exec(raw)) !== null) {
     if (match.index > lastIdx) {
       out += esc(raw.slice(lastIdx, match.index));
@@ -29,10 +37,10 @@ function renderTex(str) {
     const expr = match[1];
     if (hasKatex) {
       try {
-        out += window.katex.renderToString(expr, {
+        out += glue(window.katex.renderToString(expr, {
           throwOnError: false,
           strict: false
-        });
+        }));
       } catch {
         out += esc(expr);
       }

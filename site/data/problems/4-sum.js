@@ -6,6 +6,8 @@ export default {
   title: '4 Sum',
   summary: 'Find every different group of four numbers in a list that adds up to a given `target`, and list each group only once.',
   defaultInput: { nums: [1, 0, -1, 0, -2, 2], target: 0 },
+  // repeated values: a program must not report a quadruplet twice
+  extraInputs: [{ nums: [2, 2, 2, 2, 2, 2], target: 8 }, { nums: [-2, -2, 0, 0, 2, 2], target: 0 }],
   makeInput() {
     const n = 6 + Math.floor(Math.random() * 2);
     const nums = Array.from({ length: n }, () => Math.floor(Math.random() * 8) - 3);
