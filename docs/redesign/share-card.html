@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<!-- Source of site/share.png: open at 1200 x 630 and take a screenshot. -->
+<html lang="en"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..800&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; }
+body { width: 1200px; height: 630px; padding: 60px 72px 64px; display: flex; flex-direction: column; justify-content: space-between; background: #1D5743; color: #F8F6EC; font-family: 'Schibsted Grotesk', sans-serif; }
+.brand { display: flex; align-items: center; gap: 16px; font-size: 34px; font-weight: 700; letter-spacing: -0.02em; }
+.brand svg { width: 52px; height: 52px; }
+h1 { font-size: 88px; font-weight: 700; line-height: 1; letter-spacing: -0.035em; }
+.row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 18px; }
+.row span { display: grid; place-items: center; height: 158px; border-radius: 18px; background: #F8F6EC; box-shadow: 0 11px 0 #CFCAB6; color: #14211B; font-size: 72px; font-weight: 700; }
+.row .in { translate: 0 11px; background: #174636; box-shadow: inset 0 5px 0 rgb(0 0 0 / .22); color: #B9D3C5; }
+.row .on { translate: 0 -12px; background: #FF6A3A; box-shadow: 0 11px 0 #C9431A; }
+</style></head><body>
+<div class="brand"><svg viewBox="0 0 64 64"><rect x="2" y="8" width="18" height="42" rx="4" fill="#BDB9A6"/><rect x="44" y="8" width="18" height="42" rx="4" fill="#BDB9A6"/><rect x="2" y="8" width="18" height="35" rx="4" fill="#F8F6EC"/><rect x="44" y="8" width="18" height="35" rx="4" fill="#F8F6EC"/><rect x="23" y="20" width="18" height="35" rx="4" fill="#FF6A3A"/></svg>Invariant</div>
+<h1>Learn algorithms by<br>moving the pieces</h1>
+<div class="row"><span class="in">1</span><span class="in">2</span><span>6</span><span class="on">3</span><span>5</span><span>4</span></div>
+</body></html>

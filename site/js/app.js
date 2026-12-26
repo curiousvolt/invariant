@@ -640,6 +640,36 @@ async function handleRoute() {
 initTheme();
 initSearch(document.getElementById('search-open'));
 
+// Share this page: the phone's own share menu, or a copied link on a computer
+const shareBtn = document.getElementById('share-page');
+shareBtn.innerHTML = `${icon('share')}<span class="tb-tip" role="status"></span>`;
+const shareTip = shareBtn.querySelector('.tb-tip');
+let shareTimer = 0;
+shareBtn.addEventListener('click', async () => {
+  const url = location.href;
+  if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+    try {
+      await navigator.share({ title: document.title, url });
+      return;
+    } catch (err) {
+      if (err.name === 'AbortError') return; // closed without sharing
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(url);
+  } catch {
+    window.prompt('Copy this link', url);
+    return;
+  }
+  shareTip.textContent = 'Link copied';
+  shareBtn.querySelector('svg').outerHTML = icon('check');
+  clearTimeout(shareTimer);
+  shareTimer = setTimeout(() => {
+    shareTip.textContent = '';
+    shareBtn.querySelector('svg').outerHTML = icon('share');
+  }, 1800);
+});
+
 const devNote = document.getElementById('dev-note');
 document.querySelectorAll('[data-dev-note]').forEach((b) => b.addEventListener('click', () => devNote.showModal()));
 // a click on the backdrop lands on the dialog itself; so does one on its padding, hence the box test

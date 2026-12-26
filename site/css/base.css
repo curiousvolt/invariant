@@ -216,6 +216,9 @@ svg.i {
 
 .tb-btn:hover { background: rgb(248 246 236 / 0.22); }
 .tb-btn.is-square { width: 44px; padding: 0; }
+#share-page { position: relative; }
+.tb-tip { position: absolute; top: calc(100% + 10px); right: 0; z-index: 20; padding: 7px 12px; border-radius: 9px; background: var(--tile); box-shadow: 0 3px 0 var(--tile-side); color: var(--tile-ink); font-size: 14px; font-weight: 600; white-space: nowrap; pointer-events: none; }
+.tb-tip:empty { display: none; }
 .tb-topics { background: none; padding-inline: 12px; }
 #theme-icon { display: inline-flex; }
 
@@ -435,6 +438,7 @@ dialog::backdrop { background: rgb(10 20 15 / 0.62); }
 .site-foot a:hover { text-decoration: underline; text-underline-offset: 4px; }
 
 * { scrollbar-width: thin; scrollbar-color: var(--line-2) transparent; }
+a, button, summary { -webkit-tap-highlight-color: transparent; }
 .table, .table * { scrollbar-color: rgb(248 246 236 / 0.35) transparent; }
 
 /* ==========================================================================

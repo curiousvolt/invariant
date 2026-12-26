@@ -24,6 +24,8 @@
 
 **Screen sizes:** checked from 360 to 1920 wide. From 1100 up, table and panel sit side by side and the page itself does not scroll. Below that they stack, and the table shows only in Play. Below 700 the player controls stay at the bottom of the screen. Nothing scrolls sideways except long code.
 
+**Top bar:** Topics, search, share, theme. Share opens the phone's share menu, or copies the page's link on a computer. Shared links show `site/share.png` (source: `docs/redesign/share-card.html`); every page shows the same card, because the part of the address after `#` never reaches the server.
+
 **Footer:** a green band like the top of the page, with only "Made by CuriousVolt" and a raised Dev note button (not in the top bar). The Dev note is the owner's own words: do not rewrite it.
 
 **The owner has rejected these:**
