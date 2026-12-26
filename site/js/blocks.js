@@ -1023,7 +1023,7 @@ export function createBlocks(container, problemOrApproach, options = {}) {
         <span class="blank-picker-title">Choose ${esc(slotTitle)}</span>
         <div class="blank-picker-head-actions">
           ${currentVal ? '<button type="button" class="blank-clear" data-picker-clear>Clear</button>' : ''}
-          <button type="button" class="blank-close" data-picker-close aria-label="Close choices">\u00d7</button>
+          <button type="button" class="blank-close" data-picker-close aria-label="Close choices">${icon('close')}</button>
         </div>
       </div>
       <div class="blank-picker-chips" role="listbox" aria-label="Choices for ${esc(slotTitle)}">

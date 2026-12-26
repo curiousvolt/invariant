@@ -156,7 +156,7 @@
 
 .quiz-full { width: 100%; height: 100%; max-width: none; max-height: none; border: 0; padding: 20px; overflow: auto; }
 .quiz-full[open] { display: flex; flex-direction: column; }
-.quiz-close { align-self: flex-end; flex: none; }
+.table .quiz-close { align-self: flex-end; flex: none; background: var(--tile); box-shadow: 0 4px 0 var(--tile-side); color: var(--tile-ink); }
 .quiz { width: 100%; max-width: 720px; margin: auto; padding: 24px 0 48px; }
 .quiz-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 32px; }
 .quiz-count { font-size: 15px; color: var(--on-table-2); white-space: nowrap; }

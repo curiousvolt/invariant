@@ -37,6 +37,8 @@
   /* raised things on the page, away from the table */
   --raise: #FFFFFF;
   --raise-side: #C3CCC1;
+  --btn: #E4EAE1; /* raised, on a white panel */
+  --btn-side: #B4BFB3;
   --blank: #DAE0D7;
   --board-tile: #FFFEF8;
   --board-side: #B5B8A5;
@@ -75,6 +77,8 @@
 
   --raise: #26312B;
   --raise-side: #080C0A;
+  --btn: #2B3731;
+  --btn-side: #080C0A;
   --blank: #232E28;
   --board-tile: #E9EAE0;
   --board-side: #8B8D7E;

@@ -20,7 +20,7 @@
   - **Reason:** six questions, one at a time, over pseudocode that grows with each answer.
   - **Build:** the way into the full-screen block workspace, the quick test, and Break it where it applies.
   - **Focus** hides everything but the table; "Show code" brings the panel back.
-- **Build workspace:** statement and examples, blocks, program, and a result console, with panels that resize by dragging the gaps. `Check` behaves like a judge: it shows the compile error, runtime error or wrong answer, marks only the line that broke, and never says which blocks are right. It runs the learner's blocks (`site/js/runner.js`), so equivalent programs all pass; blanks accept typed expressions as well as chips.
+- **Build workspace:** statement and examples, blocks, program, and a result console, with panels that resize by dragging the gaps. Every action there is a raised button, never bare text; choices such as Plain steps / Real C++ sit in a sunken tray with the chosen one raised. `Check` behaves like a judge: it shows the compile error, runtime error or wrong answer, marks only the line that broke, and never says which blocks are right. It runs the learner's blocks (`site/js/runner.js`), so equivalent programs all pass; blanks accept typed expressions as well as chips.
 
 **Screen sizes:** checked from 360 to 1920 wide. From 1100 up, table and panel sit side by side and the page itself does not scroll. Below that they stack, and the table shows only in Play. Below 700 the player controls stay at the bottom of the screen. Nothing scrolls sideways except long code.
 
@@ -30,6 +30,7 @@
 - Line drawings and other flat 2D animations in lessons. The tiles are the picture. (`art` in older lesson files is no longer shown.)
 - Any lesson screen besides Play, Reason and Build.
 - Texture on the green table.
+- An indigo table. It was tried in place of the green and turned down.
 - Connector lines between cards or items on the home page.
 - Line-ordering puzzles and type-the-code exercises. Coding practice is the block builder.
 - Em dashes in interface text.
