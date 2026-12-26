@@ -246,7 +246,7 @@ html.is-focus .lesson-head { border-top: 0; }
   .lesson-foot { flex-wrap: wrap; }
   .lesson-foot .pill-primary { flex: 1 1 auto; }
   /* the player controls are fixed to the bottom in Play */
-  .shell:has(.lesson[data-chapter="watch"]) { padding-bottom: 116px; }
+  .shell:has(.lesson[data-chapter="watch"]) .site-foot { padding-bottom: 134px; }
   html.is-focus .shell { padding-bottom: 0 !important; }
   html.is-focus .player-box { padding-bottom: 126px; }
   html.is-focus.has-panel .shell { padding-bottom: 116px !important; }

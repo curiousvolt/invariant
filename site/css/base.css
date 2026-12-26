@@ -412,10 +412,8 @@ dialog::backdrop { background: rgb(10 20 15 / 0.62); }
 }
 
 .dev-note h2 { outline: none; margin-bottom: 16px; }
-.dev-note h3 { margin: 24px 0 6px; }
 .dev-note p { color: var(--ink-2); }
 .dev-note p + p { margin-top: 12px; }
-.dev-note .dev-note-small { font-size: 15px; color: var(--mute); }
 .dev-note form { margin-top: 24px; }
 
 /* ==========================================================================
@@ -424,20 +422,17 @@ dialog::backdrop { background: rgb(10 20 15 / 0.62); }
 
 .site-foot {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 6px 28px;
-  margin: clamp(56px, 7vw, 96px) var(--gutter) 0;
-  padding: 20px 0 26px;
-  border-top: 1px solid var(--line);
-  font-size: 15px;
-  color: var(--mute);
+  gap: 16px;
+  margin-top: clamp(56px, 7vw, 96px);
+  padding: 22px var(--gutter) 26px;
+  font-size: 16px;
+  color: var(--on-table-2);
 }
 
-.site-foot a, .site-foot .link-btn { font-size: 15px; color: var(--ink-2); text-decoration: underline; text-underline-offset: 4px; }
-.site-foot .link-btn { padding-inline: 0; }
-.site-foot a:hover, .site-foot .link-btn:hover { color: var(--ink); }
+.site-foot a { color: var(--on-table); font-weight: 600; text-decoration: none; }
+.site-foot a:hover { text-decoration: underline; text-underline-offset: 4px; }
 
 * { scrollbar-width: thin; scrollbar-color: var(--line-2) transparent; }
 .table, .table * { scrollbar-color: rgb(248 246 236 / 0.35) transparent; }
@@ -454,7 +449,6 @@ dialog::backdrop { background: rgb(10 20 15 / 0.62); }
 
 @media (max-width: 640px) {
   :root { --bar: 64px; }
-  .site-foot { flex-direction: column; align-items: flex-start; }
 }
 
 @media (prefers-reduced-motion: reduce) {
