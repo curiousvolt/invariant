@@ -224,7 +224,7 @@
   padding: 8px 8px 8px 18px;
   border-radius: 12px;
   background: var(--deep);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .btc-prompt.is-err { box-shadow: inset 4px 0 0 var(--signal); }

@@ -646,7 +646,7 @@ export function createBlocks(container, problemOrApproach, options = {}) {
         <div class="oa-main">
           <aside class="oa-problem-pane" id="oa-pane-problem" aria-label="Problem statement">
             <div class="oa-stmt">
-              <h2 class="oa-stmt-title">${esc(titleText)}</h2>
+              <h2 class="oa-stmt-title">The task</h2>
               ${problem.summary ? `<p class="oa-stmt-summary">${renderMath(problem.summary)}</p>` : ''}
               ${renderExamplesHtml(examples)}
               <details class="oa-hint" data-hint hidden>

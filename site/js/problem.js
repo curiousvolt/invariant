@@ -275,18 +275,6 @@ export function renderProblemPage(root, problem, topic, { resume = false } = {})
                 : ''
             }
           </div>
-          <nav class="problem-nav" aria-label="Previous and next problems">
-            ${
-              prevProb
-                ? `<a class="problem-nav-link is-prev" href="#/p/${encodeURIComponent(prevProb.slug)}"><span class="problem-nav-dir">Previous</span><span class="problem-nav-title">${esc(prevProb.title)}</span></a>`
-                : '<span></span>'
-            }
-            ${
-              nextProb
-                ? `<a class="problem-nav-link is-next" href="#/p/${encodeURIComponent(nextProb.slug)}"><span class="problem-nav-dir">Next</span><span class="problem-nav-title">${esc(nextProb.title)}</span></a>`
-                : '<span></span>'
-            }
-          </nav>
           </div>
           <div class="play-body" data-play-body>
           <p class="lesson-task">${renderMath(problem.summary)}</p>
@@ -345,6 +333,18 @@ export function renderProblemPage(root, problem, topic, { resume = false } = {})
               : ''
           }
           </details>
+          <nav class="problem-nav" aria-label="Previous and next problems">
+            ${
+              prevProb
+                ? `<a class="problem-nav-link is-prev" href="#/p/${encodeURIComponent(prevProb.slug)}"><span class="problem-nav-dir">Previous</span><span class="problem-nav-title">${esc(prevProb.title)}</span></a>`
+                : '<span></span>'
+            }
+            ${
+              nextProb
+                ? `<a class="problem-nav-link is-next" href="#/p/${encodeURIComponent(nextProb.slug)}"><span class="problem-nav-dir">Next</span><span class="problem-nav-title">${esc(nextProb.title)}</span></a>`
+                : '<span></span>'
+            }
+          </nav>
         `)}
 
         ${panel('steps', `
@@ -515,6 +515,7 @@ export function renderProblemPage(root, problem, topic, { resume = false } = {})
   function syncFoot() {
     const { back, next } = FOOT[activeChapter];
     const settled = activeChapter === 'watch' && atEnd();
+    lessonEl.toggleAttribute('data-finished', settled && finished);
     const climbDone = climbRungs.length > 0 && climbIdx === climbRungs.length - 1 && climbRevealed.has(climbIdx);
     const ready = settled || (activeChapter === 'steps' && climbDone);
     const nextHtml =
@@ -831,7 +832,7 @@ export function renderProblemPage(root, problem, topic, { resume = false } = {})
           : `
       ${rung.choices ? renderChoices(rung.choices, climbPicks.get(climbIdx) || new Set()) : ''}
       <div class="climb-actions">
-        <button type="button" class="${rung.choices ? 'link-btn' : 'pill-primary'}" data-climb-action="reveal"><span>${rung.choices ? 'Just show me' : 'Reveal answer'}</span></button>
+        <button type="button" class="${rung.choices ? 'is-quiet' : 'pill-primary'}" data-climb-action="reveal"><span>${rung.choices ? 'Just show me' : 'Reveal answer'}</span></button>
         ${
           climbIdx > 0
             ? `<button type="button" class="link-btn climb-prev-btn" data-climb-action="prev">${icon('arrowLeft')}<span>Previous</span></button>`

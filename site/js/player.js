@@ -288,7 +288,7 @@ export function createPlayer(container, options) {
         ${
           solved
             ? '<button type="button" class="pill pill-primary" data-ask="go">Continue</button>'
-            : '<button type="button" class="pill" data-ask="off">Just play it</button>'
+            : '<button type="button" class="pill is-quiet" data-ask="off">Just play it</button>'
         }
       </div>`;
   }

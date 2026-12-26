@@ -302,7 +302,7 @@ svg.i {
 
 .sec-head {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 480px);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
   align-items: end;
   gap: 12px 60px;
 }

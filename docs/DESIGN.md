@@ -8,7 +8,7 @@
 
 **Look:** plain green table, cream tiles, pale grey-green page, one orange. Boxy and playful, with no texture, gradients, glass or glow. Light and dark themes (applied before first paint in `site/index.html`). Orange means "look here"; one orange button per screen, plus the player's Play button. The next choice is cream or white, the least important is plain text. The logo's flat orange tile is the one exception.
 
-**Typography:** Schibsted Grotesk for everything, DM Mono (ligatures off) for code, positions and variable names.
+**Typography:** Schibsted Grotesk for everything, DM Mono (ligatures off) for code, positions and variable names. Only short headings, names and buttons are bold. A sentence or a question never is: it gets a larger size instead. Text that leads is dark, the detail under it is grey.
 
 **Stylesheets:** the variables and shared parts are in `site/css/base.css`; then `home.css`, `topic.css`, `problem.css`, `player.css` and `blocks.css`, linked from `site/index.html`.
 

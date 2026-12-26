@@ -42,11 +42,11 @@
 
 .lesson-panel { position: relative; min-width: 0; padding: 8px var(--pad) 28px; }
 .lesson-panel h2 { font-size: 1.375rem; letter-spacing: -0.015em; line-height: 1.25; }
-.lesson-panel h3 { font-size: 1.125rem; }
+.lesson-panel h3 { font-size: 1.0625rem; font-weight: 600; }
 
 .lesson-foot { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px var(--pad) 22px; border-top: 1px solid var(--line); }
 .lesson-foot > :only-child { flex: 1; }
-.lesson-foot .link-btn { margin-right: auto; }
+.lesson-foot .link-btn { margin-right: auto; padding-left: 0; }
 
 /* text tabs: approaches, pseudocode or C++ */
 .text-tab { min-height: 44px; padding: 0 2px; border-radius: 4px; background: none; box-shadow: none; color: var(--mute); font-weight: 550; }
@@ -58,15 +58,16 @@
 /* ---- background reading, closed until asked for ---- */
 
 .why { margin-top: 30px; border-top: 1px solid var(--line); }
-.why summary { display: flex; align-items: center; justify-content: space-between; min-height: 52px; font-weight: 600; cursor: pointer; list-style: none; }
+.why summary { display: flex; align-items: center; justify-content: space-between; min-height: 56px; font-size: 1.375rem; font-weight: 700; letter-spacing: -0.015em; cursor: pointer; list-style: none; }
 .why summary::-webkit-details-marker { display: none; }
 .why summary .i { transition: rotate 180ms ease; }
 .why[open] summary .i { rotate: 180deg; }
 .why[open] { padding-bottom: 12px; }
 
-.lesson-task { margin-bottom: 18px; color: var(--mute); }
-.idea-hook { padding-top: 6px; font-size: 1.1875rem; font-weight: 600; line-height: 1.4; }
-.guess-panel { margin-top: 28px; padding: 22px; border-radius: var(--r-card); background: var(--card); }
+.lesson-task { margin-bottom: 12px; font-size: 1.125rem; }
+.idea-hook { padding-top: 4px; font-size: 1.125rem; line-height: 1.5; }
+.lesson-panel .guess-panel h3 { font-size: 1.125rem; font-weight: 400; letter-spacing: 0; line-height: 1.45; text-wrap: pretty; }
+.guess-panel { margin-top: 24px; padding: 22px; border-radius: var(--r-card); background: var(--card); }
 .guess-choices { display: grid; gap: 12px; margin-top: 16px; }
 
 .guess-choice {
@@ -75,7 +76,7 @@
   min-height: 48px;
   padding: 12px 16px;
   text-align: left;
-  font-weight: 550;
+  font-weight: 450;
   font-size: 16px;
   color: var(--ink);
 }
@@ -96,7 +97,7 @@
 
 /* ---- Play ---- */
 
-.watch-notes { display: grid; gap: 10px; margin-bottom: 22px; font-size: 16px; color: var(--ink-2); }
+.watch-notes { display: grid; gap: 10px; margin-bottom: 26px; font-size: 16px; color: var(--mute); }
 .wasteful-note { color: var(--mute); }
 
 .code-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 20px; margin-bottom: 8px; }
@@ -118,7 +119,7 @@
 .var dt { font: 400 14px/1.4 var(--mono); color: var(--mute); overflow-wrap: anywhere; }
 
 .ask-box { margin-bottom: 26px; padding: 20px; border-radius: var(--r-card); background: var(--wash); }
-.ask-q { font-size: 1.1875rem; font-weight: 650; line-height: 1.3; }
+.ask-q { font-size: 1.125rem; line-height: 1.45; }
 .ask-actions { margin-top: 16px; }
 
 .call-stack { margin-top: 26px; }
@@ -130,6 +131,15 @@
 .call-list .is-top { background: var(--signal); color: #14211B; }
 .call-list .is-top > span { color: inherit; }
 
+.lesson[data-finished] .problem-nav-link.is-next,
+.lesson[data-finished] .problem-nav:not(:has(.is-prev)),
+.settled[hidden] ~ .problem-nav { display: none; }
+
+/* a way out of a question: a button, but not one of the answers */
+button.is-quiet { --edge: 3px; --face: var(--btn); --side: var(--btn-side); min-height: 40px; padding: 6px 14px; font-size: 15px; font-weight: 550; }
+.ask-box button.is-quiet { --face: rgb(255 255 255 / 0.45); --side: rgb(10 20 15 / 0.14); }
+[data-theme="dark"] .ask-box button.is-quiet { --face: rgb(255 255 255 / 0.1); --side: rgb(0 0 0 / 0.35); }
+
 /* ---- Reason ---- */
 
 .climb-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
@@ -137,9 +147,9 @@
 .stair-btn { min-height: 0; padding: 0; position: relative; }
 .stair-btn::after { content: ''; position: absolute; inset: -8px -4px; }
 .climb-count { font-size: 15px; color: var(--mute); white-space: nowrap; }
-.lesson-panel .climb-question { font-size: clamp(1.4rem, 2vw, 1.75rem); font-weight: 650; text-wrap: pretty; }
+.lesson-panel .climb-question { font-size: clamp(1.3rem, 1.8vw, 1.5rem); font-weight: 450; letter-spacing: -0.01em; line-height: 1.35; text-wrap: pretty; }
 .climb-answer { margin-top: 18px; color: var(--ink-2); }
-.climb-done { margin-top: 14px; font-weight: 600; }
+.climb-done { margin-top: 14px; }
 .climb-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; margin-top: 22px; }
 .climb-code-panel { margin-top: 28px; }
 .climb-code-empty { padding: 20px; font-size: 16px; color: var(--mute); }
@@ -160,17 +170,18 @@
 .quiz { width: 100%; max-width: 720px; margin: auto; padding: 24px 0 48px; }
 .quiz-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 32px; }
 .quiz-count { font-size: 15px; color: var(--on-table-2); white-space: nowrap; }
-.lesson-panel .quiz-q { font-size: clamp(1.5rem, 3.4vw, 2.25rem); line-height: 1.2; }
+.lesson-panel .quiz-q { font-size: clamp(1.4rem, 3vw, 1.875rem); font-weight: 450; letter-spacing: -0.01em; line-height: 1.3; }
 .quiz code { background: var(--deep); }
 .quiz .guess-choice code { background: rgb(20 33 27 / 0.08); }
 .quiz .guess-choices { margin-top: 28px; }
 .quiz-actions { display: flex; align-items: center; justify-content: space-between; margin-top: 32px; }
 
-.breakit-main > * + * { margin-top: 14px; }
+.breakit-main > * + * { margin-top: 16px; }
+.breakit-main > .breakit-body { margin-top: 6px; }
 .breakit-title { font-size: 1.375rem !important; font-weight: 700; letter-spacing: -0.015em; }
 .breakit-body { font-size: 16px; color: var(--mute); }
-.breakit-tiles { display: flex; flex-wrap: wrap; gap: 14px 9px; padding: 22px 20px 26px; border-radius: var(--r-card); background: var(--table); }
-.breakit-tile { --face: var(--tile); --side: var(--tile-side); --edge: 6px; width: 50px; height: 60px; padding: 0; font-size: 22px; font-weight: 700; color: #14211B; }
+.breakit-tiles { display: flex; flex-wrap: wrap; gap: 14px 8px; padding: 22px 16px 26px; border-radius: var(--r-card); background: var(--table); }
+.breakit-tile { --face: var(--tile); --side: var(--tile-side); --edge: 6px; flex: 1 1 38px; max-width: 50px; height: 60px; padding: 0; font-size: 22px; font-weight: 700; color: #14211B; }
 .breakit-tile.is-selected { --face: var(--signal); --side: var(--signal-side); translate: 0 -6px; background: var(--face); box-shadow: 0 6px 0 var(--side); }
 .breakit-stats { display: flex; flex-wrap: wrap; gap: 6px 28px; font-size: 15px; color: var(--mute); }
 .breakit-stats strong { display: block; font-size: 26px; font-weight: 700; line-height: 1.15; color: var(--ink); }
@@ -178,7 +189,7 @@
 .breakit-meter { height: 8px; border-radius: 4px; background: var(--bg-2); overflow: hidden; }
 .breakit-meter-fill { height: 100%; border-radius: 4px; background: var(--signal); transition: width 250ms ease; }
 .is-won .breakit-meter-fill { background: var(--ok); }
-.breakit-win { display: flex; gap: 10px; padding: 14px 16px; border-radius: var(--r-btn); background: var(--wash); font-weight: 600; }
+.breakit-win { display: flex; gap: 10px; padding: 14px 16px; border-radius: var(--r-btn); background: var(--wash); }
 .breakit-steady-pill { display: flex; flex-direction: column-reverse; font-size: 15px; color: var(--mute); }
 .breakit-steady-pill strong { font-size: 26px; font-weight: 700; color: var(--ink); }
 
@@ -194,7 +205,8 @@
 .slips-list { list-style: none; margin-top: 8px; }
 .slips-list li { padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 16px; color: var(--ink-2); }
 .practice-row { margin-top: 14px; }
-.lesson .problem-nav { margin-top: 34px; }
+.practice-row .is-plain { padding-left: 0; }
+.lesson .problem-nav { margin-top: 8px; }
 
 /* ---- focus mode ---- */
 
@@ -217,6 +229,7 @@ html.is-focus .lesson-head { border-top: 0; }
   .lesson-panel { padding-top: 24px; max-width: 800px; width: 100%; margin-inline: auto; }
   .lesson:not([data-chapter="watch"]) .lesson-panel { padding-top: 14px; }
   .lesson-foot { width: 100%; max-width: 800px; margin-inline: auto; padding-top: 18px; }
+  html.is-focus:not(.has-panel) .lesson { grid-template-rows: auto minmax(0, 1fr); grid-template-areas: 'head' 'table'; }
   html.is-focus.has-panel .lesson { height: auto; min-height: 100dvh; grid-template-columns: minmax(0, 1fr); grid-template-areas: 'head' 'modes' 'table' 'panel'; }
   html.is-focus.has-panel .shell.is-wide:has(.lesson) { height: auto; }
 }
