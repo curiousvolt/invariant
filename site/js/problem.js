@@ -576,13 +576,22 @@ export function renderProblemPage(root, problem, topic, { resume = false } = {})
     if (scroll) window.scrollTo({ top: 0, behavior: 'instant' });
   }
 
+  // Play opens on the first step. Only playing to the end, or Finish in Build, shows the ending.
+  function restartIfDone(nextId) {
+    if (nextId !== 'watch' || !atEnd()) return;
+    finished = false;
+    player?.goToStep(0);
+  }
+
   chapterTabs.forEach((tab) => {
     tab.addEventListener('click', () => {
+      restartIfDone(tab.dataset.chapterTab);
       setChapter(tab.dataset.chapterTab);
     });
   });
 
   wireTablistKeys(chapterTabs, (tab) => {
+    restartIfDone(tab.dataset.chapterTab);
     setChapter(tab.dataset.chapterTab);
   });
 
@@ -593,6 +602,7 @@ export function renderProblemPage(root, problem, topic, { resume = false } = {})
       finished = true;
       player?.goToStep(Infinity);
     }
+    restartIfDone(target);
     setChapter(target === 'finish' ? 'watch' : target, { scroll: true });
     (chapterTabs.find((t) => t.getAttribute('aria-selected') === 'true') || footEl.querySelector('button, a'))?.focus({ preventScroll: true });
   });
@@ -1046,6 +1056,8 @@ export function renderProblemPage(root, problem, topic, { resume = false } = {})
   });
 
   if (approaches.length > 0) {
+    // a lesson left on its last step opens at the beginning, not on the ending
+    if (atEnd()) place.step = 0;
     const startStep = place.step;
     mountApproach(approaches[place.approach] ? place.approach : 0);
     restoring = false;

@@ -16,7 +16,7 @@
 - **Home:** six tiles to sort by dragging, tapping two, or with the arrow keys (`site/js/hero.js`), with one line saying what stays true. Then a board of all 412 problems, one small tile each: raised is a lesson, flat green is solved, grey is still to come. `#/topics` opens the home page at the board.
 - **Topic page:** the problem list, each lesson with a small table taken from its own animation (`site/js/minis.js`). Sorting ends with two boxes that open the Sorting Race and The Wall.
 - **Lesson page:** three modes and nothing around them, **Play, Reason, Build**. The table is on the left in every mode, the panel on the right.
-  - **Play** opens first: the task, the approach switcher, the step's question, code with the running line lit, variables, and calls waiting. On the last step the code gives way to costs, common slips, practice links, Mark solved and the next lesson. "Why this matters" (hook, opening question, uses, history, story) is one closed line at the bottom.
+  - **Play** opens first: the task, the approach switcher, the step's question, code with the running line lit, variables, and calls waiting. It always opens on the first step, or where the learner stopped midway, never on the ending. On the last step the code gives way to costs, common slips, practice links, Mark solved and the next lesson. "Why this matters" (hook, opening question, uses, history, story) is one closed line at the bottom.
   - **Reason:** six questions, one at a time, over pseudocode that grows with each answer.
   - **Build:** the way into the full-screen block workspace, the quick test, and Break it where it applies.
   - **Focus** hides everything but the table; "Show code" brings the panel back.

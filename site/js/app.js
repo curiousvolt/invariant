@@ -101,7 +101,7 @@ function renderHomePage() {
   const last = getLast();
   const resume = last && isWritten(last.slug) ? last : null;
   const resumeDetail = resume
-    ? [resume.approachName, resume.total > 1 ? `step ${resume.step + 1} of ${resume.total}` : ''].filter(Boolean).join(', ')
+    ? [resume.approachName, resume.total > 1 && resume.step < resume.total - 1 ? `step ${resume.step + 1} of ${resume.total}` : ''].filter(Boolean).join(', ')
     : '';
   const start = topics.find((t) => t.first)?.first;
   const goHtml = resume
