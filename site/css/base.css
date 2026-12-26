@@ -449,12 +449,11 @@ dialog::backdrop { background: rgb(10 20 15 / 0.62); }
 @media (max-width: 860px) {
   .sec-head { grid-template-columns: minmax(0, 1fr); }
   .tb-topics, .topbar kbd { display: none; }
+  #search-open { width: 44px; padding: 0; }
 }
 
 @media (max-width: 640px) {
   :root { --bar: 64px; }
-  #search-open { width: 44px; padding: 0; }
-  #search-open span { display: none; }
   .site-foot { flex-direction: column; align-items: flex-start; }
 }
 

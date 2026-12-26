@@ -41,7 +41,8 @@ export function initSearch(button) {
     </div>
   `;
   document.body.appendChild(dialog);
-  button.innerHTML = `${icon('search')}<span>Search</span><kbd>/</kbd>`;
+  button.title = 'Search (press /)';
+  button.innerHTML = `${icon('search')}<kbd>/</kbd>`;
 
   const input = dialog.querySelector('.search-input');
   const list = dialog.querySelector('.search-results');
