@@ -57,11 +57,10 @@ export function initSearch(button) {
             const badge = solved ? 'Solved' : written ? 'Ready' : '';
             return `
           <li><a class="search-hit${i === active ? ' is-active' : ''}${written ? '' : ' is-unwritten'}" data-i="${i}" href="#/p/${encodeURIComponent(r.slug)}">
-            <span class="search-hit-top">
-              <span class="search-title">${esc(r.title)}</span>
-              ${badge ? `<span class="search-badge">${badge}</span>` : ''}
-            </span>
-            <span class="search-topic">${esc(r.topic)}${written ? '' : ' · not written yet'}</span>
+            <span class="tick${solved ? ' is-flat' : written ? ' is-up' : ''}" aria-hidden="true"></span>
+            <span class="search-title">${esc(r.title)}</span>
+            ${badge ? `<span class="search-badge">${badge}</span>` : ''}
+            <span class="search-topic">${esc(r.topic)}${written ? '' : ', not written yet'}</span>
           </a></li>`;
           })
           .join('')

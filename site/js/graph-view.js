@@ -88,8 +88,8 @@ function edgeSvg(edge, graph, pos) {
     const len = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1;
     return [p[0] + ((q[0] - p[0]) / len) * d, p[1] + ((q[1] - p[1]) / len) * d];
   };
-  const start = toward(a, [cx, cy], R);
-  const end = toward(b, [cx, cy], R + 1);
+  const start = toward(a, [cx, cy], R + 5);
+  const end = toward(b, [cx, cy], R + 5);
   const f = (p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`;
   let svg = `<path d="M${f(start)}Q${f([cx, cy])} ${f(end)}"/>`;
   if (directed) {
@@ -110,7 +110,6 @@ function edgeSvg(edge, graph, pos) {
 export function createGraphView(host) {
   const NS = 'http://www.w3.org/2000/svg';
   let svg = null;
-  let washesEl = null;
   let edgesEl = null;
   let nodesEl = null;
   const nodeEls = new Map();
@@ -120,42 +119,8 @@ export function createGraphView(host) {
     host.hidden = true;
     nodeEls.clear();
     svg = null;
-    washesEl = null;
     edgesEl = null;
     nodesEl = null;
-  }
-
-  function buildListWashes(graph, pos, doneSet) {
-    if (graph.layout === 'tree' || graph.layout === 'free' || !doneSet.size) return '';
-    const nodes = graph.nodes || [];
-    const runs = [];
-    let runStart = -1;
-    for (let i = 0; i < nodes.length; i++) {
-      if (doneSet.has(nodes[i].id)) {
-        if (runStart < 0) runStart = i;
-      } else if (runStart >= 0) {
-        runs.push([runStart, i - 1]);
-        runStart = -1;
-      }
-    }
-    if (runStart >= 0) runs.push([runStart, nodes.length - 1]);
-
-    return runs
-      .map(([start, end]) => {
-        const a = pos.get(nodes[start].id);
-        const b = pos.get(nodes[end].id);
-        if (!a || !b) return '';
-        const x0 = Math.min(a[0], b[0]) - R - 10;
-        const x1 = Math.max(a[0], b[0]) + R + 10;
-        const y = a[1];
-        const top = y - R - 34;
-        const h = R * 2 + 56;
-        const w = x1 - x0;
-        const allSettled = start === 0 && end === nodes.length - 1 && nodes.length > 1;
-        const text = allSettled && w >= 92 ? 'all settled' : 'settled';
-        return `<g class="gv-wash-group"><rect class="gv-wash" x="${x0.toFixed(1)}" y="${top.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="10"/><text class="gv-wash-label" x="${(x0 + 8).toFixed(1)}" y="${(top + 12).toFixed(1)}">${text}</text></g>`;
-      })
-      .join('');
   }
 
   function update(graph) {
@@ -165,15 +130,13 @@ export function createGraphView(host) {
     }
     host.hidden = false;
     if (!svg) {
-      host.innerHTML = '<svg class="gv-svg"><g class="gv-washes"></g><g class="gv-edges"></g><g class="gv-nodes"></g></svg>';
+      host.innerHTML = '<svg class="gv-svg"><g class="gv-edges"></g><g class="gv-nodes"></g></svg>';
       svg = host.firstElementChild;
-      [washesEl, edgesEl, nodesEl] = svg.children;
+      [edgesEl, nodesEl] = svg.children;
     }
 
     const pos = layoutGraph(graph);
     const doneSet = new Set(graph.done || []);
-    const washSvg = buildListWashes(graph, pos, doneSet);
-    washesEl.innerHTML = washSvg;
 
     const edges = (graph.edges || []).map((e) => edgeSvg(e, graph, pos));
     edgesEl.innerHTML = edges.map((e) => e.svg).join('');
@@ -182,9 +145,8 @@ export function createGraphView(host) {
     const ys = [...pos.values()].map((p) => p[1]);
     const width = Math.max(0, ...xs) + PAD;
     const height = Math.max(0, ...ys.map((y) => y + PAD), ...edges.map((e) => e.low + 18));
-    const topPad = washSvg ? 6 : 0;
-    svg.setAttribute('viewBox', `0 ${-topPad} ${width} ${height + topPad * 2}`);
-    svg.style.maxWidth = `${width * 1.15}px`;
+    svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+    svg.style.maxWidth = `${width * 2.1}px`;
 
     const names = new Map();
     for (const [name, id] of Object.entries(graph.pointers || {})) {
@@ -203,16 +165,16 @@ export function createGraphView(host) {
       let el = nodeEls.get(node.id);
       if (!el) {
         el = document.createElementNS(NS, 'g');
-        el.innerHTML = `<circle r="${R}"/><text class="gv-val" y="5"></text><text class="gv-tag" y="${R + 13}"></text><text class="gv-ptr" y="${-R - 8}"></text>`;
+        el.innerHTML = `<rect class="gv-side" x="-17" y="-16" width="34" height="38" rx="6"/><rect class="gv-face" x="-17" y="-20" width="34" height="38" rx="6"/><text class="gv-val" y="6"></text><text class="gv-tag" y="${R + 17}"></text><text class="gv-ptr" y="${-R - 9}"></text>`;
         nodesEl.appendChild(el);
         nodeEls.set(node.id, el);
       }
       const [x, y] = pos.get(node.id);
       el.style.transform = `translate(${x}px, ${y}px)`;
-      el.setAttribute('class', `gv-node ${marks.filter(([, set]) => set.has(node.id)).map(([k]) => `is-${k}`).join(' ')}`);
-      el.children[1].textContent = node.val;
-      el.children[2].textContent = node.tag ?? '';
-      el.children[3].textContent = names.get(node.id) ?? '';
+      el.setAttribute('class', `gv-node${String(node.val).length > 3 ? ' is-long' : ''} ${marks.filter(([, set]) => set.has(node.id)).map(([k]) => `is-${k}`).join(' ')}`);
+      el.children[2].textContent = node.val;
+      el.children[3].textContent = node.tag ?? '';
+      el.children[4].textContent = names.get(node.id) ?? '';
     }
     for (const [id, el] of nodeEls) {
       if (!used.has(id)) {

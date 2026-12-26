@@ -595,7 +595,7 @@ export function createBlocks(container, problemOrApproach, options = {}) {
           <h3 class="blocks-title">Build it with blocks</h3>
         </div>
         <p class="blocks-invite-text">
-          Open the full-screen workspace to read the problem beside the block palette and snap the algorithm together in plain steps or real C++.
+          Snap the algorithm together in plain steps or real C++, then run it on real test cases.
         </p>
         <p class="blocks-invite-status" data-invite-status hidden></p>
       </div>

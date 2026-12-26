@@ -20,7 +20,7 @@
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Schibsted+Grotesk:wght@400..800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
 <link rel="stylesheet" href="./css/base.css">
 <link rel="stylesheet" href="./css/home.css">
@@ -33,24 +33,24 @@
 <div class="shell" id="shell">
   <header class="topbar" id="topbar">
     <a class="brand" href="#/" aria-label="Invariant home">
-      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path class="brand-loop" d="M27 16v4a7 7 0 0 1-7 7h-8a7 7 0 0 1-7-7v-8a7 7 0 0 1 7-7h8"/><path class="brand-head" d="m18 1.8 4.2 3.2-4.2 3.2"/><path class="brand-core" d="m16 10.5 5.5 5.5-5.5 5.5-5.5-5.5z"/></svg>
+      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="8" width="18" height="42" rx="4" fill="#BDB9A6"/><rect x="44" y="8" width="18" height="42" rx="4" fill="#BDB9A6"/><rect x="2" y="8" width="18" height="35" rx="4" fill="#F8F6EC"/><rect x="44" y="8" width="18" height="35" rx="4" fill="#F8F6EC"/><rect x="23" y="20" width="18" height="35" rx="4" fill="#FF6A3A"/></svg>
       <span>Invariant</span>
     </a>
-    <nav class="topbar-nav" id="topbar-nav" aria-label="Breadcrumb"></nav>
-    <button class="pill tb-btn" id="search-open" type="button" aria-label="Search problems"></button>
-    <button class="pill tb-btn" id="theme-toggle" type="button" aria-label="Toggle colour theme">
-      <span id="theme-icon"></span>
-      <span id="theme-label">Theme</span>
-    </button>
+    <div class="topbar-tools">
+      <a class="tb-btn tb-topics" href="#/topics">Topics</a>
+      <button class="tb-btn tb-note" type="button" data-dev-note aria-haspopup="dialog">Dev note</button>
+      <button class="tb-btn" id="search-open" type="button" aria-label="Search problems"></button>
+      <button class="tb-btn is-square" id="theme-toggle" type="button" aria-label="Toggle colour theme"><span id="theme-icon"></span></button>
+    </div>
   </header>
   <main id="app" tabindex="-1"></main>
   <footer class="site-foot">
-    <p class="made-by">Made by <a href="https://curiousvolt.com/" target="_blank" rel="noopener">CuriousVolt</a></p>
-    <button type="button" class="dev-note-open" id="dev-note-open" aria-haspopup="dialog">Dev note</button>
+    <p>Made by <a href="https://curiousvolt.com/" target="_blank" rel="noopener">CuriousVolt</a></p>
+    <button type="button" class="link-btn" data-dev-note aria-haspopup="dialog">Dev note</button>
+    <p>Problem list follows Striver's A2Z sheet on <a href="https://takeuforward.org/" target="_blank" rel="noopener">takeUforward</a></p>
   </footer>
 </div>
 <dialog class="dev-note" id="dev-note" aria-labelledby="dev-note-title">
-  <p class="eyebrow">Dev note</p>
   <h2 id="dev-note-title" tabindex="-1" autofocus>Why I built this</h2>
   <p>I built Invariant to make DSA fun and engaging: a workout for your brain more than preparation for interviews.</p>
   <p>Yes, it will help you in interviews too. But the first aim is that working out why an algorithm works should be the fun and absorbing part.</p>

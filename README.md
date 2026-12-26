@@ -32,10 +32,10 @@
 <!-- CORE SECTION -->
 ## Overview
 
-Invariant is a zero-dependency, static web platform teaching data structures and algorithms from Sorting onward (412 problems across 19 topics). Built like a calm working notebook for curious learners who understand an algorithm on paper and want to turn that intuition into working pseudocode and C++, every lesson is answer-first, interactive, and verified against compiled C++ tests.
+Invariant is a zero-dependency, static web platform teaching data structures and algorithms from Sorting onward (412 problems across 19 topics). Built like a table of number tiles you can move, for curious learners who understand an algorithm on paper and want to turn that intuition into working pseudocode and C++, every lesson is answer-first, interactive, and verified against compiled C++ tests.
 
-* **Five-chapter lessons** — Every written problem flows through *Idea*, *Watch*, *Steps*, *Build*, and *Wrap up*, asking choices before revealing answers.
-* **The invariant made visible** — Settled regions sit on a calm sage wash alongside live-highlighted pseudocode and C++, covering arrays, matrices, trays, call stacks, linked lists, and trees.
+* **Three ways into every lesson** — Every written problem has *Play*, *Reason*, and *Build*, asking choices before revealing answers.
+* **The invariant made visible** — Tiles sink flat into the table once they are settled, alongside live-highlighted pseudocode and C++, covering arrays, matrices, trays, call stacks, linked lists, and trees.
 * **Scratch-style block builder** — Snap reusable command blocks together with fillable blanks, take standalone quick tests, and try *Break it* worst-case challenges.
 * **Verified end-to-end** — Every lesson's JavaScript step generator is tested on randomized inputs, its SVG art is geometry-checked, and its C++17 solution is compiled and run with `g++`.
 
@@ -303,7 +303,7 @@ node tools/serve.mjs                # Preview animations and blocks at 127.0.0.1
 ## Roadmap
 
 - [x] Zero-build static engine with synced animation player, KaTeX math, and light/dark themes
-- [x] Five-chapter answer-first lesson layout, Scratch-style block builder, and Focus mode
+- [x] Play, Reason, Build: three-mode answer-first lesson layout, Scratch-style block builder, and Focus mode
 - [x] Node-and-edge renderer (`graph-view.js`) for linked lists, trees, heaps, tries, and graphs
 - [x] Complete Sorting (`7 / 7`) and Arrays (`32 / 32`) sections plus reference linked-list and tree lessons
 - [x] End-to-end verification suite (`g++` C++17 runner, SVG art geometry checker, and review CLI)

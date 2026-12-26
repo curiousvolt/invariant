@@ -22,35 +22,6 @@ function hasIndex(collection, idx) {
   return false;
 }
 
-function computeSettledRuns(collection, n) {
-  if (collection == null || n <= 0) return [];
-  const raw =
-    typeof collection === 'number'
-      ? [collection]
-      : Array.isArray(collection)
-        ? collection
-        : collection instanceof Set
-          ? [...collection]
-          : [];
-  const unique = [...new Set(raw.filter((i) => typeof i === 'number' && i >= 0 && i < n))].sort((a, b) => a - b);
-  if (unique.length === 0) return [];
-
-  const runs = [];
-  let start = unique[0];
-  let end = unique[0];
-  for (let k = 1; k < unique.length; k++) {
-    if (unique[k] === end + 1) {
-      end = unique[k];
-    } else {
-      runs.push({ start, end });
-      start = unique[k];
-      end = unique[k];
-    }
-  }
-  runs.push({ start, end });
-  return runs;
-}
-
 function cloneInput(val) {
   if (typeof structuredClone === 'function') {
     try {
@@ -139,11 +110,11 @@ function buildHint(cur, next, challenge) {
   if (challenge.type === 'swap') {
     if (Array.isArray(cur.compare) && cur.compare.length === 2) {
       const [a, b] = cur.compare;
-      return `Not quite: look at the two cards being compared (${valOf(a)} and ${valOf(b)}). Check if they are out of order.`;
+      return `Not quite: look at the two tiles being compared (${valOf(a)} and ${valOf(b)}). Check if they are out of order.`;
     }
     if (cur.special && Object.keys(cur.special).length > 0) {
       const [k, tag] = Object.entries(cur.special)[0];
-      return `Not quite: watch the card marked "${tag}" (${valOf(Number(k))}) and the slot waiting to be filled.`;
+      return `Not quite: watch the tile marked "${tag}" (${valOf(Number(k))}) and the slot waiting to be filled.`;
     }
     if (cur.say) {
       return `Not quite: re-read the step above to see which two slots trade places next.`;
@@ -155,11 +126,11 @@ function buildHint(cur, next, challenge) {
     const [a, b] = cur.compare;
     return `Not quite: compare ${valOf(a)} and ${valOf(b)} carefully and pick the one the rule chooses.`;
   }
-  return 'Not quite: look at the highlighted cards and the rule in the step above, then try again.';
+  return 'Not quite: look at the highlighted tiles and the rule in the step above, then try again.';
 }
 
 export function createPlayer(container, options) {
-  const { onStepChange } = options;
+  const { onStepChange, panel = {} } = options; // panel: where variables, calls and questions go
   let currentApproach = options.approach;
   let makeInputFn = typeof options.makeInput === 'function' ? options.makeInput : null;
   let currentInput =
@@ -180,6 +151,7 @@ export function createPlayer(container, options) {
   let fadeTimeout = null;
   let destroyed = false;
   let needsLayout = false;
+  let shape = {}; // measured in loadApproach
   let reservedFor = 0; // the stage width its height was last measured for
 
   // "Be the computer" state
@@ -202,64 +174,53 @@ export function createPlayer(container, options) {
   // Map from item.id -> { el, valEl, tagEl, ptrEl }
   const tileMap = new Map();
   let idxNodes = [];
-  let washNodes = [];
   const trayTileMaps = [];
   const gridCellMap = new Map();
 
   container.innerHTML = `
-    <div class="call-stack" hidden>
-      <span class="stack-label">Call stack</span>
-      <div class="stack-frames"></div>
-    </div>
     <div class="stage-card">
-      <div class="stage-topline" hidden>
-        <div class="stage-status player-vars" aria-label="Current variables"></div>
-      </div>
-      <div class="stage-wrap" aria-label="Algorithm animation stage">
-        <div class="stage-washes" aria-hidden="true"></div>
-        <div class="stage-range" aria-hidden="true" style="opacity:0"></div>
-        <div class="stage-split" aria-hidden="true" style="opacity:0"></div>
-      </div>
-      <div class="stage-indices" aria-hidden="true"></div>
-      <div class="stage-graph" hidden aria-label="Linked list, tree or graph"></div>
-      <div class="stage-grid" hidden aria-label="Matrix or triangle grid"></div>
-      <div class="stage-trays" hidden aria-label="Additional arrays"></div>
-      <div class="player-note" hidden></div>
       <p class="player-say" aria-live="polite"></p>
+      <div class="stage-mid">
+        <div class="stage-wrap" aria-label="Algorithm animation stage">
+          <div class="stage-range" aria-hidden="true" style="opacity:0"></div>
+          <div class="stage-split" aria-hidden="true" style="opacity:0"></div>
+        </div>
+        <div class="stage-indices" aria-hidden="true"></div>
+        <div class="stage-graph" hidden aria-label="Linked list, tree or graph"></div>
+        <div class="stage-grid" hidden aria-label="Matrix or triangle grid"></div>
+        <div class="stage-trays" hidden aria-label="Additional arrays"></div>
+        <div class="player-note" hidden></div>
+      </div>
+    </div>
+    <div class="btc-prompt" hidden aria-live="polite">
+      <span class="btc-prompt-text"></span>
+      <button type="button" class="tb-btn" data-action="btc-skip">Skip</button>
     </div>
     <div class="player-controls">
       <div class="controls-transport">
         <button type="button" data-action="prev" aria-label="Previous step">${icon('prev')}</button>
         <button type="button" class="pill-primary" data-action="play" aria-label="Play animation">${icon('play')}</button>
         <button type="button" data-action="next" aria-label="Next step">${icon('next')}</button>
-        <span class="step-counter">1 / 1</span>
+      </div>
+      <div class="controls-track">
+        <div class="prog-track" role="slider" tabindex="0" aria-label="Animation progress" aria-valuemin="1" aria-valuemax="1" aria-valuenow="1">
+          <div class="prog-rail"><span class="prog-fill"></span></div>
+        </div>
+        <span class="step-counter"></span>
       </div>
       <div class="controls-end">
-        <button type="button" class="speed-btn" data-action="speed" aria-label="Playback speed 1x">1x</button>
-        <button type="button" class="new-nums-btn" data-action="shuffle" aria-label="Generate new input">${icon('shuffle')}<span>New input</span></button>
-        <button type="button" class="btc-toggle" data-action="btc-toggle" aria-pressed="false">
-          ${icon('cpu')}<span>Be the computer</span>
+        <button type="button" class="tb-btn" data-action="speed" aria-label="Playback speed 1x">1x</button>
+        <button type="button" class="tb-btn" data-action="shuffle" aria-label="Deal new tiles" title="Deal new tiles">${icon('shuffle')}<span>New tiles</span></button>
+        <button type="button" class="tb-btn btc-toggle" data-action="btc-toggle" aria-pressed="false" aria-label="Your move: make the swaps yourself" title="Make the swaps yourself">
+          ${icon('hand')}<span>Your move</span>
         </button>
-        <span class="btc-streak" hidden>Streak: 0</span>
       </div>
-      <div class="prog-track" role="slider" tabindex="0" aria-label="Animation progress" aria-valuemin="1" aria-valuemax="1" aria-valuenow="1">
-        <div class="prog-rail">
-          <span class="prog-fill"></span>
-        </div>
-      </div>
-    </div>
-    <div class="btc-prompt" hidden aria-live="polite">
-      <span class="btc-prompt-text"></span>
-      <button type="button" class="btc-skip-btn" data-action="btc-skip">Skip</button>
     </div>
   `;
 
-  const stackWrap = container.querySelector('.call-stack');
-  const stackFramesEl = container.querySelector('.stack-frames');
-  const toplineEl = container.querySelector('.stage-topline');
+  const stackWrap = panel.stack || document.createElement('div');
   const stageCard = container.querySelector('.stage-card');
   const stageWrap = container.querySelector('.stage-wrap');
-  const washesEl = container.querySelector('.stage-washes');
   const rangeEl = container.querySelector('.stage-range');
   const splitEl = container.querySelector('.stage-split');
   const indicesEl = container.querySelector('.stage-indices');
@@ -268,7 +229,8 @@ export function createPlayer(container, options) {
   const traysEl = container.querySelector('.stage-trays');
   const noteEl = container.querySelector('.player-note');
   const sayEl = container.querySelector('.player-say');
-  const varsEl = container.querySelector('.player-vars');
+  const midEl = container.querySelector('.stage-mid');
+  const varsEl = panel.vars || document.createElement('div');
   const prevBtn = container.querySelector('[data-action="prev"]');
   const playBtn = container.querySelector('[data-action="play"]');
   const nextBtn = container.querySelector('[data-action="next"]');
@@ -278,13 +240,12 @@ export function createPlayer(container, options) {
   const progFill = container.querySelector('.prog-fill');
   const stepCounterEl = container.querySelector('.step-counter');
   const btcToggleBtn = container.querySelector('[data-action="btc-toggle"]');
-  const btcStreakEl = container.querySelector('.btc-streak');
   const btcPromptEl = container.querySelector('.btc-prompt');
-  const askEl = document.createElement('div');
+  const askEl = panel.ask || document.createElement('div');
   askEl.className = 'ask-box';
   askEl.setAttribute('aria-live', 'polite');
   askEl.hidden = true;
-  btcPromptEl.after(askEl);
+  if (!panel.ask) container.appendChild(askEl);
   askEl.addEventListener('click', (e) => {
     const choice = e.target.closest('[data-choice]');
     if (choice) {
@@ -355,15 +316,13 @@ export function createPlayer(container, options) {
 
   function syncBtcUI() {
     btcToggleBtn.setAttribute('aria-pressed', String(btcEnabled));
-    btcStreakEl.hidden = !btcEnabled || btcToggleBtn.hidden;
-    btcStreakEl.textContent = `Streak: ${btcStreak}`;
 
     if (btcChallenge) {
       const promptMsg =
         btcFeedback ||
         (btcChallenge.type === 'swap'
-          ? 'Your turn: tap the two cards that swap next.'
-          : 'Your turn: tap the card the algorithm picks next.');
+          ? 'Your turn: tap the two tiles that swap next.'
+          : 'Your turn: tap the tile the algorithm picks next.');
       btcPromptText.textContent = promptMsg;
       btcPromptEl.className = 'btc-prompt' + (btcFeedbackKind ? ` is-${btcFeedbackKind}` : '');
       btcPromptEl.hidden = false;
@@ -481,7 +440,7 @@ export function createPlayer(container, options) {
     // Swap mode: pick two cards
     if (btcPicked === -1) {
       btcPicked = idx;
-      btcFeedback = 'Now tap the second card to swap with it.';
+      btcFeedback = 'Now tap the second tile to swap with it.';
       btcFeedbackKind = '';
       syncBtcUI();
       return;
@@ -600,12 +559,8 @@ export function createPlayer(container, options) {
   }
 
   function updateVars(vars) {
-    if (!varsEl) return;
-    if (!vars) {
-      varsEl.innerHTML = '';
-      if (toplineEl) toplineEl.hidden = true;
-      return;
-    }
+    varsEl.hidden = !vars;
+    if (!vars) return;
     const entries = Array.isArray(vars) ? vars : Object.entries(vars);
     const chips = [];
     for (const entry of entries) {
@@ -621,11 +576,11 @@ export function createPlayer(container, options) {
       }
       if (v === undefined || v === null || v === '') continue;
       chips.push(
-        `<span class="var-chip"><span class="var-k">${esc(k)}</span><span class="var-eq">=</span><span class="var-v">${esc(v)}</span></span>`
+        `<div class="var"><dd${String(v).length > 7 ? ' class="is-long"' : ''}>${esc(v)}</dd><dt>${esc(k)}</dt></div>`
       );
     }
     varsEl.innerHTML = chips.join('');
-    if (toplineEl) toplineEl.hidden = chips.length === 0;
+    varsEl.hidden = chips.length === 0;
   }
 
   function updateCallStack(step) {
@@ -634,21 +589,17 @@ export function createPlayer(container, options) {
     if (!showStack) return;
 
     const frames = Array.isArray(step.callStack) ? step.callStack : [];
-    stackFramesEl.innerHTML = '';
-    if (frames.length === 0) {
-      const empty = document.createElement('span');
-      empty.className = 'stack-frame';
-      empty.textContent = 'empty';
-      stackFramesEl.appendChild(empty);
-      return;
-    }
-    frames.forEach((frame, i) => {
-      const pill = document.createElement('span');
-      pill.className = 'stack-frame' + (i === frames.length - 1 ? ' is-top' : '');
-      pill.textContent = String(frame);
-      stackFramesEl.appendChild(pill);
-    });
-    stackWrap.scrollLeft = stackWrap.scrollWidth; // keep the call that is running in view
+    // the running call is on top; each one below waits for the call above it to return
+    stackWrap.innerHTML = `
+      <h3>Calls waiting</h3>
+      <ol class="call-list">${
+        frames.length
+          ? frames
+              .map((f, i) => `<li${i === frames.length - 1 ? ' class="is-top"' : ''}><code>${esc(f)}</code><span>${i === frames.length - 1 ? 'running now' : 'waiting'}</span></li>`)
+              .reverse()
+              .join('')
+          : '<li><span>No call is running</span></li>'
+      }</ol>`;
   }
 
   function updateGrid(step) {
@@ -843,59 +794,25 @@ export function createPlayer(container, options) {
 
     const stageWidth = Math.max(200, measuredWidth);
     const compact = stageWidth < 460;
-    const tight = compact && stageWidth / n < 40;
-    const padX = compact ? 4 : 16;
-    const gap = tight ? 4 : compact ? 6 : 12;
+    const gap = compact ? Math.max(4, Math.min(8, Math.round(stageWidth / n / 9))) : 14;
     const hasSplit = typeof step.split === 'number' && step.split >= 0 && step.split < n - 1;
-    const splitGap = hasSplit ? (compact ? 12 : 20) : 0;
+    const splitGap = shape.split ? (compact ? 14 : 28) : 0;
 
-    const avail = stageWidth - padX * 2 - gap * (n - 1) - splitGap;
-    const tileW = Math.max(22, Math.min(72, Math.floor(avail / n)));
-    const tileH = Math.max(54, Math.min(70, tileW + 4));
-    const totalW = n * tileW + (n - 1) * gap + splitGap;
-    const startX = Math.max(padX, Math.round((stageWidth - totalW) / 2));
-    const stageH = stageWrap.clientHeight || 168;
-    const baseY = Math.max(48, Math.round((stageH - tileH) / 2) + 8);
+    // tiles are as large as the table allows, and stay one size for the whole animation
+    const low = window.innerHeight < 800;
+    const most = shape.trays ? (low ? 76 : 96) : low ? 96 : 122;
+    const avail = stageWidth - gap * (shape.items - 1) - splitGap;
+    const tileW = Math.max(22, Math.min(most, Math.floor(avail / shape.items)));
+    const tileH = Math.round(tileW * 1.22);
+    const totalW = n * tileW + (n - 1) * gap + (hasSplit ? splitGap : 0);
+    const startX = Math.max(0, Math.round((stageWidth - totalW) / 2));
+    const baseY = 26;
+    const edge = Math.max(5, Math.round(tileW * 0.09));
+    stageWrap.style.setProperty('--edge', `${edge}px`);
+    stageWrap.style.height = `${baseY + tileH + edge}px`;
+    indicesEl.style.marginBottom = shape.pointers ? (compact ? '58px' : '66px') : '0';
 
     const xOf = (idx) => startX + idx * (tileW + gap) + (hasSplit && idx > step.split ? splitGap : 0);
-
-    // Signature sage wash on contiguous settled / sorted runs (derived strictly from step.sorted)
-    const runs = computeSettledRuns(step.sorted, n);
-    const washPadX = compact ? 4 : 6;
-    const washTop = 8;
-    const washH = Math.max(tileH + 28, baseY + tileH - washTop + 12);
-
-    while (washNodes.length < runs.length) {
-      const el = document.createElement('div');
-      el.className = 'stage-wash';
-      const labelEl = document.createElement('span');
-      labelEl.className = 'stage-wash-label';
-      el.appendChild(labelEl);
-      washesEl.appendChild(el);
-      washNodes.push({ el, labelEl });
-    }
-
-    washNodes.forEach((node, idx) => {
-      const run = runs[idx];
-      if (!run) {
-        node.el.style.opacity = '0';
-        node.el.classList.remove('is-visible');
-        return;
-      }
-      const wx = xOf(run.start) - washPadX;
-      const ww = xOf(run.end) + tileW - xOf(run.start) + washPadX * 2;
-      const allSettled = run.start === 0 && run.end === n - 1 && n > 1;
-      const labelText = allSettled && ww >= 96 ? 'all settled' : ww >= 58 ? 'settled' : 'done';
-      node.el.style.left = `${wx}px`;
-      node.el.style.top = `${washTop}px`;
-      node.el.style.width = `${ww}px`;
-      node.el.style.height = `${washH}px`;
-      node.el.style.opacity = '1';
-      node.el.classList.add('is-visible');
-      if (node.labelEl.textContent !== labelText) {
-        node.labelEl.textContent = labelText;
-      }
-    });
 
     // Group pointers by index: { name: index } -> Map(index -> [names])
     const ptrByIdx = new Map();
@@ -908,13 +825,13 @@ export function createPlayer(container, options) {
       }
     }
 
-    // Names on neighbouring small tiles would run into each other: lift every second one
+    // Names on neighbouring small tiles would run into each other: drop every second one a line
     const raised = new Set();
     const nudge = new Map(); // keeps a long name at either end of the row on the stage
     let prevEnd = -Infinity;
     let prevRaised = false;
     for (const idx of [...ptrByIdx.keys()].sort((a, b) => a - b)) {
-      const half = (ptrByIdx.get(idx).join(', ').length * 6 + 14) / 2;
+      const half = (ptrByIdx.get(idx).join(', ').length * 7.6 + 18) / 2;
       const mid = xOf(idx) + tileW / 2;
       prevRaised = mid - half < prevEnd && !prevRaised;
       if (prevRaised) raised.add(idx);
@@ -933,7 +850,7 @@ export function createPlayer(container, options) {
 
       const lifted = hasIndex(step.lifted, idx);
       const x = xOf(idx);
-      const y = lifted ? baseY - 16 : baseY;
+      const y = lifted ? baseY - 22 : hasIndex(step.compare, idx) ? baseY - 10 : baseY;
 
       el.dataset.idx = String(idx);
       el.style.width = `${tileW}px`;
@@ -944,8 +861,8 @@ export function createPlayer(container, options) {
       if (valEl.textContent !== String(item.val)) {
         valEl.textContent = String(item.val);
       }
-      const fit = Math.floor((tileW - 5) / (String(item.val).length * 0.61));
-      valEl.style.fontSize = fit < (compact ? 16 : 19) ? `${Math.max(9, fit)}px` : '';
+      const digits = Math.max(2, String(item.val).length);
+      valEl.style.fontSize = `${Math.round(Math.min(tileW * 0.46, (tileW - 6) / (digits * 0.6)))}px`;
 
       const isActive = hasIndex(step.active, idx);
       const isCompare = hasIndex(step.compare, idx);
@@ -970,6 +887,7 @@ export function createPlayer(container, options) {
         ptrEl.hidden = false;
         ptrEl.classList.toggle('is-raised', raised.has(idx));
         ptrEl.style.marginLeft = `${nudge.get(idx)}px`;
+        ptrEl.style.translate = `0 ${baseY - y}px`; // stays put while its tile lifts
       } else {
         ptrEl.textContent = '';
         ptrEl.hidden = true;
@@ -999,12 +917,12 @@ export function createPlayer(container, options) {
 
     // Subarray range highlight band
     if (hasRange && rLow >= 0 && rHigh >= rLow && rHigh < n) {
-      const rx = xOf(rLow) - 6;
-      const rw = xOf(rHigh) + tileW - xOf(rLow) + 12;
+      const rx = xOf(rLow) - (gap / 2 + 3);
+      const rw = xOf(rHigh) + tileW - xOf(rLow) + gap + 6;
       rangeEl.style.left = `${rx}px`;
-      rangeEl.style.top = `${baseY - 10}px`;
+      rangeEl.style.top = `${baseY - 14}px`;
       rangeEl.style.width = `${rw}px`;
-      rangeEl.style.height = `${tileH + 20}px`;
+      rangeEl.style.height = `${tileH + edge + 46}px`;
       rangeEl.style.opacity = '1';
     } else {
       rangeEl.style.opacity = '0';
@@ -1012,7 +930,7 @@ export function createPlayer(container, options) {
 
     // Merge split divider
     if (hasSplit) {
-      const sx = xOf(step.split) + tileW + Math.round((gap + splitGap) / 2);
+      const sx = xOf(step.split) + tileW + Math.round((gap + splitGap) / 2) - 2;
       splitEl.style.left = `${sx}px`;
       splitEl.style.opacity = '1';
     } else {
@@ -1026,7 +944,9 @@ export function createPlayer(container, options) {
     progFill.style.width = `${pct}%`;
     progTrack.setAttribute('aria-valuemax', String(total));
     progTrack.setAttribute('aria-valuenow', String(stepIdx + 1));
-    stepCounterEl.textContent = `${stepIdx + 1} / ${total}`;
+    const step = steps[stepIdx];
+    const settled = step?.items?.length ? new Set([].concat(step.sorted ?? [])).size : 0;
+    stepCounterEl.textContent = `Step ${stepIdx + 1} of ${total}${settled ? `, ${settled} of ${step.items.length} settled` : ''}`;
     prevBtn.disabled = stepIdx <= 0;
     nextBtn.disabled = stepIdx >= total - 1;
   }
@@ -1051,27 +971,29 @@ export function createPlayer(container, options) {
     }
   }
 
-  // Give the stage the height of its tallest step up front, so the controls under it
-  // stay where they are while the reader steps through.
+  // Give the sentence and the stage the height of their tallest step up front, so nothing
+  // moves while the reader steps through.
   function reserveHeight() {
     const width = stageCard.clientWidth;
     if (!width || width === reservedFor || steps.length === 0) return;
     reservedFor = width;
-    stageCard.style.minHeight = '';
-    let tallest = 0;
+    midEl.style.minHeight = sayEl.style.minHeight = '';
+    midEl.style.flex = 'none'; // its own height, not the room it is given
+    let tallestMid = 0;
+    let tallestSay = 0;
     for (const step of steps) {
-      const hasRow = Boolean(step.items?.length);
-      stageWrap.hidden = indicesEl.hidden = !(hasRow || (!step.grid?.rows && !step.graph));
+      positionStage(step);
       graphView.update(step.graph);
       updateGrid(step);
       updateTrays(step);
       updateNote(step.note);
-      updateVars(step.vars);
-      tallest = Math.max(tallest, stageCard.offsetHeight); // the old sentence lingers while it fades
       sayEl.innerHTML = renderMath(step.say || '');
-      tallest = Math.max(tallest, stageCard.offsetHeight);
+      tallestMid = Math.max(tallestMid, midEl.offsetHeight);
+      tallestSay = Math.max(tallestSay, sayEl.offsetHeight);
     }
-    stageCard.style.minHeight = `${tallest}px`;
+    midEl.style.flex = '';
+    midEl.style.minHeight = `${tallestMid}px`;
+    sayEl.style.minHeight = `${tallestSay}px`;
     clearDrawings();
     lastSay = '';
     sayEl.innerHTML = '';
@@ -1105,6 +1027,16 @@ export function createPlayer(container, options) {
     stepIdx = 0;
     asked = new Set();
     askOff = false;
+    // the largest shape this animation ever takes decides the size of its tiles
+    const most = (list) => Math.max(1, ...list);
+    shape = {
+      items: most(steps.map((x) => x.items?.length || 0)),
+      split: steps.some((x) => typeof x.split === 'number'),
+      trays: steps.some((x) => x.trays?.length),
+      pointers: steps.some((x) => x.pointers && Object.keys(x.pointers).length)
+    };
+    gridEl.style.setProperty('--cols', most(steps.flatMap((x) => (x.grid?.rows || []).map((r) => r.length))));
+    gridEl.style.setProperty('--rows', most(steps.map((x) => x.grid?.rows?.length || 0)));
     canChallenge = steps.some((step, i) => !step.ask && detectChallenge(step, steps[i + 1]));
     closeAsk();
     lastSay = '';
@@ -1113,8 +1045,6 @@ export function createPlayer(container, options) {
     } else {
       rebuildTiles([]);
     }
-    washesEl.innerHTML = '';
-    washNodes = [];
     clearDrawings();
     reservedFor = 0;
     reserveHeight();

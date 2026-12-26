@@ -1,7 +1,6 @@
 import { icon } from './icons.js';
 import { esc } from './math.js';
 import { getBreakItBest, setBreakItBest } from './store.js';
-import { orderBars } from './cardart.js';
 
 function countComparisons(generateSteps, nums) {
   const steps = generateSteps(nums.slice()) || [];
@@ -113,7 +112,6 @@ export function createBreakIt(container, problem, approach) {
       problem.approaches && problem.approaches.length > 1
         ? `${problem.title} (${approach.name})`
         : problem.title;
-    const picture = orderBars(base);
     container.innerHTML = `
       <div class="breakit-card is-steady">
         <div class="breakit-layout">
@@ -131,26 +129,9 @@ export function createBreakIt(container, problem, approach) {
               <strong>${maxComps} comparisons</strong>
             </div>
           </div>
-          <div class="breakit-art">${picture.markup(`any order: ${maxComps} comparisons`)}</div>
         </div>
       </div>
     `;
-    const card = container.querySelector('.breakit-card');
-    const order = base.slice();
-    picture.place(card, order);
-    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      const timer = window.setInterval(() => {
-        if (!card.isConnected) {
-          window.clearInterval(timer);
-          return;
-        }
-        for (let i = order.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [order[i], order[j]] = [order[j], order[i]];
-        }
-        picture.place(card, order);
-      }, 1800);
-    }
     return;
   }
 
@@ -162,7 +143,6 @@ export function createBreakIt(container, problem, approach) {
   let selectedIdx = -1;
   let best = getBreakItBest(storageKey);
 
-  const picture = orderBars(base);
   container.innerHTML = `
     <div class="breakit-card">
       <div class="breakit-layout">
@@ -173,7 +153,7 @@ export function createBreakIt(container, problem, approach) {
           </div>
           <p class="breakit-body">
             Reorder these ${base.length} numbers to make the algorithm do as many comparisons as possible.
-            Tap two cards to swap them, or use Tab, Enter/Space, or Alt + Arrow keys.
+            Tap two tiles to swap them, or use Tab, Enter/Space, or Alt + Arrow keys.
           </p>
           <div class="breakit-tiles" role="group" aria-label="Reorder numbers to maximize comparisons"></div>
           <div class="breakit-stats">
@@ -191,7 +171,6 @@ export function createBreakIt(container, problem, approach) {
             ${icon('check')}<span>You broke it! You found a worst-case order with ${maxComps} comparisons.</span>
           </div>
         </div>
-        <div class="breakit-art">${picture.markup('taller = bigger, in your order')}</div>
       </div>
     </div>
   `;
@@ -239,7 +218,6 @@ export function createBreakIt(container, problem, approach) {
       )
       .join('');
 
-    picture.place(cardEl, current, selectedIdx);
 
     if (focusIdx >= 0 && focusIdx < current.length) {
       const btn = tilesEl.querySelector(`[data-bi-idx="${focusIdx}"]`);

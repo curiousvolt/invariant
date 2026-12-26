@@ -1,1651 +1,240 @@
 /* ==========================================================================
-   Problem page: calm chaptered notebook.
-   One chapter at a time: Idea / Watch / Steps / Build / Wrap up.
-   Header and prev/next styles are also shared with not-written pages in app.js.
+   Lesson page: the table on the left in every mode, a panel on the right
+   for Play, Reason and Build. Then quick test, Break it and
+   focus mode.
    ========================================================================== */
 
-.shell:has(.problem-page) .topbar {
-  margin-bottom: 24px;
-}
-
-@media (min-width: 1000px) {
-  .shell.is-wide:has(.problem-page) {
-    max-width: 1260px;
-  }
-}
-
-/* ==========================================================================
-   Header (also shared with not-written pages in app.js)
-   ========================================================================== */
-
-.problem-header {
-  margin-bottom: 26px;
-}
-
-.problem-header .topic-back {
-  margin-bottom: 12px;
-}
-
-.problem-page .problem-header h1 {
-  font-size: clamp(1.9rem, 3.5vw, 2.75rem);
-  line-height: 1.08;
-  margin: 0 0 8px;
-}
-
-.problem-summary {
-  font-size: 16.5px;
-  line-height: 1.6;
-  color: var(--mute);
-  max-width: none;
-  margin: 0;
-}
-
-.not-written-card {
-  max-width: 660px;
-}
-
-.not-written-card .action-row {
-  margin-top: 18px;
-}
-
-/* ==========================================================================
-   Slim chapter bar and approach switcher
-   ========================================================================== */
-
-.chapter-bar {
-  position: sticky;
-  top: 0;
-  z-index: 20;
-  margin-bottom: 32px;
-  padding: 10px 0;
-  background: var(--bg);
-  scroll-margin-top: 14px;
-}
-
-/* Five stages of one lesson on one track, the current one raised in its own box. The line at the
-   head of each fills as you pass it: sage for what is behind you (settled), ink for where you are. */
-.chapter-tabs {
+.lesson {
+  --pad: clamp(20px, 3.4vw, 48px);
+  flex: 1;
+  min-height: 0;
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 5px;
-  padding: 5px;
-  background: var(--bg-2);
-  border-radius: 12px;
+  grid-template-columns: minmax(0, 1fr) clamp(430px, 39%, 620px);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas: 'head modes' 'table panel' 'table foot';
 }
 
-button.chapter-tab {
-  position: relative;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  justify-content: start;
-  align-content: center;
-  align-items: center;
-  column-gap: 9px;
-  row-gap: 2px;
-  min-width: 0;
-  padding: 12px 14px 9px;
-  border: 1px solid transparent;
-  border-radius: 9px;
-  background: transparent;
-  text-align: left;
-  color: var(--mute);
-  transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+.lesson-head { grid-area: head; }
+.lesson-modes { grid-area: modes; }
+.player-box { grid-area: table; }
+.lesson-panel { grid-area: panel; }
+.lesson-foot { grid-area: foot; }
+
+@media (min-width: 1100px) {
+  .shell.is-wide:has(.lesson) { height: 100dvh; min-height: 560px; }
+  .shell.is-wide:has(.lesson) > #app { flex: 1 1 0; min-height: 0; }
+  .shell.is-wide:has(.lesson) > .site-foot { display: none; }
+  .lesson .player-box { overflow: auto; }
+  .lesson-panel { overflow-y: auto; overscroll-behavior: contain; }
 }
 
-.chapter-tab svg.i {
-  width: 16px;
-  height: 16px;
-}
+.lesson-head { display: flex; align-items: center; gap: 14px; padding: 18px var(--pad) 12px; border-top: 1px solid rgb(248 246 236 / 0.14); }
+.lesson-name { min-width: 0; flex: 1; }
+.lesson-name h1 { font-size: 19px; font-weight: 650; letter-spacing: -0.01em; line-height: 1.25; }
+.lesson-name p { font-size: 15px; line-height: 1.3; color: var(--on-table-2); }
 
-.chapter-name {
-  font: 500 15px/1.3 var(--sans);
-  white-space: nowrap;
-}
+.lesson-modes { padding: 18px var(--pad) 14px; }
 
-.chapter-hint {
-  grid-column: 2;
-  font: 400 12px/1.3 var(--sans);
-  color: var(--mute);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
+.modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 5px 5px 8px; border-radius: 13px; background: var(--bg-2); }
+.modes button { background: none; box-shadow: none; color: var(--mute); font-size: 16px; }
+.modes button:hover { color: var(--ink); }
+.modes button[aria-selected="true"] { background: var(--raise); box-shadow: 0 3px 0 var(--raise-side); color: var(--ink); }
 
-button.chapter-tab:hover {
-  color: var(--ink);
-  border-color: transparent;
-}
+.lesson-panel { position: relative; min-width: 0; padding: 8px var(--pad) 28px; }
+.lesson-panel h2 { font-size: 1.375rem; letter-spacing: -0.015em; line-height: 1.25; }
+.lesson-panel h3 { font-size: 1.125rem; }
 
-button.chapter-tab[aria-selected="true"] {
-  color: var(--ink);
-  background: var(--card);
-  border-color: var(--line);
-  box-shadow: var(--shadow);
-}
+.lesson-foot { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px var(--pad) 22px; border-top: 1px solid var(--line); }
+.lesson-foot > :only-child { flex: 1; }
+.lesson-foot .link-btn { margin-right: auto; }
 
-.chapter-tab[aria-selected="true"] .chapter-name {
-  font-weight: 600;
-}
+/* text tabs: approaches, pseudocode or C++ */
+.text-tab { min-height: 44px; padding: 0 2px; border-radius: 4px; background: none; box-shadow: none; color: var(--mute); font-weight: 550; }
+.text-tab:hover { color: var(--ink); }
+.text-tab[aria-selected="true"] { color: var(--ink); box-shadow: inset 0 -3px 0 var(--signal); border-radius: 0; }
 
-@media (max-width: 860px) {
-  .chapter-hint {
-    display: none;
-  }
-}
+.approach-strip { display: flex; flex-wrap: wrap; gap: 0 22px; margin-bottom: 20px; border-bottom: 1px solid var(--line); }
 
-/* narrower screens: icon above the name */
-@media (max-width: 760px) {
-  .chapter-tabs {
-    gap: 2px;
-    padding: 4px;
-  }
+/* ---- background reading, closed until asked for ---- */
 
-  button.chapter-tab {
-    grid-template-columns: minmax(0, 1fr);
-    justify-items: center;
-    row-gap: 4px;
-    padding: 11px 0 8px;
-    text-align: center;
-  }
+.why { margin-top: 30px; border-top: 1px solid var(--line); }
+.why summary { display: flex; align-items: center; justify-content: space-between; min-height: 52px; font-weight: 600; cursor: pointer; list-style: none; }
+.why summary::-webkit-details-marker { display: none; }
+.why summary .i { transition: rotate 180ms ease; }
+.why[open] summary .i { rotate: 180deg; }
+.why[open] { padding-bottom: 12px; }
 
-  .chapter-name {
-    font-size: 12.5px;
-  }
-}
-
-.approach-strip {
-  display: flex;
-  align-items: center;
-  gap: 10px 14px;
-  flex-wrap: wrap;
-  margin: -14px 0 28px;
-}
-
-.approach-strip-label {
-  font: 600 11px/1.2 var(--mono);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--mute);
-}
-
-.approach-tabs {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.approach-tab {
-  padding: 6px 13px;
-  font-size: 13.5px;
-}
-
-/* Chapter panel & footer */
-.chapter-panel {
-  min-width: 0;
-}
-
-.reading-col {
-  max-width: 680px;
-}
-
-.chapter-foot {
-  margin-top: 44px;
-  padding-top: 22px;
-  border-top: 1px solid var(--line);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.chapter-foot > .chapter-next-btn:only-child {
-  margin-left: auto;
-}
-
-.chapter-next-btn {
-  padding: 10px 18px;
-  font-size: 14.5px;
-}
-
-.chapter-next-btn svg.i {
-  width: 16px;
-  height: 16px;
-}
-
-/* ==========================================================================
-   Chapter 1: Idea (single readable column, generous spacing, no nested boxes)
-   ========================================================================== */
-
-.idea-block {
-  min-width: 0;
-}
-
-.idea-block.has-rule {
-  margin-top: 38px;
-  padding-top: 34px;
-  border-top: 1px solid var(--line);
-}
-
-.idea-hook {
-  margin: 0;
-  max-width: none;
-  font: 500 clamp(1.25rem, 2.3vw, 1.5rem)/1.42 var(--serif);
-  letter-spacing: -0.012em;
-  color: var(--ink);
-}
-
-.idea-prose {
-  margin: 0;
-  max-width: none;
-  font-size: 16px;
-  line-height: 1.72;
-  color: var(--ink-2);
-}
-
-.idea-art {
-  margin-top: 22px;
-  padding: 18px;
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-card);
-}
-
-.idea-art svg {
-  display: block;
-  max-width: 300px;
-  margin-inline: auto;
-}
-
-.col-side .idea-art {
-  background: var(--bg);
-}
-
-.uses-list {
-  list-style: none;
-  margin: 26px 0 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.uses-list li {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  font-size: 15.5px;
-  line-height: 1.62;
-}
-
-.uses-list strong {
-  font: 600 15px/1.35 var(--sans);
-  color: var(--ink);
-}
-
-.uses-list span {
-  color: var(--ink-2);
-}
-
-/* Guess first (directly on paper, no enclosing card box) */
-.guess-question {
-  margin: 0;
-  max-width: none;
-  font: 500 18.5px/1.48 var(--serif);
-  color: var(--ink);
-}
-
-.guess-choices {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin-top: 20px;
-}
+.lesson-task { margin-bottom: 18px; color: var(--mute); }
+.idea-hook { padding-top: 6px; font-size: 1.1875rem; font-weight: 600; line-height: 1.4; }
+.guess-panel { margin-top: 28px; padding: 22px; border-radius: var(--r-card); background: var(--card); }
+.guess-choices { display: grid; gap: 12px; margin-top: 16px; }
 
 .guess-choice {
   display: block;
   width: 100%;
-  min-width: 0;
+  min-height: 48px;
   padding: 12px 16px;
-  border-radius: 8px;
-  background: var(--card);
-  border-color: var(--line-2);
-  font-size: 15px;
-  line-height: 1.45;
   text-align: left;
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-
-.guess-choice code {
-  white-space: normal;
-}
-
-.guess-choice.is-correct {
-  border-color: var(--sage-ink);
-  background: var(--wash);
-}
-
-.guess-choice.is-wrong {
-  border-color: var(--clay-ink);
-  background: color-mix(in srgb, var(--clay) 16%, var(--card));
-}
-
-.guess-reveal {
-  margin-top: 18px;
-  padding: 14px 16px;
-  border-radius: 8px;
-  border: 1px solid var(--line);
-  background: var(--card);
-}
-
-.guess-reveal.is-correct {
-  border-color: var(--wash-line);
-  background: var(--wash);
-}
-
-.guess-verdict {
-  margin: 0 0 4px;
-  font: 500 16px/1.35 var(--serif);
+  font-weight: 550;
+  font-size: 16px;
   color: var(--ink);
 }
 
-.guess-explain {
-  margin: 0;
-  max-width: none;
-  font-size: 15px;
-  line-height: 1.62;
-  color: var(--ink-2);
+.guess-choice:hover:not(:disabled) { background: var(--wash); }
+.table .guess-choice { color: var(--tile-ink); }
+.table .guess-choice:hover:not(:disabled) { background: #FFFFFF; }
+.guess-choice.is-correct, .table .guess-choice.is-correct { background: var(--wash); box-shadow: inset 0 0 0 2px var(--ok); color: var(--ink); }
+.guess-choice.is-wrong, .table .guess-choice.is-wrong { background: var(--err-wash); box-shadow: inset 0 0 0 2px var(--err); color: var(--ink); }
+.choice-why { display: block; margin-top: 6px; font-weight: 450; font-size: 15px; color: var(--ink-2); }
+.guess-reveal { margin-top: 18px; }
+.guess-reveal p { margin-top: 4px; color: var(--ink-2); }
+
+.uses-list { list-style: none; margin-top: 30px; border-top: 1px solid var(--line); }
+.uses-list li { padding: 16px 0; border-bottom: 1px solid var(--line); }
+.uses-list p, .idea-block p { margin-top: 4px; font-size: 16px; color: var(--mute); }
+.idea-block { margin-top: 26px; }
+
+/* ---- Play ---- */
+
+.watch-notes { display: grid; gap: 10px; margin-bottom: 22px; font-size: 16px; color: var(--ink-2); }
+.wasteful-note { color: var(--mute); }
+
+.code-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 20px; margin-bottom: 8px; }
+.code-tabs { display: flex; gap: 18px; }
+.code-panel { border-radius: var(--r-card); background: var(--card); overflow: auto; max-height: min(46dvh, 460px); }
+.code-pre { width: max-content; min-width: 100%; padding: 12px 0; font: 400 15px/1.8 var(--mono); }
+.code-pre span { display: block; padding: 0 20px 0 52px; white-space: pre; position: relative; counter-increment: line; }
+.code-pre { counter-reset: line; }
+.code-pre span::before { content: counter(line); position: absolute; left: 0; width: 34px; text-align: right; font-size: 13px; color: var(--mute); }
+.code-pre span.is-on { background: var(--signal); color: #14211B; font-weight: 500; }
+.code-pre span.is-on::before { color: inherit; }
+.copy-cpp-btn { margin-top: 6px; }
+
+.vars { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 16px 18px; margin-top: 24px; }
+.var { display: flex; flex-direction: column; min-width: 0; }
+.var dd { font-size: 26px; font-weight: 700; line-height: 1.15; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.var dd.is-long { font-size: 17px; letter-spacing: 0; line-height: 1.35; }
+.var:has(.is-long) { grid-column: span 2; }
+.var dt { font: 400 14px/1.4 var(--mono); color: var(--mute); overflow-wrap: anywhere; }
+
+.ask-box { margin-bottom: 26px; padding: 20px; border-radius: var(--r-card); background: var(--wash); }
+.ask-q { font-size: 1.1875rem; font-weight: 650; line-height: 1.3; }
+.ask-actions { margin-top: 16px; }
+
+.call-stack { margin-top: 26px; }
+.call-list { list-style: none; margin-top: 10px; border-radius: 12px; overflow: hidden; background: var(--card); }
+.call-list li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; font-size: 15px; }
+.call-list li + li { border-top: 1px solid var(--line); }
+.call-list code { padding: 0; background: none; font-size: 15px; overflow-wrap: anywhere; }
+.call-list li > span { color: var(--mute); white-space: nowrap; }
+.call-list .is-top { background: var(--signal); color: #14211B; }
+.call-list .is-top > span { color: inherit; }
+
+/* ---- Reason ---- */
+
+.climb-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+.climb-stairs { display: flex; gap: 8px; }
+.stair-btn { min-height: 0; padding: 0; position: relative; }
+.stair-btn::after { content: ''; position: absolute; inset: -8px -4px; }
+.climb-count { font-size: 15px; color: var(--mute); white-space: nowrap; }
+.lesson-panel .climb-question { font-size: clamp(1.4rem, 2vw, 1.75rem); font-weight: 650; text-wrap: pretty; }
+.climb-answer { margin-top: 18px; color: var(--ink-2); }
+.climb-done { margin-top: 14px; font-weight: 600; }
+.climb-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; margin-top: 22px; }
+.climb-code-panel { margin-top: 28px; }
+.climb-code-empty { padding: 20px; font-size: 16px; color: var(--mute); }
+.climb-code-panel .is-added { background: var(--wash); font-weight: 500; }
+.climb-code-panel .is-entering { animation: lineIn 260ms ease-out both; animation-delay: calc(var(--line-i, 0) * 70ms); }
+.climb-answer.is-entering, .climb-done.is-entering { animation: pageEnter 240ms ease-out both; }
+@keyframes lineIn { from { opacity: 0; translate: -10px 0; } }
+
+/* ---- Build: the way in, quick test, Break it ---- */
+
+.build-stack { display: grid; gap: 34px; }
+.build-stack > * { min-width: 0; }
+.build-stack > * + *:not([hidden]) { padding-top: 32px; border-top: 1px solid var(--line); }
+
+.quiz-full { width: 100%; height: 100%; max-width: none; max-height: none; border: 0; padding: 20px; overflow: auto; }
+.quiz-full[open] { display: flex; flex-direction: column; }
+.quiz-close { align-self: flex-end; flex: none; }
+.quiz { width: 100%; max-width: 720px; margin: auto; padding: 24px 0 48px; }
+.quiz-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 32px; }
+.quiz-count { font-size: 15px; color: var(--on-table-2); white-space: nowrap; }
+.lesson-panel .quiz-q { font-size: clamp(1.5rem, 3.4vw, 2.25rem); line-height: 1.2; }
+.quiz code { background: var(--deep); }
+.quiz .guess-choice code { background: rgb(20 33 27 / 0.08); }
+.quiz .guess-choices { margin-top: 28px; }
+.quiz-actions { display: flex; align-items: center; justify-content: space-between; margin-top: 32px; }
+
+.breakit-main > * + * { margin-top: 14px; }
+.breakit-title { font-size: 1.375rem !important; font-weight: 700; letter-spacing: -0.015em; }
+.breakit-body { font-size: 16px; color: var(--mute); }
+.breakit-tiles { display: flex; flex-wrap: wrap; gap: 14px 9px; padding: 22px 20px 26px; border-radius: var(--r-card); background: var(--table); }
+.breakit-tile { --face: var(--tile); --side: var(--tile-side); --edge: 6px; width: 50px; height: 60px; padding: 0; font-size: 22px; font-weight: 700; color: #14211B; }
+.breakit-tile.is-selected { --face: var(--signal); --side: var(--signal-side); translate: 0 -6px; background: var(--face); box-shadow: 0 6px 0 var(--side); }
+.breakit-stats { display: flex; flex-wrap: wrap; gap: 6px 28px; font-size: 15px; color: var(--mute); }
+.breakit-stats strong { display: block; font-size: 26px; font-weight: 700; line-height: 1.15; color: var(--ink); }
+.breakit-stats span { display: flex; flex-direction: column-reverse; }
+.breakit-meter { height: 8px; border-radius: 4px; background: var(--bg-2); overflow: hidden; }
+.breakit-meter-fill { height: 100%; border-radius: 4px; background: var(--signal); transition: width 250ms ease; }
+.is-won .breakit-meter-fill { background: var(--ok); }
+.breakit-win { display: flex; gap: 10px; padding: 14px 16px; border-radius: var(--r-btn); background: var(--wash); font-weight: 600; }
+.breakit-steady-pill { display: flex; flex-direction: column-reverse; font-size: 15px; color: var(--mute); }
+.breakit-steady-pill strong { font-size: 26px; font-weight: 700; color: var(--ink); }
+
+/* ---- settled ---- */
+
+#panel-watch .settled > h2 { margin-top: 34px; }
+#panel-watch .settled > h2:first-child { margin-top: 0; }
+.cost-rows { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 28px; margin-top: 12px; }
+.cost-val { font-size: 2rem; font-weight: 700; letter-spacing: -0.03em; line-height: 1.2; }
+.cost-val .katex { font-size: 1em; }
+.cost-val small { margin-left: 8px; font-size: 15px; font-weight: 500; letter-spacing: 0; color: var(--mute); }
+.cost-note { margin-top: 6px; font-size: 16px; color: var(--mute); }
+.slips-list { list-style: none; margin-top: 8px; }
+.slips-list li { padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 16px; color: var(--ink-2); }
+.practice-row { margin-top: 14px; }
+.lesson .problem-nav { margin-top: 34px; }
+
+/* ---- focus mode ---- */
+
+html.is-focus .topbar, html.is-focus .site-foot, html.is-focus .lesson-foot { display: none; }
+html.is-focus .shell.is-wide:has(.lesson) { height: 100dvh; }
+html.is-focus .shell > #app { flex: 1 1 0; min-height: 0; }
+html.is-focus .lesson { height: 100dvh; grid-template-areas: 'head modes' 'table panel' 'table panel'; }
+html.is-focus .lesson .player-box { display: flex; overflow: auto; }
+html.is-focus:not(.has-panel) .lesson { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'head' 'table' 'table'; }
+html.is-focus:not(.has-panel) :is(.lesson-modes, .lesson-panel) { display: none; }
+html.is-focus .lesson-head { border-top: 0; }
+
+/* ---- stacked: one mode at a time under the lesson's name ---- */
+
+@media (max-width: 1099px) {
+  .lesson { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; grid-template-areas: 'head' 'modes' 'table' 'panel' 'foot'; }
+  .lesson-head { padding-block: 12px; }
+  .lesson-modes { position: sticky; top: 0; z-index: 10; padding-block: 12px; background: var(--bg); }
+  .lesson:not([data-chapter="watch"]) .player-box { display: none; }
+  .lesson-panel { padding-top: 24px; max-width: 800px; width: 100%; margin-inline: auto; }
+  .lesson:not([data-chapter="watch"]) .lesson-panel { padding-top: 14px; }
+  .lesson-foot { width: 100%; max-width: 800px; margin-inline: auto; padding-top: 18px; }
+  html.is-focus.has-panel .lesson { height: auto; min-height: 100dvh; grid-template-columns: minmax(0, 1fr); grid-template-areas: 'head' 'modes' 'table' 'panel'; }
+  html.is-focus.has-panel .shell.is-wide:has(.lesson) { height: auto; }
+}
+
+@media (max-width: 699px) {
+  .lesson-head .tb-btn:not(.is-square) { width: 44px; padding: 0; flex: none; }
+  .lesson-head .tb-btn span { display: none; }
+  .lesson-name h1 { font-size: 17px; }
+  .cost-rows { grid-template-columns: minmax(0, 1fr); }
+  .code-pre { font-size: 14px; }
+  .code-pre span { padding-left: 42px; padding-right: 14px; }
+  .code-pre span::before { width: 28px; }
+  .tick.stair-btn { width: 30px; height: 36px; }
+  .lesson-foot { flex-wrap: wrap; }
+  .lesson-foot .pill-primary { flex: 1 1 auto; }
+  /* the player controls are fixed to the bottom in Play */
+  .shell:has(.lesson[data-chapter="watch"]) { padding-bottom: 116px; }
+  html.is-focus .shell { padding-bottom: 0 !important; }
+  html.is-focus .player-box { padding-bottom: 126px; }
+  html.is-focus.has-panel .shell { padding-bottom: 116px !important; }
 }
-
-/* ==========================================================================
-   Chapter 2: Watch (Animation beside synced Pseudocode / C++)
-   ========================================================================== */
-
-.watch-context {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin-bottom: 22px;
-  max-width: 72ch;
-}
-
-.wasteful-note {
-  display: flex;
-  align-items: flex-start;
-  gap: 9px;
-  color: var(--sand-ink);
-}
-
-.wasteful-note .card-icon {
-  margin-top: 2px;
-  color: var(--sand-ink);
-}
-
-.wasteful-note p {
-  margin: 0;
-  max-width: none;
-  font-size: 14.5px;
-  line-height: 1.58;
-  color: var(--ink);
-}
-
-.approach-note {
-  margin: 0;
-  max-width: none;
-  font-size: 15.5px;
-  line-height: 1.62;
-  color: var(--ink-2);
-}
-
-.watch-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 20px;
-}
-
-.watch-stage,
-.watch-code {
-  min-width: 0;
-}
-
-/* Current line strip shown only when code sits below on narrow screens */
-.code-peek {
-  display: none;
-}
-
-@media (max-width: 979px) {
-  .code-peek {
-    display: block;
-    position: sticky;
-    top: 8px;
-    z-index: 5;
-    margin-bottom: 10px;
-    white-space: pre;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    font: 500 12px/1.6 var(--mono);
-    font-variant-ligatures: none;
-    padding: 7px 11px;
-    border-radius: 7px;
-    border: 1px solid color-mix(in srgb, var(--sand-ink) 45%, var(--line));
-    background: color-mix(in srgb, var(--sand) 22%, var(--card));
-    color: var(--ink);
-  }
-
-  .code-peek.is-empty {
-    visibility: hidden;
-  }
-}
-
-/* Synced code panel */
-.code-panel {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  max-height: 340px;
-}
-
-.code-panel-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 10px 14px;
-  border-bottom: 1px solid var(--line);
-  background: var(--card);
-  flex: none;
-  flex-wrap: wrap;
-}
-
-.code-tabs {
-  display: inline-flex;
-  gap: 6px;
-  align-items: center;
-}
-
-.code-tab,
-.copy-cpp-btn {
-  padding: 5px 11px;
-  font-size: 12.5px;
-}
-
-.copy-cpp-btn svg.i {
-  width: 14px;
-  height: 14px;
-}
-
-.code-panel-body {
-  overflow: auto;
-  flex: 1;
-  min-height: 0;
-  position: relative;
-  background: color-mix(in srgb, var(--sand) 6%, var(--card));
-  scrollbar-gutter: stable;
-}
-
-.code-pre {
-  font: 400 13px/1.85 var(--mono);
-  font-variant-ligatures: none;
-  overflow-x: auto;
-  padding: 12px 0 16px;
-  color: var(--ink);
-  counter-reset: code-line;
-}
-
-.code-pre span {
-  display: block;
-  padding: 0 14px;
-  white-space: pre;
-  border-left: 3px solid transparent;
-  transition: background-color 200ms ease, border-color 200ms ease;
-}
-
-/* Only highlighted code lines carry a left accent bar */
-.code-pre span.is-on {
-  background: color-mix(in srgb, var(--sand) 30%, transparent);
-  border-left-color: var(--sand-ink);
-}
-
-.code-pre span[data-line] {
-  counter-increment: code-line;
-  position: relative;
-  padding-left: 46px;
-}
-
-.code-pre span[data-line]::before {
-  content: counter(code-line);
-  position: absolute;
-  left: 0;
-  width: 30px;
-  text-align: right;
-  color: color-mix(in srgb, var(--mute) 72%, transparent);
-  font-variant-numeric: tabular-nums;
-  pointer-events: none;
-}
-
-@media (min-width: 980px) {
-  .watch-grid {
-    grid-template-columns: minmax(0, 1.5fr) minmax(330px, 1fr);
-    gap: 28px;
-    align-items: stretch;
-  }
-
-  .watch-code {
-    position: relative;
-    min-height: 380px;
-  }
-
-  .code-panel {
-    position: absolute;
-    inset: 0;
-    max-height: none;
-    height: auto;
-  }
-}
-
-/* ==========================================================================
-   Chapter 3: Steps (Guided climb with rising stairs and growing pseudocode)
-   ========================================================================== */
-
-/* Six steps as a quiet row of tabs; a sage dot marks the ones answered. */
-.climb-stairs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 32px;
-}
-
-.stair-btn {
-  padding: 7px 14px;
-  font-size: 13.5px;
-  color: var(--mute);
-}
-
-.stair-btn.is-done::before {
-  content: '';
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  margin-right: 7px;
-  border-radius: 50%;
-  background: var(--sage);
-}
-
-.stair-btn.is-current {
-  border-color: var(--ink);
-  background: var(--bg-2);
-  color: var(--ink);
-}
-
-.climb-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 32px;
-  align-items: start;
-}
-
-@media (min-width: 860px) {
-  .climb-grid {
-    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
-    gap: clamp(32px, 4.5vw, 60px);
-  }
-}
-
-.climb-stage,
-.climb-code-col {
-  min-width: 0;
-}
-
-.climb-kicker {
-  margin: 0 0 12px;
-  font: 500 12px/1.4 var(--mono);
-  letter-spacing: 0.04em;
-  color: var(--mute);
-}
-
-.climb-question {
-  margin: 0;
-  max-width: 36ch;
-  font: 500 clamp(1.25rem, 2vw, 1.55rem)/1.35 var(--serif);
-  letter-spacing: -0.02em;
-  color: var(--ink);
-}
-
-@keyframes climbFadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(5px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-.climb-answer {
-  margin: 22px 0 0;
-  max-width: 58ch;
-  font-size: 16.5px;
-  line-height: 1.68;
-  color: var(--ink-2);
-}
-
-.climb-done {
-  margin: 18px 0 0;
-  max-width: 54ch;
-  font-size: 14.5px;
-  line-height: 1.55;
-  color: var(--sage-ink);
-}
-
-.climb-answer.is-entering,
-.climb-done.is-entering {
-  animation: climbFadeIn 220ms ease-out both;
-}
-
-.climb-actions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin-top: 28px;
-}
-
-.climb-actions .pill {
-  padding: 9px 16px;
-}
-
-.climb-actions svg.i {
-  width: 15px;
-  height: 15px;
-}
-
-.climb-prev-btn {
-  border-color: var(--line);
-  color: var(--mute);
-}
-
-.climb-prev-btn:hover {
-  color: var(--ink);
-}
-
-.climb-code-panel {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  min-height: 220px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  overflow: hidden;
-}
-
-.climb-code {
-  font: 400 13.5px/1.9 var(--mono);
-  font-variant-ligatures: none;
-  overflow-x: auto;
-  padding: 16px 0;
-  margin: 0;
-  color: var(--ink);
-  counter-reset: climb-line;
-  flex: 1;
-}
-
-.climb-code .code-line {
-  counter-increment: climb-line;
-  position: relative;
-  display: block;
-  padding: 1px 16px 1px 46px;
-  white-space: pre;
-  border-left: 3px solid transparent;
-  color: var(--mute);
-}
-
-.climb-code .code-line::before {
-  content: counter(climb-line);
-  position: absolute;
-  left: 0;
-  width: 30px;
-  text-align: right;
-  color: color-mix(in srgb, var(--mute) 62%, transparent);
-  font-variant-numeric: tabular-nums;
-  pointer-events: none;
-}
-
-/* Only highlighted code lines carry a left accent bar */
-.climb-code .code-line.is-added {
-  color: var(--ink);
-  background: var(--wash);
-  border-left-color: var(--sage-ink);
-}
-
-@keyframes climbLineIn {
-  from {
-    opacity: 0;
-    transform: translateX(-6px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-.climb-code .code-line.is-entering {
-  animation: climbLineIn 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  animation-delay: calc(var(--line-i, 0) * 35ms);
-}
-
-.climb-code-empty {
-  margin: 0;
-  padding: 28px 22px;
-  max-width: none;
-  font: 400 14px/1.6 var(--sans);
-  color: var(--mute);
-  text-align: center;
-}
-
-/* ==========================================================================
-   Chapter 4: Build (blocks, then Break it where applicable)
-   ========================================================================== */
-
-.build-stack {
-  display: flex;
-  flex-direction: column;
-  gap: 32px;
-  min-width: 0;
-}
-
-.breakit-card {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: clamp(22px, 4vw, 40px);
-}
-
-.breakit-card.is-won {
-  border-color: var(--wash-line);
-}
-
-.breakit-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 220px;
-  gap: 20px 28px;
-  align-items: center;
-}
-
-.breakit-main {
-  min-width: 0;
-}
-
-.breakit-head {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  margin-bottom: 8px;
-}
-
-.breakit-title {
-  margin: 0;
-  font: 500 1.25rem/1.25 var(--serif);
-  color: var(--ink);
-}
-
-.breakit-body {
-  margin: 0;
-  font-size: 15px;
-  line-height: 1.6;
-  color: var(--ink-2);
-  max-width: 62ch;
-}
-
-.breakit-steady-pill {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 10px;
-  margin-top: 14px;
-  padding: 7px 12px;
-  border-radius: 7px;
-  border: 1px solid var(--wash-line);
-  background: var(--wash);
-  font: 500 13px/1.3 var(--mono);
-  color: var(--sage-ink);
-}
-
-.breakit-steady-pill strong {
-  color: var(--ink);
-}
-
-.breakit-art {
-  width: 220px;
-  padding: 4px;
-}
-
-.breakit-tiles {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 9px;
-  margin: 16px 0 14px;
-}
-
-.breakit-tile {
-  min-width: 52px;
-  height: 52px;
-  padding: 0 12px;
-  border-radius: 8px;
-  border: 1.5px solid var(--line-2);
-  background: var(--bg);
-  color: var(--ink);
-  font: 600 18px/1 var(--mono);
-  font-variant-numeric: tabular-nums;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition: border-color 160ms ease, background-color 160ms ease, transform 160ms ease;
-}
-
-.breakit-tile:hover {
-  border-color: var(--blue-ink);
-  transform: translateY(-2px);
-}
-
-.breakit-tile.is-selected {
-  border-color: var(--clay-ink);
-  background: color-mix(in srgb, var(--clay) 26%, var(--card));
-  transform: translateY(-3px);
-}
-
-.breakit-stats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 18px;
-  align-items: baseline;
-  font: 500 13px/1.3 var(--mono);
-  font-variant-numeric: tabular-nums;
-  color: var(--mute);
-  margin-bottom: 10px;
-}
-
-.breakit-stats strong {
-  color: var(--ink);
-  margin-left: 4px;
-}
-
-.breakit-meter {
-  height: 6px;
-  width: 100%;
-  max-width: 420px;
-  background: var(--line);
-  border-radius: 99px;
-  overflow: hidden;
-  margin-bottom: 12px;
-}
-
-.breakit-meter-fill {
-  height: 100%;
-  background: var(--clay);
-  border-radius: 99px;
-  transition: width 240ms ease, background-color 240ms ease;
-}
-
-.breakit-card.is-won .breakit-meter-fill {
-  background: var(--sage-ink);
-}
-
-.breakit-actions {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  align-items: center;
-}
-
-.breakit-actions button {
-  padding: 6px 12px;
-  font-size: 13px;
-}
-
-.breakit-actions button svg.i {
-  width: 14px;
-  height: 14px;
-}
-
-@keyframes popSoft {
-  from {
-    transform: scale(0.98);
-    opacity: 0.7;
-  }
-  to {
-    transform: scale(1);
-    opacity: 1;
-  }
-}
-
-.breakit-win {
-  margin-top: 12px;
-  padding: 10px 13px;
-  border-radius: 7px;
-  border: 1px solid var(--wash-line);
-  background: var(--wash);
-  color: var(--ink);
-  font-size: 14px;
-  font-weight: 500;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  animation: popSoft 240ms ease both;
-}
-
-.breakit-win svg.i {
-  color: var(--sage-ink);
-}
-
-/* ==========================================================================
-   Chapter 5: Wrap up (slips, cost, practice, prev/next)
-   ========================================================================== */
-
-.wrap-block {
-  min-width: 0;
-}
-
-.wrap-block.has-rule {
-  margin-top: 36px;
-  padding-top: 32px;
-  border-top: 1px solid var(--line);
-}
-
-.wrap-heading {
-  margin: 0 0 18px;
-  font-size: 1.35rem;
-}
-
-.slips-list {
-  list-style: none;
-  counter-reset: slip;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 0;
-  margin: 0;
-}
-
-.slip-item {
-  counter-increment: slip;
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  color: var(--ink-2);
-  font-size: 15.5px;
-  line-height: 1.65;
-}
-
-.slip-item > span {
-  min-width: 0;
-}
-
-.slip-item::before {
-  content: counter(slip);
-  flex: none;
-  width: 22px;
-  height: 22px;
-  margin-top: 3px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid color-mix(in srgb, var(--clay-ink) 45%, var(--line));
-  background: color-mix(in srgb, var(--clay) 14%, var(--card));
-  border-radius: 50%;
-  color: var(--clay-ink);
-  font: 600 11px/1 var(--mono);
-}
-
-.cost-rows {
-  display: flex;
-  flex-direction: column;
-  gap: 22px;
-}
-
-.cost-row {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.cost-head {
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.cost-kind {
-  font: 600 11.5px/1.4 var(--mono);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--mute);
-  min-width: 52px;
-}
-
-.cost-val {
-  display: inline-block;
-  padding: 3px 11px;
-  border-radius: 6px;
-  background: var(--wash);
-  border: 1px solid var(--wash-line);
-  font: 500 19px/1.35 var(--serif);
-  color: var(--ink);
-}
-
-.cost-note {
-  margin: 0;
-  max-width: none;
-  font-size: 15px;
-  line-height: 1.62;
-  color: var(--ink-2);
-}
-
-.wrap-block .action-row {
-  margin-top: 0;
-}
-
-/* Previous / Next navigation (also shared with not-written pages in app.js) */
-.problem-nav {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  margin-top: 40px;
-  padding-top: 26px;
-  border-top: 1px solid var(--line);
-}
-
-.problem-nav-link {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 14px 16px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--card);
-  text-decoration: none;
-  color: var(--ink);
-  transition: border-color 160ms ease, background-color 160ms ease;
-}
-
-.problem-nav-link:hover {
-  border-color: var(--wash-line);
-  background: var(--wash);
-}
-
-.problem-nav-link.is-next {
-  text-align: right;
-  align-items: flex-end;
-}
-
-.problem-nav-dir {
-  font: 500 12px/1.3 var(--mono);
-  color: var(--mute);
-}
-
-.problem-nav-title {
-  font: 500 16px/1.3 var(--serif);
-  color: var(--ink);
-}
-
-/* ==========================================================================
-   Responsive & Reduced Motion
-   ========================================================================== */
-
-@media (max-width: 780px) {
-  .breakit-layout {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .breakit-art {
-    width: 100%;
-    max-width: 240px;
-  }
-}
-
-@media (max-width: 640px) {
-  .chapter-bar {
-    margin-bottom: 24px;
-  }
-
-  .climb-stairs {
-    gap: 6px;
-    margin-bottom: 26px;
-  }
-
-  .stair-num {
-    height: 28px;
-    font-size: 12px;
-  }
-
-  .stair-riser {
-    height: calc(4px + var(--step-i, 0) * 4px);
-  }
-
-  .climb-question {
-    font-size: clamp(1.35rem, 5.5vw, 1.65rem);
-  }
-
-  .breakit-card {
-    padding: 18px 16px;
-  }
-
-  .breakit-tile {
-    min-width: 46px;
-    height: 46px;
-    font-size: 16px;
-  }
-}
-
-@media (max-width: 520px) {
-  .problem-nav {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .problem-nav-link.is-next {
-    text-align: left;
-    align-items: flex-start;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .breakit-win,
-  .climb-answer.is-entering,
-  .climb-done.is-entering,
-  .climb-code .code-line.is-entering {
-    animation: none !important;
-  }
-
-  .breakit-meter-fill,
-  .chapter-tab,
-  .stair-num,
-  .stair-riser {
-    transition: none !important;
-  }
-}
-
-/* Two columns for reading chapters */
-.two-col {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 36px;
-  align-items: start;
-}
-
-.two-col > .chapter-foot,
-.two-col > .col-full {
-  grid-column: 1 / -1;
-  margin-top: 0;
-}
-
-.col-main,
-.col-side {
-  min-width: 0;
-}
-
-.guess-panel {
-  padding: 24px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--card);
-}
-
-.guess-panel .guess-choice {
-  background: var(--bg);
-}
-
-@media (min-width: 900px) {
-  .two-col {
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-    gap: 36px 56px;
-  }
-}
-
-/* Practice across the bottom of Wrap up */
-.practice-foot {
-  text-align: center;
-}
-
-.practice-foot .action-row {
-  justify-content: center;
-}
-
-/* Focus mode: its button sits beside the lesson title */
-.problem-title-row {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 8px;
-}
-
-.problem-page .problem-title-row h1 {
-  min-width: 0;
-  margin-bottom: 0;
-}
-
-button.focus-open {
-  flex: none;
-  padding: 7px 13px;
-  font-size: 13px;
-  white-space: nowrap;
-}
-
-button.focus-open svg.i {
-  width: 14px;
-  height: 14px;
-}
-
-@media (max-width: 560px) {
-  button.focus-open {
-    width: 40px;
-    height: 40px;
-    padding: 0;
-    justify-content: center;
-  }
-
-  button.focus-open span {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-}
-
-html.is-focus .topbar,
-html.is-focus .site-foot,
-html.is-focus .topic-back,
-html.is-focus .chapter-bar,
-html.is-focus .focus-open,
-html.is-focus .chapter-foot,
-html.is-focus .problem-nav {
-  display: none;
-}
-
-html.is-focus,
-html.is-focus body {
-  height: 100%;
-  overflow: hidden;
-  background: var(--bg);
-}
-
-/* Focus mode is one framed sheet with the same space on all four sides. The lesson title is its
-   head, the slide bar is its foot, and only the slide between them scrolls. */
-html.is-focus {
-  --focus-gap: clamp(10px, 2.4vmin, 24px);
-}
-
-html.is-focus .shell,
-html.is-focus .shell.is-wide:has(.problem-page) {
-  height: 100dvh;
-  min-height: 0;
-  width: 100%;
-  max-width: none;
-  margin: 0;
-  padding: var(--focus-gap);
-}
-
-html.is-focus .shell > #app {
-  flex: 1 1 auto;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-}
-
-html.is-focus .problem-page {
-  width: 100%;
-  max-width: none;
-  margin: 0;
-  /* content keeps a readable width inside the frame */
-  --focus-inset: max(clamp(14px, 3vw, 32px), (100% - 1200px) / 2);
-  flex: 1 1 auto;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  border: 1px solid var(--line-2);
-  border-radius: 14px;
-  animation: none;
-  transform: none;
-}
-
-html.is-focus .problem-header {
-  flex: none;
-  margin: 0;
-  padding: 16px var(--focus-inset) 12px;
-  border-bottom: 1px solid var(--line);
-}
-
-html.is-focus .problem-title-row {
-  margin-bottom: 4px;
-}
-
-html.is-focus .problem-page .problem-header h1 {
-  font-size: clamp(1.45rem, 2.4vw, 1.95rem);
-}
-
-html.is-focus .problem-summary {
-  max-width: none;
-  font-size: 15px;
-  line-height: 1.5;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  overflow: hidden;
-}
-
-html.is-focus .approach-strip {
-  flex: none;
-  margin: 10px var(--focus-inset) 0;
-}
-
-html.is-focus .chapter-panel {
-  flex: 1 1 0;
-  min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding: 22px var(--focus-inset) 28px;
-}
-
-html.is-focus .chapter-panel[hidden] {
-  display: none;
-}
-
-.focus-bar {
-  flex: none;
-  order: 1;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-  padding: 8px;
-  border-top: 1px solid var(--line);
-  background: var(--card);
-}
-
-.focus-bar button {
-  flex: none;
-  padding: 6px 11px;
-  font-size: 13px;
-  border-color: transparent;
-}
-
-.focus-bar svg.i {
-  width: 15px;
-  height: 15px;
-}
-
-.focus-slides {
-  display: flex;
-  min-width: 0;
-  overflow-x: auto;
-}
-
-.focus-bar .focus-slides button.is-on {
-  background: var(--ink);
-  color: var(--bg);
-}
-
-@media (max-width: 420px) {
-  .chapter-next-btn {
-    padding: 10px 13px;
-    font-size: 13.5px;
-    white-space: nowrap;
-  }
-}
-
-.climb-code .code-line {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-/* phones: the chapter names get the room; arrows and Exit shrink to icons */
-@media (max-width: 560px) {
-  .focus-bar { gap: 0; padding: 6px 4px; }
-  .focus-bar button { padding: 6px 7px; font-size: 12.5px; }
-  .focus-bar [data-exit] span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-}
-
-/* The guess card stays in view while the story scrolls */
-@media (min-width: 900px) {
-  .two-col > .col-side:has(.guess-panel) {
-    align-self: stretch;
-  }
-
-  .guess-panel {
-    position: sticky;
-    top: 88px; /* below the sticky chapter bar */
-  }
-
-  html.is-focus .guess-panel {
-    top: 12px;
-  }
-}
-
-/* Steps: the buttons sit at the foot of the left column, level with the code box */
-@media (min-width: 860px) {
-  #panel-steps .climb-grid {
-    align-items: stretch;
-  }
-
-  #panel-steps .climb-stage {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  #panel-steps .climb-actions {
-    margin-top: auto;
-    padding-top: 28px;
-  }
-}
-
-/* Answer-first choices: Steps, predictions and the quick test */
-.guess-choice:disabled {
-  opacity: 0.55;
-}
-
-.choice-why {
-  display: block;
-  margin-top: 6px;
-  font-size: 13.5px;
-  color: var(--ink-2, var(--mute));
-}
-
-#panel-steps .climb-stage .guess-choices {
-  align-self: stretch;
-}
-
-#panel-steps .climb-answer {
-  margin-top: 18px;
-}
-
-.ask-box {
-  margin-top: 14px;
-  padding: 16px;
-  border: 1px solid var(--wash-line);
-  border-radius: 10px;
-  background: var(--card);
-}
-
-.ask-box[hidden] {
-  display: none;
-}
-
-.ask-q {
-  margin: 0;
-  font-weight: 600;
-}
-
-.ask-box .guess-choices {
-  margin-top: 12px;
-}
-
-.ask-actions {
-  margin-top: 12px;
-}
-
-/* the test opens over the page, like the block workspace */
-.quiz-full {
-  width: 100vw;
-  height: 100dvh;
-  max-width: none;
-  max-height: none;
-  margin: 0;
-  padding: 72px 16px 32px;
-  border: 0;
-  background: var(--bg);
-  color: var(--ink);
-  overflow-y: auto;
-}
-
-.quiz-full[open] {
-  display: flex;
-  flex-direction: column;
-}
-
-.quiz-close {
-  position: fixed;
-  top: 16px;
-  right: 16px;
-}
-
-.quiz {
-  width: 100%;
-  max-width: 640px;
-  margin: auto;
-}
-
-.quiz-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 12px;
-}
-
-.quiz-count {
-  font: 500 12.5px/1.3 var(--mono);
-  color: var(--mute);
-}
-
-.quiz-card {
-  padding: 24px clamp(16px, 4vw, 28px);
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-}
-
-.quiz-q {
-  margin: 0;
-  font-weight: 600;
-  font-size: 17px;
-}
-
-.quiz-card .guess-choices {
-  margin-top: 16px;
-}
-
-.quiz-actions {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  margin-top: 20px;
-}
-
-.quiz-score {
-  margin: 0;
-  font: 600 2rem/1.2 var(--serif);
-  text-align: center;
-}
-
-.quiz-note {
-  margin: 4px auto 0;
-  text-align: center;
-  color: var(--mute);
-}
-
-/* Steps: the code box is as tall as the question column */
-@media (min-width: 860px) {
-  #panel-steps .climb-code-col {
-    display: flex;
-    flex-direction: column;
-  }
-
-  #panel-steps .climb-code-panel {
-    flex: 1;
-  }
-}
-
-/* Build: the two doors side by side, the experiment underneath */
-@media (min-width: 860px) {
-  .build-stack:has(.quiz-full) {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
-  }
-
-  .build-stack:has(.quiz-full) > * {
-    grid-column: 1 / -1;
-    min-width: 0;
-    margin-block: 0;
-  }
-
-  .build-stack:has(.quiz-full) > :nth-child(-n + 2) {
-    grid-column: auto;
-  }
-
-  .build-stack:has(.quiz-full) > .blocks-box > .blocks-invite,
-  .build-stack:has(.quiz-full) > .blocks-invite {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    height: 100%;
-    margin: 0;
-  }
-
-  .build-stack:has(.quiz-full) .blocks-invite > .blocks-invite-main {
-    flex: 0 0 auto;
-  }
-
-  .build-stack:has(.quiz-full) .blocks-invite > .blocks-invite-cta {
-    margin-top: auto;
-  }
-}
-
-/* Wrap up: slips and cost each on their own sheet */
-#panel-wrap .two-col > .wrap-block:first-child,
-#panel-wrap .two-col > .col-side {
-  padding: 24px;
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-card);
-}
-
-/* Steps on narrow screens: one swipeable row of names, a smaller question */
-@media (max-width: 640px) {
-  .climb-stairs {
-    flex-wrap: nowrap !important;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-
-  .climb-stairs > * {
-    flex: none;
-  }
-
-  #panel-wrap .two-col > .wrap-block:first-child,
-  #panel-wrap .two-col > .col-side {
-    padding: 18px;
-  }
-}
-

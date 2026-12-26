@@ -13,7 +13,6 @@ Each problem lives in a single ES module at `site/data/problems/<slug>.js` and i
 Export a default object with these fields:
 
 ```js
-import { L, box, circ, dot, travel, label, big, bars } from '../../js/art.js';
 
 export default {
   slug: 'exact-slug-from-sheet-js',
@@ -28,14 +27,6 @@ export default {
   },
   expected(input) {
     // Pure JS reference solver returning the exact expected answer for `input`.
-  },
-  art: {
-    // Shows: <one-line description of what the drawing shows>
-    why: '...',
-    // Shows: <one-line description of what the drawing shows>
-    story: '...',
-    // Shows: <one-line description of what the drawing shows>
-    guess: '...'
   },
   cppTest: [
     // C++ lines defining `int main()` that tests the solution function(s) against a
@@ -164,18 +155,9 @@ Keep inputs to about 7 nodes. Define the node `struct` at the top of `cpp`; the 
 - **Code grows step by step**: start with 1–2 lines of plain English and refine it rung by rung until the final rung matches `pseudo`.
 - **Highlight only what changed**: `added` must contain only valid 0-based indices into that rung's `code` array.
 
-## 4. Art rule (`art: { why, story, guess }`)
+## 4. Drawings
 
-A drawing is optional. Add one only when it makes the card's point clearer than the words; leave the key out and the text takes the full width. Never add a drawing just to fill space.
-
-When you do draw:
-
-1. Read the card's text first and pick the **one idea** a reader should be able to guess from the drawing alone.
-2. Write `// Shows: ...` directly above it.
-3. Build the SVG inner markup (viewBox `0 0 220 130`) with the helpers in `site/js/art.js`: `L`, `box`, `circ`, `dot`, `travel`, `label`, `big`, `bars`. Tones: `'sage'`, `'clay'`, `'sand'`, `'blue'`.
-4. **A moving dot needs a visible line under it**: pass `travel()` exactly the same path string as an `L()` in the same drawing, and keep that line clear of labels. `node tools/verify.mjs` fails otherwise.
-5. Never reveal the answer in the `guess` drawing.
-6. Keep it tidy. The checker rejects text that overlaps other text, has a line through it, crosses the edge of a box, or anything outside the 220 x 130 view (`tools/art-check.mjs`).
+Do not add `art`. The site no longer shows drawings in lessons: the tiles are the picture. Older lessons still carry an `art` key, which `node tools/verify.mjs` keeps checking; leave it alone.
 
 ## 5. Curiosity & writing rules
 
@@ -194,7 +176,7 @@ When you do draw:
 3. `makeInput()`, `expected(input)`, and `cppTest` are implemented and non-trivial.
 4. Every branch of `generateSteps(input)` sets `result` on the last step.
 5. All `pseudoLine`, `cppLine`, and ladder `added` indices are in bounds.
-6. Every drawing that exists has a `// Shows: ...` comment, matches its card text, and the `guess` drawing does not spoil the answer.
+6. The lesson has no `art` key.
 7. No mention of interviews or placements; KaTeX `$...$` used for math.
 8. Run `node tools/verify.mjs` and confirm `ALL PASS`, then open the page and step the animation to the end.
 
@@ -231,7 +213,7 @@ choices: [
 - Ask only what follows from what is on screen.
 - Test understanding, not recall. Put the reader in a situation ("you are at position 3 and want 29") and make them decide. Wrong choices should be mistakes people really make.
 - The quick test shows one card at a time, so each question must stand alone.
-- `history` (a string on the lesson) appears in the Idea chapter. Include it only for facts you are certain of; if nobody is known to have invented the idea, say so or leave the field out.
+- `history` (a string on the lesson) appears under "Why this matters" in Play. Include it only for facts you are certain of; if nobody is known to have invented the idea, say so or leave the field out.
 - Write in everyday words and short sentences. Say what a symbol stands for the first time it appears.
 - All of these are required for a new lesson; `node tools/verify.mjs` fails without them. It cannot tell whether an answer is true, so read `node tools/review.mjs <slug>` yourself.
 - At most four `ask` steps in one run, and never on the last step.

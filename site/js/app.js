@@ -1,5 +1,5 @@
 import { TOPICS, getTopic, findProblemInSheet } from '../data/topics.js';
-import { WRITTEN, isWritten } from '../data/written.js';
+import { isWritten } from '../data/written.js';
 import { icon } from './icons.js';
 import { esc, renderMath } from './math.js';
 import { getTheme, getSavedTheme, toggleTheme, isSolved, toggleSolved, countSolved, getLast } from './store.js';
@@ -7,13 +7,12 @@ import { initSearch } from './search.js';
 import { mountHero } from './hero.js';
 import { renderProblemPage } from './problem.js';
 import { createSortingRace } from './race.js';
+import { mountMinis } from './minis.js';
 
 const shellEl = document.getElementById('shell');
 const appEl = document.getElementById('app');
-const navEl = document.getElementById('topbar-nav');
 const themeBtn = document.getElementById('theme-toggle');
 const themeIconEl = document.getElementById('theme-icon');
-const themeLabelEl = document.getElementById('theme-label');
 
 let activeCleanup = null;
 let routeToken = 0;
@@ -52,9 +51,6 @@ function syncThemeUI(theme) {
   if (themeIconEl) {
     themeIconEl.innerHTML = icon(isDark ? 'sun' : 'moon');
   }
-  if (themeLabelEl) {
-    themeLabelEl.textContent = isDark ? 'Light' : 'Dark';
-  }
   if (themeBtn) {
     themeBtn.setAttribute('aria-label', isDark ? 'Switch to light theme' : 'Switch to dark theme');
   }
@@ -85,146 +81,143 @@ function initTheme() {
   }
 }
 
-function setBreadcrumb(items) {
-  if (!navEl) return;
-  if (!items || items.length === 0) {
-    navEl.innerHTML = '';
-    return;
-  }
-  navEl.innerHTML = items
-    .map((item, idx) => {
-      const sep = idx > 0 ? '<span class="crumb-sep" aria-hidden="true">/</span>' : '';
-      if (item.href) {
-        return `${sep}<a class="crumb-link" href="${esc(item.href)}">${esc(item.label)}</a>`;
-      }
-      return `${sep}<span class="crumb-current" aria-current="page">${esc(item.label)}</span>`;
-    })
-    .join('');
-}
-
-function shortStory(story) {
-  const text = String(story || '').trim();
-  const match = text.match(/^[^.!?]+[.!?]/);
-  return match ? match[0] : text;
-}
-
 function renderHomePage() {
   document.title = 'Invariant · from idea to code';
-  setBreadcrumb([]);
 
-  const allSlugs = TOPICS.flatMap((t) => t.problems.map((p) => p.slug));
-  const totalSolved = countSolved(allSlugs);
-
-  const last = getLast();
-  const lastDetail = last
-    ? [last.approachName, last.total > 1 ? `step ${last.step + 1} of ${last.total}` : ''].filter(Boolean).join(' · ')
-    : '';
-  const continueHtml =
-    last && isWritten(last.slug)
-      ? `
-      <a class="continue-card" href="#/p/${encodeURIComponent(last.slug)}">
-        <span class="continue-icon">${icon('play')}</span>
-        <span class="continue-text">
-          <span class="continue-label">Continue where you left off</span>
-          <span class="continue-title">${esc(last.title)}</span>
-          ${lastDetail ? `<span class="continue-detail">${esc(lastDetail)}</span>` : ''}
-        </span>
-        <span class="continue-go">${icon('arrowRight')}</span>
-      </a>`
-      : '';
-
-  const topics = TOPICS.map((t, i) => {
+  const topics = TOPICS.map((t) => {
     const slugs = t.problems.map((p) => p.slug);
     return {
       ...t,
-      num: String(i + 1).padStart(2, '0'),
       done: countSolved(slugs),
       ready: slugs.filter((s) => isWritten(s)).length,
       first: slugs.find((s) => isWritten(s) && !isSolved(s))
     };
   });
-  const open = topics.filter((t) => t.ready > 0);
-  const later = topics.filter((t) => t.ready === 0);
-  const start = open.find((t) => t.first)?.first;
+  const total = topics.reduce((n, t) => n + t.count, 0);
+  const totalSolved = topics.reduce((n, t) => n + t.done, 0);
+  const totalReady = topics.reduce((n, t) => n + t.ready, 0);
+  const upNext = topics.find((t) => t.ready === 0);
+
+  const last = getLast();
+  const resume = last && isWritten(last.slug) ? last : null;
+  const resumeDetail = resume
+    ? [resume.approachName, resume.total > 1 ? `step ${resume.step + 1} of ${resume.total}` : ''].filter(Boolean).join(', ')
+    : '';
+  const start = topics.find((t) => t.first)?.first;
+  const goHtml = resume
+    ? `<a class="pill pill-primary" data-resume href="#/p/${encodeURIComponent(resume.slug)}"><span>Continue ${esc(resume.title)}</span>${icon('arrowRight')}</a>`
+    : start
+      ? `<a class="pill pill-primary" href="#/p/${encodeURIComponent(start)}"><span>Start the first lesson</span>${icon('arrowRight')}</a>`
+      : '';
+
+  const tileHtml = (p) => {
+    const name = `data-name="${esc(p.title)}"`;
+    if (isSolved(p.slug)) return `<a class="bt is-in" tabindex="-1" href="#/p/${encodeURIComponent(p.slug)}" ${name}></a>`;
+    if (isWritten(p.slug)) return `<a class="bt is-up" tabindex="-1" href="#/p/${encodeURIComponent(p.slug)}" ${name}></a>`;
+    return '<span class="bt"></span>';
+  };
+  const countHtml = (t) => {
+    if (t.ready === 0) return t === upNext ? '<span class="board-count is-next">Up next</span>' : `<span class="board-count">${t.count} to come</span>`;
+    return `<span class="board-count">${t.done ? `${t.done} of ${t.count} solved` : t.ready === t.count ? `${t.ready} lessons` : `${t.ready} ready`}</span>`;
+  };
 
   appEl.innerHTML = `
     <div class="page-enter">
-      <section class="home-hero">
-        <div class="home-intro">
-          <p class="eyebrow">A working notebook for algorithms</p>
-          <h1>From paper intuition to working code</h1>
-          <p class="home-lead">
-            An invariant is the quiet fact a loop keeps unbroken on every step. Watch each idea move by hand, climb one question at a time from plain English to pseudocode, and follow every line in lockstep with C++.
-          </p>
-          <div class="home-cta">
-            ${start && !continueHtml ? `<a class="pill pill-primary" href="#/p/${encodeURIComponent(start)}"><span>Start the first lesson</span>${icon('arrowRight')}</a>` : ''}
-            <button type="button" class="pill" data-to-contents>Browse topics</button>
-          </div>
-          <dl class="home-meta">
-            <div><dt>solved</dt><dd>${totalSolved}<small> / ${allSlugs.length}</small></dd></div>
-            <div><dt>lessons ready</dt><dd class="is-ready">${WRITTEN.size}</dd></div>
-            <div><dt>topics</dt><dd>${TOPICS.length}</dd></div>
-          </dl>
+      <section class="home-hero table wrap">
+        <div class="hero-top">
+          <h1>Learn algorithms by moving the pieces</h1>
+          <p>Drag a tile onto another to swap them, or tap one and then the other. When the smallest tile reaches the front, it drops into the table and stays there.</p>
         </div>
-        <div class="home-demo" id="hero-demo"></div>
+        <div class="hero-row" id="hero-row" role="group" aria-label="Sort these six tiles"></div>
+        <div class="hero-foot">
+          <div>
+            <span class="truth-label">What stays true</span>
+            <p class="truth-line" id="hero-say" aria-live="polite"></p>
+          </div>
+          <div class="action-row">
+            <button type="button" id="hero-deal">${icon('shuffle')}<span>New tiles</span></button>
+            ${goHtml}
+            ${resumeDetail ? `<span class="resume-note">You stopped at ${esc(resumeDetail)}</span>` : ''}
+          </div>
+        </div>
       </section>
 
-      ${continueHtml}
-
-      <section class="toc-section" id="contents" aria-labelledby="open-title">
+      <section class="section wrap" id="board" aria-labelledby="board-title">
         <div class="sec-head">
-          <h2 id="open-title">Ready to learn</h2>
-          <p class="sec-meta">Topics with interactive lessons.</p>
+          <h2 id="board-title">${total} problems, one tile each</h2>
+          <p>A raised tile is a lesson you can open. Solve it and it settles into the board, the way sorted tiles do.</p>
         </div>
-        <ul class="topic-cards">
-          ${open.map((t) => `
-            <li>
-              <a class="topic-card" href="#/topic/${esc(t.id)}">
-                <span class="topic-card-top">
-                  <span class="toc-num">${t.num}</span>
-                  <span class="toc-ready">${icon('play')}${t.ready} ${t.ready === 1 ? 'lesson' : 'lessons'}</span>
-                </span>
-                <span class="toc-name">${esc(t.name)}</span>
-                <span class="toc-story">${renderMath(shortStory(t.story))}</span>
-                <span class="topic-card-foot">
-                  <span class="progress-bar"><span class="progress-fill" style="width:${Math.round((t.done / t.count) * 100)}%"></span></span>
-                  <span class="toc-meta">${t.done} / ${t.count} solved</span>
-                </span>
-              </a>
-            </li>`).join('')}
+        <ul class="board-key" aria-label="What the tiles mean">
+          <li><span class="bt is-up"></span>Lesson ready, ${totalReady}</li>
+          <li><span class="bt is-in"></span>Solved, ${totalSolved}</li>
+          <li><span class="bt"></span>Still to come, ${total - totalReady}</li>
         </ul>
+        <div class="board">
+          ${topics.map((t) => `
+            <div class="board-row${t.ready ? ' is-open' : ''}">
+              <a class="board-name" href="#/topic/${esc(t.id)}">${esc(t.name)}</a>
+              <div class="board-tiles" aria-hidden="true">${t.problems.map(tileHtml).join('')}</div>
+              ${countHtml(t)}
+            </div>`).join('')}
+          <div class="board-tip" hidden></div>
+        </div>
+      </section>
 
-        <div class="sec-head is-later">
-          <h2>On the way</h2>
-          <p class="sec-meta">Problem lists you can track now. Lessons are still being written.</p>
+      <section class="section wrap" aria-labelledby="trio-title">
+        <h2 id="trio-title">Every lesson happens on one table</h2>
+        <div class="trio">
+          <div>
+            <div class="trio-pic table" aria-hidden="true">
+              <span class="digit is-in">8</span><span class="digit">14</span><span class="digit is-hot">29</span><span class="digit is-up">10</span>
+            </div>
+            <h3>Play</h3>
+            <p>Step through the algorithm tile by tile, with the matching line of code lit beside it.</p>
+          </div>
+          <div>
+            <div class="trio-pic" aria-hidden="true">
+              <b>When is a swap needed?</b>
+              <span class="mini-answer is-right">Once, after the search</span>
+              <span class="mini-answer">Every time you see a smaller card</span>
+            </div>
+            <h3>Reason</h3>
+            <p>Answer one question at a time. Each answer adds the lines of pseudocode it explains.</p>
+          </div>
+          <div>
+            <div class="trio-pic" aria-hidden="true">
+              <span class="mini-blk">for j from i + 1 to n - 1</span>
+              <span class="mini-blk is-if">if a[j] &lt; a[min]</span>
+              <span class="mini-blk is-swap">min = j</span>
+            </div>
+            <h3>Build</h3>
+            <p>Snap the program together from blocks, then run it on real inputs and see what it gets wrong.</p>
+          </div>
         </div>
-        <ul class="toc-list">
-          ${later.map((t) => `
-            <li class="toc-item">
-              <a class="toc-row" href="#/topic/${esc(t.id)}" title="${esc(shortStory(t.story).replace(/\$/g, ''))}">
-                <span class="toc-num">${t.num}</span>
-                <span class="toc-name">${esc(t.name)}</span>
-                <span class="toc-meta">${t.done} / ${t.count}</span>
-              </a>
-            </li>`).join('')}
-        </ul>
       </section>
     </div>
   `;
 
-  appEl.querySelector('[data-to-contents]').addEventListener('click', () => {
-    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    appEl.querySelector('#contents').scrollIntoView({ behavior: calm ? 'auto' : 'smooth' });
-  });
-
-  appEl.querySelector('.continue-card')?.addEventListener('click', () => {
+  appEl.querySelector('[data-resume]')?.addEventListener('click', () => {
     resumeRequested = true;
   });
 
-  const destroyHero = mountHero(appEl.querySelector('#hero-demo'));
-  return function cleanup() {
-    destroyHero();
-  };
+  // name the tile under the pointer; the topic links carry the same information for everyone else
+  const board = appEl.querySelector('.board');
+  const tip = board.querySelector('.board-tip');
+  board.addEventListener('pointerover', (e) => {
+    const tile = e.target.closest('[data-name]');
+    tip.hidden = !tile;
+    if (!tile) return;
+    tip.textContent = tile.dataset.name;
+    const frame = board.getBoundingClientRect();
+    const box = tile.getBoundingClientRect();
+    const half = tip.offsetWidth / 2;
+    const x = box.left - frame.left + box.width / 2;
+    tip.style.left = `${Math.max(half, Math.min(frame.width - half, x))}px`;
+    tip.style.top = `${box.top - frame.top}px`;
+  });
+  board.addEventListener('pointerleave', () => { tip.hidden = true; });
+
+  return mountHero(appEl.querySelector('#hero-row'), appEl.querySelector('#hero-say'), appEl.querySelector('#hero-deal'));
 }
 
 function formatFactorialLatex(n) {
@@ -335,40 +328,37 @@ function renderTopicPage(topicId) {
   }
 
   document.title = `${topic.name} · Invariant`;
-  setBreadcrumb([
-    { label: 'Contents', href: '#/' },
-    { label: topic.name }
-  ]);
 
   const problems = Array.isArray(topic.problems) ? topic.problems : [];
   const solved = countSolved(problems.map((p) => p.slug));
   const readyCount = problems.filter((p) => isWritten(p.slug)).length;
   const total = problems.length;
-  const pct = total > 0 ? Math.round((solved / total) * 100) : 0;
   const isSorting = topic.id === 'sorting';
   const groups = groupProblems(problems);
   const startProblem = problems.find((p) => isWritten(p.slug) && !isSolved(p.slug));
 
   appEl.innerHTML = `
     <div class="page-enter">
-      <header class="topic-header">
-        <a class="topic-back" href="#/">${icon('arrowLeft')}<span>All topics</span></a>
-        <h1>${esc(topic.name)}</h1>
-        <p class="topic-story">${renderMath(topic.story || '')}</p>
-        <div class="topic-progress">
-          <div class="topic-progress-head">
-            <span>${solved} / ${total} solved</span>
-            <span class="${readyCount > 0 ? 'topic-progress-ready' : ''}">${
-              readyCount > 0 ? `${readyCount} lesson${readyCount === 1 ? '' : 's'} ready` : 'Lessons not written yet'
-            }</span>
+      <header class="page-head table wrap">
+        <a class="back-link" href="#/topics">${icon('arrowLeft')}<span>All topics</span></a>
+        <div class="topic-top">
+          <div>
+            <h1>${esc(topic.name)}</h1>
+            <p class="topic-story">${renderMath(topic.story || '')}</p>
           </div>
-          <div class="progress-bar" role="progressbar" aria-label="Topic progress" aria-valuenow="${solved}" aria-valuemin="0" aria-valuemax="${total}">
-            <div class="progress-fill" style="width:${pct}%"></div>
+          <div class="topic-side">
+            <div class="tick-row" aria-hidden="true">${problems
+              .map((p) => `<span class="tick ${isSolved(p.slug) ? 'is-flat' : isWritten(p.slug) ? 'is-up' : 'is-soon'}"></span>`)
+              .join('')}</div>
+            <span class="topic-count">${solved} of ${total} solved${
+              readyCount === 0 ? ', lessons to come' : readyCount < total ? `, ${readyCount} lesson${readyCount === 1 ? '' : 's'} ready` : ''
+            }</span>
+            ${startProblem ? `<a class="pill pill-primary" href="#/p/${encodeURIComponent(startProblem.slug)}"><span>${solved ? 'Continue with' : 'Start with'} ${esc(startProblem.title)}</span>${icon('arrowRight')}</a>` : ''}
           </div>
         </div>
-        ${startProblem ? `<div class="action-row"><a class="pill pill-primary topic-start" href="#/p/${encodeURIComponent(startProblem.slug)}"><span>${solved ? 'Continue' : 'Start'}: ${esc(startProblem.title)}</span>${icon('arrowRight')}</a></div>` : ''}
       </header>
 
+      <div class="topic-groups wrap">
       ${groups
         .map((g) => {
           const showHead = groups.length > 1 || g.name !== 'Problems';
@@ -376,7 +366,7 @@ function renderTopicPage(topicId) {
         <section class="topic-group${showHead ? ' has-head' : ''}" aria-label="${esc(g.name)}">
           ${
             showHead
-              ? `<div class="group-head"><h2 class="group-heading">${esc(g.name)}</h2><span class="group-count">${g.items.length}</span></div>`
+              ? `<div class="group-head"><h2>${esc(g.name)}</h2><span class="group-count">${g.items.length}</span></div>`
               : ''
           }
           <ol class="problem-list">
@@ -384,16 +374,15 @@ function renderTopicPage(topicId) {
               .map((p) => {
                 const done = isSolved(p.slug);
                 const written = isWritten(p.slug);
-                const num = String(p.globalIdx + 1).padStart(2, '0');
                 const statusHtml = done
-                  ? `<span class="problem-status is-solved">${icon('check')}<span>${written ? 'Solved' : 'Solved · practice'}</span></span>`
+                  ? `<span class="problem-status is-solved">${icon('check')}<span>Solved</span></span>`
                   : written
-                    ? `<span class="problem-status is-ready" role="img" aria-label="Lesson ready" title="Lesson ready">${icon('play')}</span>`
-                    : `<span class="problem-status is-unwritten"><span>Not written</span></span>`;
+                    ? `<span class="problem-status is-ready">Play${icon('arrowRight')}</span>`
+                    : '<span class="problem-status is-unwritten">Lesson to come</span>';
                 return `
                   <li>
                     <a class="problem-row${done ? ' is-solved' : ''}${written ? ' is-ready' : ' is-unwritten'}" href="#/p/${encodeURIComponent(p.slug)}">
-                      <span class="problem-index">${num}</span>
+                      ${written ? `<span class="mini" data-mini="${esc(p.slug)}" aria-hidden="true"></span>` : `<span class="tick${done ? ' is-flat' : ''}" aria-hidden="true"></span>`}
                       <span class="problem-info">
                         <span class="problem-title">${esc(p.title)}</span>
                         ${p.tagline ? `<span class="problem-tagline">${renderMath(p.tagline)}</span>` : ''}
@@ -414,7 +403,7 @@ function renderTopicPage(topicId) {
         isSorting
           ? `
         <section class="section further" aria-labelledby="further-title">
-          <h2 class="group-heading" id="further-title">Go further</h2>
+          <h2 id="further-title">Go further</h2>
           <div class="further-grid">
             <button type="button" class="further-box" data-further="sec-race" aria-expanded="false" aria-controls="sec-race">
               <span class="further-icon">${icon('flag')}</span>
@@ -433,9 +422,11 @@ function renderTopicPage(topicId) {
       `
           : ''
       }
+      </div>
     </div>
   `;
 
+  const stopMinis = mountMinis(appEl);
   let destroyRace = null;
   if (isSorting) {
     const raceEl = appEl.querySelector('#sec-race');
@@ -458,6 +449,7 @@ function renderTopicPage(topicId) {
   }
 
   return function cleanup() {
+    stopMinis();
     if (typeof destroyRace === 'function') {
       destroyRace();
       destroyRace = null;
@@ -467,15 +459,6 @@ function renderTopicPage(topicId) {
 
 function renderNotWrittenPage(item, topic) {
   document.title = `${item.title} · Invariant`;
-  setBreadcrumb(
-    topic
-      ? [
-          { label: 'Contents', href: '#/' },
-          { label: topic.name, href: `#/topic/${topic.id}` },
-          { label: item.title }
-        ]
-      : [{ label: 'Contents', href: '#/' }, { label: item.title }]
-  );
 
   const problems = topic && Array.isArray(topic.problems) ? topic.problems : [];
   const currentPos = problems.findIndex((p) => p.slug === item.slug);
@@ -488,51 +471,41 @@ function renderNotWrittenPage(item, topic) {
 
   appEl.innerHTML = `
     <article class="page-enter">
-      <header class="problem-header">
+      <header class="page-head is-problem table wrap">
         ${
           topic
-            ? `<a class="topic-back" href="#/topic/${esc(topic.id)}">${icon('arrowLeft')}<span>${esc(topic.name)}</span></a>`
+            ? `<a class="back-link" href="#/topic/${esc(topic.id)}">${icon('arrowLeft')}<span>${esc(topic.name)}${item.group ? `, ${esc(groupName(item.group))}` : ''}</span></a>`
             : ''
         }
-        ${item.group ? `<p class="eyebrow">${esc(groupName(item.group))}</p>` : ''}
         <h1>${esc(item.title)}</h1>
       </header>
 
-      <div class="info-card not-written-card">
-        <div class="card-head">
-          <span class="card-icon">${icon('info')}</span>
-          <h2 class="card-title">Interactive lesson not written yet</h2>
-        </div>
-        <p class="card-body">
-          This visual walkthrough is on the roadmap. In the meantime, you can practice the problem directly on takeUforward and track your progress right here.
-        </p>
-        <div class="action-row">
-          <a class="pill pill-primary" href="${esc(practiceUrl)}" target="_blank" rel="noopener">
-            <span>Practice on takeUforward</span>${icon('arrowUpRight')}
-          </a>
-          ${
-            blogUrl
-              ? `<a class="pill" href="${esc(blogUrl)}" target="_blank" rel="noopener">${icon('book')}<span>Read takeUforward article</span>${icon('arrowUpRight')}</a>`
-              : ''
-          }
-          <button type="button" data-action="toggle-solved" aria-pressed="${solvedInitial}">
-            ${icon('check')}<span>${solvedInitial ? 'Solved' : 'Mark solved'}</span>
-          </button>
-        </div>
+      <div class="not-written wrap">
+      <h2>This lesson is still face down</h2>
+      <p>The walkthrough has not been written yet. You can practise the problem on takeUforward and keep your progress here.</p>
+      <div class="action-row">
+        <a class="pill pill-primary" href="${esc(practiceUrl)}" target="_blank" rel="noopener">
+          <span>Practise on takeUforward</span>${icon('arrowUpRight')}
+        </a>
+        <button type="button" data-action="toggle-solved" aria-pressed="${solvedInitial}">
+          ${icon('check')}<span>${solvedInitial ? 'Solved' : 'Mark solved'}</span>
+        </button>
+        ${blogUrl ? `<a class="pill is-plain" href="${esc(blogUrl)}" target="_blank" rel="noopener"><span>Read their article</span>${icon('arrowUpRight')}</a>` : ''}
       </div>
 
       <nav class="problem-nav" aria-label="Previous and next problems">
         ${
           prevProb
-            ? `<a class="problem-nav-link is-prev" href="#/p/${encodeURIComponent(prevProb.slug)}"><span class="problem-nav-dir">&larr; Previous</span><span class="problem-nav-title">${esc(prevProb.title)}</span></a>`
+            ? `<a class="problem-nav-link is-prev" href="#/p/${encodeURIComponent(prevProb.slug)}"><span class="problem-nav-dir">Previous</span><span class="problem-nav-title">${esc(prevProb.title)}</span></a>`
             : '<span></span>'
         }
         ${
           nextProb
-            ? `<a class="problem-nav-link is-next" href="#/p/${encodeURIComponent(nextProb.slug)}"><span class="problem-nav-dir">Next &rarr;</span><span class="problem-nav-title">${esc(nextProb.title)}</span></a>`
+            ? `<a class="problem-nav-link is-next" href="#/p/${encodeURIComponent(nextProb.slug)}"><span class="problem-nav-dir">Next</span><span class="problem-nav-title">${esc(nextProb.title)}</span></a>`
             : '<span></span>'
         }
       </nav>
+      </div>
     </article>
   `;
 
@@ -550,14 +523,13 @@ function renderNotWrittenPage(item, topic) {
 
 function renderNotFound(title = 'Page not found', message = 'We could not find that problem or topic.') {
   document.title = `${title} · Invariant`;
-  setBreadcrumb([{ label: 'Contents', href: '#/' }]);
   appEl.innerHTML = `
     <section class="empty-state page-enter">
-      <p class="eyebrow">404</p>
+      <div class="digits" aria-hidden="true"><span class="digit">4</span><span class="digit is-out">0</span><span class="digit">4</span></div>
       <h1>${esc(title)}</h1>
       <p>${esc(message)}</p>
       <div class="action-row">
-        <a class="pill pill-primary" href="#/">${icon('arrowLeft')}<span>Back to contents</span></a>
+        <a class="pill pill-primary" href="#/">${icon('arrowLeft')}<span>Back to the board</span></a>
       </div>
     </section>
   `;
@@ -597,6 +569,13 @@ async function handleRoute() {
     return;
   }
 
+  if (path === '/topics') {
+    shellEl?.classList.remove('is-wide');
+    activeCleanup = renderHomePage();
+    if (!traversal) pendingRestore = appEl.querySelector('#board').offsetTop - 24;
+    return;
+  }
+
   const topicMatch = path.match(/^\/topic\/([a-z0-9-]+)\/?$/i);
   if (topicMatch) {
     shellEl?.classList.remove('is-wide');
@@ -629,15 +608,6 @@ async function handleRoute() {
         }
         const topic = getTopic(problem.topic) || (sheetMatch ? sheetMatch.topic : null);
         document.title = `${problem.title} · Invariant`;
-        setBreadcrumb(
-          topic
-            ? [
-                { label: 'Contents', href: '#/' },
-                { label: topic.name, href: `#/topic/${topic.id}` },
-                { label: problem.title }
-              ]
-            : [{ label: 'Contents', href: '#/' }, { label: problem.title }]
-        );
         activeCleanup = renderProblemPage(appEl, problem, topic, { resume: resumeRequested });
         resumeRequested = false;
       } catch {
@@ -669,7 +639,7 @@ initTheme();
 initSearch(document.getElementById('search-open'));
 
 const devNote = document.getElementById('dev-note');
-document.getElementById('dev-note-open').addEventListener('click', () => devNote.showModal());
+document.querySelectorAll('[data-dev-note]').forEach((b) => b.addEventListener('click', () => devNote.showModal()));
 // a click on the backdrop lands on the dialog itself; so does one on its padding, hence the box test
 devNote.addEventListener('click', (e) => {
   const box = devNote.getBoundingClientRect();

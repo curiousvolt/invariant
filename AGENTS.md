@@ -28,9 +28,10 @@ Plain English, only facts you are certain of, curious rather than exam-like. Do 
 | --- | --- |
 | `site/css/` | styles: `base.css` holds the variables, then one file per area |
 | `site/js/app.js` | routes, home, topic pages |
-| `site/js/problem.js` | problem page layout |
+| `site/js/problem.js` | lesson page: Play, Reason, Build |
 | `site/js/player.js` | animation engine |
 | `site/js/graph-view.js` | linked lists, trees, graphs |
+| `site/js/hero.js`, `minis.js` | home page puzzle, small tables on topic pages |
 | `site/js/blocks.js`, `blocks-core.js` | block builder (layout, picker, shape check) |
 | `site/js/runner.js` | runs the learner's blocks on the lesson's `makeInput()`/`expected()` tests; `Check` accepts any program that passes, and shows the real error or wrong answer otherwise. Lessons it cannot run fall back to the shape check |
 | `site/js/breakit.js`, `race.js`, `search.js`, `store.js` | extras and storage |

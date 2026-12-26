@@ -1,5 +1,4 @@
 import { icon } from './icons.js';
-import { art } from './art.js';
 import { esc, renderMath } from './math.js';
 import { renderChoices } from './choices.js';
 import { isSolved, toggleSolved, getLast, setLast } from './store.js';
@@ -8,49 +7,18 @@ import { createBlocks } from './blocks.js';
 import { createFocusMode } from './focus.js';
 import { createBreakIt } from './breakit.js';
 
-// icon and a few words for each chapter tab
-const CHAPTER_LOOK = {
-  idea: ['lightbulb', 'why it matters'],
-  watch: ['eye', 'see it move'],
-  steps: ['list', 'reason it out'],
-  build: ['puzzle', 'make it yourself'],
-  wrap: ['flag', 'lock it in']
-};
-
-const CHAPTERS = [
-  { id: 'idea', label: 'Idea' },
-  { id: 'watch', label: 'Watch' },
-  { id: 'steps', label: 'Steps' },
-  { id: 'build', label: 'Build' },
-  { id: 'wrap', label: 'Wrap up' }
+// A lesson has three modes and nothing around them. The ids are the ones saved in dsa:last.
+const MODES = [
+  { id: 'watch', label: 'Play' },
+  { id: 'steps', label: 'Reason' },
+  { id: 'build', label: 'Build' }
 ];
 
-const APPROACH_CHAPTERS = new Set(['watch', 'steps', 'build']);
-
+// Places saved by earlier versions of the page still open the right mode.
 function sectionToChapter(raw) {
-  switch (raw) {
-    case 'idea':
-    case 'sec-why':
-    case 'sec-story':
-    case 'sec-guess':
-      return 'idea';
-    case 'watch':
-    case 'sec-watch':
-      return 'watch';
-    case 'steps':
-    case 'sec-ladder':
-      return 'steps';
-    case 'build':
-    case 'sec-blocks':
-    case 'sec-breakit':
-      return 'build';
-    case 'wrap':
-    case 'sec-slips':
-    case 'sec-practice':
-      return 'wrap';
-    default:
-      return 'idea';
-  }
+  if (raw === 'steps' || raw === 'sec-ladder') return 'steps';
+  if (raw === 'build' || raw === 'sec-blocks' || raw === 'sec-breakit') return 'build';
+  return 'watch';
 }
 
 // A stored input is only reused if it still has the shape this lesson expects.
@@ -200,6 +168,7 @@ export function renderProblemPage(root, problem, topic, { resume = false } = {})
   let relayoutRaf = null;
   let blocksApi = null;
   let breakItMountedIdx = -1;
+  let finished = false; // came here from Build, so the next lesson is the next thing to do
 
   // "Continue where you left off": keep the exact dsa:last shape; old section IDs still work.
   const last = getLast();
@@ -209,7 +178,7 @@ export function renderProblemPage(root, problem, topic, { resume = false } = {})
     saved.input = undefined;
     saved.step = 0;
   }
-  const initialChapter = saved && (resume || saved.section) ? sectionToChapter(saved.section) : 'idea';
+  const initialChapter = saved && (resume || saved.section) ? sectionToChapter(saved.section) : 'watch';
   let activeChapter = initialChapter;
 
   const place = {
@@ -239,366 +208,209 @@ export function renderProblemPage(root, problem, topic, { resume = false } = {})
   const guess = problem.guessFirst || null;
   const quiz = Array.isArray(problem.quiz) ? problem.quiz : [];
 
-  const whyArt = art(problem, 'why');
-  const storyArt = art(problem, 'story');
-  const guessArt = art(problem, 'guess');
+  const panel = (id, body) => `
+        <section class="chapter-panel" id="panel-${id}" role="tabpanel" aria-labelledby="tab-${id}" data-chapter-panel="${id}"${activeChapter === id ? '' : ' hidden'}>
+          ${body}
+        </section>`;
 
   root.innerHTML = `
-    <article class="page-enter problem-page">
-      <header class="problem-header">
-        ${
-          topic
-            ? `<a class="topic-back" href="#/topic/${esc(topic.id)}">${icon('arrowLeft')}<span>${esc(topic.name)}</span></a>`
-            : ''
-        }
-        <div class="problem-title-row">
+    <article class="lesson">
+      <header class="lesson-head table">
+        <a class="tb-btn is-square" href="#/${topic ? `topic/${esc(topic.id)}` : 'topics'}" aria-label="Back to ${esc(topic ? topic.name : 'all topics')}">${icon('arrowLeft')}</a>
+        <div class="lesson-name">
           <h1>${esc(problem.title)}</h1>
-          <button type="button" class="focus-open" data-focus-open>${icon('expand')}<span>Focus mode</span></button>
+          ${topic ? `<p>${esc(topic.name)}${currentPos >= 0 ? `, ${currentPos + 1} of ${problems.length}` : ''}</p>` : ''}
         </div>
-        <p class="problem-summary">${renderMath(problem.summary)}</p>
+        <button type="button" class="tb-btn" data-focus-panel hidden>${icon('code')}<span></span></button>
+        <button type="button" class="tb-btn" data-focus-open></button>
       </header>
 
-      <nav class="chapter-bar" aria-label="Lesson chapters">
-        <div class="chapter-tabs" role="tablist" aria-label="Lesson chapters">
-          ${CHAPTERS.map(
-            (ch, idx) => `
-            <button
-              type="button"
-              role="tab"
-              class="chapter-tab"
-              id="tab-${ch.id}"
-              data-chapter-tab="${ch.id}"
-              aria-controls="panel-${ch.id}"
-              aria-selected="${ch.id === activeChapter}"
-              tabindex="${ch.id === activeChapter ? '0' : '-1'}"
-            >${icon(CHAPTER_LOOK[ch.id][0])}<span class="chapter-name">${esc(ch.label)}</span><span class="chapter-hint">${CHAPTER_LOOK[ch.id][1]}</span></button>`
+      <div class="lesson-modes">
+        <div class="modes" role="tablist" aria-label="Lesson modes">
+          ${MODES.map(
+            (m) => `<button type="button" role="tab" id="tab-${m.id}" data-chapter-tab="${m.id}" aria-controls="panel-${m.id}">${m.label}</button>`
           ).join('')}
         </div>
-      </nav>
+      </div>
 
-      ${
-        hasMultipleApproaches
-          ? `
-      <div class="approach-strip" hidden>
-        <span class="approach-strip-label">Approach</span>
-        <div class="approach-tabs" role="tablist" aria-label="Approaches">
+      <div class="player-box table"></div>
+
+      <div class="lesson-panel">
+        ${
+          hasMultipleApproaches
+            ? `
+        <div class="approach-strip" role="tablist" aria-label="Approaches">
           ${approaches
-            .map(
-              (ap, idx) =>
-                `<button type="button" role="tab" class="approach-tab" data-approach="${idx}" aria-selected="${idx === 0}" aria-pressed="${idx === 0}" tabindex="${idx === 0 ? '0' : '-1'}">${esc(ap.name)}</button>`
-            )
+            .map((ap, idx) => `<button type="button" role="tab" class="text-tab" data-approach="${idx}">${esc(ap.name)}</button>`)
             .join('')}
-        </div>
-      </div>`
-          : ''
-      }
+        </div>`
+            : ''
+        }
 
-      <section
-        class="chapter-panel"
-        id="panel-idea"
-        role="tabpanel"
-        aria-labelledby="tab-idea"
-        data-chapter-panel="idea"
-        ${activeChapter === 'idea' ? '' : 'hidden'}
-      >
-        <div class="${guess ? 'two-col' : 'reading-col'}">
-          <div class="col-main">
-          <div class="idea-block">
-            <p class="idea-hook">${renderMath(problem.whyCare?.hook || '')}</p>
-            ${whyArt ? `<div class="idea-art">${whyArt}</div>` : ''}
+        ${panel('watch', `
+          <div class="settled" data-settled hidden>
+          <h2>What it costs</h2>
+          <div class="cost-rows">
+            <div><p class="cost-val">${renderMath(problem.cost?.time || '')}<small>time</small></p><p class="cost-note">${renderMath(problem.cost?.timeExplain || '')}</p></div>
+            <div><p class="cost-val">${renderMath(problem.cost?.space || '')}<small>space</small></p><p class="cost-note">${renderMath(problem.cost?.spaceExplain || '')}</p></div>
+          </div>
+          ${
+            slips.length > 0
+              ? `<h2>Where people slip</h2><ul class="slips-list">${slips.map((x) => `<li>${renderMath(x)}</li>`).join('')}</ul>`
+              : ''
+          }
+          <h2>Make it yours</h2>
+          <div class="action-row practice-row">
+            <button type="button" class="solve-btn" data-action="toggle-solved" aria-pressed="${solvedInitial}">
+              ${icon('check')}<span>${solvedInitial ? 'Solved' : 'Mark solved'}</span>
+            </button>
             ${
-              uses.length > 0
-                ? `
-            <ul class="uses-list">
-              ${uses
-                .map((u) => `<li><strong>${renderMath(u.title)}</strong><span>${renderMath(u.detail)}</span></li>`)
-                .join('')}
-            </ul>`
+              problem.links?.practice
+                ? `<a class="pill" href="${esc(problem.links.practice)}" target="_blank" rel="noopener"><span>Practise on takeUforward</span>${icon('arrowUpRight')}</a>`
+                : ''
+            }
+            ${
+              problem.links?.blog
+                ? `<a class="pill is-plain" href="${esc(problem.links.blog)}" target="_blank" rel="noopener"><span>Read their article</span>${icon('arrowUpRight')}</a>`
                 : ''
             }
           </div>
-
-          ${
-            problem.history
-              ? `
-          <div class="idea-block has-rule">
-            <p class="eyebrow">A bit of history</p>
-            <p class="idea-prose">${renderMath(problem.history)}</p>
-          </div>`
-              : ''
-          }
-
-          ${
-            story
-              ? `
-          <div class="idea-block has-rule">
-            <p class="eyebrow">${renderMath(storyTitle)}</p>
-            <p class="idea-prose">${renderMath(story.text || '')}</p>
-            ${storyArt ? `<div class="idea-art">${storyArt}</div>` : ''}
-          </div>`
-              : ''
-          }
-
-          </div>
-
-          ${
-            guess
-              ? `
-          <div class="col-side">
-          <div class="guess-panel">
-            <p class="eyebrow">Guess first</p>
-            <p class="guess-question">${renderMath(guess.question)}</p>
-            ${guessArt ? `<div class="idea-art">${guessArt}</div>` : ''}
-            <div class="guess-choices" role="group" aria-label="Answer choices">
-              ${(guess.choices || [])
-                .map(
-                  (choice, idx) =>
-                    `<button type="button" class="guess-choice" data-guess-choice="${idx}" aria-pressed="false">${renderMath(choice)}</button>`
-                )
-                .join('')}
-            </div>
-            <div class="guess-reveal" hidden aria-live="polite">
-              <p class="guess-verdict" data-guess-verdict></p>
-              <p class="guess-explain" data-guess-explain></p>
-            </div>
-          </div>
-          </div>`
-              : ''
-          }
-
-          <div class="chapter-foot col-full">
-            <button type="button" class="pill pill-primary chapter-next-btn" data-goto-chapter="watch">
-              <span>Next: Watch</span>${icon('arrowRight')}
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <section
-        class="chapter-panel"
-        id="panel-watch"
-        role="tabpanel"
-        aria-labelledby="tab-watch"
-        data-chapter-panel="watch"
-        ${activeChapter === 'watch' ? '' : 'hidden'}
-      >
-        <div class="watch-context" hidden>
-          ${
-            hasMultipleApproaches
-              ? `
-          <div class="wasteful-note" hidden>
-            <span class="card-icon">${icon('lightbulb')}</span>
-            <p data-wasteful-body></p>
-          </div>`
-              : ''
-          }
-          <p class="approach-note" data-approach-idea hidden></p>
-        </div>
-
-        <div class="watch-grid">
-          <div class="watch-stage">
-            <div class="code-peek" aria-hidden="true"></div>
-            <div class="player-box"></div>
-          </div>
-          <div class="watch-code">
-            <div class="code-panel" aria-label="Synced code">
-              <div class="code-panel-head">
-                <div class="code-tabs" role="tablist" aria-label="Code view">
-                  <button type="button" role="tab" class="code-tab" data-code-tab="pseudo" aria-selected="true" aria-pressed="true" tabindex="0">Pseudocode</button>
-                  <button type="button" role="tab" class="code-tab" data-code-tab="cpp" aria-selected="false" aria-pressed="false" tabindex="-1">C++</button>
-                </div>
-                <button type="button" class="copy-cpp-btn" data-action="copy-cpp">${icon('copy')}<span>Copy C++</span></button>
-              </div>
-              <div class="code-panel-body">
-                <pre class="code-pre" data-code="pseudo"></pre>
-                <pre class="code-pre" data-code="cpp" hidden></pre>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="chapter-foot">
-          <button type="button" class="pill chapter-next-btn" data-goto-chapter="idea">${icon('arrowLeft')}<span>Back: Idea</span></button>
-          <button type="button" class="pill pill-primary chapter-next-btn" data-goto-chapter="steps">
-            <span>Next: Steps</span>${icon('arrowRight')}
-          </button>
-        </div>
-      </section>
-
-      <section
-        class="chapter-panel"
-        id="panel-steps"
-        role="tabpanel"
-        aria-labelledby="tab-steps"
-        data-chapter-panel="steps"
-        ${activeChapter === 'steps' ? '' : 'hidden'}
-      >
-        <div class="climb">
-          <div class="climb-stairs" role="group" aria-label="Steps progress"></div>
-          <div class="climb-grid">
-            <div class="climb-stage" aria-live="polite"></div>
-            <div class="climb-code-col">
-              <div class="climb-code-panel" aria-label="Growing pseudocode">
-                <pre class="climb-code" data-climb-code></pre>
-                <p class="climb-code-empty" data-climb-empty hidden>Pseudocode grows here as you reveal each step.</p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="chapter-foot">
-          <button type="button" class="pill chapter-next-btn" data-goto-chapter="watch">${icon('arrowLeft')}<span>Back: Watch</span></button>
-          <button type="button" class="pill chapter-next-btn" data-steps-next data-goto-chapter="build">
-            <span>Next: Build</span>${icon('arrowRight')}
-          </button>
-        </div>
-      </section>
-
-      <section
-        class="chapter-panel"
-        id="panel-build"
-        role="tabpanel"
-        aria-labelledby="tab-build"
-        data-chapter-panel="build"
-        ${activeChapter === 'build' ? '' : 'hidden'}
-      >
-        <div class="build-stack">
-          <div class="blocks-box"></div>
-          ${
-            quiz.length > 0
-              ? `
-          <div class="blocks-invite">
-            <div class="blocks-invite-main">
-              <div class="blocks-title-row">
-                <span class="card-icon">${icon('check')}</span>
-                <h3 class="blocks-title">Quick test</h3>
-              </div>
-              <p class="blocks-invite-text">${quiz.length} short questions, one card at a time, to check the idea has stuck.</p>
-            </div>
-            <div class="blocks-invite-cta">
-              <button type="button" class="pill pill-primary" data-quiz-open>${icon('expand')}<span>Start test</span></button>
-            </div>
-          </div>
-          <dialog class="quiz-full" aria-label="Quick test">
-            <button type="button" class="pill quiz-close" data-quiz-close>${icon('close')}<span>Close</span></button>
-            <div class="quiz" data-quiz></div>
-          </dialog>`
-              : ''
-          }
-          <div class="breakit-box" hidden></div>
-        </div>
-
-        <div class="chapter-foot">
-          <button type="button" class="pill chapter-next-btn" data-goto-chapter="steps">${icon('arrowLeft')}<span>Back: Steps</span></button>
-          <button type="button" class="pill pill-primary chapter-next-btn" data-goto-chapter="wrap">
-            <span>Next: Wrap up</span>${icon('arrowRight')}
-          </button>
-        </div>
-      </section>
-
-      <section
-        class="chapter-panel"
-        id="panel-wrap"
-        role="tabpanel"
-        aria-labelledby="tab-wrap"
-        data-chapter-panel="wrap"
-        ${activeChapter === 'wrap' ? '' : 'hidden'}
-      >
-        <div class="${slips.length > 0 ? 'two-col' : 'reading-col'}">
-          ${
-            slips.length > 0
-              ? `
-          <div class="wrap-block">
-            <h2 class="wrap-heading">Where people slip</h2>
-            <ol class="slips-list">
-              ${slips.map((x) => `<li class="slip-item"><span>${renderMath(x)}</span></li>`).join('')}
-            </ol>
-          </div>`
-              : ''
-          }
-
-          <div class="col-side">
-          <div class="wrap-block">
-            <h2 class="wrap-heading">Cost</h2>
-            <div class="cost-rows">
-              <div class="cost-row">
-                <div class="cost-head">
-                  <span class="cost-kind">Time</span>
-                  <span class="cost-val">${renderMath(problem.cost?.time || '')}</span>
-                </div>
-                <p class="cost-note">${renderMath(problem.cost?.timeExplain || '')}</p>
-              </div>
-              <div class="cost-row">
-                <div class="cost-head">
-                  <span class="cost-kind">Space</span>
-                  <span class="cost-val">${renderMath(problem.cost?.space || '')}</span>
-                </div>
-                <p class="cost-note">${renderMath(problem.cost?.spaceExplain || '')}</p>
-              </div>
-            </div>
-          </div>
-
-          </div>
-
-          <div class="wrap-block has-rule col-full practice-foot">
-            <h2 class="wrap-heading">Practice</h2>
-            <div class="action-row">
-              ${
-                problem.links?.practice
-                  ? `<a class="pill pill-primary" href="${esc(problem.links.practice)}" target="_blank" rel="noopener"><span>Practice on takeUforward</span>${icon('arrowUpRight')}</a>`
-                  : ''
-              }
-              ${
-                problem.links?.blog
-                  ? `<a class="pill" href="${esc(problem.links.blog)}" target="_blank" rel="noopener">${icon('book')}<span>Read article</span>${icon('arrowUpRight')}</a>`
-                  : ''
-              }
-              <button type="button" data-action="toggle-solved" aria-pressed="${solvedInitial}">
-                ${icon('check')}<span>${solvedInitial ? 'Solved' : 'Mark solved'}</span>
-              </button>
-            </div>
-          </div>
-
-          <nav class="problem-nav col-full" aria-label="Previous and next problems">
+          <nav class="problem-nav" aria-label="Previous and next problems">
             ${
               prevProb
-                ? `<a class="problem-nav-link is-prev" href="#/p/${encodeURIComponent(prevProb.slug)}"><span class="problem-nav-dir">&larr; Previous lesson</span><span class="problem-nav-title">${esc(prevProb.title)}</span></a>`
+                ? `<a class="problem-nav-link is-prev" href="#/p/${encodeURIComponent(prevProb.slug)}"><span class="problem-nav-dir">Previous</span><span class="problem-nav-title">${esc(prevProb.title)}</span></a>`
                 : '<span></span>'
             }
             ${
               nextProb
-                ? `<a class="problem-nav-link is-next" href="#/p/${encodeURIComponent(nextProb.slug)}"><span class="problem-nav-dir">Next lesson &rarr;</span><span class="problem-nav-title">${esc(nextProb.title)}</span></a>`
+                ? `<a class="problem-nav-link is-next" href="#/p/${encodeURIComponent(nextProb.slug)}"><span class="problem-nav-dir">Next</span><span class="problem-nav-title">${esc(nextProb.title)}</span></a>`
                 : '<span></span>'
             }
           </nav>
-        </div>
-      </section>
+          </div>
+          <div class="play-body" data-play-body>
+          <p class="lesson-task">${renderMath(problem.summary)}</p>
+          <div class="watch-notes" hidden>
+            <p data-approach-idea hidden></p>
+            <p class="wasteful-note" data-wasteful-body hidden></p>
+          </div>
+          <div class="ask-box" data-play-ask hidden></div>
+          <div class="code-head">
+            <h2>The same step in code</h2>
+            <div class="code-tabs" role="tablist" aria-label="Code view">
+              <button type="button" role="tab" class="text-tab" data-code-tab="pseudo">Pseudocode</button>
+              <button type="button" role="tab" class="text-tab" data-code-tab="cpp">C++</button>
+            </div>
+          </div>
+          <div class="code-panel" aria-label="Synced code">
+            <pre class="code-pre" data-code="pseudo"></pre>
+            <pre class="code-pre" data-code="cpp" hidden></pre>
+          </div>
+          <button type="button" class="link-btn copy-cpp-btn" data-action="copy-cpp" hidden>${icon('copy')}<span>Copy C++</span></button>
+          <dl class="vars" data-play-vars aria-label="Current variables" hidden></dl>
+          <div class="call-stack" data-play-stack hidden></div>
+          </div>
+          <details class="why">
+            <summary><span>Why this matters</span>${icon('chevronDown')}</summary>
+          <p class="idea-hook">${renderMath(problem.whyCare?.hook || '')}</p>
+          ${
+            guess
+              ? `
+          <div class="guess-panel">
+            <h3>${renderMath(guess.question)}</h3>
+            <div class="guess-choices" role="group" aria-label="Answer choices">
+              ${(guess.choices || [])
+                .map((choice, idx) => `<button type="button" class="guess-choice" data-guess-choice="${idx}" aria-pressed="false">${renderMath(choice)}</button>`)
+                .join('')}
+            </div>
+            <div class="guess-reveal" hidden aria-live="polite">
+              <strong data-guess-verdict></strong>
+              <p data-guess-explain></p>
+            </div>
+          </div>`
+              : ''
+          }
+          ${
+            uses.length > 0
+              ? `
+          <ul class="uses-list">
+            ${uses.map((u) => `<li><h3>${renderMath(u.title)}</h3><p>${renderMath(u.detail)}</p></li>`).join('')}
+          </ul>`
+              : ''
+          }
+          ${problem.history ? `<div class="idea-block"><h3>A bit of history</h3><p>${renderMath(problem.history)}</p></div>` : ''}
+          ${
+            story
+              ? `<div class="idea-block"><h3>${renderMath(storyTitle)}</h3><p>${renderMath(story.text || '')}</p></div>`
+              : ''
+          }
+          </details>
+        `)}
+
+        ${panel('steps', `
+          <div class="climb-top">
+            <div class="climb-stairs" role="group" aria-label="Questions"></div>
+            <span class="climb-count" data-climb-count></span>
+          </div>
+          <div class="climb-stage" aria-live="polite"></div>
+          <div class="climb-code-panel code-panel" aria-label="Growing pseudocode">
+            <pre class="code-pre" data-climb-code></pre>
+            <p class="climb-code-empty" data-climb-empty hidden>Your pseudocode grows here, a few lines with each answer.</p>
+          </div>
+        `)}
+
+        ${panel('build', `
+          <div class="build-stack">
+            <div class="blocks-box"></div>
+            ${
+              quiz.length > 0
+                ? `
+            <div class="blocks-invite">
+              <div class="blocks-invite-main">
+                <h2 class="blocks-title">Quick test</h2>
+                <p class="blocks-invite-text">${quiz.length} short questions, one at a time, to check the idea has stuck.</p>
+              </div>
+              <button type="button" data-quiz-open><span>Start the test</span>${icon('arrowRight')}</button>
+            </div>
+            <dialog class="quiz-full table" aria-label="Quick test">
+              <button type="button" class="tb-btn quiz-close" data-quiz-close>${icon('close')}<span>Close</span></button>
+              <div class="quiz" data-quiz></div>
+            </dialog>`
+                : ''
+            }
+            <div class="breakit-box" hidden></div>
+          </div>
+        `)}
+      </div>
+
+      <div class="lesson-foot"></div>
     </article>
   `;
 
-  createFocusMode(root.querySelector('.problem-page'));
+  const lessonEl = root.querySelector('.lesson');
+  const leaveFocus = createFocusMode(lessonEl);
 
-  const chapterBar = root.querySelector('.chapter-bar');
+  const panelEl = root.querySelector('.lesson-panel');
+  const settledEl = root.querySelector('[data-settled]');
+  const playBodyEl = root.querySelector('[data-play-body]');
+  const footEl = root.querySelector('.lesson-foot');
   const chapterTabs = Array.from(root.querySelectorAll('[data-chapter-tab]'));
   const chapterPanels = Array.from(root.querySelectorAll('[data-chapter-panel]'));
-  const approachStrip = root.querySelector('.approach-strip');
   const approachBtns = Array.from(root.querySelectorAll('[data-approach]'));
-  const watchContext = root.querySelector('.watch-context');
-  const wastefulNote = root.querySelector('.wasteful-note');
+  const watchNotes = root.querySelector('.watch-notes');
   const wastefulBody = root.querySelector('[data-wasteful-body]');
   const ideaEl = root.querySelector('[data-approach-idea]');
   const playerBox = root.querySelector('.player-box');
-  const codeBodyEl = root.querySelector('.code-panel-body');
+  const codeBodyEl = root.querySelector('#panel-watch .code-panel');
   const codeTabBtns = Array.from(root.querySelectorAll('[data-code-tab]'));
   const pseudoPre = root.querySelector('[data-code="pseudo"]');
   const cppPre = root.querySelector('[data-code="cpp"]');
   const copyBtn = root.querySelector('[data-action="copy-cpp"]');
-  const peekEl = root.querySelector('.code-peek');
   const climbStairsEl = root.querySelector('.climb-stairs');
   const climbStageEl = root.querySelector('.climb-stage');
   const climbCodeEl = root.querySelector('[data-climb-code]');
   const climbEmptyEl = root.querySelector('[data-climb-empty]');
-  const stepsNextBtn = root.querySelector('[data-steps-next]');
+  const climbCountEl = root.querySelector('[data-climb-count]');
   const blocksBox = root.querySelector('.blocks-box');
   const breakItBox = root.querySelector('.breakit-box');
   const solvedBtn = root.querySelector('[data-action="toggle-solved"]');
@@ -615,27 +427,25 @@ export function renderProblemPage(root, problem, topic, { resume = false } = {})
     if (!quizEl) return;
     const done = quizAt >= quiz.length;
     const score = quizFirst.filter((j, i) => j !== null && quiz[i].choices[j].right).length;
+    const state = (i) => (i === quizAt ? 'is-on' : i < quizAt ? 'is-flat' : 'is-up');
     quizEl.innerHTML = `
       <div class="quiz-head">
-        <h2 class="wrap-heading">Quick test</h2>
-        <span class="quiz-count">${done ? 'Done' : `${quizAt + 1} of ${quiz.length}`}</span>
+        <div class="tick-row" aria-hidden="true">${quiz.map((_, i) => `<span class="tick ${state(i)}"></span>`).join('')}</div>
+        <span class="quiz-count">${done ? 'Done' : `Question ${quizAt + 1} of ${quiz.length}`}</span>
       </div>
-      <div class="quiz-card">
+      ${
+        done
+          ? `<h2 class="quiz-q">${score} of ${quiz.length} right on the first try</h2>`
+          : `<h2 class="quiz-q">${renderMath(quiz[quizAt].q)}</h2>
+             ${renderChoices(quiz[quizAt].choices, quizPicks[quizAt])}`
+      }
+      <div class="quiz-actions">
         ${
           done
-            ? `<p class="quiz-score">${score} of ${quiz.length}</p>
-               <p class="quiz-note">right on the first try.</p>`
-            : `<p class="quiz-q">${renderMath(quiz[quizAt].q)}</p>
-               ${renderChoices(quiz[quizAt].choices, quizPicks[quizAt])}`
+            ? '<button type="button" data-quiz-act="again">Try again</button>'
+            : `<button type="button" class="tb-btn" data-quiz-act="back"${quizAt === 0 ? ' disabled' : ''}>Back</button>
+               <button type="button" class="pill-primary" data-quiz-act="next"${answered(quizAt) ? '' : ' disabled'}>${quizAt === quiz.length - 1 ? 'See score' : 'Next question'}</button>`
         }
-        <div class="quiz-actions">
-          ${
-            done
-              ? '<button type="button" class="pill" data-quiz-act="again">Try again</button>'
-              : `<button type="button" class="pill" data-quiz-act="back"${quizAt === 0 ? ' disabled' : ''}>Back</button>
-                 <button type="button" class="pill${answered(quizAt) ? ' pill-primary' : ''}" data-quiz-act="next"${answered(quizAt) ? '' : ' disabled'}>${quizAt === quiz.length - 1 ? 'See score' : 'Next'}</button>`
-          }
-        </div>
       </div>`;
   }
 
@@ -693,61 +503,76 @@ export function renderProblemPage(root, problem, topic, { resume = false } = {})
     }
   }
 
+  const atEnd = () => place.total > 0 && place.step >= place.total - 1;
+
+  const FOOT = {
+    watch: { next: ['steps', 'Next: Reason'] },
+    steps: { back: ['watch', 'Play'], next: ['build', 'Next: Build'] },
+    build: { back: ['steps', 'Reason'], next: ['finish', 'Finish'] }
+  };
+
+  // Back is plain text. Next turns orange when it is the natural thing to press.
+  function syncFoot() {
+    const { back, next } = FOOT[activeChapter];
+    const settled = activeChapter === 'watch' && atEnd();
+    const climbDone = climbRungs.length > 0 && climbIdx === climbRungs.length - 1 && climbRevealed.has(climbIdx);
+    const ready = settled || (activeChapter === 'steps' && climbDone);
+    const nextHtml =
+      settled && finished && nextProb
+        ? `<a class="pill pill-primary" href="#/p/${encodeURIComponent(nextProb.slug)}"><span>Next: ${esc(nextProb.title)}</span>${icon('arrowRight')}</a>`
+        : `<button type="button" class="${ready ? 'pill-primary' : ''}" data-goto-chapter="${next[0]}"><span>${next[1]}</span>${icon('arrowRight')}</button>`;
+    footEl.innerHTML = `
+      ${back ? `<button type="button" class="link-btn" data-goto-chapter="${back[0]}">${icon('arrowLeft')}<span>${back[1]}</span></button>` : ''}
+      ${nextHtml}`;
+  }
+
+  // Once every tile is settled, Play swaps the code for the costs, the slips and the practice links.
+  function syncSettled() {
+    const end = atEnd();
+    if (settledEl.hidden === !end) return;
+    settledEl.hidden = !end;
+    playBodyEl.hidden = end;
+    panelEl.scrollTop = 0;
+  }
+
   function syncChapterChrome() {
+    lessonEl.dataset.chapter = activeChapter;
     chapterTabs.forEach((tab) => {
       const on = tab.dataset.chapterTab === activeChapter;
       tab.setAttribute('aria-selected', String(on));
       tab.setAttribute('tabindex', on ? '0' : '-1');
     });
-    chapterPanels.forEach((panel) => {
-      panel.hidden = panel.dataset.chapterPanel !== activeChapter;
+    chapterPanels.forEach((el) => {
+      el.hidden = el.dataset.chapterPanel !== activeChapter;
     });
-    if (approachStrip) {
-      approachStrip.hidden = !APPROACH_CHAPTERS.has(activeChapter);
-    }
+    syncFoot();
   }
 
   function setChapter(nextId, { scroll = false, save = true } = {}) {
-    if (!CHAPTERS.some((c) => c.id === nextId)) return;
-    const prevId = activeChapter;
-    if (prevId === 'watch' && nextId !== 'watch' && player) {
-      player.pause();
-    }
+    if (!MODES.some((m) => m.id === nextId)) return;
+    if (nextId !== 'watch' && player) player.pause();
 
     activeChapter = nextId;
     syncChapterChrome();
+    panelEl.scrollTop = 0;
 
-    if (nextId === 'watch') {
-      if (player) {
-        player.relayout(true);
-        if (relayoutRaf !== null) window.cancelAnimationFrame(relayoutRaf);
-        relayoutRaf = window.requestAnimationFrame(() => {
-          relayoutRaf = null;
-          if (activeChapter === 'watch' && player) {
-            player.relayout(false);
-            scrollActiveCodeLine();
-          }
-        });
-      }
-      scrollActiveCodeLine();
-    } else if (nextId === 'build') {
-      ensureBuildMounted();
+    if (player) {
+      // the table is hidden outside Play on narrow screens, so measure it again
+      player.relayout(true);
+      if (relayoutRaf !== null) window.cancelAnimationFrame(relayoutRaf);
+      relayoutRaf = window.requestAnimationFrame(() => {
+        relayoutRaf = null;
+        if (player) player.relayout(false);
+        scrollActiveCodeLine();
+      });
     }
+    if (nextId === 'build') ensureBuildMounted();
 
     if (save && !restoring) {
       place.section = activeChapter;
       setLast(place);
     }
-
-    if (scroll && chapterBar) {
-      const rect = chapterBar.getBoundingClientRect();
-      if (rect.top < 12) {
-        chapterBar.scrollIntoView({
-          behavior: prefersReducedMotion() ? 'auto' : 'smooth',
-          block: 'start'
-        });
-      }
-    }
+    if (scroll) window.scrollTo({ top: 0, behavior: 'instant' });
   }
 
   chapterTabs.forEach((tab) => {
@@ -760,14 +585,26 @@ export function renderProblemPage(root, problem, topic, { resume = false } = {})
     setChapter(tab.dataset.chapterTab);
   });
 
-  root.querySelectorAll('[data-goto-chapter]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const target = btn.dataset.gotoChapter;
-      if (target) {
-        setChapter(target, { scroll: true });
-      }
-    });
+  footEl.addEventListener('click', (e) => {
+    const target = e.target.closest('[data-goto-chapter]')?.dataset.gotoChapter;
+    if (!target) return;
+    if (target === 'finish') {
+      finished = true;
+      player?.goToStep(Infinity);
+    }
+    setChapter(target === 'finish' ? 'watch' : target, { scroll: true });
+    (chapterTabs.find((t) => t.getAttribute('aria-selected') === 'true') || footEl.querySelector('button, a'))?.focus({ preventScroll: true });
   });
+
+  // Arrow keys step the animation from anywhere that does not use them itself
+  const onArrow = (e) => {
+    if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if ((e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') || document.querySelector('dialog[open]')) return;
+    if (!playerBox.offsetParent || e.target.closest?.('input, textarea, pre, [role="slider"], [role="tablist"], .climb-stairs, .breakit-box')) return;
+    e.preventDefault();
+    playerBox.querySelector(`[data-action="${e.key === 'ArrowRight' ? 'next' : 'prev'}"]`).click();
+  };
+  document.addEventListener('keydown', onArrow);
 
   // Guess first interaction
   if (guess) {
@@ -801,24 +638,16 @@ export function renderProblemPage(root, problem, topic, { resume = false } = {})
   }
 
   // Watch synced code
-  function syncPeek() {
-    const pre = activeCodeTab === 'pseudo' ? pseudoPre : cppPre;
-    const lines = Array.from(pre.querySelectorAll('span.is-on')).slice(0, 2);
-    peekEl.textContent = lines.map((el) => el.textContent.trim()).join('\n');
-    peekEl.classList.toggle('is-empty', lines.length === 0);
-  }
-
   function syncCodeTab() {
     const showPseudo = activeCodeTab === 'pseudo';
     pseudoPre.hidden = !showPseudo;
     cppPre.hidden = showPseudo;
+    copyBtn.hidden = showPseudo;
     codeTabBtns.forEach((btn) => {
       const isActive = btn.dataset.codeTab === activeCodeTab;
       btn.setAttribute('aria-selected', String(isActive));
-      btn.setAttribute('aria-pressed', String(isActive));
       btn.setAttribute('tabindex', isActive ? '0' : '-1');
     });
-    syncPeek();
     scrollActiveCodeLine();
   }
 
@@ -871,7 +700,6 @@ export function renderProblemPage(root, problem, topic, { resume = false } = {})
       if (on && !firstCppOn) firstCppOn = el;
     });
 
-    syncPeek();
     const targetEl = activeCodeTab === 'pseudo' ? firstPseudoOn : firstCppOn;
     if (targetEl) {
       scrollLineIntoPanel(codeBodyEl, targetEl);
@@ -892,36 +720,24 @@ export function renderProblemPage(root, problem, topic, { resume = false } = {})
     }
     climbStairsEl.innerHTML = climbRungs
       .map((rung, idx) => {
-        const title = cleanRungLabel(rung.label);
-        return `
-          <button
-            type="button"
-            class="stair-btn"
-            data-stair="${idx}"
-            aria-label="Step ${idx + 1}: ${esc(title)}"
-            title="Step ${idx + 1}: ${esc(title)}"
-          >
-            ${esc(STAIR_NAMES[idx] || title)}
-          </button>`;
+        const title = STAIR_NAMES[idx] || cleanRungLabel(rung.label);
+        return `<button type="button" class="tick stair-btn" data-stair="${idx}" aria-label="Question ${idx + 1}: ${esc(title)}" title="${esc(title)}"></button>`;
       })
       .join('');
   }
 
   function syncClimbStairs() {
     if (!climbStairsEl) return;
+    climbCountEl.textContent = climbRungs.length ? `Question ${climbIdx + 1} of ${climbRungs.length}` : '';
     climbStairsEl.querySelectorAll('.stair-btn').forEach((btn) => {
       const idx = Number(btn.dataset.stair);
       const isCurrent = idx === climbIdx;
       const isDone = climbRevealed.has(idx);
-      btn.classList.toggle('is-current', isCurrent);
-      btn.classList.toggle('is-done', isDone);
+      btn.classList.toggle('is-on', isCurrent);
+      btn.classList.toggle('is-flat', isDone && !isCurrent);
+      btn.classList.toggle('is-up', !isDone && !isCurrent);
       if (isCurrent) btn.setAttribute('aria-current', 'step');
       else btn.removeAttribute('aria-current');
-      if (isCurrent) {
-        // on phones the row scrolls sideways: bring the current step into it
-        const row = climbStairsEl;
-        row.scrollLeft = btn.offsetLeft - row.offsetLeft - (row.clientWidth - btn.offsetWidth) / 2;
-      }
     });
   }
 
@@ -980,7 +796,6 @@ export function renderProblemPage(root, problem, topic, { resume = false } = {})
     }
 
     const rung = climbRungs[climbIdx];
-    const title = cleanRungLabel(rung.label);
     const isRevealed = climbRevealed.has(climbIdx);
     const isLast = climbIdx === total - 1;
 
@@ -993,7 +808,7 @@ export function renderProblemPage(root, problem, topic, { resume = false } = {})
       <p class="climb-answer${animateReveal ? ' is-entering' : ''}">${renderMath(rung.answer || '')}</p>
       ${
         isLast
-          ? `<p class="climb-done${animateReveal ? ' is-entering' : ''}">That is the whole logic in pseudocode. Next, put it together in Build.</p>`
+          ? `<p class="climb-done${animateReveal ? ' is-entering' : ''}">That is the whole logic in pseudocode. Now put it together in Build.</p>`
           : ''
       }
       ${
@@ -1002,12 +817,12 @@ export function renderProblemPage(root, problem, topic, { resume = false } = {})
       <div class="climb-actions">
         ${
           !isLast
-            ? `<button type="button" class="pill pill-primary" data-climb-action="next"><span>Next step</span>${icon('arrowRight')}</button>`
+            ? `<button type="button" class="pill pill-primary" data-climb-action="next"><span>Next question</span>${icon('arrowRight')}</button>`
             : ''
         }
         ${
           climbIdx > 0
-            ? `<button type="button" class="pill climb-prev-btn" data-climb-action="prev">${icon('arrowLeft')}<span>Previous</span></button>`
+            ? `<button type="button" class="link-btn climb-prev-btn" data-climb-action="prev">${icon('arrowLeft')}<span>Previous</span></button>`
             : ''
         }
       </div>`
@@ -1016,20 +831,17 @@ export function renderProblemPage(root, problem, topic, { resume = false } = {})
           : `
       ${rung.choices ? renderChoices(rung.choices, climbPicks.get(climbIdx) || new Set()) : ''}
       <div class="climb-actions">
-        <button type="button" class="pill${rung.choices ? '' : ' pill-primary'}" data-climb-action="reveal"><span>${rung.choices ? 'Just show me' : 'Reveal answer'}</span></button>
+        <button type="button" class="${rung.choices ? 'link-btn' : 'pill-primary'}" data-climb-action="reveal"><span>${rung.choices ? 'Just show me' : 'Reveal answer'}</span></button>
         ${
           climbIdx > 0
-            ? `<button type="button" class="pill climb-prev-btn" data-climb-action="prev">${icon('arrowLeft')}<span>Previous</span></button>`
+            ? `<button type="button" class="link-btn climb-prev-btn" data-climb-action="prev">${icon('arrowLeft')}<span>Previous</span></button>`
             : ''
         }
       </div>`
       }
     `;
 
-    if (stepsNextBtn) {
-      const finishReady = isLast && isRevealed;
-      stepsNextBtn.classList.toggle('pill-primary', finishReady);
-    }
+    syncFoot();
 
     if (focusTarget) {
       const el = climbStageEl.querySelector(`[data-climb-action="${focusTarget}"]`);
@@ -1128,25 +940,15 @@ export function renderProblemPage(root, problem, topic, { resume = false } = {})
     approachBtns.forEach((btn, i) => {
       const active = i === idx;
       btn.setAttribute('aria-selected', String(active));
-      btn.setAttribute('aria-pressed', String(active));
       btn.setAttribute('tabindex', active ? '0' : '-1');
     });
 
-    const hasWasteful = Boolean(wastefulNote && wastefulBody && approach.wasteful);
-    if (wastefulNote && wastefulBody) {
-      wastefulBody.innerHTML = hasWasteful ? renderMath(approach.wasteful) : '';
-      wastefulNote.hidden = !hasWasteful;
-    }
-
-    const hasIdea = Boolean(ideaEl && approach.idea);
-    if (ideaEl) {
-      ideaEl.innerHTML = hasIdea ? renderMath(approach.idea) : '';
-      ideaEl.hidden = !hasIdea;
-    }
-
-    if (watchContext) {
-      watchContext.hidden = !hasWasteful && !hasIdea;
-    }
+    ideaEl.innerHTML = renderMath(approach.idea || '');
+    ideaEl.hidden = !approach.idea;
+    const wasteful = hasMultipleApproaches && approach.wasteful;
+    wastefulBody.innerHTML = renderMath(wasteful || '');
+    wastefulBody.hidden = !wasteful;
+    watchNotes.hidden = ideaEl.hidden && wastefulBody.hidden;
 
     initClimb(approach);
     renderCodeBlocks(approach);
@@ -1176,15 +978,24 @@ export function renderProblemPage(root, problem, topic, { resume = false } = {})
         approach,
         initialInput,
         makeInput: problem.makeInput,
+        panel: {
+          vars: root.querySelector('[data-play-vars]'),
+          stack: root.querySelector('[data-play-stack]'),
+          ask: root.querySelector('[data-play-ask]')
+        },
         onStepChange: (step, stepIdx, total, input) => {
           highlightCode(step);
           place.total = total;
+          place.step = restoring ? place.step : stepIdx;
           if (!restoring) {
             Object.assign(place, { step: stepIdx, input });
             setLast(place);
           } else if (place.input === undefined) {
             place.input = input;
           }
+          if (restoring) return;
+          syncSettled();
+          syncFoot();
         }
       });
     } else {
@@ -1233,8 +1044,6 @@ export function renderProblemPage(root, problem, topic, { resume = false } = {})
     solvedBtn.innerHTML = `${icon('check')}<span>${nextSolved ? 'Solved' : 'Mark solved'}</span>`;
   });
 
-  syncChapterChrome();
-
   if (approaches.length > 0) {
     const startStep = place.step;
     mountApproach(approaches[place.approach] ? place.approach : 0);
@@ -1250,7 +1059,12 @@ export function renderProblemPage(root, problem, topic, { resume = false } = {})
     setLast(place);
   }
 
+  syncSettled();
+  setChapter(activeChapter, { save: false });
+
   return function cleanup() {
+    leaveFocus();
+    document.removeEventListener('keydown', onArrow);
     if (relayoutRaf !== null) {
       window.cancelAnimationFrame(relayoutRaf);
       relayoutRaf = null;

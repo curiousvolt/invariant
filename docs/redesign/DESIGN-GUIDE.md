@@ -2,7 +2,7 @@
 
 How to design any page or lesson in the new look, including topics that are not written yet.
 
-**Status: not built.** The live site still follows `docs/DESIGN.md`. Until the redesign is built, lesson writers should keep following `AGENTS.md` and `AUTHORING.md`, not this file.
+**Status: built.** `docs/DESIGN.md` describes the live design. Use this guide when a new topic needs a structure the site has not shown before.
 
 **Figma:** [Invariant redesign](https://www.figma.com/design/gZEsZsTq8jkUR754mPCwBq), page "Version 2". Where this guide and Figma disagree, trust Figma for looks and this guide for rules.
 
@@ -73,7 +73,7 @@ The table stays on the left (880 px of a 1440 px screen) in every mode. The pane
 | **Play** | the current step and the player controls | approach switcher, code, variables, then the question for this step |
 | **Reason** | the moment the question is about | one question, its choices, the pseudocode so far |
 | **Build** | the learner's program running on the tiles | blocks and the program. The panel is wider here |
-| **Settled** (after the last step) | every tile flat | costs, common slips, practice links |
+| **Play, on the last step** | every tile flat | costs, common slips, practice links |
 
 The table always reads top to bottom:
 
