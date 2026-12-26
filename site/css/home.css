@@ -82,7 +82,7 @@ button.hero-tile.is-hint { animation: hop 620ms ease-in-out; }
 
 .hero-foot {
   display: flex;
-  align-items: flex-end;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 24px 40px;
   margin-top: auto;
@@ -90,10 +90,10 @@ button.hero-tile.is-hint { animation: hop 620ms ease-in-out; }
 
 .truth-label { display: block; font-size: 14px; font-weight: 600; color: var(--on-table-2); }
 .truth-line { font-size: 19px; line-height: 1.4; min-height: 1.4em; }
-.hero-foot .action-row { flex: none; }
+.hero-go { flex: none; display: grid; justify-items: end; gap: 14px; }
 
 /* where you stopped, under the button that takes you there */
-.resume-note { flex-basis: 100%; font-size: 14px; color: var(--on-table-2); text-align: right; }
+.resume-note { font-size: 14px; color: var(--on-table-2); }
 
 /* ==========================================================================
    The board
@@ -183,12 +183,8 @@ button.hero-tile.is-hint { animation: hop 620ms ease-in-out; }
   .hero-top h1 { font-size: clamp(2.6rem, 10vw, 4.5rem); }
   .hero-foot { flex-direction: column; align-items: stretch; }
   .truth-line { min-height: 2.8em; }
-  .resume-note { text-align: left; }
+  .hero-go { justify-items: stretch; }
   .trio { grid-template-columns: minmax(0, 1fr); }
-}
-
-@media (max-width: 480px) {
-  .hero-foot .action-row > .pill-primary { flex: 1; }
 }
 
 /* too small to tap one tile: the whole row opens the topic */
@@ -198,6 +194,5 @@ button.hero-tile.is-hint { animation: hop 620ms ease-in-out; }
 }
 
 @media (max-width: 480px) {
-  .hero-foot .action-row { width: 100%; }
-  .hero-foot .action-row .pill-primary { flex: 1; padding-inline: 14px; white-space: nowrap; }
+  .hero-go .action-row { flex-direction: column-reverse; align-items: stretch; }
 }

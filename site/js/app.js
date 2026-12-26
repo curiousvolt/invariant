@@ -134,9 +134,11 @@ function renderHomePage() {
             <span class="truth-label">What stays true</span>
             <p class="truth-line" id="hero-say" aria-live="polite"></p>
           </div>
-          <div class="action-row">
-            <button type="button" id="hero-deal">${icon('shuffle')}<span>New tiles</span></button>
-            ${goHtml}
+          <div class="hero-go">
+            <div class="action-row">
+              <button type="button" id="hero-deal">${icon('shuffle')}<span>New tiles</span></button>
+              ${goHtml}
+            </div>
             ${resumeDetail ? `<span class="resume-note">You stopped at ${esc(resumeDetail)}</span>` : ''}
           </div>
         </div>
