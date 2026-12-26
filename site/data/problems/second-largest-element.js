@@ -74,6 +74,7 @@ export default {
   },
   cppTest: [
     '#include <algorithm>',
+    '#include <climits>',
     '#include <cstdlib>',
     'int main() {',
     '  auto ref = [](const vector<int>& a) {',
