@@ -216,7 +216,7 @@ svg.i {
 
 .tb-btn:hover { background: rgb(248 246 236 / 0.22); }
 .tb-btn.is-square { width: 44px; padding: 0; }
-.tb-topics, .tb-note { background: none; padding-inline: 12px; }
+.tb-topics { background: none; padding-inline: 12px; }
 #theme-icon { display: inline-flex; }
 
 /* ==========================================================================
@@ -448,7 +448,7 @@ dialog::backdrop { background: rgb(10 20 15 / 0.62); }
 
 @media (max-width: 860px) {
   .sec-head { grid-template-columns: minmax(0, 1fr); }
-  .tb-topics, .tb-note, .topbar kbd { display: none; }
+  .tb-topics, .topbar kbd { display: none; }
 }
 
 @media (max-width: 640px) {

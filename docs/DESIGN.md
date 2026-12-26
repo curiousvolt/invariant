@@ -24,7 +24,7 @@
 
 **Screen sizes:** checked from 360 to 1920 wide. From 1100 up, table and panel sit side by side and the page itself does not scroll. Below that they stack, and the table shows only in Play. Below 700 the player controls stay at the bottom of the screen. Nothing scrolls sideways except long code.
 
-**Footer:** "Made by CuriousVolt", a Dev note link and the takeUforward credit.
+**Footer:** "Made by CuriousVolt", a Dev note link (only here, not in the top bar) and the takeUforward credit.
 
 **The owner has rejected these:**
 - Line drawings and other flat 2D animations in lessons. The tiles are the picture. (`art` in older lesson files is no longer shown.)
