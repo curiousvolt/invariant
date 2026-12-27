@@ -76,7 +76,8 @@ export const WRITTEN = new Set([
   'rotten-oranges',
   'shortest-path-with-minimum-effort',
   'distance-of-nearest-cell-having-one',
-  'number-of-enclaves'
+  'number-of-enclaves',
+  'introduction-'
 ]);
 
 export function isWritten(slug) {
