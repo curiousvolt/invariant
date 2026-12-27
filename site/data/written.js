@@ -100,7 +100,9 @@ export const WRITTEN = new Set([
   'next-greater-element',
   'next-smaller-element',
   'balanced-paranthesis',
-  'asteroid-collision'
+  'asteroid-collision',
+  'sum-of-subarray-minimums',
+  'largest-rectangle-in-a-histogram'
 ]);
 
 export function isWritten(slug) {
