@@ -189,7 +189,7 @@ export default {
         const gone = new Set();
         const steps = [];
         let asks = 0;
-        const push = (o) => steps.push({ items: arr.map((x) => ({ ...x })), done: arr.map((x, i) => i).filter((i) => gone.has(i)), trays: [{ label: 'still there, newest last', items: stack.map((x) => ({ id: `s${x.id}`, val: x.val })), active: stack.length ? [stack.length - 1] : [] }], ...o });
+        const push = (o) => steps.push({ items: arr.map((x) => ({ ...x })), special: Object.fromEntries([...gone].map((i) => [i, 'gone'])), trays: [{ label: 'still there, newest last', items: stack.map((x) => ({ id: `s${x.id}`, val: x.val })), active: stack.length ? [stack.length - 1] : [] }], ...o });
         push({ say: 'Plus flies right, minus flies left. Nobody has been looked at yet.', vars: { left: 0 }, pseudoLine: 1, cppLine: 4 });
         arr.forEach((x, i) => {
           let alive = true;
