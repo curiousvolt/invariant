@@ -163,7 +163,10 @@ export const WRITTEN = new Set([
   'letter-combinations-of-a-phone-number',
   'palindrome-partitioning',
   'word-search',
-  'sudoko-solver'
+  'sudoko-solver',
+  'fractional-knapsack',
+  'job-sequencing-problem',
+  'insert-interval'
 ]);
 
 export function isWritten(slug) {
