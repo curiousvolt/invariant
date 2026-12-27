@@ -342,7 +342,10 @@ export const WRITTEN = new Set([
   'zig-zag-or-spiral-traversal',
   'boundary-traversal',
   'vertical-order-traversal',
-  'top-view-of-bt'
+  'top-view-of-bt',
+  'bottom-view-of-bt',
+  'right-left-view-of-bt',
+  'maximum-width-of-bt'
 ]);
 
 export function isWritten(slug) {
