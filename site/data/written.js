@@ -187,7 +187,8 @@ export const WRITTEN = new Set([
   'lca-in-bt',
   'heapify-algorithm',
   'implement-min-heap',
-  'kth-largest-element-in-a-stream-of-running-integers'
+  'kth-largest-element-in-a-stream-of-running-integers',
+  'minimum-cost-to-connect-sticks'
 ]);
 
 export function isWritten(slug) {
