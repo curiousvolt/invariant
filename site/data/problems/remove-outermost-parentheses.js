@@ -200,7 +200,8 @@ export default {
             push({ say: `Position ${i} is "${c}". Before it, ${depth} ${depth === 1 ? 'bracket is' : 'brackets are'} open.`, ...at, pseudoLine: 3, cppLine: 6,
               ask: ask(`${depth} ${depth === 1 ? 'bracket is' : 'brackets are'} open, and "${c}" comes. What do you do?`,
                 ['Copy it', inside ? 'Another pair is still around it.' : 'Nothing is around it.', inside],
-                ['Leave it out', inside ? 'It stands inside another pair, so it must stay.' : c === '(' ? 'It begins a new group.' : 'It closes the group.', !inside]) });
+                ['Leave it out', inside ? 'It stands inside another pair, so it must stay.' : c === '(' ? 'It begins a new group.' : 'It closes the group.', !inside],
+                ['Take the last copied one away', 'Every earlier bracket has been decided already.']) });
           }
           if (c === ')') {
             depth--;

@@ -244,7 +244,8 @@ export const WRITTEN = new Set([
   'matrix-median',
   'remove-outermost-parentheses',
   'maximum-nesting-depth-of-the-parentheses',
-  'count-number-of-substring'
+  'count-number-of-substring',
+  'longest-palindromic-substring'
 ]);
 
 export function isWritten(slug) {
