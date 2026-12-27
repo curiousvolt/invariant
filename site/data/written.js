@@ -402,7 +402,9 @@ export const WRITTEN = new Set([
   'bit-prerequisites-for-trie-problems',
   'trie-implementation-and-operations',
   'trie-implementation-and-advanced-operations',
-  'longest-word-with-all-prefixes'
+  'longest-word-with-all-prefixes',
+  'number-of-distinct-substrings-in-a-string',
+  'maximum-xor-of-two-numbers-in-an-array'
 ]);
 
 export function isWritten(slug) {
