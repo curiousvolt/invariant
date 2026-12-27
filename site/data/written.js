@@ -251,7 +251,11 @@ export const WRITTEN = new Set([
   'reverse-a-stack',
   'check-if-there-exists-a-subsequence-with-sum-k',
   'count-all-subsequences-with-sum-k',
-  'subsets-i'
+  'subsets-i',
+  'generate-binary-strings-without-consecutive-1s',
+  'combination-sum-iii',
+  'rat-in-a-maze',
+  'm-coloring-problem'
 ]);
 
 export function isWritten(slug) {

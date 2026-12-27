@@ -21,7 +21,7 @@ export default {
   topic: 'recursion',
   title: 'Check if There Exists a Subsequence with Sum K',
   summary: 'Can you choose some of the positive numbers of a list so that they add up to $k$? Each number may be used once, and at least one must be taken.',
-  defaultInput: { nums: [5, 3, 6, 2], k: 8 },
+  defaultInput: { nums: [5, 6, 3, 2], k: 8 },
   extraInputs: [{ nums: [4], k: 4 }, { nums: [2, 4, 6], k: 5 }, { nums: [1, 1, 1], k: 4 }],
   makeInput() {
     const nums = Array.from({ length: 3 + Math.floor(Math.random() * 2) }, () => 1 + Math.floor(Math.random() * 8));
