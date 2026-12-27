@@ -183,7 +183,7 @@ export default {
           const mid = low + Math.floor((high - low) / 2);
           const v = nums[mid];
           const yes = v >= target;
-          if (asks < 3) {
+          if (asks < 3 && mid > low) {
             asks++;
             push({
               say: `The middle place is ${mid}. It holds ${v}.`,
