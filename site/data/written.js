@@ -266,7 +266,11 @@ export const WRITTEN = new Set([
   'deletion-of-the-kth-element-of-ll',
   'delete-the-element-with-value-x',
   'insertion-at-the-head-of-ll',
-  'insertion-at-the-tail-of-ll'
+  'insertion-at-the-tail-of-ll',
+  'insertion-at-the-kth-position-of-ll',
+  'insertion-before-the-value-x-in-ll',
+  'find-the-length-of-the-linked-list',
+  'search-in-linked-list'
 ]);
 
 export function isWritten(slug) {
