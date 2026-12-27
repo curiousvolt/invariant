@@ -353,7 +353,8 @@ export const WRITTEN = new Set([
   'construct-a-bt-from-preorder-and-inorder',
   'construct-a-bt-from-postorder-and-inorder',
   'serialize-and-de-serialize-bt',
-  'morris-inorder-traversal-'
+  'morris-inorder-traversal-',
+  'morris-preorder-traversal-'
 ]);
 
 export function isWritten(slug) {
