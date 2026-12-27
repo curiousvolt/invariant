@@ -43,7 +43,8 @@ export const WRITTEN = new Set([
   'merge-two-sorted-arrays-without-extra-space',
   'reverse-a-ll',
   'inorder-traversal',
-  'basic-hashing'
+  'basic-hashing',
+  'longest-consecutive-sequence-in-an-array'
 ]);
 
 export function isWritten(slug) {
