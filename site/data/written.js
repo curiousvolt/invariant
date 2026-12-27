@@ -398,7 +398,9 @@ export const WRITTEN = new Set([
   'count-palindromic-subsequences',
   'palindrome-partitioning-ii-',
   'partition-array-for-maximum-sum',
-  'different-ways-to-evaluate-a-boolean-expression'
+  'different-ways-to-evaluate-a-boolean-expression',
+  'bit-prerequisites-for-trie-problems',
+  'trie-implementation-and-operations'
 ]);
 
 export function isWritten(slug) {
