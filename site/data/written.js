@@ -359,7 +359,9 @@ export const WRITTEN = new Set([
   'floor-and-ceil-in-a-bst',
   'introduction-to-bst',
   'minimum-and-maximum-in-bst',
-  'insert-a-given-node-in-bst'
+  'insert-a-given-node-in-bst',
+  'delete-a-node-in-bst',
+  'kth-smallest-and-largest-element-in-bst'
 ]);
 
 export function isWritten(slug) {
