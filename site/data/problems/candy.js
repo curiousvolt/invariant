@@ -118,7 +118,7 @@ export default {
           answer: 'First obey only the rule for the left neighbour, then only the one for the right.',
           choices: [
             { text: 'Look at one side at a time', why: 'Each half is solved by one simple walk.', right: true },
-            { text: 'Give everybody the rating as candies', why: 'That keeps the rules, but wastes many candies.' },
+            { text: 'Give everybody the rating as candies', why: 'That wastes many candies, and a rating can be $0$.' },
             { text: 'Look only at the left neighbours', why: 'Then the rules to the right can be broken.' }
           ],
           code: ['satisfy the left neighbours, then the right neighbours, then add up'],
