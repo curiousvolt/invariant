@@ -73,15 +73,19 @@ export default {
       hasCallStack: false,
       pseudo: [
         'count = empty map',
+        'kinds = 0',
         'left = 0',
         'best = 0',
         'for right from 0 to length of s - 1:',
-        '  count[s[right]] = count[s[right]] + 1',
-        '  while length(count) > k:',
+        '  c = s[right]',
+        '  count[c] = count[c] + 1',
+        '  if count[c] == 1:',
+        '    kinds = kinds + 1',
+        '  while kinds > k:',
         '    old = s[left]',
         '    count[old] = count[old] - 1',
         '    if count[old] == 0:',
-        '      remove old from count',
+        '      kinds = kinds - 1',
         '    left = left + 1',
         '  best = max(best, right - left + 1)',
         'return best'
@@ -95,15 +99,20 @@ export default {
         '',
         'int longestPiece(const vector<char>& s, int k) {',
         '    unordered_map<char, int> count;',
+        '    int kinds = 0;',
         '    int left = 0;',
         '    int best = 0;',
         '    for (int right = 0; right < (int)s.size(); right++) {',
-        '        count[s[right]]++;',
-        '        while ((int)count.size() > k) {',
+        '        char c = s[right];',
+        '        count[c]++;',
+        '        if (count[c] == 1) {',
+        '            kinds++;',
+        '        }',
+        '        while (kinds > k) {',
         '            char old = s[left];',
         '            count[old]--;',
         '            if (count[old] == 0) {',
-        '                count.erase(old);',
+        '                kinds--;',
         '            }',
         '            left++;',
         '        }',
@@ -146,7 +155,7 @@ export default {
             { text: 'Each time a letter leaves', why: '`a a b` without the first `a` still has two kinds.' },
             { text: 'When it equals the new letter', why: 'That has nothing to do with it.' }
           ],
-          code: ['for right from left to right:', '  take in s[right]', '  while there are too many kinds: drop s[left], and forget its kind when none is left'],
+          code: ['for right from left to right:', '  take in s[right]', '  while there are too many kinds: drop s[left], and count one kind less when none is left'],
           added: [2]
         },
         {
@@ -154,12 +163,12 @@ export default {
           question: 'What does the window need to know about its letters?',
           answer: 'How often each one appears inside.',
           choices: [
-            { text: 'A count for each letter inside', why: 'The number of entries is the number of kinds.', right: true },
+            { text: 'A count for each letter inside', why: 'A count that rises to $1$ adds a kind, one that falls to $0$ takes it away.', right: true },
             { text: 'Only which letters are inside', why: 'Then you would not know when the last one leaves.' },
             { text: 'The first position of each letter', why: 'It changes when letters leave.' }
           ],
-          code: ['count = empty map', 'left = 0', 'best = 0', 'for right from 0 to length of s - 1:', '  count[s[right]] = count[s[right]] + 1', '  while there are too many kinds: drop s[left], and forget its kind when none is left'],
-          added: [0, 1, 2, 3, 4]
+          code: ['count = empty map', 'kinds = 0', 'left = 0', 'best = 0', 'for right from 0 to length of s - 1:', '  c = s[right]', '  count[c] = count[c] + 1', '  if count[c] == 1:', '    kinds = kinds + 1', '  while there are too many kinds: drop s[left], and count one kind less when none is left'],
+          added: [0, 1, 2, 3, 4, 5, 6, 7, 8]
         },
         {
           label: '5. The decision (condition)',
@@ -170,8 +179,8 @@ export default {
             { text: 'Right after taking in the letter', why: 'It may have one kind too many.' },
             { text: 'Only if exactly $k$ kinds are inside', why: '"At most" allows fewer.' }
           ],
-          code: ['count = empty map', 'left = 0', 'best = 0', 'for right from 0 to length of s - 1:', '  count[s[right]] = count[s[right]] + 1', '  while length(count) > k:', '    old = s[left]', '    count[old] = count[old] - 1', '    if count[old] == 0:', '      remove old from count', '    left = left + 1', '  best = max(best, right - left + 1)', 'return best'],
-          added: [5, 6, 7, 8, 9, 10, 11, 12]
+          code: ['count = empty map', 'kinds = 0', 'left = 0', 'best = 0', 'for right from 0 to length of s - 1:', '  c = s[right]', '  count[c] = count[c] + 1', '  if count[c] == 1:', '    kinds = kinds + 1', '  while kinds > k:', '    old = s[left]', '    count[old] = count[old] - 1', '    if count[old] == 0:', '      kinds = kinds - 1', '    left = left + 1', '  best = max(best, right - left + 1)', 'return best'],
+          added: [9, 10, 11, 12, 13, 14, 15, 16]
         },
         {
           label: '6. The edges (start, stop, odd cases)',
@@ -182,8 +191,8 @@ export default {
             { text: '$k$', why: 'The answer is a length, not a number of kinds.' },
             { text: '$0$', why: 'Every piece is allowed.' }
           ],
-          code: ['count = empty map', 'left = 0', 'best = 0', 'for right from 0 to length of s - 1:', '  count[s[right]] = count[s[right]] + 1', '  while length(count) > k:', '    old = s[left]', '    count[old] = count[old] - 1', '    if count[old] == 0:', '      remove old from count', '    left = left + 1', '  best = max(best, right - left + 1)', 'return best'],
-          added: [11, 12]
+          code: ['count = empty map', 'kinds = 0', 'left = 0', 'best = 0', 'for right from 0 to length of s - 1:', '  c = s[right]', '  count[c] = count[c] + 1', '  if count[c] == 1:', '    kinds = kinds + 1', '  while kinds > k:', '    old = s[left]', '    count[old] = count[old] - 1', '    if count[old] == 0:', '      kinds = kinds - 1', '    left = left + 1', '  best = max(best, right - left + 1)', 'return best'],
+          added: [15, 16]
         }
       ],
       generateSteps({ s, k }) {
@@ -196,17 +205,17 @@ export default {
           items: tiles(s), ...(right >= left ? { range: [left, right], pointers: left === right ? { 'left, right': left } : { left, right } } : {}),
           trays: [tray('letters inside', [...count].map(([x, c]) => `${x}: ${c}`))], vars: { k, kinds: count.size, best }, ...o
         });
-        push(-1, { say: `At most ${k} different ${k === 1 ? 'letter' : 'letters'}. The window is empty.`, pseudoLine: [0, 1, 2], cppLine: [7, 8, 9] });
+        push(-1, { say: `At most ${k} different ${k === 1 ? 'letter' : 'letters'}. The window is empty.`, pseudoLine: [0, 1, 2, 3], cppLine: [7, 8, 9, 10] });
         s.forEach((c, right) => {
           count.set(c, (count.get(c) || 0) + 1);
-          push(right, { say: `Take in ${c}. The window has ${count.size} different ${count.size === 1 ? 'letter' : 'letters'}.`, active: [right], pseudoLine: 4, cppLine: 11 });
+          push(right, { say: `Take in ${c}. The window has ${count.size} different ${count.size === 1 ? 'letter' : 'letters'}.`, active: [right], pseudoLine: [5, 6, 7, 8], cppLine: [12, 13, 14, 15] });
           while (count.size > k) {
             const old = s[left];
             const last = count.get(old) === 1;
             if (asks < 3) {
               asks++;
               push(right, {
-                say: `There are ${count.size} different letters, and ${k} ${k === 1 ? 'is' : 'are'} allowed. The ${old} on the left has to leave.`, active: [left], pseudoLine: [5, 6, 7, 10], cppLine: [12, 13, 14, 18],
+                say: `There are ${count.size} different letters, and ${k} ${k === 1 ? 'is' : 'are'} allowed. The ${old} on the left has to leave.`, active: [left], pseudoLine: [9, 10, 11, 14], cppLine: [17, 18, 19, 23],
                 ask: ask(`The window is ${s.slice(left, right + 1).join('')}. The first letter leaves. How many different letters are inside then?`,
                   [`${count.size - 1}`, `It was the only ${old}.`, last], [`${count.size}`, last ? `There is no other ${old} inside.` : `Another ${old} is still inside.`, !last], [`${right - left}`, 'That is the number of letters, not of different ones.'], [`${count.size + 1}`, 'Letters that leave cannot add a new kind.'], [`${count.size - 2}`, 'One letter can take away one kind at most.'])
               });
@@ -214,16 +223,16 @@ export default {
             count.set(old, count.get(old) - 1);
             if (last) count.delete(old);
             left++;
-            push(right, { say: last ? `The last ${old} is gone. ${count.size} different ${count.size === 1 ? 'letter is' : 'letters are'} left.` : `One ${old} is gone, another is still inside. Go on dropping.`, active: [left - 1], ...(last ? { pseudoLine: [8, 9], cppLine: [15, 16] } : { pseudoLine: [5, 6, 7, 10], cppLine: [12, 13, 14, 18] }) });
+            push(right, { say: last ? `The last ${old} is gone. ${count.size} different ${count.size === 1 ? 'letter is' : 'letters are'} left.` : `One ${old} is gone, another is still inside. Go on dropping.`, active: [left - 1], ...(last ? { pseudoLine: [12, 13], cppLine: [20, 21] } : { pseudoLine: [9, 10, 11, 14], cppLine: [17, 18, 19, 23] }) });
           }
           const w = right - left + 1;
           if (w > best) {
             best = w;
-            push(right, { say: `The window "${s.slice(left, right + 1).join('')}" has the length ${w}. That is the best so far.`, pseudoLine: 11, cppLine: 20 });
+            push(right, { say: `The window "${s.slice(left, right + 1).join('')}" has the length ${w}. That is the best so far.`, pseudoLine: 15, cppLine: 25 });
           }
         });
-        if (!asks) push(-1, { say: 'All letters have been taken in.', pseudoLine: 11, cppLine: 20, ask: ask('No letter ever had to leave. What does that say about the text?', [`It has at most ${k} different letters`, 'So the whole text is one allowed piece.', true], ['It has no repeated letters', 'Repeats never cause a problem here.'], [`It has exactly ${k + 1} different letters`, 'Then one of them would have had to leave.']) });
-        push(-1, { say: `The longest piece has ${best} letters.`, pseudoLine: 12, cppLine: 22, result: best });
+        if (!asks) push(-1, { say: 'All letters have been taken in.', pseudoLine: 15, cppLine: 25, ask: ask('No letter ever had to leave. What does that say about the text?', [`It has at most ${k} different letters`, 'So the whole text is one allowed piece.', true], ['It has no repeated letters', 'Repeats never cause a problem here.'], [`It has exactly ${k + 1} different letters`, 'Then one of them would have had to leave.']) });
+        push(-1, { say: `The longest piece has ${best} letters.`, pseudoLine: 16, cppLine: 27, result: best });
         return steps;
       }
     },
@@ -235,14 +244,18 @@ export default {
       hasCallStack: false,
       pseudo: [
         'count = empty map',
+        'kinds = 0',
         'left = 0',
         'for right from 0 to length of s - 1:',
-        '  count[s[right]] = count[s[right]] + 1',
-        '  if length(count) > k:',
+        '  c = s[right]',
+        '  count[c] = count[c] + 1',
+        '  if count[c] == 1:',
+        '    kinds = kinds + 1',
+        '  if kinds > k:',
         '    old = s[left]',
         '    count[old] = count[old] - 1',
         '    if count[old] == 0:',
-        '      remove old from count',
+        '      kinds = kinds - 1',
         '    left = left + 1',
         'return length of s - left'
       ],
@@ -254,14 +267,19 @@ export default {
         '',
         'int longestPiece(const vector<char>& s, int k) {',
         '    unordered_map<char, int> count;',
+        '    int kinds = 0;',
         '    int left = 0;',
         '    for (int right = 0; right < (int)s.size(); right++) {',
-        '        count[s[right]]++;',
-        '        if ((int)count.size() > k) {',
+        '        char c = s[right];',
+        '        count[c]++;',
+        '        if (count[c] == 1) {',
+        '            kinds++;',
+        '        }',
+        '        if (kinds > k) {',
         '            char old = s[left];',
         '            count[old]--;',
         '            if (count[old] == 0) {',
-        '                count.erase(old);',
+        '                kinds--;',
         '            }',
         '            left++;',
         '        }',
@@ -303,7 +321,7 @@ export default {
             { text: 'The answer becomes wrong', why: 'The width grows only in a round where the window is allowed.' },
             { text: 'The loop has to start again', why: 'Nothing has to be repeated.' }
           ],
-          code: ['for right from left to right:', '  take in s[right]', '  if there are too many kinds: drop s[left] and forget its kind when none is left'],
+          code: ['for right from left to right:', '  take in s[right]', '  if there are too many kinds: drop s[left] and count one kind less when none is left'],
           added: [2]
         },
         {
@@ -315,8 +333,8 @@ export default {
             { text: '`left`', why: 'You need it to know which letter leaves.' },
             { text: '`count`', why: 'You need it to count the kinds.' }
           ],
-          code: ['count = empty map', 'left = 0', 'for right from 0 to length of s - 1:', '  count[s[right]] = count[s[right]] + 1', '  if there are too many kinds: drop s[left] and forget its kind when none is left'],
-          added: [0, 1, 2, 3]
+          code: ['count = empty map', 'kinds = 0', 'left = 0', 'for right from 0 to length of s - 1:', '  c = s[right]', '  count[c] = count[c] + 1', '  if count[c] == 1:', '    kinds = kinds + 1', '  if there are too many kinds: drop s[left] and count one kind less when none is left'],
+          added: [0, 1, 2, 3, 4, 5, 6, 7]
         },
         {
           label: '5. The decision (condition)',
@@ -327,8 +345,8 @@ export default {
             { text: 'In every round', why: 'With too many kinds, `left` moves along.' },
             { text: 'When a new letter comes in', why: 'A new kind may be one too many.' }
           ],
-          code: ['count = empty map', 'left = 0', 'for right from 0 to length of s - 1:', '  count[s[right]] = count[s[right]] + 1', '  if length(count) > k:', '    old = s[left]', '    count[old] = count[old] - 1', '    if count[old] == 0:', '      remove old from count', '    left = left + 1', 'return length of s - left'],
-          added: [4, 5, 6, 7, 8, 9, 10]
+          code: ['count = empty map', 'kinds = 0', 'left = 0', 'for right from 0 to length of s - 1:', '  c = s[right]', '  count[c] = count[c] + 1', '  if count[c] == 1:', '    kinds = kinds + 1', '  if kinds > k:', '    old = s[left]', '    count[old] = count[old] - 1', '    if count[old] == 0:', '      kinds = kinds - 1', '    left = left + 1', 'return length of s - left'],
+          added: [8, 9, 10, 11, 12, 13, 14]
         },
         {
           label: '6. The edges (start, stop, odd cases)',
@@ -339,8 +357,8 @@ export default {
             { text: '`right - left`', why: 'With `right` on the last letter, one is missing.' },
             { text: '`left`', why: 'That is the number of letters that were dropped.' }
           ],
-          code: ['count = empty map', 'left = 0', 'for right from 0 to length of s - 1:', '  count[s[right]] = count[s[right]] + 1', '  if length(count) > k:', '    old = s[left]', '    count[old] = count[old] - 1', '    if count[old] == 0:', '      remove old from count', '    left = left + 1', 'return length of s - left'],
-          added: [10]
+          code: ['count = empty map', 'kinds = 0', 'left = 0', 'for right from 0 to length of s - 1:', '  c = s[right]', '  count[c] = count[c] + 1', '  if count[c] == 1:', '    kinds = kinds + 1', '  if kinds > k:', '    old = s[left]', '    count[old] = count[old] - 1', '    if count[old] == 0:', '      kinds = kinds - 1', '    left = left + 1', 'return length of s - left'],
+          added: [14]
         }
       ],
       generateSteps({ s, k }) {
@@ -352,14 +370,14 @@ export default {
           items: tiles(s), ...(right >= left ? { range: [left, right], pointers: left === right ? { 'left, right': left } : { left, right } } : {}),
           trays: [tray('letters inside', [...count].map(([x, c]) => `${x}: ${c}`))], vars: { k, kinds: count.size, width: right < 0 ? 0 : right - left + 1 }, ...o
         });
-        push(-1, { say: 'The window will grow or slide, but never get narrower.', pseudoLine: [0, 1], cppLine: [6, 7] });
+        push(-1, { say: 'The window will grow or slide, but never get narrower.', pseudoLine: [0, 1, 2], cppLine: [6, 7, 8] });
         s.forEach((c, right) => {
           count.set(c, (count.get(c) || 0) + 1);
           const many = count.size > k;
           if (asks < 3 && right > 0 && (many || asks < 1)) {
             asks++;
             push(right, {
-              say: `Take in ${c}. The window is "${s.slice(left, right + 1).join('')}" with ${count.size} different ${count.size === 1 ? 'letter' : 'letters'}.`, active: [right], pseudoLine: 3, cppLine: 9,
+              say: `Take in ${c}. The window is "${s.slice(left, right + 1).join('')}" with ${count.size} different ${count.size === 1 ? 'letter' : 'letters'}.`, active: [right], pseudoLine: [4, 5, 6, 7], cppLine: [10, 11, 12, 13],
               ask: ask(`The window is "${s.slice(left, right + 1).join('')}", and at most ${k} different ${k === 1 ? 'letter is' : 'letters are'} allowed. What happens to it?`,
                 ['It grows', many ? `${count.size} different letters are too many.` : 'It is allowed, so nothing leaves.', !many],
                 ['It slides on with the same width', many ? 'One letter came in, one leaves on the left.' : 'Nothing has to leave.', many],
@@ -371,18 +389,18 @@ export default {
             count.set(old, count.get(old) - 1);
             if (!count.get(old)) count.delete(old);
             left++;
-            push(right, { say: `Too many kinds. Drop ${old} on the left. The width stays ${right - left + 1}.`, active: [left - 1], pseudoLine: [4, 5, 6, 7, 8, 9], cppLine: [10, 11, 12, 13, 14, 16] });
-          } else push(right, { say: `That is allowed. The window has grown to the width ${right - left + 1}.`, active: [right], pseudoLine: 3, cppLine: 9 });
+            push(right, { say: `Too many kinds. Drop ${old} on the left. The width stays ${right - left + 1}.`, active: [left - 1], pseudoLine: [8, 9, 10, 11, 12, 13], cppLine: [15, 16, 17, 18, 19, 21] });
+          } else push(right, { say: `That is allowed. The window has grown to the width ${right - left + 1}.`, active: [right], pseudoLine: [4, 5, 6, 7], cppLine: [10, 11, 12, 13] });
         });
-        if (!asks) push(s.length - 1, { say: 'All letters have been taken in.', pseudoLine: 3, cppLine: 9, ask: ask('Nothing ever had to leave. What is the answer?', ['The length of the text', 'The window holds all of it.', true], ['0', 'The window is not empty.'], ['k', 'k counts kinds, not letters.']) });
-        push(s.length - 1, { say: `The final width is ${s.length} - ${left} = ${s.length - left}. That is the longest piece.`, pseudoLine: 10, cppLine: 19, result: s.length - left });
+        if (!asks) push(s.length - 1, { say: 'All letters have been taken in.', pseudoLine: [4, 5, 6, 7], cppLine: [10, 11, 12, 13], ask: ask('Nothing ever had to leave. What is the answer?', ['The length of the text', 'The window holds all of it.', true], ['0', 'The window is not empty.'], ['k', 'k counts kinds, not letters.']) });
+        push(s.length - 1, { say: `The final width is ${s.length} - ${left} = ${s.length - left}. That is the longest piece.`, pseudoLine: 14, cppLine: 24, result: s.length - left });
         return steps;
       }
     }
   ],
   slips: [
     'Counting letters instead of kinds. `aaaa` has one kind.',
-    'Not removing a letter from the map when its count is $0$.',
+    'Using the size of the map as the number of kinds. Letters with count $0$ are still in it.',
     'Asking for exactly $k$ kinds. A piece with fewer kinds is allowed too.'
   ],
   quiz: [
@@ -414,8 +432,8 @@ export default {
   cost: {
     time: '$O(n)$',
     timeExplain: 'Each of the $n$ letters enters once and leaves at most once. Both methods share this bound. The second one only does less work.',
-    space: '$O(k)$',
-    spaceExplain: 'The map holds at most $k + 1$ letters in the first method. In the second it can hold more, but never more than there are different letters.'
+    space: '$O(d)$',
+    spaceExplain: 'One count for each of the $d$ different letters in the text.'
   },
   links: {
     practice: 'https://takeuforward.org/practice/dsa/longest-substring-with-at-most-k-distinct-characters',
