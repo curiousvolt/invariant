@@ -151,7 +151,11 @@ export const WRITTEN = new Set([
   'floor-and-ceil-in-sorted-array',
   'count-occurrences-in-a-sorted-array',
   'find-square-root-of-a-number',
-  'find-the-smallest-divisor'
+  'find-the-smallest-divisor',
+  'minimum-days-to-make-m-bouquets',
+  'kth-missing-positive-number',
+  'painters-partition',
+  'book-allocation-problem'
 ]);
 
 export function isWritten(slug) {
