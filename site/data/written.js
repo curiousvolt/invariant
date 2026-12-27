@@ -52,7 +52,8 @@ export const WRITTEN = new Set([
   'count-subarrays-with-given-xor-k',
   'theory',
   'longest-substring-without-repeating-characters',
-  'max-consecutive-ones-iii'
+  'max-consecutive-ones-iii',
+  'binary-subarrays-with-sum'
 ]);
 
 export function isWritten(slug) {
