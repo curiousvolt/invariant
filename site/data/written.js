@@ -318,7 +318,10 @@ export const WRITTEN = new Set([
   'lemonade-change',
   'shortest-job-first',
   'valid-paranthesis-checker',
-  'minimum-window-subsequence'
+  'minimum-window-subsequence',
+  'implementation-using-different-ds',
+  'implement-queue-using-arrays',
+  'implement-stack-using-queue'
 ]);
 
 export function isWritten(slug) {
