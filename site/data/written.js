@@ -301,7 +301,10 @@ export const WRITTEN = new Set([
   'merge-sorted-lists-',
   'sort-ll',
   'flattening-of-ll',
-  'clone-a-ll-with-random-and-next-pointer'
+  'clone-a-ll-with-random-and-next-pointer',
+  'delete-all-occurrences-of-a-key-in-dll',
+  'remove-duplicated-from-sorted-dll',
+  'find-pairs-with-given-sum-in-doubly-linked-list'
 ]);
 
 export function isWritten(slug) {
