@@ -25,7 +25,7 @@ export default {
   topic: 'linked-list',
   title: 'Find Pairs with Given Sum in Doubly Linked List',
   summary: 'A doubly linked list is sorted and holds different values. List all pairs of nodes whose values add up to `target`.',
-  defaultInput: { head: [1, 2, 4, 6, 8, 9], target: 10 },
+  defaultInput: { head: [1, 2, 4, 5, 7, 9], target: 9 },
   extraInputs: [{ head: [5], target: 5 }, { head: [], target: 3 }, { head: [2, 3], target: 9 }, { head: [1, 4], target: 5 }],
   makeInput() {
     const pool = Array.from({ length: 12 }, (_, i) => i + 1).sort(() => Math.random() - 0.5);
@@ -145,7 +145,7 @@ export default {
           answer: 'Both. Each value has only one partner.',
           choices: [
             { text: 'Both', why: 'All values are different, so neither can be used again.', right: true },
-            { text: 'Only the left one', why: 'It would still be right, for the next sum is too large. But moving both saves a round.' },
+            { text: 'Only the left one', why: 'The right value has met its only partner too, so it is used up.' },
             { text: 'Neither', why: 'Then the loop would never end.' }
           ],
           code: ['left at the first node, right at the last', 'until they meet:', '  equal: note the pair, move both', '  too small: move left', '  too large: move right'],
