@@ -380,7 +380,8 @@ export const WRITTEN = new Set([
   'design-twitter',
   'maximum-sum-combination',
   'introduction-to-graph',
-  'word-ladder-i'
+  'word-ladder-i',
+  'word-ladder-ii'
 ]);
 
 export function isWritten(slug) {
