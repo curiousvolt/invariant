@@ -181,7 +181,7 @@ export default {
           question: 'You stand at two different letters. Which one do you write?',
           answer: 'The one whose step leads to the larger entry.',
           choices: [
-            { text: 'Compare the entry above with the one to the left', why: 'Go where more shared letters are left, and write the letter you leave behind.', right: true },
+            { text: 'Compare the entry above with the one to the left', why: 'Go where more shared letters are left, and write the letter you leave behind. If both are equal, either way is fine.', right: true },
             { text: 'Always the letter of $a$', why: 'You could miss shared letters.' },
             { text: 'None of them', why: 'Each letter must appear in the answer.' }
           ],
@@ -242,7 +242,7 @@ export default {
           const [x, y] = [a[i - 1], b[j - 1]];
           const same = x === y;
           const up = t[i - 1][j] >= t[i][j - 1];
-          if (asks < 4) {
+          if (asks < 4 && (same || t[i - 1][j] !== t[i][j - 1])) {
             asks++;
             push({ say: `Here the letters are ${x} and ${y}.`, pseudoLine: 5, cppLine: 19, ask: ask(`The letters are ${x} (from a) and ${y} (from b). The entry above is ${t[i - 1][j]}, the one to the left is ${t[i][j - 1]}. What do you write?`, [same ? `${x} once` : up ? x : y, same ? 'Equal letters are shared.' : up ? 'Go up, for the entry above is at least as large, and write the letter of a.' : 'Go left, for that entry is larger, and write the letter of b.', true], [same ? `${x} twice` : up ? y : x, same ? 'Sharing it saves a letter.' : 'The other neighbour entry is better.'], ['nothing', 'Each letter must appear in the answer.']) });
           }
