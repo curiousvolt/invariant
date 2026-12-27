@@ -150,7 +150,7 @@ export default {
           question: 'Why is the third neighbour, diagonally above, needed too?',
           answer: 'The squares of the other two do not cover the far corner.',
           choices: [
-            { text: 'The top left corner of the new square is covered only by it', why: 'The one above and the one on the left leave out exactly this cell.', right: true },
+            { text: 'The top left corner of the new square is covered only by it', why: 'The one above and the one on the left leave this cell out.', right: true },
             { text: 'It is not needed, it is only a check', why: 'If only the corner is $0$, the other two can be large and the square is still broken.' },
             { text: 'It is the largest of the three', why: 'It can also be the smallest.' }
           ],

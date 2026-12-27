@@ -166,7 +166,7 @@ export default {
         },
         {
           label: '6. The edges (start, stop, odd cases)',
-          question: 'Why do you need the brackets around `pick >> i`, and around the whole expression in C++?',
+          question: 'In C++, why must there be brackets around the whole `(pick >> i) & 1` before you compare it?',
           answer: 'In C++ `==` binds more tightly than `&`. Without brackets, `1 == 1` would be worked out first.',
           choices: [
             { text: 'Because `==` is worked out before `&`', why: 'Brackets make the order clear.', right: true },
