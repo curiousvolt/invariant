@@ -106,7 +106,8 @@ export const WRITTEN = new Set([
   'introduction-to-dp',
   'climbing-stairs',
   'frog-jump',
-  'maximum-sum-of-non-adjacent-elements'
+  'maximum-sum-of-non-adjacent-elements',
+  'subset-sum-equals-to-target'
 ]);
 
 export function isWritten(slug) {
