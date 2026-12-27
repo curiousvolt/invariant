@@ -326,7 +326,11 @@ export const WRITTEN = new Set([
   'implement-stack-using-linkedlist',
   'implement-queue-using-linkedlist',
   'infix-to-postfix-conversion',
-  'infix-to-prefix-conversion'
+  'infix-to-prefix-conversion',
+  'postfix-to-infix-conversion',
+  'prefix-to-infix-conversion',
+  'prefix-to-postfix-conversion',
+  'postfix-to-prefix-conversion'
 ]);
 
 export function isWritten(slug) {
