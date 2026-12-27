@@ -183,7 +183,11 @@ export const WRITTEN = new Set([
   'preorder-traversal',
   'postorder-traversal',
   'check-for-balanced-binary-tree',
-  'print-root-to-leaf-path-in-bt'
+  'print-root-to-leaf-path-in-bt',
+  'lca-in-bt',
+  'heapify-algorithm',
+  'implement-min-heap',
+  'kth-largest-element-in-a-stream-of-running-integers'
 ]);
 
 export function isWritten(slug) {
