@@ -70,7 +70,9 @@ export const WRITTEN = new Set([
   'jump-game---i',
   'jump-game-ii',
   'minimum-number-of-platforms-required-for-a-railway',
-  'traversal-techniques'
+  'traversal-techniques',
+  'flood-fill-algorithm',
+  'number-of-islands'
 ]);
 
 export function isWritten(slug) {
