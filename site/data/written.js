@@ -376,7 +376,9 @@ export const WRITTEN = new Set([
   'convert-min-heap-to-max-heap',
   'heap-sort',
   'sort-a-k-sorted-array',
-  'replace-elements-by-their-rank'
+  'replace-elements-by-their-rank',
+  'design-twitter',
+  'maximum-sum-combination'
 ]);
 
 export function isWritten(slug) {
