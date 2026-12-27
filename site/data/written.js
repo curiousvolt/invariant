@@ -77,7 +77,9 @@ export const WRITTEN = new Set([
   'shortest-path-with-minimum-effort',
   'distance-of-nearest-cell-having-one',
   'number-of-enclaves',
-  'introduction-'
+  'introduction-',
+  'maximum-depth-in-bt',
+  'level-order-traversal'
 ]);
 
 export function isWritten(slug) {
