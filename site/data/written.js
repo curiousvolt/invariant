@@ -120,7 +120,9 @@ export const WRITTEN = new Set([
   'longest-palindromic-subsequence',
   'edit-distance',
   'minimum-insertions-to-make-string-palindrome',
-  'longest-increasing-subsequence'
+  'longest-increasing-subsequence',
+  'learn-all-patterns-of-subsequences',
+  'power-set'
 ]);
 
 export function isWritten(slug) {
