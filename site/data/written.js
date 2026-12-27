@@ -44,7 +44,8 @@ export const WRITTEN = new Set([
   'reverse-a-ll',
   'inorder-traversal',
   'basic-hashing',
-  'longest-consecutive-sequence-in-an-array'
+  'longest-consecutive-sequence-in-an-array',
+  'top-k-frequent-elements'
 ]);
 
 export function isWritten(slug) {
