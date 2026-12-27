@@ -365,7 +365,9 @@ export const WRITTEN = new Set([
   'check-if-a-tree-is-a-bst-or-not',
   'lca-in-bst',
   'construct-a-bst-from-a-preorder-traversal',
-  'inorder-successor-and-predecessor-in-bst'
+  'inorder-successor-and-predecessor-in-bst',
+  'bst-iterator',
+  'two-sum-in-bst'
 ]);
 
 export function isWritten(slug) {
