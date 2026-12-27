@@ -248,13 +248,13 @@ export default {
           const last = line.length;
           const now = line.slice(head);
           const kids = now.flatMap((i) => [2 * i + 1, 2 * i + 2]).filter((i) => has(root, i));
-          if (asks < 3 && (asks > 0 || line.length > 1)) {
+          if (asks < 3 && kids.length && line.length > 1) {
             asks++;
             push({
               say: `A new level begins. The line holds ${now.length} node${now.length === 1 ? '' : 's'}.`,
               ask: { q: `The line holds ${now.map((i) => root[i]).join(', ')}. Children will join while you work. How many nodes do you take out for this level?`, choices: [
                 { text: String(now.length), why: 'Exactly those that are waiting at this moment.', right: true },
-                { text: String(now.length + (kids.length || 1)), why: kids.length ? 'The children belong to the next level.' : 'There are not that many nodes waiting.' },
+                { text: String(now.length + kids.length), why: 'The children belong to the next level.' },
                 { text: 'As many as there are until the line is empty', why: 'The next levels join in the meantime, so all of them would run together.' }
               ] },
               vars: { head, last }, pseudoLine: [6, 7, 8], cppLine: [18, 19, 20]
