@@ -118,7 +118,9 @@ export const WRITTEN = new Set([
   'count-square-submatrices-with-all-one',
   'longest-common-subsequence',
   'longest-palindromic-subsequence',
-  'edit-distance'
+  'edit-distance',
+  'minimum-insertions-to-make-string-palindrome',
+  'longest-increasing-subsequence'
 ]);
 
 export function isWritten(slug) {

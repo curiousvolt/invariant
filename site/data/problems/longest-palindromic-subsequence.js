@@ -91,7 +91,7 @@ export default {
         '',
         'int palindromeLength(string s) {',
         '    int n = static_cast<int>(s.size());',
-        '    string t;',
+        '    vector<char> t;',
         '    for (int i = n - 1; i >= 0; --i) {',
         '        t.push_back(s[i]);',
         '    }',
