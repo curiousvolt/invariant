@@ -27,7 +27,8 @@ export default {
   defaultInput: { root: [5, 3, 9, 1, 4, null, 7, 2, null, null, null, null, null, 6] },
   extraInputs: [{ root: [] }, { root: [1] }, { root: [1, 2, null, 3] }, { root: [1, 2, 3, 4, null, null, 5, 6, null, null, null, null, null, null, 7] }],
   makeInput() {
-    const val = () => 1 + Math.floor(Math.random() * 20);
+    const pool = Array.from({ length: 20 }, (_, i) => i + 1).sort(() => Math.random() - 0.5);
+    const val = () => pool.pop();
     const root = [val()];
     for (let i = 1; i < 11; i++) root.push(root[(i - 1) >> 1] !== null && Math.random() < 0.72 ? val() : null);
     while (root[root.length - 1] === null) root.pop();
@@ -259,7 +260,7 @@ export default {
           return good;
         };
         const answer = check(0);
-        if (!asks) push(-1, { say: 'There is no node to check.', vars: {}, pseudoLine: [5, 6], cppLine: [19, 20], ask: ask('Is an empty tree balanced?', ['It is', 'No node breaks the rule.', true], ['It is not', 'There is nothing crooked in it.'], ['It cannot be said', 'The rule speaks about nodes, and there are none.']) });
+        if (!asks) push(-1, { say: 'There is no node to check.', vars: {}, pseudoLine: [5, 6], cppLine: [19, 20], ask: ask('Is an empty tree balanced?', ['It is', 'There is no node that could break the rule.', true], ['It is not', 'There is nothing crooked in it.'], ['It cannot be said', 'The rule speaks about nodes, and there are none.']) });
         push(-1, { say: answer ? 'Every node is fine. The tree is balanced.' : 'The tree is not balanced.', vars: { 'nodes measured': looks }, pseudoLine: 11, cppLine: 27, result: answer });
         return steps;
       }
