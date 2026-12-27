@@ -57,7 +57,9 @@ export const WRITTEN = new Set([
   'longest-repeating-character-replacement',
   'minimum-window-substring-',
   'search-x-in-sorted-array',
-  'lower-bound-'
+  'lower-bound-',
+  'upper-bound',
+  'first-and-last-occurrence'
 ]);
 
 export function isWritten(slug) {
