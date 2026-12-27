@@ -72,7 +72,9 @@ export const WRITTEN = new Set([
   'minimum-number-of-platforms-required-for-a-railway',
   'traversal-techniques',
   'flood-fill-algorithm',
-  'number-of-islands'
+  'number-of-islands',
+  'rotten-oranges',
+  'shortest-path-with-minimum-effort'
 ]);
 
 export function isWritten(slug) {
