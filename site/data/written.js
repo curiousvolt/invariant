@@ -332,7 +332,9 @@ export const WRITTEN = new Set([
   'prefix-to-postfix-conversion',
   'postfix-to-prefix-conversion',
   'implement-min-stack',
-  'celebrity-problem'
+  'celebrity-problem',
+  'lru-cache',
+  'lfu-cache'
 ]);
 
 export function isWritten(slug) {

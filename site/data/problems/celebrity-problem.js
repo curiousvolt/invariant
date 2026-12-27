@@ -199,7 +199,7 @@ export default {
           push({ say: yes ? `p${l} is out. low moves to p${low}.` : `p${h} is out. high moves to p${high}.`, pseudoLine: yes ? 3 : 4, cppLine: yes ? [8, 9] : [10, 11] }, []);
         }
         const c = low;
-        push({ say: `Only p${c} is left. Now check this person against all others.`, pseudoLine: 5, cppLine: 14, ...(asks < 4 ? { ask: ask(`Is p${c} surely a celebrity now?`, ['It still must be checked', 'Only the others are ruled out.', true], ['It is sure', 'There may be no celebrity at all.'], ['It is surely not', 'Nothing speaks against it yet.']) } : {}) }, []);
+        push({ say: `Only p${c} is left. Now check this person against all others.`, pseudoLine: 5, cppLine: 14, ask: n === 1 ? ask('There is only one person. Does anything speak against p0?', ['Nothing does', 'There is nobody else to know or to be known by.', true], ['p0 must know somebody', 'A celebrity knows nobody.'], ['Nobody knows p0', 'There is nobody else who should.']) : ask(`Is p${c} surely a celebrity now?`, ['It still must be checked', 'Only the others are ruled out.', true], ['It is sure', 'There may be no celebrity at all.'], ['It is surely not', 'Nothing speaks against it yet.']) }, []);
         for (let i = 0; i < n; i++) {
           if (i === c) {
             push({ say: `p${i} is the candidate. Skip.`, pseudoLine: 6, cppLine: [15, 16] });
