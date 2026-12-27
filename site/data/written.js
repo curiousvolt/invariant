@@ -378,7 +378,9 @@ export const WRITTEN = new Set([
   'sort-a-k-sorted-array',
   'replace-elements-by-their-rank',
   'design-twitter',
-  'maximum-sum-combination'
+  'maximum-sum-combination',
+  'introduction-to-graph',
+  'word-ladder-i'
 ]);
 
 export function isWritten(slug) {
