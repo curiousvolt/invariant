@@ -251,7 +251,7 @@ export default {
           first = false;
           const used = ships.length;
           const ok = used <= days;
-          if (asks < 4) {
+          if (asks < 4 && mid > low) {
             asks++;
             push({
               say: `Capacity ${mid} needs ${used} day${used === 1 ? '' : 's'}.`,
