@@ -84,7 +84,9 @@ export const WRITTEN = new Set([
   'maximum-path-sum-',
   'disjoint-set-',
   'detect-a-cycle-in-an-undirected-graph',
-  'number-of-provinces'
+  'number-of-provinces',
+  'number-of-operations-to-make-network-connected',
+  'find-the-mst-weight'
 ]);
 
 export function isWritten(slug) {
