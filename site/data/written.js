@@ -67,7 +67,9 @@ export const WRITTEN = new Set([
   'n-meetings-in-one-room',
   'merge-intervals',
   'non-overlapping-intervals',
-  'jump-game---i'
+  'jump-game---i',
+  'jump-game-ii',
+  'minimum-number-of-platforms-required-for-a-railway'
 ]);
 
 export function isWritten(slug) {
