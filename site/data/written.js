@@ -367,7 +367,9 @@ export const WRITTEN = new Set([
   'construct-a-bst-from-a-preorder-traversal',
   'inorder-successor-and-predecessor-in-bst',
   'bst-iterator',
-  'two-sum-in-bst'
+  'two-sum-in-bst',
+  'correct-bst-with-two-nodes-swapped',
+  'largest-bst-in-binary-tree'
 ]);
 
 export function isWritten(slug) {
