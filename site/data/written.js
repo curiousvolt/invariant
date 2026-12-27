@@ -135,7 +135,9 @@ export const WRITTEN = new Set([
   'count-the-number-of-set-bits',
   "dijkstra's-algorithm",
   'network-delay-time',
-  'cheapest-flight-within-k-stops'
+  'cheapest-flight-within-k-stops',
+  'path-with-minimum-effort',
+  'swim-in-rising-water'
 ]);
 
 export function isWritten(slug) {
