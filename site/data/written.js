@@ -53,7 +53,8 @@ export const WRITTEN = new Set([
   'theory',
   'longest-substring-without-repeating-characters',
   'max-consecutive-ones-iii',
-  'binary-subarrays-with-sum'
+  'binary-subarrays-with-sum',
+  'longest-repeating-character-replacement'
 ]);
 
 export function isWritten(slug) {
