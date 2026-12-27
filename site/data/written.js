@@ -208,7 +208,12 @@ export const WRITTEN = new Set([
   'most-stones-removed-with-same-row-or-column',
   'frog-jump-with-k-distances',
   'house-robber',
-  "ninja's-training"
+  "ninja's-training",
+  'mst-theory',
+  'minimum-falling-path-sum',
+  'triangle',
+  'partition-a-set-into-two-subsets-with-minimum-absolute-sum-difference',
+  'count-subsets-with-sum-k'
 ]);
 
 export function isWritten(slug) {
