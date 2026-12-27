@@ -54,7 +54,8 @@ export const WRITTEN = new Set([
   'longest-substring-without-repeating-characters',
   'max-consecutive-ones-iii',
   'binary-subarrays-with-sum',
-  'longest-repeating-character-replacement'
+  'longest-repeating-character-replacement',
+  'minimum-window-substring-'
 ]);
 
 export function isWritten(slug) {
