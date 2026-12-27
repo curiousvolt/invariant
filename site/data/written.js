@@ -103,7 +103,9 @@ export const WRITTEN = new Set([
   'asteroid-collision',
   'sum-of-subarray-minimums',
   'largest-rectangle-in-a-histogram',
-  'introduction-to-dp'
+  'introduction-to-dp',
+  'climbing-stairs',
+  'frog-jump'
 ]);
 
 export function isWritten(slug) {
