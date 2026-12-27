@@ -194,7 +194,12 @@ export const WRITTEN = new Set([
   'surrounded-regions',
   'hand-of-straights',
   'number-of-distinct-islands',
-  'alient-dictionary'
+  'alient-dictionary',
+  'bipartite-graph',
+  'shortest-path-in-dag',
+  'shortest-path-in-undirected-graph-with-unit-weights',
+  'minimum-multiplications-to-reach-end',
+  'number-of-ways-to-arrive-at-destination'
 ]);
 
 export function isWritten(slug) {
