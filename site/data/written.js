@@ -394,7 +394,9 @@ export const WRITTEN = new Set([
   'cherry-pickup-ii',
   'longest-bitonic-subsequence',
   'wildcard-matching',
-  'word-break'
+  'word-break',
+  'count-palindromic-subsequences',
+  'palindrome-partitioning-ii-'
 ]);
 
 export function isWritten(slug) {

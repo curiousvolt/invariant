@@ -22,8 +22,8 @@ export default {
   topic: 'dp',
   title: 'Word Break',
   summary: 'You get a text `s` without spaces and a list of words. Can you cut the text into pieces so that each piece is a word of the list? Words may be used more than once. Answer $1$ for yes and $0$ for no.',
-  defaultInput: { s: 'catsand', words: ['cat', 'cats', 'sand'] },
-  extraInputs: [{ s: 'aaa', words: ['aa', 'aaa'] }, { s: 'cars', words: ['car', 'ca', 'rs'] }, { s: 'a', words: ['b'] }, { s: 'a', words: ['a'] }],
+  defaultInput: { s: 'catsandog', words: ['cat', 'cats', 'and', 'sand', 'dog'] },
+  extraInputs: [{ s: 'catsand', words: ['cat', 'cats', 'sand'] }, { s: 'aaa', words: ['aa', 'aaa'] }, { s: 'cars', words: ['car', 'ca', 'rs'] }, { s: 'a', words: ['b'] }, { s: 'a', words: ['a'] }],
   makeInput() {
     const word = () => Array.from({ length: 1 + Math.floor(Math.random() * 3) }, () => 'ab'[Math.floor(Math.random() * 2)]).join('');
     const words = [...new Set(Array.from({ length: 3 }, word))];
