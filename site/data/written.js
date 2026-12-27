@@ -86,7 +86,8 @@ export const WRITTEN = new Set([
   'detect-a-cycle-in-an-undirected-graph',
   'number-of-provinces',
   'number-of-operations-to-make-network-connected',
-  'find-the-mst-weight'
+  'find-the-mst-weight',
+  'accounts-merge'
 ]);
 
 export function isWritten(slug) {

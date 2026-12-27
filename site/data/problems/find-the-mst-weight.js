@@ -241,7 +241,7 @@ export default {
               say: `The next cable costs ${e.w} and joins ${e.a} and ${e.b}.`,
               ask: { q: `This cable joins ${e.a} and ${e.b} for ${e.w}. Look at the cables taken so far. Do you take it?`, choices: [
                 { text: 'Take it', why: take ? `${e.a} and ${e.b} are not connected yet, and no cheaper cable is left.` : `${e.a} and ${e.b} are connected already.`, right: take },
-                { text: 'Skip it', why: take ? 'Without it, a dearer cable would be needed later.' : 'It would close a loop.', right: !take },
+                { text: 'Skip it', why: take ? 'Another cable that costs at least as much would be needed later.' : 'It would close a loop.', right: !take },
                 { text: 'Take it and remove a dearer one', why: 'Every cable taken so far costs no more than this one.' }
               ] },
               vars: { total, cost: e.w }, pseudoLine: [15, 16], cppLine: [24, 25]
