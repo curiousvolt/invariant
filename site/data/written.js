@@ -94,7 +94,9 @@ export const WRITTEN = new Set([
   'course-schedule-ii',
   'find-eventual-safe-states',
   'heaps-theory',
-  'k-th-largest-element-in-an-array'
+  'k-th-largest-element-in-an-array',
+  'task-scheduler',
+  'find-median-from-data-stream'
 ]);
 
 export function isWritten(slug) {
