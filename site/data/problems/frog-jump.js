@@ -53,10 +53,10 @@ export default {
     text: 'Suppose you know the cheapest way to stone $i - 1$ and the cheapest way to stone $i - 2$. The last jump to stone $i$ comes from one of them. So there are only two candidates: the cost up to there plus the last jump. Take the smaller one, and you know the cheapest way to stone $i$ too. Counting ways used a sum. Finding the best way uses a minimum. The rest is the same as in "Climbing stairs".'
   },
   guessFirst: {
-    question: 'The heights are $1, 3, 6, 4$. The frog always takes the jump that is cheapest right now. What does it pay, and is that the best?',
-    choices: ['$5$, and that is the best', '$7$, but $3$ is possible', '$5$, but $3$ is possible'],
+    question: 'The heights are $2, 1, 4$. The frog always takes the jump that is cheapest right now. What does it pay, and is that the best?',
+    choices: ['$2$, and that is the best', '$4$, and that is the best', '$4$, but $2$ is possible'],
     correctIndex: 2,
-    explanation: 'From $1$ the jump to $3$ costs $2$ and the one to $6$ costs $5$. From $3$ it can jump to $6$ for $3$ or straight to $4$ for $1$. It takes the cheaper one: $2 + 1 = 3$.'
+    explanation: 'The jump to $1$ costs only $1$, but from there it takes $3$ more to get to $4$. The straight jump from $2$ to $4$ looks dearer at first and costs $2$ in all.'
   },
   onlyOneNote: null,
   approaches: [

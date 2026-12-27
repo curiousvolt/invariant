@@ -105,7 +105,8 @@ export const WRITTEN = new Set([
   'largest-rectangle-in-a-histogram',
   'introduction-to-dp',
   'climbing-stairs',
-  'frog-jump'
+  'frog-jump',
+  'maximum-sum-of-non-adjacent-elements'
 ]);
 
 export function isWritten(slug) {
