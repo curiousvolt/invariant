@@ -363,7 +363,9 @@ export const WRITTEN = new Set([
   'delete-a-node-in-bst',
   'kth-smallest-and-largest-element-in-bst',
   'check-if-a-tree-is-a-bst-or-not',
-  'lca-in-bst'
+  'lca-in-bst',
+  'construct-a-bst-from-a-preorder-traversal',
+  'inorder-successor-and-predecessor-in-bst'
 ]);
 
 export function isWritten(slug) {
