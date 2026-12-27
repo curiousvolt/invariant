@@ -281,7 +281,10 @@ export const WRITTEN = new Set([
   'removing-given-node-in-dll',
   'insert-node-before-head-in-dll',
   'insert-node-before-tail-in-dll',
-  'insert-node-before-kth-node-in-dll'
+  'insert-node-before-kth-node-in-dll',
+  'insert-before-given-node-in-dll',
+  'reverse-a-doubly-linked-list',
+  'add-two-numbers-in-ll'
 ]);
 
 export function isWritten(slug) {
