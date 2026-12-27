@@ -110,7 +110,9 @@ export const WRITTEN = new Set([
   'subset-sum-equals-to-target',
   '0-and-1-knapsack',
   'minimum-coins',
-  'coin-change-ii'
+  'coin-change-ii',
+  'partition-equal-subset-sum',
+  'target-sum'
 ]);
 
 export function isWritten(slug) {
