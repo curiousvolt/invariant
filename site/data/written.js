@@ -233,7 +233,8 @@ export const WRITTEN = new Set([
   'find-out-how-many-times-the-array-is-rotated',
   'single-element-in-sorted-array',
   'find-nth-root-of-a-number',
-  'find-peak-element'
+  'find-peak-element',
+  'median-of-2-sorted-arrays'
 ]);
 
 export function isWritten(slug) {
