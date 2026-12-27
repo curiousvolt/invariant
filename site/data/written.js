@@ -298,7 +298,10 @@ export const WRITTEN = new Set([
   'length-of-loop-in-ll',
   'rotate-a-ll',
   'reverse-ll-in-group-of-given-size-k',
-  'merge-sorted-lists-'
+  'merge-sorted-lists-',
+  'sort-ll',
+  'flattening-of-ll',
+  'clone-a-ll-with-random-and-next-pointer'
 ]);
 
 export function isWritten(slug) {
