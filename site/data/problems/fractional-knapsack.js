@@ -24,7 +24,7 @@ export default {
   expected({ value, weight, room }) {
     // price per unit is the same for a whole item, so fill the room one hundredth part of a unit at a time
     const units = value.flatMap((v, i) => Array.from({ length: weight[i] }, () => v / weight[i])).sort((a, b) => b - a);
-    return Math.round(units.slice(0, room).reduce((a, b) => a + b, 0) * 100) / 100;
+    return Math.round(units.slice(0, room).reduce((a, b) => a + b, 0) * 100 + 1e-6) / 100;
   },
   cppTest: [
     '#include <cstdlib>',
@@ -190,7 +190,7 @@ export default {
       generateSteps({ value, weight, room: given }) {
         const order = value.map((_, i) => i).sort((a, b) => value[b] / weight[b] - value[a] / weight[a]);
         const steps = [];
-        const round = (x) => Math.round(x * 100) / 100;
+        const round = (x) => Math.round(x * 100 + 1e-6) / 100;
         let room = given;
         let total = 0;
         let asks = 0;
