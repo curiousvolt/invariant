@@ -372,7 +372,9 @@ export const WRITTEN = new Set([
   'largest-bst-in-binary-tree',
   'check-if-an-array-represents-a-min-heap-',
   'build-heap-from-a-given-array',
-  'implement-max-heap'
+  'implement-max-heap',
+  'convert-min-heap-to-max-heap',
+  'heap-sort'
 ]);
 
 export function isWritten(slug) {
