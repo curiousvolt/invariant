@@ -139,7 +139,9 @@ export const WRITTEN = new Set([
   'path-with-minimum-effort',
   'swim-in-rising-water',
   'matrix-chain-multiplication',
-  'number-of-greater-elements-to-the-right'
+  'number-of-greater-elements-to-the-right',
+  'minimum-cost-to-cut-the-stick',
+  'burst-balloons'
 ]);
 
 export function isWritten(slug) {
