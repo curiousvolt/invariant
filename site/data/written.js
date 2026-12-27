@@ -381,7 +381,8 @@ export const WRITTEN = new Set([
   'maximum-sum-combination',
   'introduction-to-graph',
   'word-ladder-i',
-  'word-ladder-ii'
+  'word-ladder-ii',
+  'print-shortest-path-'
 ]);
 
 export function isWritten(slug) {
