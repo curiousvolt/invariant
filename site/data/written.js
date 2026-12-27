@@ -256,7 +256,10 @@ export const WRITTEN = new Set([
   'combination-sum-iii',
   'rat-in-a-maze',
   'm-coloring-problem',
-  'expression-add-operators'
+  'expression-add-operators',
+  'introduction-to-singly-linkedlist',
+  'traversal-in-linked-list',
+  'deletion-in-linked-list'
 ]);
 
 export function isWritten(slug) {
