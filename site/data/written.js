@@ -60,7 +60,8 @@ export const WRITTEN = new Set([
   'lower-bound-',
   'upper-bound',
   'first-and-last-occurrence',
-  'koko-eating-bananas'
+  'koko-eating-bananas',
+  'capacity-to-ship-packages-within-d-days'
 ]);
 
 export function isWritten(slug) {
