@@ -253,7 +253,7 @@ export default {
             const after = before - lakes + 1;
             push({
               say: `Time ${t}: the cell with the height ${t} gets wet.`,
-              ask: { q: `There ${before === 1 ? 'is 1 lake' : `are ${before} lakes`}, and the cell with the height ${t} touches ${lakes === 1 ? 'one of them' : `${lakes} of them`}. How many lakes are there afterwards?`, choices: [
+              ask: { q: `There ${before === 1 ? 'is 1 lake' : `are ${before} lakes`}, and the cell with the height ${t} touches ${before === 1 ? 'it' : lakes === 1 ? 'one of them' : `${lakes} of them`}. How many lakes are there afterwards?`, choices: [
                 { text: `${after}`, why: lakes === 1 ? 'The lake only grows by one cell.' : `${lakes} lakes and the new cell become one.`, right: true },
                 { text: `${before + 1 === after ? after + 1 : before + 1}`, why: 'That would be so if it touched no lake.' },
                 { text: `${lakes > 1 ? before : before + 2}`, why: lakes > 1 ? 'It joins lakes, so their number gets smaller.' : 'One new cell can never make two new lakes.' }
