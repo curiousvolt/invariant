@@ -108,7 +108,9 @@ export const WRITTEN = new Set([
   'frog-jump',
   'maximum-sum-of-non-adjacent-elements',
   'subset-sum-equals-to-target',
-  '0-and-1-knapsack'
+  '0-and-1-knapsack',
+  'minimum-coins',
+  'coin-change-ii'
 ]);
 
 export function isWritten(slug) {
