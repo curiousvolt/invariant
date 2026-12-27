@@ -307,7 +307,10 @@ export const WRITTEN = new Set([
   'find-pairs-with-given-sum-in-doubly-linked-list',
   'check-if-a-number-is-odd-or-not',
   'check-if-a-number-is-power-of-2-or-not',
-  'set-the-rightmost-unset-bit'
+  'set-the-rightmost-unset-bit',
+  'swap-two-numbers',
+  'minimum-bit-flips-to-convert-number',
+  'single-number---i'
 ]);
 
 export function isWritten(slug) {
