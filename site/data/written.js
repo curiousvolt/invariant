@@ -410,7 +410,10 @@ export const WRITTEN = new Set([
   'minimum-number-of-bracket-reversals-to-make-an-expression-balanced',
   'hashing-in-strings-theory',
   'rabin-karp-algorithm',
-  'z-function'
+  'z-function',
+  'kmp-algorithm-or-lps-array',
+  'longest-happy-prefix',
+  'shortest-palindrome'
 ]);
 
 export function isWritten(slug) {

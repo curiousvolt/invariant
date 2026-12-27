@@ -210,7 +210,7 @@ export default {
           const piece = text.slice(i, i + m);
           const [same, real] = [have === want, piece === word];
           const o = { vars: { i, want, have, high }, range: [i, i + m - 1], pointers: { i }, say: `Window "${piece}" has the hash ${have}, the word has ${want}.`, pseudoLine: [4, 5], cppLine: [15, 16] };
-          if (asks < 1 || (asks < 2 && i === n - m)) {
+          if (asks < 1 || (asks < 2 && !same) || i === n - m) {
             asks++;
             o.ask = ask('What do you do here?', [same ? 'Compare the letters' : 'Slide on at once', same ? 'Equal hashes mean: it could be a match.' : 'Different hashes mean different texts.', true], [same ? 'Slide on at once' : 'Compare the letters', same ? 'This could be a match.' : 'The hashes differ, so the texts do, too.'], ['Add this place without a look at the letters', same ? 'Equal hashes can be chance.' : 'The hashes differ.']);
           }
