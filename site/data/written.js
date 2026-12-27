@@ -245,7 +245,10 @@ export const WRITTEN = new Set([
   'remove-outermost-parentheses',
   'maximum-nesting-depth-of-the-parentheses',
   'count-number-of-substring',
-  'longest-palindromic-substring'
+  'longest-palindromic-substring',
+  'sum-of-beauty-of-all-substrings',
+  'count-good-numbers',
+  'reverse-a-stack'
 ]);
 
 export function isWritten(slug) {
