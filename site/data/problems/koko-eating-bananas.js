@@ -364,7 +364,7 @@ export default {
           const hours = per.reduce((a, b) => a + b, 0);
           const ok = hours <= h;
           push({ mid, say: `Check the middle speed ${mid}: ${per.join(' + ')} = ${hours} hours.`, vars: { h, low, high, mid, hours }, pseudoLine: [9, 10], cppLine: [19, 20], active: piles.map((_, i) => i) });
-          if (asks < 3) {
+          if (asks < 3 && mid > low) {
             asks++;
             push({
               mid,
