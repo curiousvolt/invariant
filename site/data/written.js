@@ -213,7 +213,11 @@ export const WRITTEN = new Set([
   'minimum-falling-path-sum',
   'triangle',
   'partition-a-set-into-two-subsets-with-minimum-absolute-sum-difference',
-  'count-subsets-with-sum-k'
+  'count-subsets-with-sum-k',
+  'count-partitions-with-given-difference',
+  'unbounded-knapsack',
+  'rod-cutting-problem',
+  'print-longest-increasing-subsequence'
 ]);
 
 export function isWritten(slug) {
