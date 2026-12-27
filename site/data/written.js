@@ -392,7 +392,9 @@ export const WRITTEN = new Set([
   'best-time-to-buy-and-sell-stock-with-cooldown-and-transaction-fees',
   'best-time-to-buy-and-sell-stock-with-cooldown',
   'cherry-pickup-ii',
-  'longest-bitonic-subsequence'
+  'longest-bitonic-subsequence',
+  'wildcard-matching',
+  'word-break'
 ]);
 
 export function isWritten(slug) {
