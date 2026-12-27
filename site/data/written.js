@@ -126,7 +126,9 @@ export const WRITTEN = new Set([
   'power-set-bit-manipulation',
   'combination-sum',
   'generate-parentheses',
-  'n-queen'
+  'n-queen',
+  'pow(x,n)',
+  'print-all-primes-till-n'
 ]);
 
 export function isWritten(slug) {
