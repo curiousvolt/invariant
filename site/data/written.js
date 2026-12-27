@@ -340,7 +340,9 @@ export const WRITTEN = new Set([
   'check-for-symmetrical-bts',
   'children-sum-property-in-binary-tree',
   'zig-zag-or-spiral-traversal',
-  'boundary-traversal'
+  'boundary-traversal',
+  'vertical-order-traversal',
+  'top-view-of-bt'
 ]);
 
 export function isWritten(slug) {
