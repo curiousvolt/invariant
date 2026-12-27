@@ -114,7 +114,9 @@ export const WRITTEN = new Set([
   'partition-equal-subset-sum',
   'target-sum',
   'grid-unique-paths',
-  'unique-paths-ii'
+  'unique-paths-ii',
+  'count-square-submatrices-with-all-one',
+  'longest-common-subsequence'
 ]);
 
 export function isWritten(slug) {
