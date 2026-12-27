@@ -176,7 +176,9 @@ export const WRITTEN = new Set([
   'subarrays-with-k-different-integers',
   'implement-stack-using-arrays',
   'remove-k-digits',
-  'stock-span-problem'
+  'stock-span-problem',
+  'next-greater-element---2',
+  'maximum-rectangles'
 ]);
 
 export function isWritten(slug) {

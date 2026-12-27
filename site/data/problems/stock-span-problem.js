@@ -185,7 +185,7 @@ export default {
             push({
               say: `Day ${i} has the price ${p}. Look back from there.`, active: [i], pseudoLine: [1, 2], cppLine: [5, 6],
               ask: ask(`The prices up to this day are ${prices.slice(0, i + 1).join(', ')}. What is the span of the last one?`,
-                [`${span}`, wall >= 0 ? `Going back, ${prices[wall]} is the first price higher than ${p}.` : `No earlier price is higher than ${p}, so all days count.`.replace('No earlier price is', 'None of the earlier prices is'), true],
+                [`${span}`, wall >= 0 ? `Going back, ${prices[wall]} is the first price higher than ${p}.` : `None of the earlier prices is higher than ${p}, so all days count.`, true],
                 [`${span - 1 || i + 1}`, span > 1 ? 'The day itself counts too.' : `The price just before, ${prices[i - 1]}, is higher and stops you.`], [`${span + 1}`, wall >= 0 ? `The ${prices[wall]} is higher, so it does not count.` : 'There are not so many days.'], [`${span + 2}`, 'Stop at the first higher price.'])
             });
           }
