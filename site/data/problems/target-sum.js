@@ -2,6 +2,9 @@
 const table = (values, hot = [], from = []) => ({ rows: [values.map((_, i) => i), values.map((v) => (v === true ? 'yes' : v === false ? '·' : v))], active: hot.map((i) => [1, i]), done: from.map((i) => [1, i]) });
 // two wrong choices from a list of [value, why], none equal to the right one
 const others = (right, pool) => pool.filter(([v], i) => `${v}` !== `${right}` && pool.findIndex(([w]) => `${w}` === `${v}`) === i).slice(0, 2).map(([v, why]) => ({ text: `${v}`, why }));
+// Each cell of a grid is a tile with an id of its own.
+const asTiles = (grid) => ({ ...grid, rows: grid.rows.map((row, r) => row.map((val, c) => ({ id: `${r}-${c}`, val }))) });
+
 export default {
   slug: 'target-sum',
   topic: 'dp',
@@ -360,7 +363,7 @@ export default {
         });
         const ways = Array(goal + 1).fill(0);
         ways[0] = 1;
-        const push = (o, hot = [], from = []) => steps.push({ items: items(), grid: table(ways, hot, from), ...o });
+        const push = (o, hot = [], from = []) => steps.push({ items: items(), grid: asTiles(table(ways, hot, from)), ...o });
         push({ say: `Count the picks with the sum ${goal}. The upper row shows the sums, the lower one the number of picks.`, vars: { total, target, goal }, pseudoLine: [6, 7, 8], cppLine: [12, 13, 14] }, [0]);
         nums.forEach((x, i) => {
           if (asks < 2 && i > 0 && x > 0 && x <= goal) {

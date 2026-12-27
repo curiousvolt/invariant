@@ -1,5 +1,8 @@
 // two wrong choices from a list of [value, why], none equal to the right one
 const others = (right, pool) => pool.filter(([v], i) => `${v}` !== `${right}` && pool.findIndex(([w]) => `${w}` === `${v}`) === i).slice(0, 2).map(([v, why]) => ({ text: `${v}`, why }));
+// Each cell of a grid is a tile with an id of its own.
+const asTiles = (grid) => ({ ...grid, rows: grid.rows.map((row, r) => row.map((val, c) => ({ id: `${r}-${c}`, val }))) });
+
 export default {
   slug: 'pow(x,n)',
   topic: 'recursion',
@@ -295,7 +298,7 @@ export default {
         for (let k = Math.abs(n); ; k = Math.floor(k / 2)) { chain.push(k); if (!k) break; }
         const got = chain.map(() => '·');
         const cut = n < 0 ? 1 : 0;
-        const push = (o, at, depth) => steps.push({ items: [], grid: { rows: [['n', ...chain], ['x^n', ...got]], active: [[0, at + 1], [1, at + 1]], done: got.map((v, i) => [v, i]).filter(([v, i]) => v !== '·' && i !== at).map(([, i]) => [1, i + 1]) }, callStack: chain.slice(0, depth + 1).map((k) => `power(${x}, ${k})`), ...o });
+        const push = (o, at, depth) => steps.push({ items: [], grid: asTiles({ rows: [['n', ...chain], ['x^n', ...got]], active: [[0, at + 1], [1, at + 1]], done: got.map((v, i) => [v, i]).filter(([v, i]) => v !== '·' && i !== at).map(([, i]) => [1, i + 1]) }), callStack: chain.slice(0, depth + 1).map((k) => `power(${x}, ${k})`), ...o });
         chain.forEach((k, i) => {
           if (k < 0) push({ say: `${k} is negative. Ask for ${x}^${-k} and divide 1 by it later.`, vars: { x, n: k }, pseudoLine: [1, 2], cppLine: [1, 2] }, i, i);
           else if (k > 0) push({ say: `${x}^${k}: first ask for ${x}^${chain[i + 1]}, since half of ${k} is ${k / 2}${k % 2 ? `, cut to ${chain[i + 1]}` : ''}.`, vars: { x, n: k }, pseudoLine: [3, 5], cppLine: [4, 7] }, i, i);

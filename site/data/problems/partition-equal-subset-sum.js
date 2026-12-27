@@ -1,5 +1,8 @@
 // A table with one row: the places on top, their values below.
 const table = (values, hot = [], from = []) => ({ rows: [values.map((_, i) => i), values.map((v) => (v === true ? 'yes' : v === false ? '·' : v))], active: hot.map((i) => [1, i]), done: from.map((i) => [1, i]) });
+// Each cell of a grid is a tile with an id of its own.
+const asTiles = (grid) => ({ ...grid, rows: grid.rows.map((row, r) => row.map((val, c) => ({ id: `${r}-${c}`, val }))) });
+
 export default {
   slug: 'partition-equal-subset-sum',
   topic: 'dp',
@@ -201,7 +204,7 @@ export default {
         const half = total / 2;
         const can = Array(half + 1).fill(false);
         can[0] = true;
-        const push = (o, hot = []) => steps.push({ items: items(), grid: table(can, hot), ...o });
+        const push = (o, hot = []) => steps.push({ items: items(), grid: asTiles(table(can, hot)), ...o });
         push({ say: `Look for some of the numbers that make ${half}. The table shows which sums can be reached.`, vars: { total, half }, pseudoLine: [6, 7, 8], cppLine: [11, 12, 13] }, [0]);
         let asks = 0;
         nums.forEach((x, i) => {

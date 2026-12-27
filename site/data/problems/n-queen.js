@@ -1,5 +1,8 @@
 // two wrong choices from a list of [value, why], none equal to the right one
 const others = (right, pool) => pool.filter(([v], i) => `${v}` !== `${right}` && pool.findIndex(([w]) => `${w}` === `${v}`) === i).slice(0, 2).map(([v, why]) => ({ text: `${v}`, why }));
+// Each cell of a grid is a tile with an id of its own.
+const asTiles = (grid) => ({ ...grid, rows: grid.rows.map((row, r) => row.map((val, c) => ({ id: `${r}-${c}`, val }))) });
+
 export default {
   slug: 'n-queen',
   topic: 'recursion',
@@ -206,7 +209,7 @@ export default {
         const hit = (r, c) => at.some((d, s) => d === c || Math.abs(d - c) === r - s);
         const push = (o, active = [], done = []) => steps.push({
           items: [],
-          grid: { rows: Array.from({ length: n }, (_, r) => Array.from({ length: n }, (_, c) => (at[r] === c ? 'Q' : '.'))), active, done },
+          grid: asTiles({ rows: Array.from({ length: n }, (_, r) => Array.from({ length: n }, (_, c) => (at[r] === c ? 'Q' : '.'))), active, done }),
           callStack: open.map((r) => `place(row ${r})`),
           vars: { queens: at.length, solutions: out.length },
           ...o

@@ -1,5 +1,8 @@
 // two wrong choices from a list of [value, why], none equal to the right one
 const others = (right, pool) => pool.filter(([v], i) => `${v}` !== `${right}` && pool.findIndex(([w]) => `${w}` === `${v}`) === i).slice(0, 2).map(([v, why]) => ({ text: `${v}`, why }));
+// Each cell of a grid is a tile with an id of its own.
+const asTiles = (grid) => ({ ...grid, rows: grid.rows.map((row, r) => row.map((val, c) => ({ id: `${r}-${c}`, val }))) });
+
 export default {
   slug: 'count-square-submatrices-with-all-one',
   topic: 'dp',
@@ -192,7 +195,7 @@ export default {
         let asks = 0;
         const push = (o, active = [], done = []) => steps.push({
           items: [],
-          grid: { rows: grid.map((row, r) => [...row, ' ', ...size[r].map((v, c) => (known[r][c] ? v : '·'))]), active: active.map(([r, c]) => [r, c + cols + 1]), done: done.map(([r, c]) => [r, c + cols + 1]) },
+          grid: asTiles({ rows: grid.map((row, r) => [...row, ' ', ...size[r].map((v, c) => (known[r][c] ? v : '·'))]), active: active.map(([r, c]) => [r, c + cols + 1]), done: done.map(([r, c]) => [r, c + cols + 1]) }),
           ...o
         });
         push({ say: 'On the left the grid, on the right the sizes, still empty.', vars: { count }, pseudoLine: [1, 2, 3, 4], cppLine: [5, 6, 7, 8] });

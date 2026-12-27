@@ -7,6 +7,9 @@ const bits = (list, wide, { active = [], done = [] } = {}) => ({
 const width = (...xs) => Math.max(4, ...xs.map((x) => x.toString(2).length));
 // two wrong choices from a list of [value, why], none equal to the right one
 const others = (right, pool) => pool.filter(([v], i) => `${v}` !== `${right}` && pool.findIndex(([w]) => `${w}` === `${v}`) === i).slice(0, 2).map(([v, why]) => ({ text: `${v}`, why }));
+// Each cell of a grid is a tile with an id of its own.
+const asTiles = (grid) => ({ ...grid, rows: grid.rows.map((row, r) => row.map((val, c) => ({ id: `${r}-${c}`, val }))) });
+
 export default {
   slug: 'count-the-number-of-set-bits',
   topic: 'bit-manipulation',
@@ -152,7 +155,7 @@ export default {
         let x = n;
         let count = 0;
         let asks = 0;
-        const push = (o, active = []) => steps.push({ items: [], grid: bits([['n', x]], wide, { active }), ...o });
+        const push = (o, active = []) => steps.push({ items: [], grid: asTiles(bits([['n', x]], wide, { active })), ...o });
         push({ say: `${n} in binary. The count is 0.`, vars: { n, count }, pseudoLine: 0, cppLine: [0, 1] });
         while (x > 0) {
           const bit = x & 1;
@@ -286,7 +289,7 @@ export default {
         let count = 0;
         let asks = 0;
         const low = (v) => Math.log2(v & -v);
-        const push = (o, rows, opt) => steps.push({ items: [], grid: bits(rows, wide, opt), ...o });
+        const push = (o, rows, opt) => steps.push({ items: [], grid: asTiles(bits(rows, wide, opt)), ...o });
         push({ say: `${n} in binary. The count is 0.`, vars: { n, count }, pseudoLine: 0, cppLine: [0, 1] }, [['n', x]]);
         while (x > 0) {
           const next = x & (x - 1);

@@ -7,6 +7,9 @@ const picture = (heights, rect) => {
   return { rows, active };
 };
 
+// Each cell of a grid is a tile with an id of its own.
+const asTiles = (grid) => ({ ...grid, rows: grid.rows.map((row, r) => row.map((val, c) => ({ id: `${r}-${c}`, val }))) });
+
 export default {
   slug: 'largest-rectangle-in-a-histogram',
   topic: 'stacks-queues',
@@ -181,7 +184,7 @@ export default {
         const steps = [];
         let best = 0;
         let asks = 0;
-        const push = (o, rect = null) => steps.push({ items: heights.map((val, id) => ({ id, val })), grid: picture(heights, rect), ...o });
+        const push = (o, rect = null) => steps.push({ items: heights.map((val, id) => ({ id, val })), grid: asTiles(picture(heights, rect)), ...o });
         push({ say: 'The tiles show the heights, and the picture shows the bars.', vars: { n, best }, pseudoLine: [1, 2], cppLine: [5, 6] });
         for (let i = 0; i < n; i++) {
           let low = heights[i];
@@ -343,7 +346,7 @@ export default {
         let asks = 0;
         const push = (o, rect = null) => steps.push({
           items: heights.map((val, id) => ({ id, val })),
-          grid: picture(heights, rect),
+          grid: asTiles(picture(heights, rect)),
           trays: [{ label: 'open bars, newest last', items: stack.map((i) => ({ id: `o${i}`, val: heights[i] })), active: stack.length ? [stack.length - 1] : [] }],
           ...o
         });

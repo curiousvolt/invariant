@@ -5,6 +5,9 @@ const bits = (list, wide, { active = [], done = [] } = {}) => ({
   done: done.map(([r, b]) => [r + 1, wide - b])
 });
 const width = (...xs) => Math.max(4, ...xs.map((x) => x.toString(2).length));
+// Each cell of a grid is a tile with an id of its own.
+const asTiles = (grid) => ({ ...grid, rows: grid.rows.map((row, r) => row.map((val, c) => ({ id: `${r}-${c}`, val }))) });
+
 export default {
   slug: 'check-if-the-i-th-bit-is-set-or-not',
   topic: 'bit-manipulation',
@@ -149,7 +152,7 @@ export default {
         const steps = [];
         let x = n;
         let asks = 0;
-        const push = (o, active = []) => steps.push({ items: [], grid: bits([['n', x]], wide, { active }), ...o });
+        const push = (o, active = []) => steps.push({ items: [], grid: asTiles(bits([['n', x]], wide, { active })), ...o });
         push({ say: `${n} in binary. Bit ${i} has to come to the end.`, vars: { n, i }, pseudoLine: 0, cppLine: 0 }, [[0, i]]);
         for (let step = 1; step <= i; step++) {
           if (asks < 1 && step === 1 && n > 4) {
@@ -276,7 +279,7 @@ export default {
         const last = x & 1;
         const rows = [['n', n], ['n >> i', null], ['1', null], ['last', null]];
         const steps = [];
-        const push = (o, active = []) => steps.push({ items: [], grid: bits(rows.map((r) => [...r]), wide, { active }), ...o });
+        const push = (o, active = []) => steps.push({ items: [], grid: asTiles(bits(rows.map((r) => [...r]), wide, { active })), ...o });
         push({ say: `${n} in binary. Look for bit ${i}.`, vars: { n, i }, pseudoLine: 0, cppLine: 0 }, [[0, i]]);
         push({
           say: `Shift everything to the right by ${i}.`,

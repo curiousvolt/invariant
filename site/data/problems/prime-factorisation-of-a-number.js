@@ -3,6 +3,9 @@ const others = (right, pool) => pool.filter(([v], i) => `${v}` !== `${right}` &&
 const row = (label, list, active = []) => ({ label, items: list.map((val, id) => ({ id: `${label}${id}`, val })), active });
 const show = (part) => part.join(' · ');
 
+// Each cell of a grid is a tile with an id of its own.
+const asTiles = (grid) => ({ ...grid, rows: grid.rows.map((row, r) => row.map((val, c) => ({ id: `${r}-${c}`, val }))) });
+
 export default {
   slug: 'prime-factorisation-of-a-number',
   topic: 'maths',
@@ -388,7 +391,7 @@ export default {
         const items = queries.map((val, id) => ({ id: `q${id}`, val }));
         let asks = 0;
         const grid = (hot = [], from = []) => ({ rows: [['x', ...least.slice(2).map((_, i) => i + 2)], ['least', ...least.slice(2)]], active: hot.map((x) => [1, x - 1]), done: from.map((x) => [1, x - 1]) });
-        const push = (o, at, part, hot, from) => steps.push({ items, active: at === null ? [] : [at], grid: grid(hot, from), trays: [row('part', part || []), row('out', out.map(show))], ...o });
+        const push = (o, at, part, hot, from) => steps.push({ items, active: at === null ? [] : [at], grid: asTiles(grid(hot, from)), trays: [row('part', part || []), row('out', out.map(show))], ...o });
         push({ say: `The largest number is ${top}. At first each number stands for itself.`, vars: { top }, pseudoLine: [0, 1, 2, 3, 4, 5], cppLine: [5, 6, 7, 9, 10, 11] }, null);
         let p = 2;
         for (; p * p <= top; p++) {

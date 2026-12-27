@@ -2,6 +2,9 @@
 const letters = (a, b, t, hot = [], from = []) => ({ rows: [[' ', ' ', ...b], ...t.map((row, i) => [i ? a[i - 1] : ' ', ...row])], active: hot.map(([i, j]) => [i + 1, j + 1]), done: from.map(([i, j]) => [i + 1, j + 1]) });
 // two wrong choices from a list of [value, why], none equal to the right one
 const others = (right, pool) => pool.filter(([v], i) => `${v}` !== `${right}` && pool.findIndex(([w]) => `${w}` === `${v}`) === i).slice(0, 2).map(([v, why]) => ({ text: `${v}`, why }));
+// Each cell of a grid is a tile with an id of its own.
+const asTiles = (grid) => ({ ...grid, rows: grid.rows.map((row, r) => row.map((val, c) => ({ id: `${r}-${c}`, val }))) });
+
 export default {
   slug: 'longest-palindromic-subsequence',
   topic: 'dp',
@@ -189,7 +192,7 @@ export default {
         const shown = best.map((row, i) => row.map((_, j) => (i && j ? '·' : 0)));
         const steps = [];
         let asks = 0;
-        const push = (o, hot = [], from = []) => steps.push({ items: [], grid: letters(s, t, shown.map((row) => [...row]), hot, from), ...o });
+        const push = (o, hot = [], from = []) => steps.push({ items: [], grid: asTiles(letters(s, t, shown.map((row) => [...row]), hot, from)), ...o });
         push({ say: `The text ${s.join('')} stands on the left, and ${t.join('')}, the same backwards, on top.`, vars: { n }, pseudoLine: [1, 2, 3, 4, 5], cppLine: [6, 7, 8, 9, 11] });
         for (let i = 1; i <= n; i++) {
           if (asks < 3 && i > 1) {

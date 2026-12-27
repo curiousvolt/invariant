@@ -7,6 +7,9 @@ const pieces = (ends, shown, hot = [], from = []) => ({
   done: from.map(([l, r]) => [l + 1, r + 1])
 });
 const blank = (n) => Array.from({ length: n }, (_, l) => Array.from({ length: n }, (__, r) => (r <= l ? ' ' : r === l + 1 ? 0 : '·')));
+// Each cell of a grid is a tile with an id of its own.
+const asTiles = (grid) => ({ ...grid, rows: grid.rows.map((row, r) => row.map((val, c) => ({ id: `${r}-${c}`, val }))) });
+
 export default {
   slug: 'minimum-cost-to-cut-the-stick',
   topic: 'dp',
@@ -207,7 +210,7 @@ export default {
         const shown = blank(size);
         const steps = [];
         let asks = 0;
-        const push = (o, hot = [], from = [], marks = {}) => steps.push({ items: ends.map((val, id) => ({ id, val })), grid: pieces([...ends], shown.map((row) => [...row]), hot, from), ...marks, ...o });
+        const push = (o, hot = [], from = [], marks = {}) => steps.push({ items: ends.map((val, id) => ({ id, val })), grid: asTiles(pieces([...ends], shown.map((row) => [...row]), hot, from)), ...marks, ...o });
         push({ say: `The ends of all possible pieces, sorted: ${ends.join(', ')}. Without a cut inside, a piece costs 0.`, vars: { n, size }, pseudoLine: [1, 2, 3, 4, 5, 6], cppLine: [5, 6, 7, 8, 9, 10] });
         for (let len = 2; len < size; len++) for (let l = 0; l < size - len; l++) {
           const r = l + len;

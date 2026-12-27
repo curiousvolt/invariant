@@ -1,5 +1,8 @@
 // two wrong choices from a list of [value, why], none equal to the right one
 const others = (right, pool) => pool.filter(([v], i) => `${v}` !== `${right}` && pool.findIndex(([w]) => `${w}` === `${v}`) === i).slice(0, 2).map(([v, why]) => ({ text: `${v}`, why }));
+// Each cell of a grid is a tile with an id of its own.
+const asTiles = (grid) => ({ ...grid, rows: grid.rows.map((row, r) => row.map((val, c) => ({ id: `${r}-${c}`, val }))) });
+
 export default {
   slug: 'minimum-insertions-to-make-string-palindrome',
   topic: 'dp',
@@ -192,7 +195,7 @@ export default {
           items: s.map((val, id) => ({ id, val })),
           pointers: ends.length ? { l: ends[0], r: ends[1] } : {},
           active: ends,
-          grid: { rows: [[' ', ...s], ...shown.map((row, l) => [s[l], ...row])], active: hot.map(([l, r]) => [l + 1, r + 1]), done: from.map(([l, r]) => [l + 1, r + 1]) },
+          grid: asTiles({ rows: [[' ', ...s], ...shown.map((row, l) => [s[l], ...row])], active: hot.map(([l, r]) => [l + 1, r + 1]), done: from.map(([l, r]) => [l + 1, r + 1]) }),
           ...o
         });
         push({ say: 'The rows stand for the left end of a piece, the columns for its right end. One letter alone needs nothing.', vars: { n }, pseudoLine: [1, 2], cppLine: [6, 7] });

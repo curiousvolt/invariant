@@ -2,6 +2,9 @@
 const others = (right, pool) => pool.filter(([v], i) => `${v}` !== `${right}` && pool.findIndex(([w]) => `${w}` === `${v}`) === i).slice(0, 2).map(([v, why]) => ({ text: `${v}`, why }));
 // A table with one row: the places on top, their values below.
 const table = (values, hot = [], from = []) => ({ rows: [values.map((_, i) => i), values.map((v) => (v === true ? 'yes' : v === false ? '·' : v))], active: hot.map((i) => [1, i]), done: from.map((i) => [1, i]) });
+// Each cell of a grid is a tile with an id of its own.
+const asTiles = (grid) => ({ ...grid, rows: grid.rows.map((row, r) => row.map((val, c) => ({ id: `${r}-${c}`, val }))) });
+
 export default {
   slug: 'longest-increasing-subsequence',
   topic: 'dp',
@@ -184,7 +187,7 @@ export default {
         const steps = [];
         let longest = 0;
         let asks = 0;
-        const push = (o, hot = [], from = [], known = n) => steps.push({ items: nums.map((val, id) => ({ id, val })), active: hot, special: Object.fromEntries(from.map((j) => [j, 'fits'])), grid: table(best.map((v, i) => (i < known ? v : '·')), hot, from), ...o });
+        const push = (o, hot = [], from = [], known = n) => steps.push({ items: nums.map((val, id) => ({ id, val })), active: hot, special: Object.fromEntries(from.map((j) => [j, 'fits'])), grid: asTiles(table(best.map((v, i) => (i < known ? v : '·')), hot, from)), ...o });
         push({ say: 'Below the numbers stands the length of the longest growing row that ends there.', vars: { n, longest }, pseudoLine: [1, 2, 3], cppLine: [5, 6, 7] }, [], [], 0);
         for (let i = 0; i < n; i++) {
           const fits = nums.map((_, j) => j).filter((j) => j < i && nums[j] < nums[i]);
@@ -336,7 +339,7 @@ export default {
         const tails = [];
         const steps = [];
         let asks = 0;
-        const push = (o, i, hot = []) => steps.push({ items: nums.map((val, id) => ({ id, val })), active: i === undefined ? [] : [i], grid: { rows: [['length', ...tails.map((_, k) => k + 1)], ['ending', ...tails]], active: hot.map((k) => [1, k + 1]) }, ...o });
+        const push = (o, i, hot = []) => steps.push({ items: nums.map((val, id) => ({ id, val })), active: i === undefined ? [] : [i], grid: asTiles({ rows: [['length', ...tails.map((_, k) => k + 1)], ['ending', ...tails]], active: hot.map((k) => [1, k + 1]) }), ...o });
         push({ say: 'The list of smallest endings is still empty.', vars: { endings: 0 }, pseudoLine: 1, cppLine: 4 });
         nums.forEach((x, i) => {
           const k = tails.findIndex((t) => t >= x);

@@ -1,5 +1,8 @@
 // two wrong choices from a list of [value, why], none equal to the right one
 const others = (right, pool) => pool.filter(([v], i) => `${v}` !== `${right}` && pool.findIndex(([w]) => `${w}` === `${v}`) === i).slice(0, 2).map(([v, why]) => ({ text: `${v}`, why }));
+// Each cell of a grid is a tile with an id of its own.
+const asTiles = (grid) => ({ ...grid, rows: grid.rows.map((row, r) => row.map((val, c) => ({ id: `${r}-${c}`, val }))) });
+
 export default {
   slug: 'unique-paths-ii',
   topic: 'dp',
@@ -196,7 +199,7 @@ export default {
         const known = grid.map((row) => row.map(() => false));
         const steps = [];
         let asks = 0;
-        const push = (o, active = [], done = []) => steps.push({ items: [], grid: { rows: paths.map((row, r) => row.map((v, c) => (grid[r][c] ? 'X' : known[r][c] ? v : '·'))), active, done }, ...o });
+        const push = (o, active = [], done = []) => steps.push({ items: [], grid: asTiles({ rows: paths.map((row, r) => row.map((v, c) => (grid[r][c] ? 'X' : known[r][c] ? v : '·'))), active, done }), ...o });
         push({ say: 'X marks a blocked cell. No cell has a number yet.', vars: { rows, cols }, pseudoLine: [1, 2, 3], cppLine: [4, 5, 6] });
         for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
           if (grid[r][c]) {

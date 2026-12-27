@@ -7,6 +7,9 @@ const board = (n, gone, { active = [], done = [] } = {}) => {
   return { rows: Array.from({ length: cells.length / 10 }, (_, r) => cells.slice(r * 10, r * 10 + 10)), active: active.map(spot), done: done.map(spot) };
 };
 
+// Each cell of a grid is a tile with an id of its own.
+const asTiles = (grid) => ({ ...grid, rows: grid.rows.map((row, r) => row.map((val, c) => ({ id: `${r}-${c}`, val }))) });
+
 export default {
   slug: 'print-all-primes-till-n',
   topic: 'maths',
@@ -182,7 +185,7 @@ export default {
         const primes = [];
         const gone = new Set();
         let asks = 0;
-        const push = (o, opt) => steps.push({ items: [], grid: board(n, gone, opt), ...o });
+        const push = (o, opt) => steps.push({ items: [], grid: asTiles(board(n, gone, opt)), ...o });
         push({ say: `Test the numbers from 2 to ${n}, one by one.`, vars: { found: 0 }, pseudoLine: 0, cppLine: 4 });
         for (let x = 2; x <= n; x++) {
           let d = 2;
@@ -334,7 +337,7 @@ export default {
         const steps = [];
         const gone = new Set();
         let asks = 0;
-        const push = (o, opt) => steps.push({ items: [], grid: board(n, gone, opt), ...o });
+        const push = (o, opt) => steps.push({ items: [], grid: asTiles(board(n, gone, opt)), ...o });
         push({ say: `All numbers from 2 to ${n}. Nothing is crossed out yet.`, vars: { n }, pseudoLine: [0, 1], cppLine: [4, 5] });
         let p = 2;
         for (; p * p <= n; p++) {

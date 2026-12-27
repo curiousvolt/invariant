@@ -7,6 +7,9 @@ const pieces = (ends, shown, hot = [], from = []) => ({
   done: from.map(([l, r]) => [l + 1, r + 1])
 });
 const blank = (n) => Array.from({ length: n }, (_, l) => Array.from({ length: n }, (__, r) => (r <= l ? ' ' : r === l + 1 ? 0 : '·')));
+// Each cell of a grid is a tile with an id of its own.
+const asTiles = (grid) => ({ ...grid, rows: grid.rows.map((row, r) => row.map((val, c) => ({ id: `${r}-${c}`, val }))) });
+
 export default {
   slug: 'matrix-chain-multiplication',
   topic: 'dp',
@@ -351,7 +354,7 @@ export default {
         const shown = blank(n);
         const steps = [];
         let asks = 0;
-        const push = (o, hot = [], from = [], marks = {}) => steps.push({ items: nums.map((val, id) => ({ id, val })), grid: pieces(nums.map((_, i) => i), shown.map((row) => [...row]), hot, from), ...marks, ...o });
+        const push = (o, hot = [], from = [], marks = {}) => steps.push({ items: nums.map((val, id) => ({ id, val })), grid: asTiles(pieces(nums.map((_, i) => i), shown.map((row) => [...row]), hot, from)), ...marks, ...o });
         push({ say: 'Row l and column r stand for the piece from place l to place r. A single matrix costs 0.', vars: { n }, pseudoLine: [1, 2], cppLine: [5, 6] });
         for (let len = 2; len < n; len++) for (let l = 0; l < n - len; l++) {
           const r = l + len;

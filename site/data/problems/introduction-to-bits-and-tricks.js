@@ -7,6 +7,9 @@ const bits = (list, wide, { active = [], done = [] } = {}) => ({
 const width = (...xs) => Math.max(4, ...xs.map((x) => x.toString(2).length));
 // two wrong choices from a list of [value, why], none equal to the right one
 const others = (right, pool) => pool.filter(([v], i) => `${v}` !== `${right}` && pool.findIndex(([w]) => `${w}` === `${v}`) === i).slice(0, 2).map(([v, why]) => ({ text: `${v}`, why }));
+// Each cell of a grid is a tile with an id of its own.
+const asTiles = (grid) => ({ ...grid, rows: grid.rows.map((row, r) => row.map((val, c) => ({ id: `${r}-${c}`, val }))) });
+
 export default {
   slug: 'introduction-to-bits-and-tricks',
   topic: 'bit-manipulation',
@@ -165,7 +168,7 @@ export default {
         const wide = width(n, mask);
         const steps = [];
         const rows = [['n', n], ['mask', null], ['on', null], ['off', null], ['flipped', null]];
-        const push = (o, at, active = []) => steps.push({ items: [], grid: bits(rows.map((r) => [...r]), wide, { active, done: at ? [[0, i], [1, i]] : [] }), ...o });
+        const push = (o, at, active = []) => steps.push({ items: [], grid: asTiles(bits(rows.map((r) => [...r]), wide, { active, done: at ? [[0, i], [1, i]] : [] })), ...o });
         const now = (n >> i) & 1;
         push({ say: `${n} in binary. Bit ${i} is ${now}. The places are counted from the right.`, vars: { n, i }, pseudoLine: 0, cppLine: 3 }, false, [[0, i]]);
         rows[1][1] = mask;

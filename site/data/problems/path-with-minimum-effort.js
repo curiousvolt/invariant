@@ -1,5 +1,8 @@
 // two wrong choices from a list of [value, why], none equal to the right one
 const others = (right, pool) => pool.filter(([v], i) => `${v}` !== `${right}` && pool.findIndex(([w]) => `${w}` === `${v}`) === i).slice(0, 2).map(([v, why]) => ({ text: `${v}`, why }));
+// Each cell of a grid is a tile with an id of its own.
+const asTiles = (grid) => ({ ...grid, rows: grid.rows.map((row, r) => row.map((val, c) => ({ id: `${r}-${c}`, val }))) });
+
 export default {
   slug: 'path-with-minimum-effort',
   topic: 'graphs',
@@ -225,11 +228,11 @@ export default {
         let asks = 0;
         const push = (o, active = [], done = closed, hot = []) => steps.push({
           items: [],
-          grid: {
+          grid: asTiles({
             rows: heights.map((row, r) => [...row, ' ', ...effort[r].map((x) => (x === Infinity ? '·' : x))]),
             active: active.flatMap(([r, c]) => [[r, c], [r, c + cols + 1]]),
             done: done.map(([r, c]) => [r, c + cols + 1])
-          },
+          }),
           trays: [{ label: 'heap', items: heap.map((h) => ({ id: `h${h.id}`, val: `${h.e}: ${h.r},${h.c}` })), active: hot }],
           ...o
         });

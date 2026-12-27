@@ -1,5 +1,8 @@
 // two wrong choices from a list of [value, why], none equal to the right one
 const others = (right, pool) => pool.filter(([v], i) => `${v}` !== `${right}` && pool.findIndex(([w]) => `${w}` === `${v}`) === i).slice(0, 2).map(([v, why]) => ({ text: `${v}`, why }));
+// Each cell of a grid is a tile with an id of its own.
+const asTiles = (grid) => ({ ...grid, rows: grid.rows.map((row, r) => row.map((val, c) => ({ id: `${r}-${c}`, val }))) });
+
 export default {
   slug: 'grid-unique-paths',
   topic: 'dp',
@@ -155,7 +158,7 @@ export default {
         const known = paths.map((row, r) => row.map((_, c) => r === 0 || c === 0));
         const steps = [];
         let asks = 0;
-        const push = (o, active = [], done = []) => steps.push({ items: [], grid: { rows: paths.map((row, r) => row.map((v, c) => (known[r][c] ? v : '·'))), active, done }, ...o });
+        const push = (o, active = [], done = []) => steps.push({ items: [], grid: asTiles({ rows: paths.map((row, r) => row.map((v, c) => (known[r][c] ? v : '·'))), active, done }), ...o });
         push({ say: 'Along the top and the left edge there is only the straight way: 1 path to each cell.', vars: { rows, cols }, pseudoLine: 1, cppLine: 4 }, paths.flatMap((row, r) => row.map((_, c) => [r, c])).filter(([r, c]) => !r || !c));
         for (let r = 1; r < rows; r++) for (let c = 1; c < cols; c++) {
           const up = paths[r - 1][c];

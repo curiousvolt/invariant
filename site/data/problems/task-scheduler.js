@@ -1,3 +1,6 @@
+// Each cell of a grid is a tile with an id of its own.
+const asTiles = (grid) => ({ ...grid, rows: grid.rows.map((row, r) => row.map((val, c) => ({ id: `${r}-${c}`, val }))) });
+
 export default {
   slug: 'task-scheduler',
   topic: 'heaps',
@@ -420,7 +423,7 @@ export default {
         const show = (o, active = [], rows = null) => steps.push({
           items: list.map(([c, m]) => ({ id: c, val: `${c} ${m}` })),
           active,
-          ...(rows ? { grid: rows } : {}),
+          ...(rows ? { grid: asTiles(rows) } : {}),
           ...o
         });
         show({ say: `Count the letters: ${list.map(([c, m]) => `${c} ${m}`).join(', ')}.`, vars: { n, most, same }, pseudoLine: [2, 3, 4, 5], cppLine: [7, 8, 10, 11] });

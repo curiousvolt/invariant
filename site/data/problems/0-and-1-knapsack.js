@@ -2,6 +2,9 @@
 const table = (values, hot = [], from = []) => ({ rows: [values.map((_, i) => i), values.map((v) => (v === true ? 'yes' : v === false ? '·' : v))], active: hot.map((i) => [1, i]), done: from.map((i) => [1, i]) });
 // two wrong choices from a list of [value, why], none equal to the right one
 const others = (right, pool) => pool.filter(([v], i) => `${v}` !== `${right}` && pool.findIndex(([w]) => `${w}` === `${v}`) === i).slice(0, 2).map(([v, why]) => ({ text: `${v}`, why }));
+// Each cell of a grid is a tile with an id of its own.
+const asTiles = (grid) => ({ ...grid, rows: grid.rows.map((row, r) => row.map((val, c) => ({ id: `${r}-${c}`, val }))) });
+
 export default {
   slug: '0-and-1-knapsack',
   topic: 'dp',
@@ -189,7 +192,7 @@ export default {
         let asks = 0;
         const push = (o, active = []) => steps.push({
           items: weights.map((w, id) => ({ id, val: `${w}:${values[id]}` })),
-          grid: { rows: [Array.from({ length: room + 1 }, (_, r) => r), ...best.map((row) => [...row])], active: active.map(([i, r]) => [i + 1, r]), done: Array.from({ length: room + 1 }, (_, r) => [0, r]) },
+          grid: asTiles({ rows: [Array.from({ length: room + 1 }, (_, r) => r), ...best.map((row) => [...row])], active: active.map(([i, r]) => [i + 1, r]), done: Array.from({ length: room + 1 }, (_, r) => [0, r]) }),
           ...o
         });
         push({ say: 'The tiles show weight:value. The top line of the table shows the rooms. Without things, every value is 0.', vars: { n, room }, pseudoLine: [1, 2], cppLine: [5, 6] });
@@ -328,7 +331,7 @@ export default {
         const best = Array(room + 1).fill(0);
         const steps = [];
         let asks = 0;
-        const push = (o, hot = []) => steps.push({ items: weights.map((w, id) => ({ id, val: `${w}:${values[id]}` })), grid: table(best, hot), ...o });
+        const push = (o, hot = []) => steps.push({ items: weights.map((w, id) => ({ id, val: `${w}:${values[id]}` })), grid: asTiles(table(best, hot)), ...o });
         push({ say: 'The tiles show weight:value. The row holds the best value for each room, 0 at the start.', vars: { room }, pseudoLine: 1, cppLine: 5 });
         weights.forEach((w, i) => {
           const v = values[i];

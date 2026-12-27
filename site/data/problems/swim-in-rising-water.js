@@ -1,3 +1,6 @@
+// Each cell of a grid is a tile with an id of its own.
+const asTiles = (grid) => ({ ...grid, rows: grid.rows.map((row, r) => row.map((val, c) => ({ id: `${r}-${c}`, val }))) });
+
 export default {
   slug: 'swim-in-rising-water',
   topic: 'graphs',
@@ -240,7 +243,7 @@ export default {
         let asks = 0;
         const spot = (x) => [Math.floor(x / n), x % n];
         const wet = (t) => place.slice(0, t + 1);
-        const push = (o, t, active = []) => steps.push({ items: [], grid: { rows: grid.map((row) => [...row]), active: active.map(spot), done: wet(t).map(spot) }, trays: [{ label: 'lakes', items: [...new Set(wet(t).map(lead))].map((l) => ({ id: `l${l}`, val: wet(t).filter((x) => lead(x) === l).map((x) => grid[Math.floor(x / n)][x % n]).join(' ') })), active: [] }], ...o });
+        const push = (o, t, active = []) => steps.push({ items: [], grid: asTiles({ rows: grid.map((row) => [...row]), active: active.map(spot), done: wet(t).map(spot) }), trays: [{ label: 'lakes', items: [...new Set(wet(t).map(lead))].map((l) => ({ id: `l${l}`, val: wet(t).filter((x) => lead(x) === l).map((x) => grid[Math.floor(x / n)][x % n]).join(' ') })), active: [] }], ...o });
         push({ say: 'The numbers are heights. Nothing is under water yet. Below, each lake is shown by the heights of its cells.', vars: { n }, pseudoLine: [6, 7, 8, 9, 10, 11, 12, 13, 14], cppLine: [12, 13, 14, 15, 17, 18, 19, 20, 21] }, -1);
         for (let t = 0; t < n * n; t++) {
           const x = place[t];

@@ -2,6 +2,9 @@
 const table = (values, hot = [], from = []) => ({ rows: [values.map((_, i) => i), values.map((v) => (v === true ? 'yes' : v === false ? '·' : v))], active: hot.map((i) => [1, i]), done: from.map((i) => [1, i]) });
 // two wrong choices from a list of [value, why], none equal to the right one
 const others = (right, pool) => pool.filter(([v], i) => `${v}` !== `${right}` && pool.findIndex(([w]) => `${w}` === `${v}`) === i).slice(0, 2).map(([v, why]) => ({ text: `${v}`, why }));
+// Each cell of a grid is a tile with an id of its own.
+const asTiles = (grid) => ({ ...grid, rows: grid.rows.map((row, r) => row.map((val, c) => ({ id: `${r}-${c}`, val }))) });
+
 export default {
   slug: 'coin-change-ii',
   topic: 'dp',
@@ -178,7 +181,7 @@ export default {
         ways[0] = 1;
         const steps = [];
         let asks = 0;
-        const push = (o, hot = [], from = []) => steps.push({ items: coins.map((val, id) => ({ id, val })), grid: table(ways, hot, from), ...o });
+        const push = (o, hot = [], from = []) => steps.push({ items: coins.map((val, id) => ({ id, val })), grid: asTiles(table(ways, hot, from)), ...o });
         push({ say: 'The tiles are the coins. The upper row shows the amounts, the lower one the number of ways. Without coins you can only pay 0.', vars: { amount }, pseudoLine: [1, 2], cppLine: [4, 5] }, [0]);
         coins.forEach((c, k) => {
           const before = [...ways];

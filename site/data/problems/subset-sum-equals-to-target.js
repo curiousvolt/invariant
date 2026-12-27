@@ -1,5 +1,8 @@
 // A table with one row: the places on top, their values below.
 const table = (values, hot = [], from = []) => ({ rows: [values.map((_, i) => i), values.map((v) => (v === true ? 'yes' : v === false ? '·' : v))], active: hot.map((i) => [1, i]), done: from.map((i) => [1, i]) });
+// Each cell of a grid is a tile with an id of its own.
+const asTiles = (grid) => ({ ...grid, rows: grid.rows.map((row, r) => row.map((val, c) => ({ id: `${r}-${c}`, val }))) });
+
 export default {
   slug: 'subset-sum-equals-to-target',
   topic: 'dp',
@@ -325,7 +328,7 @@ export default {
         can[0] = true;
         const steps = [];
         let asks = 0;
-        const push = (o, hot = []) => steps.push({ items: nums.map((val, id) => ({ id, val })), grid: table(can, hot), ...o });
+        const push = (o, hot = []) => steps.push({ items: nums.map((val, id) => ({ id, val })), grid: asTiles(table(can, hot)), ...o });
         push({ say: 'The upper row shows the sums, the lower one what can be reached. At the start that is only 0.', vars: { target }, pseudoLine: [1, 2], cppLine: [4, 5] }, [0]);
         nums.forEach((x, i) => {
           const fresh = [];
