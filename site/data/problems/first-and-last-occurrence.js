@@ -203,7 +203,7 @@ export default {
             const mid = low + Math.floor((high - low) / 2);
             const v = nums[mid];
             const yes = v >= x;
-            if (asks < limit) {
+            if (asks < limit && mid > low) {
               asks++;
               push({
                 say: `The middle is position ${mid}, which holds ${v}.`,
