@@ -188,7 +188,10 @@ export const WRITTEN = new Set([
   'heapify-algorithm',
   'implement-min-heap',
   'kth-largest-element-in-a-stream-of-running-integers',
-  'minimum-cost-to-connect-sticks'
+  'minimum-cost-to-connect-sticks',
+  'merge-k-sorted-lists',
+  'connected-components',
+  'surrounded-regions'
 ]);
 
 export function isWritten(slug) {
