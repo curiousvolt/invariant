@@ -228,7 +228,7 @@ export default {
         sticks.forEach(add);
         push({ say: `Put all ${sticks.length} ${sticks.length === 1 ? 'stick' : 'sticks'} into a heap. The shortest is on top.`, pseudoLine: [1, 2], cppLine: [6, 7] });
         while (heap.length > 1) {
-          if (asks < 3) {
+          if (asks < 3 && heap.length > 2) {
             asks++;
             const s = heap.map((h) => h.val).sort((a, b) => a - b);
             push({
@@ -244,7 +244,7 @@ export default {
           add(a + b);
           push({ say: `Joining costs ${a + b}. Put the new stick of length ${a + b} back. The cost is now ${cost}.`, pseudoLine: [6, 7], cppLine: [13, 14] });
         }
-        if (!asks) push({ say: 'There is only one stick.', pseudoLine: 3, cppLine: 8, ask: ask('Only one stick is there. What does it cost?', ['0', 'There is nothing to join.', true], [`${sticks[0]}`, 'Only joints cost something.'], [`${2 * sticks[0]}`, 'Only joints cost something.']) });
+        if (!asks) push({ say: 'Only one stick is there now.', pseudoLine: 3, cppLine: 8, ask: ask('Only one stick is there now. What has to be done with it?', ['Nothing', 'There is no partner to join it with.', true], ['Pay its length once more', 'Only joints cost something.'], ['Cut it in two', 'The task is to join, not to cut.']) });
         push({ say: `One stick is left. Joining everything cost ${cost}.`, pseudoLine: 8, cppLine: 16, result: cost });
         return steps;
       }
