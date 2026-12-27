@@ -356,7 +356,10 @@ export const WRITTEN = new Set([
   'morris-inorder-traversal-',
   'morris-preorder-traversal-',
   'search-in-bst',
-  'floor-and-ceil-in-a-bst'
+  'floor-and-ceil-in-a-bst',
+  'introduction-to-bst',
+  'minimum-and-maximum-in-bst',
+  'insert-a-given-node-in-bst'
 ]);
 
 export function isWritten(slug) {
