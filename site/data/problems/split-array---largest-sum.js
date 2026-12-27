@@ -251,7 +251,7 @@ export default {
           const got = parts.length;
           const ok = got <= k;
           if (round > 1) push({ say: `Filling the parts up to ${mid} gives ${got} part${got === 1 ? '' : 's'}.`, vars: { mid, parts: got }, pseudoLine: [3, 4, 5, 6, 7, 8], cppLine: [7, 8, 9, 10, 12, 14] });
-          if (asks < 4) {
+          if (asks < 4 && mid > low) {
             asks++;
             push({
               say: `A limit of ${mid} needs ${got} part${got === 1 ? '' : 's'}.`,
