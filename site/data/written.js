@@ -277,7 +277,11 @@ export const WRITTEN = new Set([
   'convert-array-to-dll',
   'delete-head-of-dll',
   'delete-tail-of-dll',
-  'delete-kth-element-of-dll'
+  'delete-kth-element-of-dll',
+  'removing-given-node-in-dll',
+  'insert-node-before-head-in-dll',
+  'insert-node-before-tail-in-dll',
+  'insert-node-before-kth-node-in-dll'
 ]);
 
 export function isWritten(slug) {
