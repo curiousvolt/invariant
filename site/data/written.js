@@ -296,7 +296,9 @@ export const WRITTEN = new Set([
   'detect-a-loop-in-ll',
   'find-the-starting-point-in-ll',
   'length-of-loop-in-ll',
-  'rotate-a-ll'
+  'rotate-a-ll',
+  'reverse-ll-in-group-of-given-size-k',
+  'merge-sorted-lists-'
 ]);
 
 export function isWritten(slug) {
