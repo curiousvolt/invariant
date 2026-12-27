@@ -66,7 +66,8 @@ export const WRITTEN = new Set([
   'aggressive-cows',
   'n-meetings-in-one-room',
   'merge-intervals',
-  'non-overlapping-intervals'
+  'non-overlapping-intervals',
+  'jump-game---i'
 ]);
 
 export function isWritten(slug) {
