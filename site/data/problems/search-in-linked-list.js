@@ -190,7 +190,7 @@ export default {
           }
           push(i + 1, { say: i + 1 < n ? `Step on to ${head[i + 1]}.` : 'Step on. No node is left.', pseudoLine: 5, cppLine: 14 });
         }
-        if (!n) push(0, { say: 'Is there a node to compare?', pseudoLine: 2, cppLine: 10, ask: ask(`Can an empty list hold ${x}?`, ['It cannot', 'It has no nodes.', true], ['It can', 'There is no node that could hold it.'], ['Only if x is 0', 'Not even then.']) });
+        if (!n) push(0, { say: 'Is there a node to compare?', pseudoLine: 2, cppLine: 10, ask: ask(`Can an empty list hold ${x}?`, ['It cannot', 'It has no nodes.', true], ['It can', 'There is no node that could hold it.'], ['Only if x is 0', 'The list has no node, whatever x is.']) });
         push(n, { say: `${x} is not in the list.`, pseudoLine: 6, cppLine: 16, result: false });
         return steps;
       }
