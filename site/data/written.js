@@ -304,7 +304,10 @@ export const WRITTEN = new Set([
   'clone-a-ll-with-random-and-next-pointer',
   'delete-all-occurrences-of-a-key-in-dll',
   'remove-duplicated-from-sorted-dll',
-  'find-pairs-with-given-sum-in-doubly-linked-list'
+  'find-pairs-with-given-sum-in-doubly-linked-list',
+  'check-if-a-number-is-odd-or-not',
+  'check-if-a-number-is-power-of-2-or-not',
+  'set-the-rightmost-unset-bit'
 ]);
 
 export function isWritten(slug) {
