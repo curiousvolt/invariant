@@ -29,7 +29,7 @@ function draw(problem) {
     const key = (list, r, c) => (list || []).some((p) => p[0] === r && p[1] === c);
     const rows = step.grid.rows.slice(0, 4);
     return `<span class="mini-grid">${rows
-      .map((row, r) => `<span>${row.slice(0, 7).map((v, c) => tile(v ?? '', key(step.grid.done, r, c) ? 'is-in' : key(step.grid.active, r, c) ? 'is-hot' : '')).join('')}</span>`)
+      .map((row, r) => `<span>${row.slice(0, 7).map((v, c) => tile(v?.val ?? v ?? '', key(step.grid.done, r, c) ? 'is-in' : key(step.grid.active, r, c) ? 'is-hot' : '')).join('')}</span>`)
       .join('')}</span>`;
   }
   return step.items.map((it, i) => tile(it.val, has(step.sorted, i) ? 'is-in' : has(step.swapping, i) || has(step.compare, i) ? 'is-hot' : '')).join('');
