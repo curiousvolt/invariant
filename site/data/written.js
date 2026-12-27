@@ -310,7 +310,11 @@ export const WRITTEN = new Set([
   'set-the-rightmost-unset-bit',
   'swap-two-numbers',
   'minimum-bit-flips-to-convert-number',
-  'single-number---i'
+  'single-number---i',
+  'single-number---ii',
+  'single-number---iii',
+  'divide-two-numbers-without-multiplication-and-division',
+  'xor-of-numbers-in-a-given-range'
 ]);
 
 export function isWritten(slug) {
