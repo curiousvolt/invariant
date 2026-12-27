@@ -82,7 +82,9 @@ export const WRITTEN = new Set([
   'level-order-traversal',
   'diameter-of-binary-tree',
   'maximum-path-sum-',
-  'disjoint-set-'
+  'disjoint-set-',
+  'detect-a-cycle-in-an-undirected-graph',
+  'number-of-provinces'
 ]);
 
 export function isWritten(slug) {
