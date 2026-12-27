@@ -337,7 +337,10 @@ export const WRITTEN = new Set([
   'lfu-cache',
   'pre,-post,-inorder-in-one-traversal',
   'check-if-two-trees-are-identical-or-not',
-  'check-for-symmetrical-bts'
+  'check-for-symmetrical-bts',
+  'children-sum-property-in-binary-tree',
+  'zig-zag-or-spiral-traversal',
+  'boundary-traversal'
 ]);
 
 export function isWritten(slug) {
