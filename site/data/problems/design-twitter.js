@@ -269,8 +269,8 @@ export default {
             const show = () => [tray('heap (newest first)', heap.map((h) => `#${at(h)[1]} at ${at(h)[0]}`), heap.length ? [0] : []), tray('feed', answer.map((t) => `#${t}`))];
             const say = `Feed for user ${a}: look at the newest tweet of ${people.length === 1 ? `user ${a} alone` : `users ${people.sort((x, y) => x - y).join(', ')}`}.`;
             if (!heap.length) {
-              push({ say, pseudoLine: [10, 11, 12, 13], cppLine: [27, 28, 29, 30, 31, 32, 33], ...(asks++ < 3 ? { ask: ask('What is in the feed?', ['Nothing', 'None of them has written anything.', true], [`Tweet ${a}`, 'That is the number of the user.'], ['The tweets of the others', `User ${a} does not follow them, or they have written nothing.`]) } : {}) }, show());
-            } else push({ say, pseudoLine: [10, 11, 12, 13], cppLine: [27, 28, 29, 30, 31, 32, 33, 34] }, show());
+              push({ say, pseudoLine: [10, 11, 12, 13], cppLine: [27, 28, 29, 30, 31, 32, 33, 34], ...(asks++ < 3 ? { ask: ask('What is in the feed?', ['Nothing', 'None of them has written anything.', true], [`Tweet ${a}`, 'That is the number of the user.'], ['The tweets of the others', `User ${a} does not follow them, or they have written nothing.`]) } : {}) }, show());
+            } else push({ say, pseudoLine: [10, 11, 12, 13], cppLine: [27, 28, 29, 30, 31, 32, 33, 34, 35] }, show());
             while (heap.length && answer.length < 10) {
               const [p, i] = heap[0];
               const [when, t] = at(heap[0]);
@@ -278,17 +278,17 @@ export default {
                 asks++;
                 const others = heap.slice(1).map((h) => at(h)[1]);
                 const older = i > 0 ? tweets.get(p)[i - 1][1] : null;
-                push({ say: `${heap.length === 1 ? 'One tweet is' : `${heap.length} tweets are`} in the heap.`, pseudoLine: 14, cppLine: 37 }, show());
+                push({ say: `${heap.length === 1 ? 'One tweet is' : `${heap.length} tweets are`} in the heap.`, pseudoLine: 14, cppLine: 38 }, show());
                 steps[steps.length - 1].ask = ask('Which tweet comes next in the feed?', [`#${t}`, `It was written at time ${when}, and nothing newer is left.`, true], ...others.map((x) => [`#${x}`, 'It is older.']), ...(older === null ? [] : [[`#${older}`, 'It is older, and not in the heap yet.']]), ['None', 'There is still one in the heap.'], ['It cannot be known', 'The heap has the newest one on top.']);
               }
               heap.shift();
               answer.push(t);
               if (i > 0) heap.push([p, i - 1]);
               sort();
-              push({ say: `Take #${t} from user ${p}. ${i > 0 ? `The one before it, #${tweets.get(p)[i - 1][1]}, goes into the heap.` : `User ${p} has no older one.`}`, pseudoLine: i > 0 ? [15, 16] : 15, cppLine: i > 0 ? [38, 39, 40, 41, 42, 43] : [38, 39, 40, 41, 42] }, show());
+              push({ say: `Take #${t} from user ${p}. ${i > 0 ? `The one before it, #${tweets.get(p)[i - 1][1]}, goes into the heap.` : `User ${p} has no older one.`}`, pseudoLine: i > 0 ? [15, 16] : 15, cppLine: i > 0 ? [38, 39, 40, 41, 42, 43, 44] : [38, 39, 40, 41, 42, 43] }, show());
             }
             out.push([...answer]);
-            push({ say: answer.length ? `The feed is ${answer.map((t) => `#${t}`).join(', ')}.` : 'The feed is empty.', pseudoLine: 17, cppLine: 46 }, show());
+            push({ say: answer.length ? `The feed is ${answer.map((t) => `#${t}`).join(', ')}.` : 'The feed is empty.', pseudoLine: 17, cppLine: 47 }, show());
           }
         });
         now = -1;
