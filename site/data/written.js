@@ -345,7 +345,8 @@ export const WRITTEN = new Set([
   'top-view-of-bt',
   'bottom-view-of-bt',
   'right-left-view-of-bt',
-  'maximum-width-of-bt'
+  'maximum-width-of-bt',
+  'minimum-time-taken-to-burn-the-bt-from-a-given-node'
 ]);
 
 export function isWritten(slug) {
