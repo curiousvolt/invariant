@@ -406,7 +406,9 @@ export const WRITTEN = new Set([
   'number-of-distinct-substrings-in-a-string',
   'maximum-xor-of-two-numbers-in-an-array',
   'maximum-xor-with-an-element-from-an-array',
-  'reverse-every-word-in-a-string'
+  'reverse-every-word-in-a-string',
+  'minimum-number-of-bracket-reversals-to-make-an-expression-balanced',
+  'hashing-in-strings-theory'
 ]);
 
 export function isWritten(slug) {
