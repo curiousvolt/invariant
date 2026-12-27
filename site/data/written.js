@@ -348,7 +348,10 @@ export const WRITTEN = new Set([
   'maximum-width-of-bt',
   'minimum-time-taken-to-burn-the-bt-from-a-given-node',
   'flatten-binary-tree-to-linked-list',
-  'requirements-needed-to-construct-a-unique-bt'
+  'requirements-needed-to-construct-a-unique-bt',
+  'count-total-nodes-in-a-complete-bt',
+  'construct-a-bt-from-preorder-and-inorder',
+  'construct-a-bt-from-postorder-and-inorder'
 ]);
 
 export function isWritten(slug) {
