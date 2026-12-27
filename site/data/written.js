@@ -128,7 +128,8 @@ export const WRITTEN = new Set([
   'generate-parentheses',
   'n-queen',
   'pow(x,n)',
-  'print-all-primes-till-n'
+  'print-all-primes-till-n',
+  'prime-factorisation-of-a-number'
 ]);
 
 export function isWritten(slug) {
