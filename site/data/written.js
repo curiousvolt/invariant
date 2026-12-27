@@ -388,7 +388,9 @@ export const WRITTEN = new Set([
   'best-time-to-buy-and-sell-stock',
   'best-time-to-buy-and-sell-stock-ii',
   'best-time-to-buy-and-sell-stock-iii',
-  'best-time-to-buy-and-sell-stock-iv'
+  'best-time-to-buy-and-sell-stock-iv',
+  'best-time-to-buy-and-sell-stock-with-cooldown-and-transaction-fees',
+  'best-time-to-buy-and-sell-stock-with-cooldown'
 ]);
 
 export function isWritten(slug) {
