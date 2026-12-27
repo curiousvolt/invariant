@@ -351,7 +351,9 @@ export const WRITTEN = new Set([
   'requirements-needed-to-construct-a-unique-bt',
   'count-total-nodes-in-a-complete-bt',
   'construct-a-bt-from-preorder-and-inorder',
-  'construct-a-bt-from-postorder-and-inorder'
+  'construct-a-bt-from-postorder-and-inorder',
+  'serialize-and-de-serialize-bt',
+  'morris-inorder-traversal-'
 ]);
 
 export function isWritten(slug) {
