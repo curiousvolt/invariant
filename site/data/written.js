@@ -42,7 +42,8 @@ export const WRITTEN = new Set([
   'maximum-product-subarray-in-an-array',
   'merge-two-sorted-arrays-without-extra-space',
   'reverse-a-ll',
-  'inorder-traversal'
+  'inorder-traversal',
+  'basic-hashing'
 ]);
 
 export function isWritten(slug) {
