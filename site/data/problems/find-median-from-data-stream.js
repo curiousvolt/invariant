@@ -77,7 +77,7 @@ export default {
         '    if n % 2 == 1:',
         '      append kept[n / 2] to answer',
         '    else:',
-        '      append kept[n / 2 - 1] / 2.0 + kept[n / 2] / 2.0 to answer',
+        '      append kept[n / 2 - 1] * 0.5 + kept[n / 2] * 0.5 to answer',
         '  return answer'
       ],
       cpp: [
@@ -99,7 +99,7 @@ export default {
         '        if (n % 2 == 1) {',
         '            answer.push_back(kept[n / 2]);',
         '        } else {',
-        '            answer.push_back(kept[n / 2 - 1] / 2.0 + kept[n / 2] / 2.0);',
+        '            answer.push_back(kept[n / 2 - 1] * 0.5 + kept[n / 2] * 0.5);',
         '        }',
         '    }',
         '    return answer;',
@@ -163,19 +163,19 @@ export default {
             { text: 'Positions $3$ and $4$', why: 'Three lie before them and only one after.' },
             { text: 'Only position $3$', why: 'With an even length there is no single middle one.' }
           ],
-          code: ['kept = empty list', 'answer = empty list', 'for each x in nums:', '  append x to kept and slide it to its place', '  n = length of kept', '  if n % 2 == 1:', '    append kept[n / 2] to answer', '  else:', '    append kept[n / 2 - 1] / 2.0 + kept[n / 2] / 2.0 to answer', 'return answer'],
+          code: ['kept = empty list', 'answer = empty list', 'for each x in nums:', '  append x to kept and slide it to its place', '  n = length of kept', '  if n % 2 == 1:', '    append kept[n / 2] to answer', '  else:', '    append kept[n / 2 - 1] * 0.5 + kept[n / 2] * 0.5 to answer', 'return answer'],
           added: [4, 5, 6, 7, 8]
         },
         {
           label: '6. The edges (start, stop, odd cases)',
-          question: 'Why divide by $2.0$ and not by $2$?',
-          answer: 'With whole numbers, C++ cuts off the rest: $5 / 2$ gives $2$. With $2.0$ it gives $2.5$.',
+          question: 'Why multiply by $0.5$ and not divide by $2$?',
+          answer: 'With whole numbers, C++ cuts off the rest: `5 / 2` gives $2$. But `5 * 0.5` gives $2.5$.',
           choices: [
             { text: 'So that a half is not cut off', why: 'The mean of $2$ and $5$ is $3.5$, not $3$.', right: true },
             { text: 'It is faster', why: 'The speed is about the same.' },
             { text: 'So that the result is rounded up', why: 'Nothing is rounded. The exact half is kept.' }
           ],
-          code: ['procedure medians(nums):', '  kept = empty list', '  answer = empty list', '  for each x in nums:', '    append x to kept', '    i = length of kept - 1', '    while i > 0 and kept[i - 1] > kept[i]:', '      swap kept[i - 1] and kept[i]', '      i = i - 1', '    n = length of kept', '    if n % 2 == 1:', '      append kept[n / 2] to answer', '    else:', '      append kept[n / 2 - 1] / 2.0 + kept[n / 2] / 2.0 to answer', '  return answer'],
+          code: ['procedure medians(nums):', '  kept = empty list', '  answer = empty list', '  for each x in nums:', '    append x to kept', '    i = length of kept - 1', '    while i > 0 and kept[i - 1] > kept[i]:', '      swap kept[i - 1] and kept[i]', '      i = i - 1', '    n = length of kept', '    if n % 2 == 1:', '      append kept[n / 2] to answer', '    else:', '      append kept[n / 2 - 1] * 0.5 + kept[n / 2] * 0.5 to answer', '  return answer'],
           added: [4, 5, 6, 7, 8]
         }
       ],
@@ -248,7 +248,7 @@ export default {
         '    if size of low > size of high:',
         '      append the largest of low to answer',
         '    else:',
-        '      append (largest of low) / 2.0 + (smallest of high) / 2.0 to answer',
+        '      append (largest of low) * 0.5 + (smallest of high) * 0.5 to answer',
         '  return answer'
       ],
       cpp: [
@@ -271,7 +271,7 @@ export default {
         '        if (low.size() > high.size()) {',
         '            answer.push_back(low.top());',
         '        } else {',
-        '            answer.push_back(low.top() / 2.0 + high.top() / 2.0);',
+        '            answer.push_back(low.top() * 0.5 + high.top() * 0.5);',
         '        }',
         '    }',
         '    return answer;',
@@ -335,7 +335,7 @@ export default {
             { text: 'It is the top of `high`', why: 'Too many numbers would lie below it.' },
             { text: 'It is the mean of both tops', why: 'That is for an even count.' }
           ],
-          code: ['low, high and answer start empty', 'for each x in nums:', '  push x onto low, then move the largest of low to high', '  if size of high > size of low:', '    push the smallest of high onto low', '    pop the smallest from high', '  if size of low > size of high:', '    append the largest of low to answer', '  else:', '    append (largest of low) / 2.0 + (smallest of high) / 2.0 to answer', 'return answer'],
+          code: ['low, high and answer start empty', 'for each x in nums:', '  push x onto low, then move the largest of low to high', '  if size of high > size of low:', '    push the smallest of high onto low', '    pop the smallest from high', '  if size of low > size of high:', '    append the largest of low to answer', '  else:', '    append (largest of low) * 0.5 + (smallest of high) * 0.5 to answer', 'return answer'],
           added: [3, 4, 5, 6, 7, 8, 9]
         },
         {
@@ -347,7 +347,7 @@ export default {
             { text: 'In `high`', why: 'It is there only for a moment. Then the sizes are evened out.' },
             { text: 'In both', why: 'A number that is pushed onto one is popped from the other.' }
           ],
-          code: ['procedure medians(nums):', '  low = empty max-heap', '  high = empty min-heap', '  answer = empty list', '  for each x in nums:', '    push x onto low', '    push the largest of low onto high', '    pop the largest from low', '    if size of high > size of low:', '      push the smallest of high onto low', '      pop the smallest from high', '    if size of low > size of high:', '      append the largest of low to answer', '    else:', '      append (largest of low) / 2.0 + (smallest of high) / 2.0 to answer', '  return answer'],
+          code: ['procedure medians(nums):', '  low = empty max-heap', '  high = empty min-heap', '  answer = empty list', '  for each x in nums:', '    push x onto low', '    push the largest of low onto high', '    pop the largest from low', '    if size of high > size of low:', '      push the smallest of high onto low', '      pop the smallest from high', '    if size of low > size of high:', '      append the largest of low to answer', '    else:', '      append (largest of low) * 0.5 + (smallest of high) * 0.5 to answer', '  return answer'],
           added: [1, 2, 3, 5, 6, 7]
         }
       ],
