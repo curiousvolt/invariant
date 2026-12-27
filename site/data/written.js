@@ -361,7 +361,9 @@ export const WRITTEN = new Set([
   'minimum-and-maximum-in-bst',
   'insert-a-given-node-in-bst',
   'delete-a-node-in-bst',
-  'kth-smallest-and-largest-element-in-bst'
+  'kth-smallest-and-largest-element-in-bst',
+  'check-if-a-tree-is-a-bst-or-not',
+  'lca-in-bst'
 ]);
 
 export function isWritten(slug) {
