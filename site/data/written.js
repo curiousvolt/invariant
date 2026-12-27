@@ -69,7 +69,8 @@ export const WRITTEN = new Set([
   'non-overlapping-intervals',
   'jump-game---i',
   'jump-game-ii',
-  'minimum-number-of-platforms-required-for-a-railway'
+  'minimum-number-of-platforms-required-for-a-railway',
+  'traversal-techniques'
 ]);
 
 export function isWritten(slug) {
