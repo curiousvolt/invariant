@@ -386,7 +386,9 @@ export const WRITTEN = new Set([
   "kosaraju's-algorithm",
   'articulation-point-in-graph',
   'best-time-to-buy-and-sell-stock',
-  'best-time-to-buy-and-sell-stock-ii'
+  'best-time-to-buy-and-sell-stock-ii',
+  'best-time-to-buy-and-sell-stock-iii',
+  'best-time-to-buy-and-sell-stock-iv'
 ]);
 
 export function isWritten(slug) {
