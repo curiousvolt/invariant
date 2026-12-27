@@ -404,7 +404,9 @@ export const WRITTEN = new Set([
   'trie-implementation-and-advanced-operations',
   'longest-word-with-all-prefixes',
   'number-of-distinct-substrings-in-a-string',
-  'maximum-xor-of-two-numbers-in-an-array'
+  'maximum-xor-of-two-numbers-in-an-array',
+  'maximum-xor-with-an-element-from-an-array',
+  'reverse-every-word-in-a-string'
 ]);
 
 export function isWritten(slug) {
