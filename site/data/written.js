@@ -291,7 +291,9 @@ export const WRITTEN = new Set([
   'add-one-to-a-number-represented-by-ll',
   'find-middle-of-linked-list',
   'delete-the-middle-node-in-ll',
-  'check-if-ll-is-palindrome-or-not'
+  'check-if-ll-is-palindrome-or-not',
+  'find-the-intersection-point-of-y-ll',
+  'detect-a-loop-in-ll'
 ]);
 
 export function isWritten(slug) {
