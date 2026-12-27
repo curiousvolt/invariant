@@ -26,7 +26,7 @@ export default {
   topic: 'binary-search',
   title: 'Kth Element of 2 Sorted Arrays',
   summary: 'Two sorted lists are given. If all their numbers stood in one sorted list, which number would be the $k$-th? (The first one is $k = 1$.)',
-  defaultInput: { a: [2, 3, 6, 7, 9], b: [1, 4, 8, 10], k: 5 },
+  defaultInput: { a: [2, 3, 4, 5, 9], b: [6, 8, 10, 11], k: 5 },
   extraInputs: [{ a: [5], b: [], k: 1 }, { a: [1, 2, 3], b: [7, 8], k: 5 }, { a: [100, 112], b: [72, 86, 113], k: 1 }],
   makeInput() {
     const pool = Array.from({ length: 24 }, (_, i) => i + 1).sort(() => Math.random() - 0.5);
