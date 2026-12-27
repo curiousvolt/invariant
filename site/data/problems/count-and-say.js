@@ -222,7 +222,7 @@ export default {
     {
       q: 'Can a line contain the digit $4$?',
       choices: [
-        { text: 'It cannot', why: 'That would need four equal digits in a row. Before them, `1111` would say "one 1, one 1", but these two would have been one group.', right: true },
+        { text: 'It cannot', why: 'That would need four equal digits in a row. Then two neighbouring groups of the line before would have the same digit, but such groups are one.', right: true },
         { text: 'It can, from line $10$ on', why: 'Groups never get longer than $3$.' },
         { text: 'Only if $n$ is a multiple of $4$', why: 'The line number does not matter.' }
       ]
