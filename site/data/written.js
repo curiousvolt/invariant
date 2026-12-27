@@ -293,7 +293,10 @@ export const WRITTEN = new Set([
   'delete-the-middle-node-in-ll',
   'check-if-ll-is-palindrome-or-not',
   'find-the-intersection-point-of-y-ll',
-  'detect-a-loop-in-ll'
+  'detect-a-loop-in-ll',
+  'find-the-starting-point-in-ll',
+  'length-of-loop-in-ll',
+  'rotate-a-ll'
 ]);
 
 export function isWritten(slug) {
