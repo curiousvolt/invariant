@@ -129,7 +129,10 @@ export const WRITTEN = new Set([
   'n-queen',
   'pow(x,n)',
   'print-all-primes-till-n',
-  'prime-factorisation-of-a-number'
+  'prime-factorisation-of-a-number',
+  'introduction-to-bits-and-tricks',
+  'check-if-the-i-th-bit-is-set-or-not',
+  'count-the-number-of-set-bits'
 ]);
 
 export function isWritten(slug) {
