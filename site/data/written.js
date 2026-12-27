@@ -124,7 +124,9 @@ export const WRITTEN = new Set([
   'learn-all-patterns-of-subsequences',
   'power-set',
   'power-set-bit-manipulation',
-  'combination-sum'
+  'combination-sum',
+  'generate-parentheses',
+  'n-queen'
 ]);
 
 export function isWritten(slug) {
