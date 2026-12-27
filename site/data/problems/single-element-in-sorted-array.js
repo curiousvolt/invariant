@@ -148,9 +148,9 @@ export default {
           question: 'The number at the even place differs from the next. Why is it `high = mid` and not `mid - 1`?',
           answer: 'The number at `mid` may be the single one.',
           choices: [
-            { text: 'Because `mid` itself may be the answer', why: 'It has no partner behind it, and the one before it belongs to another pair or is part of a shifted one.', right: true },
+            { text: 'Because `mid` itself may be the answer', why: 'It has no partner behind it, so nothing rules it out.', right: true },
             { text: 'Because `mid` has to stay even', why: 'It is made even in every round anyway.' },
-            { text: 'Because otherwise `high` could become negative', why: 'That would be a second reason at place $0$, but even elsewhere the answer could be lost.' }
+            { text: 'Because `low` has just moved', why: 'In this case `low` stays where it is.' }
           ],
           code: ['procedure singleNumber(nums):', '  low = 0', '  high = length of nums - 1', '  while low < high:', '    mid = (low + high) // 2', '    if mid mod 2 == 1:', '      mid = mid - 1', '    if nums[mid] == nums[mid + 1]:', '      low = mid + 2', '    else:', '      high = mid', '  return nums[low]'],
           added: [7, 8, 9, 10]
