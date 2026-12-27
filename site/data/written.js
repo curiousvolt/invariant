@@ -50,7 +50,9 @@ export const WRITTEN = new Set([
   'largest-subarray-with-sum-0',
   'count-subarrays-with-given-sum',
   'count-subarrays-with-given-xor-k',
-  'theory'
+  'theory',
+  'longest-substring-without-repeating-characters',
+  'max-consecutive-ones-iii'
 ]);
 
 export function isWritten(slug) {
