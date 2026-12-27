@@ -255,10 +255,11 @@ export default {
         '  for each u in adj[node]:',
         '    if seen[u] == 0:',
         '      visit(u, adj, seen)',
-        'n = length of adj',
-        'seen = array of size n filled with 0',
-        'visit(0, adj, seen)',
-        'return seen'
+        'procedure reachable(adj):',
+        '  n = length of adj',
+        '  seen = array of size n filled with 0',
+        '  visit(0, adj, seen)',
+        '  return seen'
       ],
       cpp: [
         '#include <vector>',
@@ -326,8 +327,8 @@ export default {
             { text: 'In the list `seen`', why: '`seen` only says which nodes have been reached.' },
             { text: 'Nowhere, so $2$ may be forgotten', why: 'The computer remembers every unfinished call.' }
           ],
-          code: ['procedure visit(node, adj, seen):', '  seen[node] = 1', '  for each u in adj[node]:', '    visit(u, adj, seen)', 'n = length of adj', 'seen = array of size n filled with 0'],
-          added: [0, 1, 3, 4, 5]
+          code: ['procedure visit(node, adj, seen):', '  seen[node] = 1', '  for each u in adj[node]:', '    visit(u, adj, seen)', 'procedure reachable(adj):', '  n = length of adj', '  seen = array of size n filled with 0'],
+          added: [0, 1, 3, 4, 5, 6]
         },
         {
           label: '5. The decision (condition)',
@@ -338,7 +339,7 @@ export default {
             { text: 'It has a smaller number', why: 'Numbers are only names. An unseen node with a smaller number must still be visited.' },
             { text: 'It is the first node', why: 'The same could happen with any other node.' }
           ],
-          code: ['procedure visit(node, adj, seen):', '  seen[node] = 1', '  for each u in adj[node]:', '    if seen[u] == 0:', '      visit(u, adj, seen)', 'n = length of adj', 'seen = array of size n filled with 0'],
+          code: ['procedure visit(node, adj, seen):', '  seen[node] = 1', '  for each u in adj[node]:', '    if seen[u] == 0:', '      visit(u, adj, seen)', 'procedure reachable(adj):', '  n = length of adj', '  seen = array of size n filled with 0'],
           added: [3, 4]
         },
         {
@@ -350,8 +351,8 @@ export default {
             { text: 'Nodes are visited twice', why: 'The marks prevent that in every graph.' },
             { text: 'The answer is wrong', why: 'The plan is right. Only the depth is a problem.' }
           ],
-          code: ['procedure visit(node, adj, seen):', '  seen[node] = 1', '  for each u in adj[node]:', '    if seen[u] == 0:', '      visit(u, adj, seen)', 'n = length of adj', 'seen = array of size n filled with 0', 'visit(0, adj, seen)', 'return seen'],
-          added: [7, 8]
+          code: ['procedure visit(node, adj, seen):', '  seen[node] = 1', '  for each u in adj[node]:', '    if seen[u] == 0:', '      visit(u, adj, seen)', 'procedure reachable(adj):', '  n = length of adj', '  seen = array of size n filled with 0', '  visit(0, adj, seen)', '  return seen'],
+          added: [8, 9]
         }
       ],
       generateSteps({ adj }) {
@@ -369,7 +370,7 @@ export default {
           callStack: stack.map((v) => `visit(${v})`),
           ...o
         });
-        push({ say: 'Start with nothing marked, and visit node 0.', vars: { n }, pseudoLine: [5, 6, 7], cppLine: [13, 14, 15] });
+        push({ say: 'Start with nothing marked, and visit node 0.', vars: { n }, pseudoLine: [6, 7, 8], cppLine: [13, 14, 15] });
         const visit = (node) => {
           seen[node] = 1;
           order.push(node);
@@ -400,7 +401,7 @@ export default {
         };
         visit(0);
         const missed = seen.map((s, i) => (s ? -1 : i)).filter((i) => i >= 0);
-        push({ say: `Order of visits: ${order.join(', ')}.${missed.length ? ` Not reached: ${missed.join(', ')}.` : ''}`, vars: { n }, pseudoLine: 8, cppLine: 16, result: [...seen] });
+        push({ say: `Order of visits: ${order.join(', ')}.${missed.length ? ` Not reached: ${missed.join(', ')}.` : ''}`, vars: { n }, pseudoLine: 9, cppLine: 16, result: [...seen] });
         return steps;
       }
     }
