@@ -24,7 +24,7 @@ export default {
   topic: 'binary-trees',
   title: 'Check for balanced binary tree',
   summary: 'A binary tree is balanced if, at every node, the depths of the left and the right side differ by at most $1$. Find out whether a given tree is balanced.',
-  defaultInput: { root: [5, 3, 9, 1, 4, null, null, null, 2] },
+  defaultInput: { root: [5, 3, 9, 1, 4, null, 7, 2, null, null, null, null, null, 6] },
   extraInputs: [{ root: [] }, { root: [1] }, { root: [1, 2, null, 3] }, { root: [1, 2, 3, 4, null, null, 5, 6, null, null, null, null, null, null, 7] }],
   makeInput() {
     const val = () => 1 + Math.floor(Math.random() * 20);
