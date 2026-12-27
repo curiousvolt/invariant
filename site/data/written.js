@@ -273,7 +273,11 @@ export const WRITTEN = new Set([
   'search-in-linked-list',
   'introduction-to-doubly-ll',
   'deletion-in-doubly-ll',
-  'insertion-in-dll'
+  'insertion-in-dll',
+  'convert-array-to-dll',
+  'delete-head-of-dll',
+  'delete-tail-of-dll',
+  'delete-kth-element-of-dll'
 ]);
 
 export function isWritten(slug) {
