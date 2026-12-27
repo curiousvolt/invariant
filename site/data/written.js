@@ -149,7 +149,9 @@ export const WRITTEN = new Set([
   'print-all-nodes-at-a-distance-of-k-in-bt',
   'search-insert-position',
   'floor-and-ceil-in-sorted-array',
-  'count-occurrences-in-a-sorted-array'
+  'count-occurrences-in-a-sorted-array',
+  'find-square-root-of-a-number',
+  'find-the-smallest-divisor'
 ]);
 
 export function isWritten(slug) {
