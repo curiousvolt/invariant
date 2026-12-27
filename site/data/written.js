@@ -87,7 +87,9 @@ export const WRITTEN = new Set([
   'number-of-provinces',
   'number-of-operations-to-make-network-connected',
   'find-the-mst-weight',
-  'accounts-merge'
+  'accounts-merge',
+  'topological-sort-or-kahns-algorithm',
+  'detect-a-cycle-in-a-directed-graph'
 ]);
 
 export function isWritten(slug) {
