@@ -226,7 +226,11 @@ export const WRITTEN = new Set([
   'distinct-subsequences',
   'shortest-common-supersequence',
   'count-and-say',
-  'count-primes-in-range-l-to-r'
+  'count-primes-in-range-l-to-r',
+  'search-in-rotated-sorted-array-i',
+  'search-in-rotated-sorted-array-2',
+  'find-minimum-in-rotated-sorted-array',
+  'find-out-how-many-times-the-array-is-rotated'
 ]);
 
 export function isWritten(slug) {
