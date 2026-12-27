@@ -259,7 +259,7 @@ export default {
           const made = look(mid).length;
           const ok = made >= m;
           push({ say: `Test the middle day, ${mid}: ${days.filter((d) => d <= mid).length} flowers are open, and they make ${made} ${made === 1 ? 'bouquet' : 'bouquets'}.`, vars: { m, k, low, high, mid, made }, pseudoLine: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], cppLine: [4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 15, 18] }, mid);
-          if (asks < 3) {
+          if (asks < 3 && mid > low) {
             asks++;
             push({
               say: `Day ${mid} gives ${made}. You need ${m}.`, vars: { m, k, low, high, mid, made }, pseudoLine: 18, cppLine: 32,
