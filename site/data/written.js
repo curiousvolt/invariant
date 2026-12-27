@@ -122,7 +122,9 @@ export const WRITTEN = new Set([
   'minimum-insertions-to-make-string-palindrome',
   'longest-increasing-subsequence',
   'learn-all-patterns-of-subsequences',
-  'power-set'
+  'power-set',
+  'power-set-bit-manipulation',
+  'combination-sum'
 ]);
 
 export function isWritten(slug) {
