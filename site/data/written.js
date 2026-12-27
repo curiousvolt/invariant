@@ -400,7 +400,9 @@ export const WRITTEN = new Set([
   'partition-array-for-maximum-sum',
   'different-ways-to-evaluate-a-boolean-expression',
   'bit-prerequisites-for-trie-problems',
-  'trie-implementation-and-operations'
+  'trie-implementation-and-operations',
+  'trie-implementation-and-advanced-operations',
+  'longest-word-with-all-prefixes'
 ]);
 
 export function isWritten(slug) {
