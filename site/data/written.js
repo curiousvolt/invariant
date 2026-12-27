@@ -141,7 +141,9 @@ export const WRITTEN = new Set([
   'matrix-chain-multiplication',
   'number-of-greater-elements-to-the-right',
   'minimum-cost-to-cut-the-stick',
-  'burst-balloons'
+  'burst-balloons',
+  'candy',
+  'trapping-rainwater'
 ]);
 
 export function isWritten(slug) {
