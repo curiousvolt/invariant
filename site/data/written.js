@@ -262,7 +262,11 @@ export const WRITTEN = new Set([
   'deletion-in-linked-list',
   'insertion-in-linked-list',
   'deletion-of-the-head-of-ll',
-  'deletion-of-the-tail-of-ll'
+  'deletion-of-the-tail-of-ll',
+  'deletion-of-the-kth-element-of-ll',
+  'delete-the-element-with-value-x',
+  'insertion-at-the-head-of-ll',
+  'insertion-at-the-tail-of-ll'
 ]);
 
 export function isWritten(slug) {
