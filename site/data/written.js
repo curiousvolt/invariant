@@ -255,7 +255,8 @@ export const WRITTEN = new Set([
   'generate-binary-strings-without-consecutive-1s',
   'combination-sum-iii',
   'rat-in-a-maze',
-  'm-coloring-problem'
+  'm-coloring-problem',
+  'expression-add-operators'
 ]);
 
 export function isWritten(slug) {
