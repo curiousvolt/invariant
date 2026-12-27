@@ -221,7 +221,12 @@ export const WRITTEN = new Set([
   'largest-divisible-subset',
   'longest-string-chain',
   'number-of-longest-increasing-subsequences',
-  'longest-common-substring'
+  'longest-common-substring',
+  'minimum-insertions-or-deletions-to-convert-string-a-to-b',
+  'distinct-subsequences',
+  'shortest-common-supersequence',
+  'count-and-say',
+  'count-primes-in-range-l-to-r'
 ]);
 
 export function isWritten(slug) {
