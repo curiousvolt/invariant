@@ -45,7 +45,8 @@ export const WRITTEN = new Set([
   'inorder-traversal',
   'basic-hashing',
   'longest-consecutive-sequence-in-an-array',
-  'top-k-frequent-elements'
+  'top-k-frequent-elements',
+  'longest-subarray-with-sum-k'
 ]);
 
 export function isWritten(slug) {
