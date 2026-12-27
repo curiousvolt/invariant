@@ -284,7 +284,8 @@ export const WRITTEN = new Set([
   'insert-node-before-kth-node-in-dll',
   'insert-before-given-node-in-dll',
   'reverse-a-doubly-linked-list',
-  'add-two-numbers-in-ll'
+  'add-two-numbers-in-ll',
+  'segregate-odd-and-even-nodes-in-ll'
 ]);
 
 export function isWritten(slug) {
