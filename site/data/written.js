@@ -178,7 +178,8 @@ export const WRITTEN = new Set([
   'remove-k-digits',
   'stock-span-problem',
   'next-greater-element---2',
-  'maximum-rectangles'
+  'maximum-rectangles',
+  'sum-of-subarray-ranges'
 ]);
 
 export function isWritten(slug) {

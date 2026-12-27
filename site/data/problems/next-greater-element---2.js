@@ -213,12 +213,12 @@ export default {
         'n = length of nums',
         'answer = array of size n filled with -1',
         'waiting = empty list',
-        'for step from 0 to 2 * n - 1:',
-        '  i = step % n',
+        'for turn from 0 to 2 * n - 1:',
+        '  i = turn % n',
         '  while waiting is not empty and nums[waiting[length of waiting - 1]] < nums[i]:',
         '    answer[waiting[length of waiting - 1]] = nums[i]',
         '    waiting.pop_back()',
-        '  if step < n:',
+        '  if turn < n:',
         '    append i to waiting',
         'return answer'
       ],
@@ -230,13 +230,13 @@ export default {
         '    int n = nums.size();',
         '    vector<int> answer(n, -1);',
         '    vector<int> waiting;',
-        '    for (int step = 0; step < 2 * n; step++) {',
-        '        int i = step % n;',
+        '    for (int turn = 0; turn < 2 * n; turn++) {',
+        '        int i = turn % n;',
         '        while (!waiting.empty() && nums[waiting.back()] < nums[i]) {',
         '            answer[waiting.back()] = nums[i];',
         '            waiting.pop_back();',
         '        }',
-        '        if (step < n) {',
+        '        if (turn < n) {',
         '            waiting.push_back(i);',
         '        }',
         '    }',
@@ -289,7 +289,7 @@ export default {
             { text: 'The value', why: 'You would not know where to write the answer.' },
             { text: 'Both must be kept', why: 'The position gives you the value.' }
           ],
-          code: ['n = length of nums', 'answer = array of size n filled with -1', 'waiting = empty list', 'for step from 0 to 2 * n - 1:', '  i = step % n', '  while the newest waiting number is smaller: answer it and let it go', '  then it waits itself'],
+          code: ['n = length of nums', 'answer = array of size n filled with -1', 'waiting = empty list', 'for turn from 0 to 2 * n - 1:', '  i = turn % n', '  while the newest waiting number is smaller: answer it and let it go', '  then it waits itself'],
           added: [0, 1, 2, 3, 4]
         },
         {
@@ -301,7 +301,7 @@ export default {
             { text: 'The second round is only for the largest number', why: 'It serves everyone who still waits.' },
             { text: 'There would be no room', why: 'There would, but it is useless.' }
           ],
-          code: ['n = length of nums', 'answer = array of size n filled with -1', 'waiting = empty list', 'for step from 0 to 2 * n - 1:', '  i = step % n', '  while waiting is not empty and nums[waiting[length of waiting - 1]] < nums[i]:', '    answer[waiting[length of waiting - 1]] = nums[i]', '    waiting.pop_back()', '  if step < n:', '    append i to waiting', 'return answer'],
+          code: ['n = length of nums', 'answer = array of size n filled with -1', 'waiting = empty list', 'for turn from 0 to 2 * n - 1:', '  i = turn % n', '  while waiting is not empty and nums[waiting[length of waiting - 1]] < nums[i]:', '    answer[waiting[length of waiting - 1]] = nums[i]', '    waiting.pop_back()', '  if turn < n:', '    append i to waiting', 'return answer'],
           added: [5, 6, 7, 8, 9, 10]
         },
         {
@@ -313,7 +313,7 @@ export default {
             { text: 'Nobody', why: 'The largest number can never be served.' },
             { text: 'The last number of the list', why: 'In the second round it meets all the others.' }
           ],
-          code: ['n = length of nums', 'answer = array of size n filled with -1', 'waiting = empty list', 'for step from 0 to 2 * n - 1:', '  i = step % n', '  while waiting is not empty and nums[waiting[length of waiting - 1]] < nums[i]:', '    answer[waiting[length of waiting - 1]] = nums[i]', '    waiting.pop_back()', '  if step < n:', '    append i to waiting', 'return answer'],
+          code: ['n = length of nums', 'answer = array of size n filled with -1', 'waiting = empty list', 'for turn from 0 to 2 * n - 1:', '  i = turn % n', '  while waiting is not empty and nums[waiting[length of waiting - 1]] < nums[i]:', '    answer[waiting[length of waiting - 1]] = nums[i]', '    waiting.pop_back()', '  if turn < n:', '    append i to waiting', 'return answer'],
           added: [1, 10]
         }
       ],
