@@ -321,7 +321,10 @@ export const WRITTEN = new Set([
   'minimum-window-subsequence',
   'implementation-using-different-ds',
   'implement-queue-using-arrays',
-  'implement-stack-using-queue'
+  'implement-stack-using-queue',
+  'implement-queue-using-stack',
+  'implement-stack-using-linkedlist',
+  'implement-queue-using-linkedlist'
 ]);
 
 export function isWritten(slug) {
