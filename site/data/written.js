@@ -238,7 +238,10 @@ export const WRITTEN = new Set([
   'kth-element-of-2-sorted-arrays',
   'minimise-max-distance-to-gas-stations',
   "find-row-with-maximum-1's",
-  'search-in-a-2d-matrix'
+  'search-in-a-2d-matrix',
+  'search-in-2d-matrix-ii',
+  'find-peak-element-ii',
+  'matrix-median'
 ]);
 
 export function isWritten(slug) {
