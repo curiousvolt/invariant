@@ -241,7 +241,10 @@ export const WRITTEN = new Set([
   'search-in-a-2d-matrix',
   'search-in-2d-matrix-ii',
   'find-peak-element-ii',
-  'matrix-median'
+  'matrix-median',
+  'remove-outermost-parentheses',
+  'maximum-nesting-depth-of-the-parentheses',
+  'count-number-of-substring'
 ]);
 
 export function isWritten(slug) {
