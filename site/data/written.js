@@ -408,7 +408,9 @@ export const WRITTEN = new Set([
   'maximum-xor-with-an-element-from-an-array',
   'reverse-every-word-in-a-string',
   'minimum-number-of-bracket-reversals-to-make-an-expression-balanced',
-  'hashing-in-strings-theory'
+  'hashing-in-strings-theory',
+  'rabin-karp-algorithm',
+  'z-function'
 ]);
 
 export function isWritten(slug) {
