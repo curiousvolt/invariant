@@ -62,7 +62,8 @@ export const WRITTEN = new Set([
   'first-and-last-occurrence',
   'koko-eating-bananas',
   'capacity-to-ship-packages-within-d-days',
-  'split-array---largest-sum'
+  'split-array---largest-sum',
+  'aggressive-cows'
 ]);
 
 export function isWritten(slug) {
