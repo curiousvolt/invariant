@@ -170,7 +170,10 @@ export const WRITTEN = new Set([
   'assign-cookies',
   'maximum-points-you-can-obtain-from-cards-',
   'fruit-into-baskets',
-  'longest-substring-with-at-most-k-distinct-characters'
+  'longest-substring-with-at-most-k-distinct-characters',
+  'number-of-substrings-containing-all-three-characters',
+  'count-number-of-nice-subarrays',
+  'subarrays-with-k-different-integers'
 ]);
 
 export function isWritten(slug) {
