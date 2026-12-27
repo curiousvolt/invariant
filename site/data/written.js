@@ -155,7 +155,9 @@ export const WRITTEN = new Set([
   'minimum-days-to-make-m-bouquets',
   'kth-missing-positive-number',
   'painters-partition',
-  'book-allocation-problem'
+  'book-allocation-problem',
+  'roman-to-integer',
+  'string-to-integer-atoi'
 ]);
 
 export function isWritten(slug) {
