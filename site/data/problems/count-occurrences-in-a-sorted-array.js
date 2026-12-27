@@ -328,7 +328,7 @@ export default {
           while (low < high) {
             const mid = low + Math.floor((high - low) / 2);
             const yes = nums[mid] >= value;
-            if (asks < 3 && turn++ < 2) {
+            if (asks < 3 && mid > low && turn++ < 2) {
               asks++;
               push({
                 say: `The middle place is ${mid}. It holds ${nums[mid]}.`, pseudoLine: 4, cppLine: 7, compare: [mid], special: { [mid]: 'mid' },
