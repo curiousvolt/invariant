@@ -68,7 +68,7 @@ export default {
     text: 'To count nodes you add the two answers. To find the depth you take the larger one. The rest of the code is the same, line for line. When you meet a new tree task, ask first: what should each child tell me, and how do I put the two answers together?'
   },
   guessFirst: {
-    question: 'The left subtree has $9$ nodes on $2$ long branches and depth $5$. The right one has $30$ nodes and depth $5$ as well. How deep is the whole tree?',
+    question: 'The left subtree has $9$ nodes and depth $5$. The right one has $30$ nodes and depth $5$ as well. How deep is the whole tree?',
     choices: ['$10$', '$6$', '$5$'],
     correctIndex: 1,
     explanation: 'The root adds one level on top of the deeper side. How many nodes there are makes no difference, only how far down they go.'

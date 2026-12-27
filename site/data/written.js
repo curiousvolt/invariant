@@ -79,7 +79,8 @@ export const WRITTEN = new Set([
   'number-of-enclaves',
   'introduction-',
   'maximum-depth-in-bt',
-  'level-order-traversal'
+  'level-order-traversal',
+  'diameter-of-binary-tree'
 ]);
 
 export function isWritten(slug) {
