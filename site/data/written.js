@@ -270,7 +270,10 @@ export const WRITTEN = new Set([
   'insertion-at-the-kth-position-of-ll',
   'insertion-before-the-value-x-in-ll',
   'find-the-length-of-the-linked-list',
-  'search-in-linked-list'
+  'search-in-linked-list',
+  'introduction-to-doubly-ll',
+  'deletion-in-doubly-ll',
+  'insertion-in-dll'
 ]);
 
 export function isWritten(slug) {
