@@ -217,7 +217,11 @@ export const WRITTEN = new Set([
   'count-partitions-with-given-difference',
   'unbounded-knapsack',
   'rod-cutting-problem',
-  'print-longest-increasing-subsequence'
+  'print-longest-increasing-subsequence',
+  'largest-divisible-subset',
+  'longest-string-chain',
+  'number-of-longest-increasing-subsequences',
+  'longest-common-substring'
 ]);
 
 export function isWritten(slug) {
