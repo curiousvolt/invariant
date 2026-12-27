@@ -132,7 +132,10 @@ export const WRITTEN = new Set([
   'prime-factorisation-of-a-number',
   'introduction-to-bits-and-tricks',
   'check-if-the-i-th-bit-is-set-or-not',
-  'count-the-number-of-set-bits'
+  'count-the-number-of-set-bits',
+  "dijkstra's-algorithm",
+  'network-delay-time',
+  'cheapest-flight-within-k-stops'
 ]);
 
 export function isWritten(slug) {
