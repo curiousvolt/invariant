@@ -9,7 +9,7 @@ const tray = (label, list, active = []) => ({ label, items: list.map((val, id) =
 
 const plan = [
   'procedure fewestCuts(s):',
-  '  pal[j][i] = is the piece from j to i a palindrome?   // short pieces first',
+  '  pal[j][i] = is the piece from j to i a palindrome?   // ends i in rising order',
   '  parts[0] = 0',
   '  for i from 1 to n:',
   '    parts[i] = infinity',
@@ -220,7 +220,7 @@ export default {
     }
   ],
   slips: [
-    'Cutting off the longest palindrome first. In `babbc` that is `bab`, and then `b` and `c` are left: as good as others here, but not always.',
+    'Cutting off the longest palindrome first. In `aaba` you would take `aa` and need two cuts, but `a` and `aba` need only one.',
     'Checking each piece letter by letter in the inner loop. That adds one more loop.',
     'Giving back the number of pieces instead of the number of cuts.'
   ],
