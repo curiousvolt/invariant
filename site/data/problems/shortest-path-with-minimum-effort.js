@@ -237,7 +237,7 @@ export default {
                 { text: String(d + 2), why: 'It takes one step to get there, not two.' },
                 { text: String(line.length), why: line.length === d + 1 ? 'It is one step more.' : 'That is how many cells have been found so far, not a distance.' }
               ].map((x, i) => (i === 2 && line.length <= d + 2 ? { text: 'They stay without a number', why: 'They have just been reached, so they get one.' } : x)) },
-              vars: { d, head }, pseudoLine: [10, 11, 12], cppLine: [14, 15, 16]
+              vars: { d, head }, pseudoLine: [8, 9, 10], cppLine: [12, 13, 14]
             }, [[r0, c0]]);
           }
           fresh.forEach(([r, c]) => { dist[r][c] = d + 1; line.push([r, c]); });

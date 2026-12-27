@@ -74,7 +74,9 @@ export const WRITTEN = new Set([
   'flood-fill-algorithm',
   'number-of-islands',
   'rotten-oranges',
-  'shortest-path-with-minimum-effort'
+  'shortest-path-with-minimum-effort',
+  'distance-of-nearest-cell-having-one',
+  'number-of-enclaves'
 ]);
 
 export function isWritten(slug) {
