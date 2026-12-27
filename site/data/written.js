@@ -179,7 +179,9 @@ export const WRITTEN = new Set([
   'stock-span-problem',
   'next-greater-element---2',
   'maximum-rectangles',
-  'sum-of-subarray-ranges'
+  'sum-of-subarray-ranges',
+  'preorder-traversal',
+  'postorder-traversal'
 ]);
 
 export function isWritten(slug) {

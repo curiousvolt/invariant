@@ -216,7 +216,8 @@ export default {
         'for turn from 0 to 2 * n - 1:',
         '  i = turn % n',
         '  while waiting is not empty and nums[waiting[length of waiting - 1]] < nums[i]:',
-        '    answer[waiting[length of waiting - 1]] = nums[i]',
+        '    j = waiting[length of waiting - 1]',
+        '    answer[j] = nums[i]',
         '    waiting.pop_back()',
         '  if turn < n:',
         '    append i to waiting',
@@ -233,7 +234,8 @@ export default {
         '    for (int turn = 0; turn < 2 * n; turn++) {',
         '        int i = turn % n;',
         '        while (!waiting.empty() && nums[waiting.back()] < nums[i]) {',
-        '            answer[waiting.back()] = nums[i];',
+        '            int j = waiting.back();',
+        '            answer[j] = nums[i];',
         '            waiting.pop_back();',
         '        }',
         '        if (turn < n) {',
@@ -301,8 +303,8 @@ export default {
             { text: 'The second round is only for the largest number', why: 'It serves everyone who still waits.' },
             { text: 'There would be no room', why: 'There would, but it is useless.' }
           ],
-          code: ['n = length of nums', 'answer = array of size n filled with -1', 'waiting = empty list', 'for turn from 0 to 2 * n - 1:', '  i = turn % n', '  while waiting is not empty and nums[waiting[length of waiting - 1]] < nums[i]:', '    answer[waiting[length of waiting - 1]] = nums[i]', '    waiting.pop_back()', '  if turn < n:', '    append i to waiting', 'return answer'],
-          added: [5, 6, 7, 8, 9, 10]
+          code: ['n = length of nums', 'answer = array of size n filled with -1', 'waiting = empty list', 'for turn from 0 to 2 * n - 1:', '  i = turn % n', '  while waiting is not empty and nums[waiting[length of waiting - 1]] < nums[i]:', '    j = waiting[length of waiting - 1]', '    answer[j] = nums[i]', '    waiting.pop_back()', '  if turn < n:', '    append i to waiting', 'return answer'],
+          added: [5, 6, 7, 8, 9, 10, 11]
         },
         {
           label: '6. The edges (start, stop, odd cases)',
@@ -313,8 +315,8 @@ export default {
             { text: 'Nobody', why: 'The largest number can never be served.' },
             { text: 'The last number of the list', why: 'In the second round it meets all the others.' }
           ],
-          code: ['n = length of nums', 'answer = array of size n filled with -1', 'waiting = empty list', 'for turn from 0 to 2 * n - 1:', '  i = turn % n', '  while waiting is not empty and nums[waiting[length of waiting - 1]] < nums[i]:', '    answer[waiting[length of waiting - 1]] = nums[i]', '    waiting.pop_back()', '  if turn < n:', '    append i to waiting', 'return answer'],
-          added: [1, 10]
+          code: ['n = length of nums', 'answer = array of size n filled with -1', 'waiting = empty list', 'for turn from 0 to 2 * n - 1:', '  i = turn % n', '  while waiting is not empty and nums[waiting[length of waiting - 1]] < nums[i]:', '    j = waiting[length of waiting - 1]', '    answer[j] = nums[i]', '    waiting.pop_back()', '  if turn < n:', '    append i to waiting', 'return answer'],
+          added: [1, 11]
         }
       ],
       generateSteps({ nums }) {
@@ -344,15 +346,15 @@ export default {
           while (waiting.length && nums[waiting[waiting.length - 1]] < x) {
             const j = waiting.pop();
             answer[j] = x;
-            push({ say: `${nums[j]} from position ${j} gets the answer ${x}.`, vars, pseudoLine: [5, 6, 7], cppLine: [9, 10, 11], active: [i], found: [j] });
+            push({ say: `${nums[j]} from position ${j} gets the answer ${x}.`, vars, pseudoLine: [5, 6, 7, 8], cppLine: [9, 10, 11, 12], active: [i], found: [j] });
           }
           if (step < n) {
             waiting.push(i);
-            push({ say: `${x} now waits for something larger.`, vars, pseudoLine: [8, 9], cppLine: [13, 14], active: [i] });
+            push({ say: `${x} now waits for something larger.`, vars, pseudoLine: [9, 10], cppLine: [14, 15], active: [i] });
           }
         }
         if (!asks) push({ say: 'Both rounds are over.', pseudoLine: 4, cppLine: 8, ask: ask('A number is still waiting after two rounds. What does that mean?', ['Nothing in the circle is larger', 'It has met every other number.', true], ['It needs a third round', 'It would meet the same numbers again.'], ['It was forgotten', 'Each number that came by was compared with it or with a smaller one.']) });
-        push({ say: `Those still waiting keep -1. The answer is ${answer.join(', ')}.`, pseudoLine: 10, cppLine: 17, result: [...answer] });
+        push({ say: `Those still waiting keep -1. The answer is ${answer.join(', ')}.`, pseudoLine: 11, cppLine: 18, result: [...answer] });
         return steps;
       }
     }
