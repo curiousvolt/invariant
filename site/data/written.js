@@ -285,7 +285,10 @@ export const WRITTEN = new Set([
   'insert-before-given-node-in-dll',
   'reverse-a-doubly-linked-list',
   'add-two-numbers-in-ll',
-  'segregate-odd-and-even-nodes-in-ll'
+  'segregate-odd-and-even-nodes-in-ll',
+  "sort-a-ll-of-0's-1's-and-2's",
+  'remove-nth-node-from-the-back-of-the-ll',
+  'add-one-to-a-number-represented-by-ll'
 ]);
 
 export function isWritten(slug) {
