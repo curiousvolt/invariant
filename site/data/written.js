@@ -396,7 +396,9 @@ export const WRITTEN = new Set([
   'wildcard-matching',
   'word-break',
   'count-palindromic-subsequences',
-  'palindrome-partitioning-ii-'
+  'palindrome-partitioning-ii-',
+  'partition-array-for-maximum-sum',
+  'different-ways-to-evaluate-a-boolean-expression'
 ]);
 
 export function isWritten(slug) {
