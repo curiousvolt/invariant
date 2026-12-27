@@ -298,7 +298,7 @@ export default {
                 say: `Account ${i} (${acc[0]}) has ${mail}. The address book knows it already.`,
                 ask: { q: `${mail} is in account ${i}, and the address book says ${mail}: ${o}. What does that tell you?`, choices: [
                   { text: `Accounts ${o} and ${i} belong to one person`, why: 'They share an address.', right: true },
-                  { text: `Account ${i} is an exact copy of ${o}`, why: 'It may have other addresses that are new.' },
+                  { text: `Account ${i} can be thrown away`, why: 'Its addresses still have to be collected.' },
                   { text: `All accounts named ${acc[0]} belong to one person`, why: 'Only accounts linked by addresses do.' }
                 ] },
                 vars: { i, mail }, pseudoLine: [13, 14], cppLine: [23, 24]
