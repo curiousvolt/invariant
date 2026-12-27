@@ -252,7 +252,8 @@ export default {
           path.push([r, c]);
           tries++;
           const last = i === word.length - 1;
-          push({ say: `Row ${r}, column ${c} holds ${word[i]}, the ${last ? 'last letter' : `letter number ${i + 1}`}. Mark the cell.`, pseudoLine: [5, 6], cppLine: [11, 12] }, [[r, c]]);
+          const which = word.length === 1 ? 'the whole word' : last ? 'the last letter' : i ? `letter ${i + 1} of the word` : 'the first letter';
+          push({ say: `Row ${r}, column ${c} holds ${word[i]}, ${which}. Mark the cell.`, pseudoLine: [5, 6], cppLine: [11, 12] }, [[r, c]]);
           let ok = last;
           if (last) push({ say: 'No letter is left to look for. The word is complete.', pseudoLine: [1, 2], cppLine: [5, 6] });
           else {
