@@ -137,7 +137,9 @@ export const WRITTEN = new Set([
   'network-delay-time',
   'cheapest-flight-within-k-stops',
   'path-with-minimum-effort',
-  'swim-in-rising-water'
+  'swim-in-rising-water',
+  'matrix-chain-multiplication',
+  'number-of-greater-elements-to-the-right'
 ]);
 
 export function isWritten(slug) {
