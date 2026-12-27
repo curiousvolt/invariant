@@ -384,7 +384,9 @@ export const WRITTEN = new Set([
   'word-ladder-ii',
   'print-shortest-path-',
   "kosaraju's-algorithm",
-  'articulation-point-in-graph'
+  'articulation-point-in-graph',
+  'best-time-to-buy-and-sell-stock',
+  'best-time-to-buy-and-sell-stock-ii'
 ]);
 
 export function isWritten(slug) {
