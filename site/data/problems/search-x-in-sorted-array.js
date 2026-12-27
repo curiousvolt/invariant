@@ -3,7 +3,7 @@ export default {
   topic: 'binary-search',
   title: 'Search X in sorted array',
   summary: 'Find the position of `target` in a list that is sorted from small to large and has no repeats. Return $-1$ if it is not there.',
-  defaultInput: { nums: [2, 5, 9, 14, 21, 30, 41, 58], target: 14 },
+  defaultInput: { nums: [2, 5, 9, 14, 21, 30, 41, 58], target: 21 },
   extraInputs: [{ nums: [7], target: 7 }, { nums: [7], target: 3 }, { nums: [1, 4], target: 4 }],
   makeInput() {
     const n = 7 + Math.floor(Math.random() * 2);
