@@ -81,7 +81,8 @@ export const WRITTEN = new Set([
   'maximum-depth-in-bt',
   'level-order-traversal',
   'diameter-of-binary-tree',
-  'maximum-path-sum-'
+  'maximum-path-sum-',
+  'disjoint-set-'
 ]);
 
 export function isWritten(slug) {
