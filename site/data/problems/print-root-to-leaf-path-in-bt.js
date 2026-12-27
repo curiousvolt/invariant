@@ -30,7 +30,8 @@ export default {
   defaultInput: { root: [1, 2, 3, null, 5, null, 4] },
   extraInputs: [{ root: [7] }, { root: [1, 2] }, { root: [1, 2, 3, 4, 5, 6, 7] }],
   makeInput() {
-    const val = () => 1 + Math.floor(Math.random() * 20);
+    const pool = Array.from({ length: 20 }, (_, i) => i + 1).sort(() => Math.random() - 0.5);
+    const val = () => pool.pop();
     const root = [val()];
     for (let i = 1; i < 9; i++) root.push(root[(i - 1) >> 1] !== null && Math.random() < 0.7 ? val() : null);
     while (root[root.length - 1] === null) root.pop();
