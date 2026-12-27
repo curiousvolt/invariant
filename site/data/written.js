@@ -92,7 +92,9 @@ export const WRITTEN = new Set([
   'detect-a-cycle-in-a-directed-graph',
   'course-schedule-i',
   'course-schedule-ii',
-  'find-eventual-safe-states'
+  'find-eventual-safe-states',
+  'heaps-theory',
+  'k-th-largest-element-in-an-array'
 ]);
 
 export function isWritten(slug) {
