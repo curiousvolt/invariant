@@ -314,7 +314,11 @@ export const WRITTEN = new Set([
   'single-number---ii',
   'single-number---iii',
   'divide-two-numbers-without-multiplication-and-division',
-  'xor-of-numbers-in-a-given-range'
+  'xor-of-numbers-in-a-given-range',
+  'lemonade-change',
+  'shortest-job-first',
+  'valid-paranthesis-checker',
+  'minimum-window-subsequence'
 ]);
 
 export function isWritten(slug) {

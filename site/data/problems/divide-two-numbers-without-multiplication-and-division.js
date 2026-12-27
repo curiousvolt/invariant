@@ -343,6 +343,6 @@ export default {
   },
   links: {
     practice: 'https://takeuforward.org/practice/dsa/divide-two-numbers-without-multiplication-and-division',
-    blog: 'https://takeuforward.org/blogs/data-structure-and-algorithm/bit-manipulation/divide-two-integers-without-multiplication-division'
+    blog: 'https://takeuforward.org/blogs/data-structure-and-algorithm/bit-manipulation/divide-two-integers-without-multiplication-division-modulo'
   }
 };
