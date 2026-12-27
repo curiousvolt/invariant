@@ -230,7 +230,8 @@ export const WRITTEN = new Set([
   'search-in-rotated-sorted-array-i',
   'search-in-rotated-sorted-array-2',
   'find-minimum-in-rotated-sorted-array',
-  'find-out-how-many-times-the-array-is-rotated'
+  'find-out-how-many-times-the-array-is-rotated',
+  'single-element-in-sorted-array'
 ]);
 
 export function isWritten(slug) {
