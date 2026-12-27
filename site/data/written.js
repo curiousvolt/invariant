@@ -116,7 +116,9 @@ export const WRITTEN = new Set([
   'grid-unique-paths',
   'unique-paths-ii',
   'count-square-submatrices-with-all-one',
-  'longest-common-subsequence'
+  'longest-common-subsequence',
+  'longest-palindromic-subsequence',
+  'edit-distance'
 ]);
 
 export function isWritten(slug) {
