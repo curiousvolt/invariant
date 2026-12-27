@@ -96,7 +96,9 @@ export const WRITTEN = new Set([
   'heaps-theory',
   'k-th-largest-element-in-an-array',
   'task-scheduler',
-  'find-median-from-data-stream'
+  'find-median-from-data-stream',
+  'next-greater-element',
+  'next-smaller-element'
 ]);
 
 export function isWritten(slug) {
