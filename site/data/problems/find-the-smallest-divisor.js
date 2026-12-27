@@ -206,7 +206,7 @@ export default {
           const sum = parts.reduce((a, b) => a + b, 0);
           const ok = sum <= limit;
           push({ say: `Test the middle divisor ${mid}: ${parts.join(' + ')} = ${sum}.`, vars: { limit, low, high, mid, sum }, pseudoLine: [0, 1, 2, 3, 4], cppLine: [4, 5, 6, 7, 9], active: nums.map((_, i) => i) }, mid);
-          if (asks < 3) {
+          if (asks < 3 && mid > low) {
             asks++;
             push({
               say: `Divisor ${mid} gives ${sum}, and the limit is ${limit}.`, vars: { limit, low, high, mid, sum }, pseudoLine: 9, cppLine: 19,
