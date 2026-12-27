@@ -173,7 +173,10 @@ export const WRITTEN = new Set([
   'longest-substring-with-at-most-k-distinct-characters',
   'number-of-substrings-containing-all-three-characters',
   'count-number-of-nice-subarrays',
-  'subarrays-with-k-different-integers'
+  'subarrays-with-k-different-integers',
+  'implement-stack-using-arrays',
+  'remove-k-digits',
+  'stock-span-problem'
 ]);
 
 export function isWritten(slug) {
