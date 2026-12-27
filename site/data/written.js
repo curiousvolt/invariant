@@ -55,7 +55,8 @@ export const WRITTEN = new Set([
   'max-consecutive-ones-iii',
   'binary-subarrays-with-sum',
   'longest-repeating-character-replacement',
-  'minimum-window-substring-'
+  'minimum-window-substring-',
+  'search-x-in-sorted-array'
 ]);
 
 export function isWritten(slug) {
