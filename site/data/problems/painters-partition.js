@@ -243,7 +243,7 @@ export default {
           const parts = share(mid);
           const ok = parts.length <= k;
           push({ say: `Are ${mid} minutes enough? Fill the painters from the left. ${parts.length} ${parts.length === 1 ? 'is' : 'are'} needed.`, vars: { k, low, high, mid, painters: parts.length }, pseudoLine: [0, 1, 2, 3, 4, 5, 6, 7, 8], cppLine: [4, 5, 6, 7, 8, 9, 10, 12, 14] }, mid);
-          if (asks < 3) {
+          if (asks < 3 && mid > low) {
             asks++;
             push({
               say: `${mid} minutes need ${parts.length} ${parts.length === 1 ? 'painter' : 'painters'}, and there are ${k}.`, vars: { k, low, high, mid, painters: parts.length }, pseudoLine: 16, cppLine: 25,
