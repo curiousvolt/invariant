@@ -89,7 +89,10 @@ export const WRITTEN = new Set([
   'find-the-mst-weight',
   'accounts-merge',
   'topological-sort-or-kahns-algorithm',
-  'detect-a-cycle-in-a-directed-graph'
+  'detect-a-cycle-in-a-directed-graph',
+  'course-schedule-i',
+  'course-schedule-ii',
+  'find-eventual-safe-states'
 ]);
 
 export function isWritten(slug) {
