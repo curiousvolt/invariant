@@ -5,19 +5,19 @@ export default {
   slug: 'shortest-path-with-minimum-effort',
   topic: 'graphs',
   title: 'Shortest Distance in a Binary Maze',
-  summary: 'In a grid, $1$ is a free cell and $0$ is a wall. You may step up, down, left or right onto free cells. Find the fewest steps from `source` to `target`, both given as [row, column] and both free. Return $-1$ if there is no way.',
-  defaultInput: { grid: [[1, 1, 1, 1], [1, 0, 0, 1], [1, 1, 0, 1], [0, 1, 1, 1]], source: [0, 0], target: [3, 2] },
-  extraInputs: [{ grid: [[1]], source: [0, 0], target: [0, 0] }, { grid: [[1, 0, 1]], source: [0, 0], target: [0, 2] }, { grid: [[1, 1], [1, 1]], source: [1, 1], target: [0, 0] }],
+  summary: 'In a grid, $1$ is a free cell and $0$ is a wall. You may step up, down, left or right onto free cells. Find the fewest steps from the cell in row `sr`, column `sc` to the cell in row `tr`, column `tc`. Both are free. Return $-1$ if there is no way.',
+  defaultInput: { grid: [[1, 1, 1, 1], [1, 0, 0, 1], [1, 1, 0, 1], [0, 1, 1, 1]], sr: 0, sc: 0, tr: 3, tc: 2 },
+  extraInputs: [{ grid: [[1]], sr: 0, sc: 0, tr: 0, tc: 0 }, { grid: [[1, 0, 1]], sr: 0, sc: 0, tr: 0, tc: 2 }, { grid: [[1, 1], [1, 1]], sr: 1, sc: 1, tr: 0, tc: 0 }],
   makeInput() {
     const grid = Array.from({ length: 4 }, () => Array.from({ length: 4 }, () => (Math.random() < 0.7 ? 1 : 0)));
     grid[0][0] = 1;
     grid[3][3] = 1;
-    return { grid, source: [0, 0], target: [3, 3] };
+    return { grid, sr: 0, sc: 0, tr: 3, tc: 3 };
   },
-  expected({ grid, source, target }) {
+  expected({ grid, sr, sc, tr, tc }) {
     // lower the distances until nothing changes any more
     const d = grid.map((row) => row.map(() => Infinity));
-    d[source[0]][source[1]] = 0;
+    d[sr][sc] = 0;
     for (let again = true; again; ) {
       again = false;
       grid.forEach((row, r) => row.forEach((v, c) => {
@@ -26,7 +26,7 @@ export default {
         if (best < d[r][c]) { d[r][c] = best; again = true; }
       }));
     }
-    const got = d[target[0]][target[1]];
+    const got = d[tr][tc];
     return got === Infinity ? -1 : got;
   },
   cppTest: [
@@ -45,16 +45,16 @@ export default {
     '    int x = d[e[0]][e[1]];',
     '    return x >= 1000 ? -1 : x;',
     '  };',
-    '  if (fewestSteps({{1}}, {0, 0}, {0, 0}) != 0) return 1;',
-    '  if (fewestSteps({{1, 0, 1}}, {0, 0}, {0, 2}) != -1) return 1;',
-    '  if (fewestSteps({{1, 1, 1, 1}, {1, 1, 0, 1}, {1, 1, 1, 1}, {1, 1, 0, 0}, {1, 0, 0, 1}}, {0, 1}, {2, 2}) != 3) return 1;',
+    '  if (fewestSteps({{1}}, 0, 0, 0, 0) != 0) return 1;',
+    '  if (fewestSteps({{1, 0, 1}}, 0, 0, 0, 2) != -1) return 1;',
+    '  if (fewestSteps({{1, 1, 1, 1}, {1, 1, 0, 1}, {1, 1, 1, 1}, {1, 1, 0, 0}, {1, 0, 0, 1}}, 0, 1, 2, 2) != 3) return 1;',
     '  for (int t = 0; t < 400; ++t) {',
     '    int n = 1 + rand() % 6, m = 1 + rand() % 6;',
     '    vector<vector<int>> g(n, vector<int>(m));',
     '    for (auto& row : g) for (int& x : row) x = rand() % 10 < 7;',
     '    vector<int> s = {rand() % n, rand() % m}, e = {rand() % n, rand() % m};',
     '    g[s[0]][s[1]] = g[e[0]][e[1]] = 1;',
-    '    if (fewestSteps(g, s, e) != ref(g, s, e)) return 1;',
+    '    if (fewestSteps(g, s[0], s[1], e[0], e[1]) != ref(g, s, e)) return 1;',
     '  }',
     '  return 0;',
     '}'
@@ -85,12 +85,12 @@ export default {
       idea: 'Give the start the distance $0$ and put it into the waiting line. Each free neighbour without a distance gets one more than the current cell and joins the line. Read off the distance of the target.',
       hasCallStack: false,
       pseudo: [
-        'procedure fewestSteps(grid, source, target):',
+        'procedure fewestSteps(grid, sr, sc, tr, tc):',
         '  rows = length of grid',
         '  cols = length of grid[0]',
-        '  dist = array of size rows filled with (array of size cols filled with -1)',
-        '  line = [source]',
-        '  dist[source[0]][source[1]] = 0',
+        '  dist = array of size rows filled with array of size cols filled with -1',
+        '  line = [[sr, sc]]',
+        '  dist[sr][sc] = 0',
         '  head = 0',
         '  while head < length of line:',
         '    cell = line[head]',
@@ -103,19 +103,19 @@ export default {
         '        if grid[r][c] == 1 and dist[r][c] == -1:',
         '          dist[r][c] = d + 1',
         '          append [r, c] to line',
-        '  return dist[target[0]][target[1]]'
+        '  return dist[tr][tc]'
       ],
       cpp: [
         '#include <vector>',
         'using namespace std;',
         '',
-        'int fewestSteps(vector<vector<int>> grid, vector<int> source, vector<int> target) {',
+        'int fewestSteps(vector<vector<int>> grid, int sr, int sc, int tr, int tc) {',
         '    int rows = static_cast<int>(grid.size());',
         '    int cols = static_cast<int>(grid[0].size());',
         '    vector<vector<int>> dist(rows, vector<int>(cols, -1));',
-        '    vector<vector<int>> line = {source};',
+        '    vector<vector<int>> line = {{sr, sc}};',
         '    vector<vector<int>> steps = {{-1, 0}, {0, 1}, {1, 0}, {0, -1}};',
-        '    dist[source[0]][source[1]] = 0;',
+        '    dist[sr][sc] = 0;',
         '    int head = 0;',
         '    while (head < static_cast<int>(line.size())) {',
         '        vector<int> cell = line[head];',
@@ -132,7 +132,7 @@ export default {
         '            }',
         '        }',
         '    }',
-        '    return dist[target[0]][target[1]];',
+        '    return dist[tr][tc];',
         '}'
       ],
       ladder: [
@@ -157,7 +157,7 @@ export default {
             { text: 'The one found last', why: 'That is depth first, and the distances can come out too large.' },
             { text: 'The one nearest to the target', why: 'You do not know that yet, because of the walls.' }
           ],
-          code: ['line = [source]', 'while the line has a waiting cell:', '  cell = the front of the line', '  spread to its new neighbours'],
+          code: ['line = [[sr, sc]]', 'while the line has a waiting cell:', '  cell = the front of the line', '  spread to its new neighbours'],
           added: [0, 1, 2, 3]
         },
         {
@@ -169,7 +169,7 @@ export default {
             { text: 'It gets $5$ and joins the line', why: 'A step costs $1$.' },
             { text: 'It gets $6$ but does not join', why: 'Then cells behind it would never be reached.' }
           ],
-          code: ['line = [source]', 'while the line has a waiting cell:', '  cell = the front of the line', '  d = distance of cell', '  for each free neighbour (r, c) without a distance:', '    dist[r][c] = d + 1', '    append [r, c] to line'],
+          code: ['line = [[sr, sc]]', 'while the line has a waiting cell:', '  cell = the front of the line', '  d = distance of cell', '  for each free neighbour (r, c) without a distance:', '    dist[r][c] = d + 1', '    append [r, c] to line'],
           added: [3, 4, 5, 6]
         },
         {
@@ -181,7 +181,7 @@ export default {
             { text: 'It holds the distance and the way back', why: 'The way back is not stored here.' },
             { text: 'It holds the distance and marks the walls', why: 'The walls are in `grid`. A wall and an unreached cell both have $-1$.' }
           ],
-          code: ['rows = length of grid', 'cols = length of grid[0]', 'dist = array of size rows filled with (array of size cols filled with -1)', 'line = [source]', 'dist[source[0]][source[1]] = 0', 'head = 0', 'while head < length of line:', '  cell = line[head]', '  head = head + 1', '  d = dist[cell[0]][cell[1]]', '  for each free neighbour (r, c) without a distance:', '    dist[r][c] = d + 1', '    append [r, c] to line'],
+          code: ['rows = length of grid', 'cols = length of grid[0]', 'dist = array of size rows filled with array of size cols filled with -1', 'line = [[sr, sc]]', 'dist[sr][sc] = 0', 'head = 0', 'while head < length of line:', '  cell = line[head]', '  head = head + 1', '  d = dist[cell[0]][cell[1]]', '  for each free neighbour (r, c) without a distance:', '    dist[r][c] = d + 1', '    append [r, c] to line'],
           added: [0, 1, 2, 4, 5, 6, 7, 8, 9]
         },
         {
@@ -193,7 +193,7 @@ export default {
             { text: 'Set it to $6$', why: 'That would replace a short way by a longer one.' },
             { text: 'Put it into the line again', why: 'It has had its turn or is still waiting for it.' }
           ],
-          code: ['rows = length of grid', 'cols = length of grid[0]', 'dist = array of size rows filled with (array of size cols filled with -1)', 'line = [source]', 'dist[source[0]][source[1]] = 0', 'head = 0', 'while head < length of line:', '  cell = line[head]', '  head = head + 1', '  d = dist[cell[0]][cell[1]]', '  for each step in [[-1, 0], [0, 1], [1, 0], [0, -1]]:', '    r = cell[0] + step[0]', '    c = cell[1] + step[1]', '    if r >= 0 and r < rows and c >= 0 and c < cols:', '      if grid[r][c] == 1 and dist[r][c] == -1:', '        dist[r][c] = d + 1', '        append [r, c] to line'],
+          code: ['rows = length of grid', 'cols = length of grid[0]', 'dist = array of size rows filled with array of size cols filled with -1', 'line = [[sr, sc]]', 'dist[sr][sc] = 0', 'head = 0', 'while head < length of line:', '  cell = line[head]', '  head = head + 1', '  d = dist[cell[0]][cell[1]]', '  for each step in [[-1, 0], [0, 1], [1, 0], [0, -1]]:', '    r = cell[0] + step[0]', '    c = cell[1] + step[1]', '    if r >= 0 and r < rows and c >= 0 and c < cols:', '      if grid[r][c] == 1 and dist[r][c] == -1:', '        dist[r][c] = d + 1', '        append [r, c] to line'],
           added: [10, 11, 12, 13, 14]
         },
         {
@@ -205,14 +205,14 @@ export default {
             { text: '$0$', why: '$0$ is only the distance of the start.' },
             { text: 'It never gets there, the loop goes on', why: 'Each cell joins at most once, so the line runs out.' }
           ],
-          code: ['procedure fewestSteps(grid, source, target):', '  rows = length of grid', '  cols = length of grid[0]', '  dist = array of size rows filled with (array of size cols filled with -1)', '  line = [source]', '  dist[source[0]][source[1]] = 0', '  head = 0', '  while head < length of line:', '    cell = line[head]', '    head = head + 1', '    d = dist[cell[0]][cell[1]]', '    for each step in [[-1, 0], [0, 1], [1, 0], [0, -1]]:', '      r = cell[0] + step[0]', '      c = cell[1] + step[1]', '      if r >= 0 and r < rows and c >= 0 and c < cols:', '        if grid[r][c] == 1 and dist[r][c] == -1:', '          dist[r][c] = d + 1', '          append [r, c] to line', '  return dist[target[0]][target[1]]'],
+          code: ['procedure fewestSteps(grid, sr, sc, tr, tc):', '  rows = length of grid', '  cols = length of grid[0]', '  dist = array of size rows filled with array of size cols filled with -1', '  line = [[sr, sc]]', '  dist[sr][sc] = 0', '  head = 0', '  while head < length of line:', '    cell = line[head]', '    head = head + 1', '    d = dist[cell[0]][cell[1]]', '    for each step in [[-1, 0], [0, 1], [1, 0], [0, -1]]:', '      r = cell[0] + step[0]', '      c = cell[1] + step[1]', '      if r >= 0 and r < rows and c >= 0 and c < cols:', '        if grid[r][c] == 1 and dist[r][c] == -1:', '          dist[r][c] = d + 1', '          append [r, c] to line', '  return dist[tr][tc]'],
           added: [0, 18]
         }
       ],
-      generateSteps({ grid, source, target }) {
+      generateSteps({ grid, sr, sc, tr, tc }) {
         const dist = grid.map((row) => row.map(() => -1));
-        const line = [[...source]];
-        dist[source[0]][source[1]] = 0;
+        const line = [[sr, sc]];
+        dist[sr][sc] = 0;
         let head = 0;
         let asks = 0;
         const steps = [];
@@ -223,7 +223,7 @@ export default {
           trays: [{ label: 'waiting (row,column)', items: line.slice(head).map(([r, c]) => ({ id: `w${r}:${c}`, val: `${r},${c}` })), active: [] }],
           ...o
         });
-        push({ say: `# is a wall and a dot is not reached yet. The start gets the distance 0. The target is row ${target[0]}, column ${target[1]}.`, vars: { head }, pseudoLine: [3, 4, 5, 6], cppLine: [6, 7, 9, 10] }, [[...source]]);
+        push({ say: `# is a wall and a dot is not reached yet. The start gets the distance 0. The target is row ${tr}, column ${tc}.`, vars: { head }, pseudoLine: [3, 4, 5, 6], cppLine: [6, 7, 9, 10] }, [[sr, sc]]);
         while (head < line.length) {
           const [r0, c0] = line[head++];
           const d = dist[r0][c0];
@@ -237,14 +237,14 @@ export default {
                 { text: String(d + 2), why: 'It takes one step to get there, not two.' },
                 { text: String(line.length), why: line.length === d + 1 ? 'It is one step more.' : 'That is how many cells have been found so far, not a distance.' }
               ].map((x, i) => (i === 2 && line.length <= d + 2 ? { text: 'They stay without a number', why: 'They have just been reached, so they get one.' } : x)) },
-              vars: { d, head }, pseudoLine: [8, 9, 10], cppLine: [12, 13, 14]
+              vars: { d, head }, pseudoLine: [10, 11, 12], cppLine: [14, 15, 16]
             }, [[r0, c0]]);
           }
           fresh.forEach(([r, c]) => { dist[r][c] = d + 1; line.push([r, c]); });
           push({ say: fresh.length ? `From distance ${d}: ${fresh.length} new cell${fresh.length > 1 ? 's get' : ' gets'} the distance ${d + 1}.` : `Row ${r0}, column ${c0} has no new neighbour.`, vars: { d, head }, pseudoLine: fresh.length ? [15, 16, 17] : [14, 15], cppLine: fresh.length ? [19, 20, 21] : [18, 19] }, [[r0, c0], ...fresh]);
         }
-        const result = dist[target[0]][target[1]];
-        push({ say: result < 0 ? 'The target was never reached, so the answer is -1.' : `The target has the distance ${result}.`, vars: { head }, pseudoLine: 18, cppLine: 26, result }, [[...target]]);
+        const result = dist[tr][tc];
+        push({ say: result < 0 ? 'The target was never reached, so the answer is -1.' : `The target has the distance ${result}.`, vars: { head }, pseudoLine: 18, cppLine: 26, result }, [[tr, tc]]);
         return steps;
       }
     }
