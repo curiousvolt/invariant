@@ -191,7 +191,10 @@ export const WRITTEN = new Set([
   'minimum-cost-to-connect-sticks',
   'merge-k-sorted-lists',
   'connected-components',
-  'surrounded-regions'
+  'surrounded-regions',
+  'hand-of-straights',
+  'number-of-distinct-islands',
+  'alient-dictionary'
 ]);
 
 export function isWritten(slug) {
