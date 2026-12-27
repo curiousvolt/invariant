@@ -306,7 +306,7 @@ export default {
   ],
   cost: {
     time: '$O(n^2 \\log n)$',
-    timeExplain: 'Each of the $n^2$ cells looks at four neighbours. Finding a leader takes about $\\log n$ steps at most on average, since the ways are made shorter each time.',
+    timeExplain: 'Each of the $n^2$ cells looks at four neighbours. Finding a leader takes about $\\log n$ steps on average, since the ways are made shorter each time.',
     space: '$O(n^2)$',
     spaceExplain: 'The leaders and the place of each height.'
   },
