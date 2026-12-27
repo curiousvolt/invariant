@@ -234,7 +234,9 @@ export const WRITTEN = new Set([
   'single-element-in-sorted-array',
   'find-nth-root-of-a-number',
   'find-peak-element',
-  'median-of-2-sorted-arrays'
+  'median-of-2-sorted-arrays',
+  'kth-element-of-2-sorted-arrays',
+  'minimise-max-distance-to-gas-stations'
 ]);
 
 export function isWritten(slug) {
