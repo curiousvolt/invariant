@@ -147,7 +147,9 @@ export const WRITTEN = new Set([
   'sliding-window-maximum',
   'bridges-in-graph',
   'print-all-nodes-at-a-distance-of-k-in-bt',
-  'search-insert-position'
+  'search-insert-position',
+  'floor-and-ceil-in-sorted-array',
+  'count-occurrences-in-a-sorted-array'
 ]);
 
 export function isWritten(slug) {
