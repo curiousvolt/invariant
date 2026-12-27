@@ -160,7 +160,10 @@ export const WRITTEN = new Set([
   'string-to-integer-atoi',
   'subsets-ii',
   'combination-sum-ii',
-  'letter-combinations-of-a-phone-number'
+  'letter-combinations-of-a-phone-number',
+  'palindrome-partitioning',
+  'word-search',
+  'sudoko-solver'
 ]);
 
 export function isWritten(slug) {

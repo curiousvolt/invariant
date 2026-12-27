@@ -277,8 +277,8 @@ export default {
       q: 'How does this task differ from the first "Combination Sum"?',
       choices: [
         { text: 'After taking a number, the search goes on behind it', why: 'There, the same number may be taken again.', right: true },
-        { text: 'The target may be missed by one', why: 'The sum must still be exact.' },
-        { text: 'The groups may be in any order twice', why: 'Here too, each group appears once.' }
+        { text: 'There, the same group may be written down twice', why: 'Both want each group once.' },
+        { text: 'Here the target may be missed by one', why: 'The sum must be exact in both.' }
       ]
     },
     {
