@@ -259,7 +259,10 @@ export const WRITTEN = new Set([
   'expression-add-operators',
   'introduction-to-singly-linkedlist',
   'traversal-in-linked-list',
-  'deletion-in-linked-list'
+  'deletion-in-linked-list',
+  'insertion-in-linked-list',
+  'deletion-of-the-head-of-ll',
+  'deletion-of-the-tail-of-ll'
 ]);
 
 export function isWritten(slug) {
