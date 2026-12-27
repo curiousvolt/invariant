@@ -22,7 +22,7 @@ export default {
   topic: 'linked-list',
   title: 'Deletion of the Kth Element of Linked List',
   summary: 'Remove node number $k$ of a linked list, counted from $1$. The list has at least $k$ nodes. Return the head.',
-  defaultInput: { head: [5, 8, 3, 9], k: 3 },
+  defaultInput: { head: [5, 8, 6, 9], k: 3 },
   extraInputs: [{ head: [4], k: 1 }, { head: [1, 2, 3], k: 3 }, { head: [7, 6], k: 1 }],
   makeInput() {
     const pool = Array.from({ length: 20 }, (_, i) => i + 1).sort(() => Math.random() - 0.5);
