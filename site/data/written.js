@@ -288,7 +288,10 @@ export const WRITTEN = new Set([
   'segregate-odd-and-even-nodes-in-ll',
   "sort-a-ll-of-0's-1's-and-2's",
   'remove-nth-node-from-the-back-of-the-ll',
-  'add-one-to-a-number-represented-by-ll'
+  'add-one-to-a-number-represented-by-ll',
+  'find-middle-of-linked-list',
+  'delete-the-middle-node-in-ll',
+  'check-if-ll-is-palindrome-or-not'
 ]);
 
 export function isWritten(slug) {
