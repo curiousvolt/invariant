@@ -382,7 +382,9 @@ export const WRITTEN = new Set([
   'introduction-to-graph',
   'word-ladder-i',
   'word-ladder-ii',
-  'print-shortest-path-'
+  'print-shortest-path-',
+  "kosaraju's-algorithm",
+  'articulation-point-in-graph'
 ]);
 
 export function isWritten(slug) {
