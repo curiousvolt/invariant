@@ -334,7 +334,10 @@ export const WRITTEN = new Set([
   'implement-min-stack',
   'celebrity-problem',
   'lru-cache',
-  'lfu-cache'
+  'lfu-cache',
+  'pre,-post,-inorder-in-one-traversal',
+  'check-if-two-trees-are-identical-or-not',
+  'check-for-symmetrical-bts'
 ]);
 
 export function isWritten(slug) {
