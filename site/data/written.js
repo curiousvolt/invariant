@@ -48,7 +48,8 @@ export const WRITTEN = new Set([
   'top-k-frequent-elements',
   'longest-subarray-with-sum-k',
   'largest-subarray-with-sum-0',
-  'count-subarrays-with-given-sum'
+  'count-subarrays-with-given-sum',
+  'count-subarrays-with-given-xor-k'
 ]);
 
 export function isWritten(slug) {
