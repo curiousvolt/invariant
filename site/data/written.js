@@ -181,7 +181,9 @@ export const WRITTEN = new Set([
   'maximum-rectangles',
   'sum-of-subarray-ranges',
   'preorder-traversal',
-  'postorder-traversal'
+  'postorder-traversal',
+  'check-for-balanced-binary-tree',
+  'print-root-to-leaf-path-in-bt'
 ]);
 
 export function isWritten(slug) {
