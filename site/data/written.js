@@ -56,7 +56,8 @@ export const WRITTEN = new Set([
   'binary-subarrays-with-sum',
   'longest-repeating-character-replacement',
   'minimum-window-substring-',
-  'search-x-in-sorted-array'
+  'search-x-in-sorted-array',
+  'lower-bound-'
 ]);
 
 export function isWritten(slug) {
