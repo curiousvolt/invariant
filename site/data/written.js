@@ -157,7 +157,10 @@ export const WRITTEN = new Set([
   'painters-partition',
   'book-allocation-problem',
   'roman-to-integer',
-  'string-to-integer-atoi'
+  'string-to-integer-atoi',
+  'subsets-ii',
+  'combination-sum-ii',
+  'letter-combinations-of-a-phone-number'
 ]);
 
 export function isWritten(slug) {
