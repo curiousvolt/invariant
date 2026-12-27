@@ -220,7 +220,7 @@ export default {
         let copies = 0;
         let asks = 0;
         const push = (at, active, o) => steps.push({ items: [], graph: draw(vals, copies, { ...next }, { ...rnd }, at === null ? {} : { node: `o${at}` }, active), vars: {}, ...o });
-        push(null, [], { say: 'Each node has a dark arrow to the next one and a red arrow to a random one. The map is empty.', pseudoLine: 1, cppLine: [11, 12] });
+        push(null, [], { say: 'Plain arrows lead to the next node, coloured ones to a random node. The map is empty.', pseudoLine: 1, cppLine: [11, 12] });
         for (let i = 0; i < n; i++) {
           copies++;
           push(i, [`o${i}`, `c${i}`], { say: `Make a copy of ${vals[i]} and note that it belongs to this node.`, pseudoLine: [2, 3], cppLine: [14, 15, 16] });
@@ -376,7 +376,7 @@ export default {
           push(null, [], { say: 'The copy is empty too.', pseudoLine: 1, cppLine: 11, result: [] });
           return steps;
         }
-        push(0, ['o0'], { say: 'Dark arrows lead to the next node, red ones to a random node. First insert the copies.', pseudoLine: 2, cppLine: [13, 14] });
+        push(0, ['o0'], { say: 'Plain arrows lead to the next node, coloured ones to a random node. First insert the copies.', pseudoLine: 2, cppLine: [13, 14] });
         for (let i = 0; i < n; i++) {
           copies++;
           next[`c${i}`] = next[`o${i}`];
