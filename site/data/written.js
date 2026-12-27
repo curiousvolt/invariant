@@ -98,7 +98,9 @@ export const WRITTEN = new Set([
   'task-scheduler',
   'find-median-from-data-stream',
   'next-greater-element',
-  'next-smaller-element'
+  'next-smaller-element',
+  'balanced-paranthesis',
+  'asteroid-collision'
 ]);
 
 export function isWritten(slug) {
