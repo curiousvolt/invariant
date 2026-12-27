@@ -58,7 +58,7 @@ export default {
     question: 'The packages weigh $3, 2, 2, 4, 1, 4$. The total is $16$ and you have $3$ days. Someone says that a capacity of $6$ must do, since $3 \\times 6 = 18$. How many days does it really take?',
     choices: ['$3$ days', '$4$ days', '$2$ days'],
     correctIndex: 0,
-    explanation: 'Day $1$ takes $3 + 2$, day $2$ takes $2 + 4$ and day $3$ takes $1 + 4$. Here the guess is right, but only because you loaded and checked: with the order $5, 5, 5, 1$ the total is $16$ too, and capacity $6$ needs $3$ days with every ship but the last holding just one package.'
+    explanation: 'Day $1$ takes $3 + 2$, day $2$ takes $2 + 4$ and day $3$ takes $1 + 4$. Here the guess is right, but the sum alone does not prove it. The packages $4, 4, 4, 4$ also weigh $16$, and with capacity $6$ they need $4$ days, because no two of them fit together.'
   },
   onlyOneNote: 'You could try the capacities one by one, as the first approach in "Koko eating bananas" does with speeds. Here the new parts are the check and the two ends of the search.',
   approaches: [
@@ -214,13 +214,13 @@ export default {
           trays: [{ label: 'ships (one per day)', items: ships.map((s, d) => ({ id: `d${d}`, val: s.join('+') })), active: ships.length ? [ships.length - 1] : [] }],
           ...o
         });
-        push({ say: `The heaviest package is ${low} and all together weigh ${high}. The answer is between these two.`, vars: { days, low, high }, pseudoLine: [10, 11, 12, 13, 14], cppLine: [19, 20, 21, 22, 23] });
+        push({ say: `The heaviest package is ${low} and all together weigh ${high}. The answer is between these two.`, vars: { days, low, high }, pseudoLine: [10, 11, 12, 13, 14], cppLine: [18, 19, 20, 21, 22] });
         let first = true;
         while (low < high) {
           const mid = low + Math.floor((high - low) / 2);
           ships = [[]];
           let load = 0;
-          push({ say: `Guess a capacity of ${mid}. Load the first ship.`, vars: { days, low, high, mid }, pseudoLine: [16, 1, 2], cppLine: [26, 5, 6] });
+          push({ say: `Guess a capacity of ${mid}. Load the first ship.`, vars: { days, low, high, mid }, pseudoLine: [16, 1, 2], cppLine: [25, 5, 6] });
           weights.forEach((w, i) => {
             const over = load + w > mid;
             if (over && first && asks < 1) {
@@ -263,12 +263,12 @@ export default {
                   { text: `It is ${mid}`, why: ok ? 'You have not ruled out the smaller ones.' : 'It has just failed.' }
                 ]
               },
-              vars: { days, low, high, mid, used }, pseudoLine: 17, cppLine: 27
+              vars: { days, low, high, mid, used }, pseudoLine: 17, cppLine: 26
             });
           }
           if (ok) high = mid;
           else low = mid + 1;
-          push({ say: ok ? `${used} day${used === 1 ? '' : 's'} is within ${days}. Try smaller: high becomes ${high}.` : `${used} days are too many. Try larger: low becomes ${low}.`, vars: { days, low, high, mid }, pseudoLine: ok ? [17, 18] : [19, 20], cppLine: ok ? [27, 28] : [29, 30] });
+          push({ say: ok ? `${used} day${used === 1 ? '' : 's'} fit${used === 1 ? 's' : ''} into ${days}. Try smaller: high becomes ${high}.` : `${used} days are too many. Try larger: low becomes ${low}.`, vars: { days, low, high, mid }, pseudoLine: ok ? [17, 18] : [19, 20], cppLine: ok ? [26, 27] : [28, 29] });
         }
         if (first) {
           push({
@@ -281,10 +281,10 @@ export default {
                 { text: 'Twice the package', why: 'That works, but it is not the smallest.' }
               ]
             },
-            vars: { days, low, high }, pseudoLine: 15, cppLine: 25
+            vars: { days, low, high }, pseudoLine: 15, cppLine: 24
           });
         }
-        push({ say: `One capacity is left: ${low}.`, vars: { days, low, high }, pseudoLine: 21, cppLine: 33, result: low });
+        push({ say: `One capacity is left: ${low}.`, vars: { days, low, high }, pseudoLine: 21, cppLine: 32, result: low });
         return steps;
       }
     }

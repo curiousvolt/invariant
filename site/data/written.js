@@ -61,7 +61,8 @@ export const WRITTEN = new Set([
   'upper-bound',
   'first-and-last-occurrence',
   'koko-eating-bananas',
-  'capacity-to-ship-packages-within-d-days'
+  'capacity-to-ship-packages-within-d-days',
+  'split-array---largest-sum'
 ]);
 
 export function isWritten(slug) {
