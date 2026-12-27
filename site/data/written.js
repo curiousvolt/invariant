@@ -203,7 +203,8 @@ export const WRITTEN = new Set([
   'bellman-ford-algorithm',
   'floyd-warshall-algorithm',
   'find-the-city-with-the-smallest-number-of-neighbors',
-  'number-of-islands-ii'
+  'number-of-islands-ii',
+  'making-a-large-island'
 ]);
 
 export function isWritten(slug) {
