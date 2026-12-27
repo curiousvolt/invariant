@@ -339,7 +339,7 @@ export default {
               ask: { q: `Can ${s} be made with the ${x} and some of the numbers before it?`, choices: [
                 { text: `It can, since ${s - x} can be reached`, why: ok ? `${s - x} + ${x} = ${s}.` : `Look at the table: ${s - x} cannot be reached.`, right: ok },
                 { text: `It cannot, since ${s - x} cannot be reached`, why: ok ? `Look at the table: ${s - x} can be reached.` : `${s} - ${x} = ${s - x}, and that sum is missing.`, right: !ok },
-                { text: `It can, because ${x} is smaller than ${s}`, why: `The other ${s - x} must come from the numbers before.` }
+                { text: `It can, because ${x} is not larger than ${s}`, why: `The other ${s - x} must come from the numbers before.` }
               ] },
               vars: { x, target }, pseudoLine: [3, 4], cppLine: [6, 7], active: [i]
             });
