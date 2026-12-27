@@ -204,7 +204,11 @@ export const WRITTEN = new Set([
   'floyd-warshall-algorithm',
   'find-the-city-with-the-smallest-number-of-neighbors',
   'number-of-islands-ii',
-  'making-a-large-island'
+  'making-a-large-island',
+  'most-stones-removed-with-same-row-or-column',
+  'frog-jump-with-k-distances',
+  'house-robber',
+  "ninja's-training"
 ]);
 
 export function isWritten(slug) {
