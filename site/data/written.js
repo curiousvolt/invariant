@@ -112,7 +112,9 @@ export const WRITTEN = new Set([
   'minimum-coins',
   'coin-change-ii',
   'partition-equal-subset-sum',
-  'target-sum'
+  'target-sum',
+  'grid-unique-paths',
+  'unique-paths-ii'
 ]);
 
 export function isWritten(slug) {
