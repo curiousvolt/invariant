@@ -146,7 +146,8 @@ export const WRITTEN = new Set([
   'trapping-rainwater',
   'sliding-window-maximum',
   'bridges-in-graph',
-  'print-all-nodes-at-a-distance-of-k-in-bt'
+  'print-all-nodes-at-a-distance-of-k-in-bt',
+  'search-insert-position'
 ]);
 
 export function isWritten(slug) {
