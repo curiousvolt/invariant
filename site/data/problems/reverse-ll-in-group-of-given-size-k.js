@@ -216,7 +216,7 @@ export default {
           const o = { say: last === null ? `Only ${left} ${left === 1 ? 'node is' : 'nodes are'} left behind ${name(before)}. That is no full group.` : `${k} ${k === 1 ? 'step' : 'steps'} after ${name(before)} stands ${name(last)}. The group is full.`, pseudoLine: [3, 4], cppLine: [12, 13, 14, 15] };
           if (asks < 3) {
             asks++;
-            o.ask = ask(`Behind ${name(before)}, ${left} ${left === 1 ? 'node is' : 'nodes are'} left. k is ${k}. What now?`, ['Turn the next group', last === null ? 'There are not enough nodes.' : 'There are enough nodes.', last !== null], ['Leave the rest as it is', last === null ? 'Fewer than k nodes stay in their order.' : 'A full group is left.', last === null], ['Turn all that is left', left === k ? 'Only one group at a time is looked at.' : 'Groups have k nodes.']);
+            o.ask = ask(`Behind ${name(before)}, ${left} ${left === 1 ? 'node is' : 'nodes are'} left. k is ${k}. What now?`, ['Turn the next group', last === null ? 'There are not enough nodes.' : 'There are enough nodes.', last !== null], ['Leave the rest as it is', last === null ? 'Fewer than k nodes stay in their order.' : 'A full group is left.', last === null], last === null ? ['Turn all that is left', 'Only full groups are turned.'] : [`Turn the next ${k + 1} nodes`, `Groups have ${k} ${k === 1 ? 'node' : 'nodes'}.`]);
           }
           push({ before, last }, o);
           if (last === null) {
