@@ -63,7 +63,10 @@ export const WRITTEN = new Set([
   'koko-eating-bananas',
   'capacity-to-ship-packages-within-d-days',
   'split-array---largest-sum',
-  'aggressive-cows'
+  'aggressive-cows',
+  'n-meetings-in-one-room',
+  'merge-intervals',
+  'non-overlapping-intervals'
 ]);
 
 export function isWritten(slug) {
