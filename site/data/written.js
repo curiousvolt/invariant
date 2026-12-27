@@ -166,7 +166,11 @@ export const WRITTEN = new Set([
   'sudoko-solver',
   'fractional-knapsack',
   'job-sequencing-problem',
-  'insert-interval'
+  'insert-interval',
+  'assign-cookies',
+  'maximum-points-you-can-obtain-from-cards-',
+  'fruit-into-baskets',
+  'longest-substring-with-at-most-k-distinct-characters'
 ]);
 
 export function isWritten(slug) {
