@@ -143,7 +143,10 @@ export const WRITTEN = new Set([
   'minimum-cost-to-cut-the-stick',
   'burst-balloons',
   'candy',
-  'trapping-rainwater'
+  'trapping-rainwater',
+  'sliding-window-maximum',
+  'bridges-in-graph',
+  'print-all-nodes-at-a-distance-of-k-in-bt'
 ]);
 
 export function isWritten(slug) {
