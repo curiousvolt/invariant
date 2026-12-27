@@ -46,7 +46,8 @@ export const WRITTEN = new Set([
   'basic-hashing',
   'longest-consecutive-sequence-in-an-array',
   'top-k-frequent-elements',
-  'longest-subarray-with-sum-k'
+  'longest-subarray-with-sum-k',
+  'largest-subarray-with-sum-0'
 ]);
 
 export function isWritten(slug) {
