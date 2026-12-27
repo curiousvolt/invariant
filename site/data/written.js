@@ -59,7 +59,8 @@ export const WRITTEN = new Set([
   'search-x-in-sorted-array',
   'lower-bound-',
   'upper-bound',
-  'first-and-last-occurrence'
+  'first-and-last-occurrence',
+  'koko-eating-bananas'
 ]);
 
 export function isWritten(slug) {
