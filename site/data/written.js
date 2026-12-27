@@ -248,7 +248,10 @@ export const WRITTEN = new Set([
   'longest-palindromic-substring',
   'sum-of-beauty-of-all-substrings',
   'count-good-numbers',
-  'reverse-a-stack'
+  'reverse-a-stack',
+  'check-if-there-exists-a-subsequence-with-sum-k',
+  'count-all-subsequences-with-sum-k',
+  'subsets-i'
 ]);
 
 export function isWritten(slug) {
