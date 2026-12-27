@@ -47,7 +47,8 @@ export const WRITTEN = new Set([
   'longest-consecutive-sequence-in-an-array',
   'top-k-frequent-elements',
   'longest-subarray-with-sum-k',
-  'largest-subarray-with-sum-0'
+  'largest-subarray-with-sum-0',
+  'count-subarrays-with-given-sum'
 ]);
 
 export function isWritten(slug) {
