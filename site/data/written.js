@@ -199,7 +199,11 @@ export const WRITTEN = new Set([
   'shortest-path-in-dag',
   'shortest-path-in-undirected-graph-with-unit-weights',
   'minimum-multiplications-to-reach-end',
-  'number-of-ways-to-arrive-at-destination'
+  'number-of-ways-to-arrive-at-destination',
+  'bellman-ford-algorithm',
+  'floyd-warshall-algorithm',
+  'find-the-city-with-the-smallest-number-of-neighbors',
+  'number-of-islands-ii'
 ]);
 
 export function isWritten(slug) {
