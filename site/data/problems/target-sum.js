@@ -13,9 +13,11 @@ export default {
   defaultInput: { nums: [1, 2, 3, 2], target: 4 },
   extraInputs: [{ nums: [1], target: 1 }, { nums: [1, 1, 1], target: 1 }, { nums: [2, 3], target: 2 }, { nums: [0, 1], target: -1 }],
   makeInput() {
-    const nums = Array.from({ length: 4 }, () => 1 + Math.floor(Math.random() * 4));
+    const nums = Array.from({ length: 4 }, () => 1 + Math.floor(Math.random() * 3));
     const total = nums.reduce((a, b) => a + b, 0);
-    return { nums, target: total - 2 * (2 + Math.floor(Math.random() * 3)) + (Math.random() < 0.12 ? 1 : 0) };
+    // the picks must make at most 8, so that the table stays narrow
+    const goal = Math.min(8, total - 2 - Math.floor(Math.random() * 3));
+    return { nums, target: 2 * goal - total + (Math.random() < 0.12 ? 1 : 0) };
   },
   expected({ nums, target }) {
     // all signs, one number after the other
