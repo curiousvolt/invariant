@@ -167,7 +167,7 @@ export default {
         const flipped = n ^ mask;
         const wide = width(n, mask);
         const steps = [];
-        const rows = [['n', n], ['mask', null], ['on', null], ['off', null], ['flipped', null]];
+        const rows = [['n', n], ['mask', null], ['on', null], ['off', null], ['flip', null]];
         const push = (o, at, active = []) => steps.push({ items: [], grid: asTiles(bits(rows.map((r) => [...r]), wide, { active, done: at ? [[0, i], [1, i]] : [] })), ...o });
         const now = (n >> i) & 1;
         push({ say: `${n} in binary. Bit ${i} is ${now}. The places are counted from the right.`, vars: { n, i }, pseudoLine: 0, cppLine: 3 }, false, [[0, i]]);
