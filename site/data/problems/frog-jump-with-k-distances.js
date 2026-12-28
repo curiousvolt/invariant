@@ -179,7 +179,7 @@ export default {
         cost[0] = 0;
         const steps = [];
         let asks = 0;
-        const push = (o, hot = [], from = []) => steps.push({ items: [], grid: cells([['stone', ...heights.map((_, i) => i)], ['height', ...heights], ['cost', ...cost]], hot.map((i) => [2, i + 1]), from.flatMap((i) => [[1, i + 1], [2, i + 1]])), vars: { k }, ...o });
+        const push = (o, hot = [], from = []) => steps.push({ items: [], grid: cells([['no.', ...heights.map((_, i) => i)], ['high', ...heights], ['cost', ...cost]], hot.map((i) => [2, i + 1]), from.flatMap((i) => [[1, i + 1], [2, i + 1]])), vars: { k }, ...o });
         push({ say: 'The frog begins on stone 0, so its cost is 0.', pseudoLine: [1, 2], cppLine: [6, 7] }, [0]);
         for (let i = 1; i < n; i++) {
           const list = [];
