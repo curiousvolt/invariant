@@ -197,7 +197,7 @@ export default {
         const steps = [];
         const n = head.length;
         // node 0 is the dummy, nodes 1..n are the list
-        const val = ['dummy', ...head];
+        const val = ['D', ...head];
         const next = val.map((_, i) => (i < n ? i + 1 : null));
         let order = val.map((_, i) => i);
         let asks = 0;
@@ -208,7 +208,7 @@ export default {
         };
         const name = (i) => (i === null ? 'null' : val[i]);
         let before = 0;
-        push({ before }, { say: 'A dummy node stands before the head. before starts there.', pseudoLine: [1, 2], cppLine: [9, 10, 11] });
+        push({ before }, { say: 'A dummy node, D, stands before the head. before starts there.', pseudoLine: [1, 2], cppLine: [9, 10, 11] });
         for (;;) {
           const left = order.length - 1 - order.indexOf(before);
           let last = before;
