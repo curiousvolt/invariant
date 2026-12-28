@@ -185,7 +185,7 @@ export default {
         // place each node at its rank in the merged list, a on top and b below
         const ranked = [...a.map((v, i) => [v, 'a', i]), ...b.map((v, i) => [v, 'b', i])].sort((x, y) => x[0] - y[0] || (x[1] < y[1] ? -1 : x[1] > y[1] ? 1 : x[2] - y[2]));
         const total = ranked.length;
-        const nodes = [{ id: 'd', val: 'dummy', x: 0, y: 30 }, ...ranked.map(([val, l, i], r) => ({ id: `${l}${i}`, val, x: Math.round((100 * (r + 1)) / Math.max(1, total)), y: l === 'a' ? 0 : 60 }))];
+        const nodes = [{ id: 'd', val: 'D', x: 0, y: 30 }, ...ranked.map(([val, l, i], r) => ({ id: `${l}${i}`, val, x: Math.round((100 * (r + 1)) / Math.max(1, total)), y: l === 'a' ? 0 : 60 }))];
         const next = {};
         a.slice(1).forEach((_, i) => { next[`a${i}`] = `a${i + 1}`; });
         b.slice(1).forEach((_, i) => { next[`b${i}`] = `b${i + 1}`; });
@@ -195,7 +195,7 @@ export default {
           const pointers = { ...(i < a.length ? { a: `a${i}` } : {}), ...(j < b.length ? { b: `b${j}` } : {}), last };
           steps.push({ items: [], graph: { layout: 'free', directed: true, nodes, edges: Object.entries(next).map(([from, to]) => ({ from, to, ...(from === 'd' || taken.includes(from) ? { tone: 'sage' } : {}) })), pointers, active: Object.entries(pointers).filter(([k]) => k !== 'last').map(([, v]) => v), done: [...taken] }, vars: {}, ...o });
         };
-        push({ say: 'The result has only the dummy node. last points to it.', pseudoLine: [1, 2], cppLine: [9, 10] });
+        push({ say: 'The result has only the dummy node, D. last points to it.', pseudoLine: [1, 2], cppLine: [9, 10] });
         while (i < a.length && j < b.length) {
           const [x, y] = [a[i], b[j]];
           const left = x <= y;
