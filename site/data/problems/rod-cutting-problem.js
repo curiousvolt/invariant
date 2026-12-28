@@ -14,10 +14,10 @@ export default {
   title: 'Rod cutting problem',
   summary: 'A rod has the length $n$. A price list says what a piece of length $1$, $2$, up to $n$ sells for. Cut the rod so that all pieces together bring as much money as possible. (You may also sell it in one piece.)',
   defaultInput: { price: [2, 5, 7, 8, 10] },
-  extraInputs: [{ price: [4] }, { price: [1, 5, 8, 9, 10, 17, 17, 20] }, { price: [3, 1, 1] }],
+  extraInputs: [{ price: [4] }, { price: [1, 5, 8, 9, 10] }, { price: [3, 1, 1] }],
   makeInput() {
     let p = 0;
-    return { price: Array.from({ length: 6 }, () => (p += Math.floor(Math.random() * 5))) };
+    return { price: Array.from({ length: 5 }, () => (p += Math.floor(Math.random() * 5))) };
   },
   expected({ price }) {
     const go = (left, most) => {
@@ -181,7 +181,7 @@ export default {
         const best = [0, ...Array(n).fill('·')];
         const steps = [];
         let asks = 0;
-        const push = (o, hot = [], from = [], p = []) => steps.push({ items: [], grid: cells([['length', ...best.map((_, i) => i)], ['price', '', ...price], ['best', ...best]], hot.map((i) => [2, i + 1]), [...from.map((i) => [2, i + 1]), ...p.map((i) => [1, i + 1])]), ...o });
+        const push = (o, hot = [], from = [], p = []) => steps.push({ items: [], grid: cells([['long', ...best.map((_, i) => i)], ['price', '', ...price], ['best', ...best]], hot.map((i) => [2, i + 1]), [...from.map((i) => [2, i + 1]), ...p.map((i) => [1, i + 1])]), ...o });
         push({ say: 'A rod of length 0 brings nothing.', pseudoLine: [1, 2], cppLine: [4, 5] }, [0]);
         for (let len = 1; len <= n; len++) {
           const list = Array.from({ length: len }, (_, i) => [i + 1, price[i] + best[len - i - 1]]);
