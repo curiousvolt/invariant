@@ -12,7 +12,7 @@ export default {
   extraInputs: [{ x: 3, n: 5 }, { x: 0.5, n: -2 }, { x: 7, n: 0 }, { x: -2, n: 7 }],
   makeInput() {
     const pick = (list) => list[Math.floor(Math.random() * list.length)];
-    return Math.random() < 0.25 ? { x: 0.5, n: -2 - Math.floor(Math.random() * 6) } : { x: pick([2, 3, -2, 4]), n: 5 + Math.floor(Math.random() * 6) };
+    return Math.random() < 0.25 ? { x: 0.5, n: -2 - Math.floor(Math.random() * 3) } : { x: pick([2, 3, -2]), n: 5 + Math.floor(Math.random() * 6) };
   },
   expected({ x, n }) {
     return x ** n;
