@@ -173,7 +173,7 @@ export default {
         let asks = 0;
         let best = [...points[0]];
         shown[0] = [...best];
-        const push = (o, hot = [], from = []) => steps.push({ items: [], grid: cells([['day', ...names, '', ...names.map((x) => `best ${x}`)], ...points.map((p, d) => [d, ...p, '', ...shown[d]])], hot, from), vars: { a: best[0], b: best[1], c: best[2] }, ...o });
+        const push = (o, hot = [], from = []) => steps.push({ items: [], grid: cells([['day', ...names, '', ...names], ...points.map((p, d) => [d, ...p, '', ...shown[d]])], hot, from), vars: { a: best[0], b: best[1], c: best[2] }, ...o });
         push({ say: 'Left are the points, right the best totals. On the first day the totals are the points.', pseudoLine: 1, cppLine: 5 }, [[1, 5], [1, 6], [1, 7]]);
         for (let d = 1; d < n; d++) {
           const next = [0, 1, 2].map((x) => points[d][x] + Math.max(...best.filter((_, y) => y !== x)));
