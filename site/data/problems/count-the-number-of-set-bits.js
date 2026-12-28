@@ -306,7 +306,7 @@ export default {
             }, [['n', x], ['n - 1', x - 1]], { active: [[0, at]] });
           }
           count++;
-          push({ say: `The lowest 1, at place ${at}, is gone. ${next} is left, and the count is ${count}.`, vars: { n: next, count }, pseudoLine: [1, 2, 3], cppLine: [2, 3, 4] }, [['n', x], ['n - 1', x - 1], ['new n', next]], { active: [[2, at]] });
+          push({ say: `The lowest 1, at place ${at}, is gone. ${next} is left, and the count is ${count}.`, vars: { n: next, count }, pseudoLine: [1, 2, 3], cppLine: [2, 3, 4] }, [['n', x], ['n - 1', x - 1], ['new', next]], { active: [[2, at]] });
           x = next;
         }
         push({ say: `Nothing is left. ${n} has ${count} bit${count === 1 ? '' : 's'} that ${count === 1 ? 'is' : 'are'} on.`, vars: { n: x, count }, pseudoLine: [1, 4], cppLine: [2, 6], result: count }, [['n', x]]);
