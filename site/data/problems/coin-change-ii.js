@@ -14,7 +14,7 @@ export default {
   extraInputs: [{ coins: [2, 4, 10], amount: 10 }, { coins: [5], amount: 5 }, { coins: [2], amount: 3 }, { coins: [1, 2, 3, 5], amount: 5 }],
   makeInput() {
     const coins = [1, 2, 3, 4, 5, 6].filter(() => Math.random() < 0.5);
-    return { coins: coins.length ? coins : [2], amount: 6 + Math.floor(Math.random() * 4) };
+    return { coins: coins.length ? coins : [2], amount: 5 + Math.floor(Math.random() * 4) };
   },
   expected({ coins, amount }) {
     // choose how often each coin is used
