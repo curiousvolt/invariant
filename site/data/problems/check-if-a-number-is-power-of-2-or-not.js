@@ -7,7 +7,7 @@ const ask = (q, ...all) => {
 // Rows of bits, each as [name, number]; the bits at the places in `on` are lit.
 const table = (list, on = []) => {
   const wide = Math.max(4, ...list.map(([, x]) => (x || 0).toString(2).length));
-  const rows = [['worth', ...Array.from({ length: wide }, (_, k) => 2 ** (wide - 1 - k))], ...list.map(([name, x]) => [name, ...Array.from({ length: wide }, (_, k) => (x >> (wide - 1 - k)) & 1)])];
+  const rows = [['', ...Array.from({ length: wide }, (_, k) => 2 ** (wide - 1 - k))], ...list.map(([name, x]) => [name, ...Array.from({ length: wide }, (_, k) => (x >> (wide - 1 - k)) & 1)])];
   return { rows: rows.map((row, r) => row.map((val, c) => ({ id: `${r}-${c}`, val }))), active: on.map(([r, place]) => [r + 1, wide - place]), done: [] };
 };
 
