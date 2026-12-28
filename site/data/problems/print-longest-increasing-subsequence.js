@@ -16,10 +16,10 @@ export default {
   topic: 'dp',
   title: 'Print Longest Increasing Subsequence',
   summary: 'From a list of numbers, strike out some so that the rest rises from left to right and is as long as possible. Give back these numbers, not only how many there are. (If several are equally long, any of them counts. This lesson returns the one that its method finds.)',
-  defaultInput: { nums: [10, 22, 9, 33, 21, 50, 41, 60] },
+  defaultInput: { nums: [10, 22, 9, 33, 21, 50] },
   extraInputs: [{ nums: [5] }, { nums: [9, 7, 5] }, { nums: [1, 2, 3, 4] }, { nums: [3, 3, 3] }],
   makeInput() {
-    return { nums: Array.from({ length: 7 }, () => 1 + Math.floor(Math.random() * 30)) };
+    return { nums: Array.from({ length: 6 }, () => 1 + Math.floor(Math.random() * 30)) };
   },
   expected({ nums }) {
     const long = (i) => 1 + Math.max(0, ...nums.map((_, j) => (j < i && nums[j] < nums[i] ? long(j) : 0)));
@@ -215,7 +215,7 @@ export default {
         let asks = 0;
         let end = 0;
         let answer = [];
-        const push = (o, hot = [], old = []) => steps.push({ items: [], grid: cells([['place', ...nums.map((_, i) => i)], ['number', ...nums], ['length', ...long], ['before', ...from.map((x) => (x < 0 ? '–' : x))]], hot.flatMap((i) => [[1, i + 1], [2, i + 1], [3, i + 1]]), old.map((i) => [1, i + 1])), trays: answer.length ? [tray('answer', answer)] : [], ...o });
+        const push = (o, hot = [], old = []) => steps.push({ items: [], grid: cells([['place', ...nums.map((_, i) => i)], ['value', ...nums], ['long', ...long], ['from', ...from.map((x) => (x < 0 ? '–' : x))]], hot.flatMap((i) => [[1, i + 1], [2, i + 1], [3, i + 1]]), old.map((i) => [1, i + 1])), trays: answer.length ? [tray('answer', answer)] : [], ...o });
         push({ say: 'Each number alone is a rise of length 1 with nothing before it.', pseudoLine: [1, 2, 3, 4], cppLine: [5, 6, 7, 8] });
         for (let i = 1; i < n; i++) {
           const small = nums.map((_, j) => j).filter((j) => j < i && nums[j] < nums[i]);
