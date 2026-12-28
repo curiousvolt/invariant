@@ -11,7 +11,7 @@ export default {
   defaultInput: { nums: [2, 5, 4, 3] },
   extraInputs: [{ nums: [1, 2, 4] }, { nums: [3, 3] }, { nums: [7] }, { nums: [1, 1, 6] }],
   makeInput() {
-    const nums = Array.from({ length: 4 + Math.floor(Math.random() * 2) }, () => 1 + Math.floor(Math.random() * 6));
+    const nums = Array.from({ length: 4 }, () => 1 + Math.floor(Math.random() * 4));
     if (nums.reduce((a, b) => a + b, 0) % 2 === 1 && Math.random() < 0.75) nums[0]++;
     return { nums };
   },
