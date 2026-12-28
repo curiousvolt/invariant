@@ -3,9 +3,6 @@ const others = (right, pool) => pool.filter(([v], i) => `${v}` !== `${right}` &&
 const row = (label, list, active = []) => ({ label, items: list.map((val, id) => ({ id: `${label}${id}`, val })), active });
 const show = (part) => part.join(' · ');
 
-// Each cell of a grid is a tile with an id of its own.
-const asTiles = (grid) => ({ ...grid, rows: grid.rows.map((row, r) => row.map((val, c) => ({ id: `${r}-${c}`, val }))) });
-
 export default {
   slug: 'prime-factorisation-of-a-number',
   topic: 'maths',
@@ -390,19 +387,19 @@ export default {
         const least = Array.from({ length: top + 1 }, (_, x) => x);
         const items = queries.map((val, id) => ({ id: `q${id}`, val }));
         let asks = 0;
-        const grid = (hot = [], from = []) => ({ rows: [['x', ...least.slice(2).map((_, i) => i + 2)], ['least', ...least.slice(2)]], active: hot.map((x) => [1, x - 1]), done: from.map((x) => [1, x - 1]) });
-        const push = (o, at, part, hot, from) => steps.push({ items, active: at === null ? [] : [at], grid: asTiles(grid(hot, from)), trays: [row('part', part || []), row('out', out.map(show))], ...o });
-        push({ say: `The largest number is ${top}. At first each number stands for itself.`, vars: { top }, pseudoLine: [0, 1, 2, 3, 4, 5], cppLine: [5, 6, 7, 9, 10, 11] }, null);
+        // each number with its smallest prime behind it; as a row of tiles it can take two lines
+        const table = (hot = []) => row('x: least', least.slice(2).map((p, i) => `${i + 2}: ${p}`), hot.map((x) => x - 2));
+        const push = (o, at, part, hot) => steps.push({ items, active: at === null ? [] : [at], trays: [table(hot), row('part', part || []), row('out', out.map(show))], ...o });
+        push({ say: `The largest number is ${top}. Behind each number stands its smallest prime. At first that is the number itself.`, vars: { top }, pseudoLine: [0, 1, 2, 3, 4, 5], cppLine: [5, 6, 7, 9, 10, 11] }, null);
         let p = 2;
         for (; p * p <= top; p++) {
           if (least[p] !== p) {
             push({ say: `least[${p}] is ${least[p]}, so ${p} is no prime. Skip it.`, vars: { top, p }, pseudoLine: [7, 8, 14], cppLine: [14, 15, 24] }, null, [], [p]);
             continue;
           }
-          const all = [];
           const hot = [];
-          for (let m = p * p; m <= top; m += p) { all.push(m); if (least[m] === m) { least[m] = p; hot.push(m); } }
-          push({ say: `Prime ${p}: from ${p * p} on, in steps of ${p}, write a ${p} where nothing smaller stands.`, vars: { top, p }, pseudoLine: [8, 9, 10, 11, 12, 13], cppLine: [15, 16, 17, 18, 19, 21] }, null, [], hot, all.filter((m) => !hot.includes(m)));
+          for (let m = p * p; m <= top; m += p) if (least[m] === m) { least[m] = p; hot.push(m); }
+          push({ say: `Prime ${p}: from ${p * p} on, in steps of ${p}, write a ${p} where nothing smaller stands.`, vars: { top, p }, pseudoLine: [8, 9, 10, 11, 12, 13], cppLine: [15, 16, 17, 18, 19, 21] }, null, [], hot);
         }
         push({ say: `${p} · ${p} is larger than ${top}. The table is ready.`, vars: { top, p }, pseudoLine: [7, 15], cppLine: [14, 26] }, null);
         queries.forEach((q, at) => {
