@@ -170,8 +170,8 @@ export default {
         ways[0] = 1;
         const steps = [];
         let asks = 0;
-        const push = (o, hot = [], from = [], i = []) => steps.push({ items: [], grid: cells([['sum', ...ways.map((_, s) => s)], ['ways', ...ways]], hot.map((s) => [1, s + 1]), from.map((s) => [1, s + 1])), trays: [tray('numbers', nums, i)], vars: { k }, ...o });
-        push({ say: 'Taking nothing gives the sum 0 in one way.', pseudoLine: [1, 2], cppLine: [4, 5] }, [0]);
+        const push = (o, hot = [], from = [], i = []) => steps.push({ items: [], grid: cells([ways.map((_, s) => s), ways], hot.map((s) => [1, s]), from.map((s) => [1, s])), trays: [tray('numbers', nums, i)], vars: { k }, ...o });
+        push({ say: 'On top are the sums, below them the number of ways. Taking nothing gives the sum 0 in one way.', pseudoLine: [1, 2], cppLine: [4, 5] }, [0]);
         nums.forEach((x, i) => {
           push({ say: `The next number is ${x}.`, pseudoLine: 3, cppLine: 6 }, [], [], [i]);
           const old = [...ways];
