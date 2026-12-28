@@ -1,8 +1,11 @@
 // One labelled row under the stage.
 const tray = (label, list, active = []) => ({ label, items: list.map((val, id) => ({ id: `${label}${id}`, val })), active });
 
-// A table: plain values in, tiles with fixed ids out.
-const cells = (rows, active = [], done = []) => ({ rows: rows.map((row, r) => row.map((val, c) => ({ id: `${r}-${c}`, val }))), active, done });
+// The sums that are possible so far; the hot ones are lit.
+const sums = (can, hot) => {
+  const list = can.map((v, s) => (v ? s : -1)).filter((s) => s >= 0);
+  return { label: 'possible sums', items: list.map((s) => ({ id: `sum${s}`, val: s })), active: hot.map((s) => list.indexOf(s)) };
+};
 
 // A question on a step: each answer is [text, why, true for the right one]. Two different wrong ones are kept.
 const ask = (q, ...all) => {
@@ -192,29 +195,29 @@ export default {
         const steps = [];
         let asks = 0;
         let best = total;
-        const push = (o, hot = [], from = [], i = []) => steps.push({ items: [], grid: cells([can.map((_, s) => s), can.map((v) => (v ? 'yes' : '·'))], hot.map((s) => [1, s]), from.map((s) => [1, s])), trays: [tray('numbers', nums, i)], vars: { total }, ...o });
+        const push = (o, hot = [], i = []) => steps.push({ items: [], trays: [tray('numbers', nums, i), sums(can, hot)], vars: { total }, ...o });
         push({ say: `The total is ${total}. Without any number, only the sum 0 is possible.`, pseudoLine: [1, 2, 3], cppLine: [6, 7, 8, 10, 11] }, [0]);
         nums.forEach((x, i) => {
           const old = can.map((v, s) => (v ? s : -1)).filter((s) => s >= 0);
-          const o = { say: `The next number is ${x}. The sums possible so far are marked.`, pseudoLine: 4, cppLine: 12 };
+          const o = { say: `The next number is ${x}. Below are the sums possible so far.`, pseudoLine: 4, cppLine: 12 };
           if (asks < 2 && i) {
             asks++;
             const test = i % 2 ? old.at(-1) + x : old.map((s) => s + x).find((s) => !can[s]) ?? old[0] + x;
             const not = Array.from({ length: total + 1 }, (_, s) => s).filter((s) => !can[s] && !can[s - x]);
             if (not.length > 1) o.ask = ask(`Possible so far: ${old.join(', ')}. The number ${x} comes. Which of these sums is possible now?`, [test, `${test - x} + ${x} = ${test}.`, true], [not[0], `Neither ${not[0]}${not[0] >= x ? ` nor ${not[0] - x}` : ''} was possible before.`], [not.at(-1), `Neither ${not.at(-1)}${not.at(-1) >= x ? ` nor ${not.at(-1) - x}` : ''} was possible before.`]);
           }
-          push(o, [], old, [i]);
+          push(o, [], [i]);
           const fresh = [];
           for (let s = total; s >= x; s--) if (can[s - x] && !can[s]) {
             can[s] = true;
             fresh.unshift(s);
           }
-          push({ say: fresh.length ? `Add ${x} to every old sum. New: ${fresh.join(', ')}.` : `Adding ${x} gives no new sum.`, pseudoLine: [5, 6, 7], cppLine: [13, 14, 15] }, fresh, old, [i]);
+          push({ say: fresh.length ? `Add ${x} to every old sum. New: ${fresh.join(', ')}.` : `Adding ${x} gives no new sum.`, pseudoLine: [5, 6, 7], cppLine: [13, 14, 15] }, fresh, [i]);
         });
         const half = Math.floor(total / 2);
         const s = can.lastIndexOf(true, half);
         best = total - 2 * s;
-        push({ say: `Now look at the sums up to half of the total, that is up to ${half}.`, pseudoLine: [8, 9], cppLine: [19, 20], ask: ask(`The possible sums up to ${half} are ${can.map((v, k) => (v && k <= half ? k : -1)).filter((k) => k >= 0).join(', ')}. The total is ${total}. What is the smallest difference?`, [best, `${total} - 2 · ${s} = ${best}.`, true], [total - s, 'That is the sum of the other group.'], [best + 2, `Use the largest possible sum up to half, ${s}.`], [best + 4, `Use the largest possible sum up to half, ${s}.`]) }, [], can.map((v, k) => (v && k <= half ? k : -1)).filter((k) => k >= 0));
+        push({ say: `Now look at the sums up to half of the total, that is up to ${half}.`, pseudoLine: [8, 9], cppLine: [19, 20], ask: ask(`The possible sums up to ${half} are ${can.map((v, k) => (v && k <= half ? k : -1)).filter((k) => k >= 0).join(', ')}. The total is ${total}. What is the smallest difference?`, [best, `${total} - 2 · ${s} = ${best}.`, true], [total - s, 'That is the sum of the other group.'], [best + 2, `Use the largest possible sum up to half, ${s}.`], [best + 4, `Use the largest possible sum up to half, ${s}.`]) }, can.map((v, k) => (v && k <= half ? k : -1)).filter((k) => k >= 0));
         push({ say: `The sum nearest to half is ${s}. The groups have ${s} and ${total - s}, so the difference is ${best}.`, pseudoLine: 12, cppLine: 25, result: best }, [s]);
         return steps;
       }
