@@ -14,7 +14,7 @@ export default {
   title: 'Number of Longest Increasing Subsequences',
   summary: 'From a list of numbers, strike out some so that the rest rises from left to right and is as long as possible. In how many ways can that be done? (Choices of different places count as different, even if the numbers are equal.)',
   defaultInput: { nums: [1, 3, 5, 4, 7, 2] },
-  extraInputs: [{ nums: [5] }, { nums: [2, 2, 2] }, { nums: [1, 2, 4, 3, 5, 4, 7, 2] }],
+  extraInputs: [{ nums: [5] }, { nums: [2, 2, 2] }, { nums: [1, 2, 4, 3, 5, 4] }],
   makeInput() {
     return { nums: Array.from({ length: 6 }, () => 1 + Math.floor(Math.random() * 9)) };
   },
@@ -204,7 +204,7 @@ export default {
         const ways = Array(n).fill(1);
         const steps = [];
         let asks = 0;
-        const push = (o, hot = [], old = []) => steps.push({ items: [], grid: cells([['number', ...nums], ['length', ...long], ['ways', ...ways]], hot.flatMap((i) => [[0, i + 1], [1, i + 1], [2, i + 1]]), old.flatMap((i) => [[0, i + 1], [1, i + 1], [2, i + 1]])), ...o });
+        const push = (o, hot = [], old = []) => steps.push({ items: [], grid: cells([['value', ...nums], ['long', ...long], ['ways', ...ways]], hot.flatMap((i) => [[0, i + 1], [1, i + 1], [2, i + 1]]), old.flatMap((i) => [[0, i + 1], [1, i + 1], [2, i + 1]])), ...o });
         push({ say: 'Each number alone is a rise of length 1, in one way.', pseudoLine: [1, 2, 3], cppLine: [5, 6, 7] });
         for (let i = 1; i < n; i++) {
           if (!nums.some((x, j) => j < i && x < nums[i])) {
