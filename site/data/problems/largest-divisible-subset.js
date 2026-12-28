@@ -226,7 +226,7 @@ export default {
         let asks = 0;
         let end = 0;
         let answer = [];
-        const push = (o, hot = [], old = []) => steps.push({ items: [], grid: cells([['place', ...nums.map((_, i) => i)], ['number', ...nums], ['length', ...long], ['before', ...from.map((x) => (x < 0 ? '–' : x))]], hot.flatMap((i) => [[1, i + 1], [2, i + 1], [3, i + 1]]), old.map((i) => [1, i + 1])), trays: answer.length ? [tray('answer', answer)] : [], ...o });
+        const push = (o, hot = [], old = []) => steps.push({ items: [], grid: cells([['place', ...nums.map((_, i) => i)], ['value', ...nums], ['long', ...long], ['from', ...from.map((x) => (x < 0 ? '–' : x))]], hot.flatMap((i) => [[1, i + 1], [2, i + 1], [3, i + 1]]), old.map((i) => [1, i + 1])), trays: answer.length ? [tray('answer', answer)] : [], ...o });
         push({ say: `Sorted: ${nums.join(', ')}. Each number alone is a chain of length 1.`, pseudoLine: 1, cppLine: 5 });
         for (let i = 1; i < n; i++) {
           const fit = nums.map((_, j) => j).filter((j) => j < i && nums[i] % nums[j] === 0);
