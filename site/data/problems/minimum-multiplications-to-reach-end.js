@@ -1,9 +1,6 @@
 // One labelled row under the stage.
 const tray = (label, list, active = []) => ({ label, items: list.map((val, id) => ({ id: `${label}${id}`, val })), active });
 
-// A table: plain values in, tiles with fixed ids out.
-const cells = (rows, active = [], done = []) => ({ rows: rows.map((row, r) => row.map((val, c) => ({ id: `${r}-${c}`, val }))), active, done });
-
 // A question on a step: each answer is [text, why, true for the right one]. Two different wrong ones are kept.
 const ask = (q, ...all) => {
   const right = all.find((c) => c[2]) || all[0];
@@ -11,8 +8,8 @@ const ask = (q, ...all) => {
   return { q, choices: [right, ...wrong].map(([text, why], i) => ({ text: `${text}`, why, ...(i ? {} : { right: true }) })) };
 };
 
-// The reached numbers on top, their steps below.
-const reached = (seen, count, hot) => cells([['number', ...seen], ['steps', ...seen.map((x) => count[x])]], hot.map((x) => [0, seen.indexOf(x) + 1]));
+// The reached numbers, each with its steps behind it.
+const reached = (seen, count, hot) => tray('number: steps', seen.map((x) => `${x}: ${count[x]}`), hot.map((x) => seen.indexOf(x)));
 
 export default {
   slug: 'minimum-multiplications-to-reach-end',
@@ -211,8 +208,8 @@ export default {
         const steps = [];
         const seen = [start];
         let asks = 0;
-        const push = (o, hot = []) => steps.push({ items: [], grid: reached(seen, count, hot), trays: [tray('line', line)], vars: { goal, found: seen.length }, ...o });
-        push({ say: `Start with ${start}. Below each number stands how many steps it takes. The goal is ${goal}.`, pseudoLine: [1, 2, 3, 4], cppLine: [4, 5, 6, 7] }, [start]);
+        const push = (o, hot = []) => steps.push({ items: [], trays: [reached(seen, count, hot), tray('line', line)], vars: { goal, found: seen.length }, ...o });
+        push({ say: `Start with ${start}. Behind each number stands how many steps it takes. The goal is ${goal}.`, pseudoLine: [1, 2, 3, 4], cppLine: [4, 5, 6, 7] }, [start]);
         while (line.length) {
           const x = line.shift();
           if (x === goal) {
