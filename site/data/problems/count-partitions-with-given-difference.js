@@ -19,7 +19,7 @@ export default {
   defaultInput: { nums: [5, 2, 6, 4], d: 3 },
   extraInputs: [{ nums: [1, 1, 1, 1], d: 0 }, { nums: [4], d: 4 }, { nums: [1, 2], d: 2 }],
   makeInput() {
-    const nums = Array.from({ length: 5 }, () => Math.floor(Math.random() * 5));
+    const nums = Array.from({ length: 5 }, () => Math.floor(Math.random() * 4));
     return { nums, d: Math.floor(Math.random() * 5) };
   },
   expected({ nums, d }) {
@@ -182,7 +182,7 @@ export default {
         const steps = [];
         let ways = [];
         let asks = 0;
-        const push = (o, hot = [], from = [], i = []) => steps.push({ items: [], grid: ways.length ? cells([['sum', ...ways.map((_, s) => s)], ['ways', ...ways]], hot.map((s) => [1, s + 1]), from.map((s) => [1, s + 1])) : cells([['numbers', ...nums]]), trays: ways.length ? [tray('numbers', nums, i)] : [], vars: { total, d }, ...o });
+        const push = (o, hot = [], from = [], i = []) => steps.push({ items: [], grid: ways.length ? cells([ways.map((_, s) => s), ways], hot.map((s) => [1, s]), from.map((s) => [1, s])) : cells([nums]), trays: ways.length ? [tray('numbers', nums, i)] : [], vars: { total, d }, ...o });
         push({ say: `All numbers together make ${total}.`, pseudoLine: 1, cppLine: [4, 5, 6] });
         if (d > total || (total - d) % 2) {
           push({ say: d > total ? `The difference ${d} is larger than the total. That is impossible.` : `${total} - ${d} = ${total - d} is odd, so it cannot be halved. There is no such split.`, pseudoLine: [2, 3], cppLine: [8, 9], result: 0 });
@@ -192,7 +192,7 @@ export default {
         push({ say: 'Work out which sum the smaller group must have.', pseudoLine: 4, cppLine: 11, ask: ask(`The total is ${total} and the difference must be ${d}. What is the sum of the smaller group?`, [k, `(${total} - ${d}) / 2 = ${k}.`, true], [k + d, d ? 'That is the larger group.' : 'Halve what is left.'], [total - d, 'This must still be halved.'], [k + 1, `(${total} - ${d}) / 2 = ${k}.`], [k + 2, `(${total} - ${d}) / 2 = ${k}.`]) });
         ways = Array(k + 1).fill(0);
         ways[0] = 1;
-        push({ say: `Count the choices with the sum ${k}. Taking nothing is one way to 0.`, pseudoLine: [5, 6], cppLine: [12, 13] }, [0]);
+        push({ say: `On top are the sums up to ${k}, below them the number of ways. Taking nothing is one way to 0.`, pseudoLine: [5, 6], cppLine: [12, 13] }, [0]);
         nums.forEach((x, i) => {
           const old = [...ways];
           const hot = [];
