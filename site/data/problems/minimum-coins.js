@@ -14,7 +14,7 @@ export default {
   extraInputs: [{ coins: [2, 5], amount: 3 }, { coins: [1, 2, 5], amount: 11 }, { coins: [10], amount: 5 }, { coins: [2], amount: 8 }],
   makeInput() {
     const coins = [1, 2, 3, 4, 5, 6, 7].filter(() => Math.random() < 0.45);
-    return { coins: coins.length ? coins : [3], amount: 6 + Math.floor(Math.random() * 5) };
+    return { coins: coins.length ? coins : [3], amount: 5 + Math.floor(Math.random() * 4) };
   },
   expected({ coins, amount }) {
     // all sums with 1 coin, then all with 2, and so on
