@@ -16,10 +16,10 @@ export default {
   topic: 'maths',
   title: 'Count Primes in Range L to R',
   summary: 'You get many questions, each with two numbers $L$ and $R$. For each, say how many prime numbers lie between $L$ and $R$, both included.',
-  defaultInput: { queries: [[3, 10], [8, 10], [1, 19]] },
-  extraInputs: [{ queries: [[1, 1]] }, { queries: [[2, 2], [4, 4]] }, { queries: [[5, 11]] }],
+  defaultInput: { queries: [[3, 10], [8, 10], [1, 7]] },
+  extraInputs: [{ queries: [[1, 1]] }, { queries: [[2, 2], [4, 4]] }, { queries: [[5, 9]] }],
   makeInput() {
-    return { queries: Array.from({ length: 3 }, () => [1 + Math.floor(Math.random() * 20), 1 + Math.floor(Math.random() * 20)].sort((a, b) => a - b)) };
+    return { queries: Array.from({ length: 3 }, () => [1 + Math.floor(Math.random() * 10), 1 + Math.floor(Math.random() * 10)].sort((a, b) => a - b)) };
   },
   expected({ queries }) {
     const prime = (x) => x > 1 && Array.from({ length: x }, (_, d) => d).slice(2).every((d) => x % d);
@@ -207,8 +207,8 @@ export default {
         const answer = [];
         let asks = 0;
         const nums = Array.from({ length: top }, (_, i) => i + 1);
-        const push = (o, hot = [], from = []) => steps.push({ items: [], grid: cells([['number', ...nums], ['prime', ...nums.map((x) => prime[x])], ['up to', ...nums.map((x) => upto[x])]], hot, from), trays: [tray('answer', answer)], ...o });
-        push({ say: `The largest number asked for is ${top}. At first every number from 2 on counts as a prime.`, pseudoLine: [1, 2, 3, 4], cppLine: [5, 6, 7, 9, 10, 11] });
+        const push = (o, hot = [], from = []) => steps.push({ items: [], grid: cells([nums, nums.map((x) => prime[x]), nums.map((x) => upto[x])], hot.map(([r, x]) => [r, x - 1]), from.map(([r, x]) => [r, x - 1])), trays: [tray('answer', answer)], ...o });
+        push({ say: `The largest number asked for is ${top}. A 1 below a number means prime. At first every number from 2 on counts as one.`, pseudoLine: [1, 2, 3, 4], cppLine: [5, 6, 7, 9, 10, 11] });
         for (let p = 2; p * p <= top; p++) {
           if (!prime[p]) continue;
           const out = [];
@@ -220,7 +220,7 @@ export default {
         }
         upto[0] = 0;
         for (const x of nums) upto[x] = upto[x - 1] + prime[x];
-        push({ say: 'Go from left to right and note how many primes there are up to each number.', pseudoLine: [8, 9, 10], cppLine: [23, 24, 25] }, nums.map((x) => [2, x]));
+        push({ say: 'Go from left to right. In the lowest row, note how many primes there are up to each number.', pseudoLine: [8, 9, 10], cppLine: [23, 24, 25] }, nums.map((x) => [2, x]));
         for (const [l, r] of queries) {
           const v = upto[r] - upto[l - 1];
           const from = l > 1 ? [[2, l - 1]] : [];
