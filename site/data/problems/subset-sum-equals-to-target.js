@@ -8,10 +8,10 @@ export default {
   topic: 'dp',
   title: 'Subset sum equals to target',
   summary: 'Can you pick some of the numbers so that they add up to exactly `target`? All numbers are positive, and each may be used once.',
-  defaultInput: { nums: [3, 4, 5, 2], target: 9 },
+  defaultInput: { nums: [3, 4, 6, 2], target: 8 },
   extraInputs: [{ nums: [2, 4], target: 5 }, { nums: [5], target: 5 }, { nums: [1, 1, 1], target: 3 }, { nums: [6, 7], target: 3 }],
   makeInput() {
-    return { nums: Array.from({ length: 3 + Math.floor(Math.random() * 2) }, () => 1 + Math.floor(Math.random() * 6)), target: 6 + Math.floor(Math.random() * 6) };
+    return { nums: Array.from({ length: 3 + Math.floor(Math.random() * 2) }, () => 1 + Math.floor(Math.random() * 6)), target: 5 + Math.floor(Math.random() * 4) };
   },
   expected({ nums, target }) {
     // collect the sums of all selections
