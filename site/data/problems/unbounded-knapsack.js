@@ -16,11 +16,11 @@ export default {
   topic: 'dp',
   title: 'Unbounded knapsack',
   summary: 'There are several kinds of things, each with a weight and a value, and as many copies of each as you like. Fill a bag that holds a given weight so that the total value is as large as possible.',
-  defaultInput: { weight: [2, 4, 6], value: [5, 11, 13], room: 10 },
+  defaultInput: { weight: [2, 4, 6], value: [5, 11, 13], room: 8 },
   extraInputs: [{ weight: [5], value: [9], room: 4 }, { weight: [1, 3], value: [1, 5], room: 7 }, { weight: [3, 5], value: [4, 7], room: 0 }],
   makeInput() {
     const weight = [2, 3, 5].map((w) => w + Math.floor(Math.random() * 2));
-    return { weight, value: weight.map((w) => w * 2 + Math.floor(Math.random() * 6)), room: 7 + Math.floor(Math.random() * 4) };
+    return { weight, value: weight.map((w) => w * 2 + Math.floor(Math.random() * 6)), room: 6 + Math.floor(Math.random() * 3) };
   },
   expected({ weight, value, room }) {
     const go = (i, left) => {
@@ -184,8 +184,8 @@ export default {
         const steps = [];
         let asks = 0;
         const kinds = weight.map((w, i) => `${w} kg: ${value[i]}`);
-        const push = (o, hot = [], from = [], i = []) => steps.push({ items: [], grid: cells([['room', ...best.map((_, r) => r)], ['value', ...best]], hot.map((r) => [1, r + 1]), from.map((r) => [1, r + 1])), trays: [tray('kinds', kinds, i)], ...o });
-        push({ say: 'Without anything in the bag, the value is 0 for every room.', pseudoLine: 1, cppLine: 4 });
+        const push = (o, hot = [], from = [], i = []) => steps.push({ items: [], grid: cells([best.map((_, r) => r), best], hot.map((r) => [1, r]), from.map((r) => [1, r])), trays: [tray('kinds', kinds, i)], ...o });
+        push({ say: 'On top is the room in the bag, below it the best value. With nothing inside, it is 0 everywhere.', pseudoLine: 1, cppLine: 4 });
         for (let r = 1; r <= room; r++) {
           const list = weight.map((w, i) => ({ i, w, v: w <= r ? best[r - w] + value[i] : -1 })).filter((x) => x.v >= 0);
           if (!list.length) {
